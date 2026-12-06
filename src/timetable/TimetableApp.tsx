@@ -8,11 +8,12 @@ import { changeLedger, LEDGER_KEY, readLedger, type SyncEntry } from '@shared/mo
 import { loadTimetable, pruneTimetableCache, searchNusModsModules, TIMETABLE_CACHE_PREFIX, type NusModsModuleSummary, type TimetableLoad } from '@shared/nusmods';
 import * as storage from '@shared/storage';
 import { useIsMobile } from '../hooks/useIsMobile';
-import { listedUnits } from '../lib/courses';
+import { COURSES, listedUnits } from '../lib/courses';
+import { familyMembers, isSectionCode } from '../lib/variants';
 import { Found } from '../lib/found';
 import {
-  acadYearOf, arrange, assignColours, dropClass, examSchedule, termStart, toIcs, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
-  gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, typeShort, weeksLabel, type Exam, type Lesson,
+  acadYearOf, arrange, assignColours, dropClass, variantClasses, examSchedule, termStart, toIcs, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
+  gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, typeShort, weeksLabel, type Exam, type Lesson, type Variant,
 } from '../lib/timetable';
 import { Button, Dialog, EmptyState, GenerateBlock, Icon, IconButton, PickChip, Segmented, Toggle, ViewButton, fieldClass } from '../ui';
 import { Criteria } from './Criteria';
@@ -29,11 +30,11 @@ import { downloadFile } from '../lib/download';
 import { dropChoice, readTimetable, TIMETABLE_KEY, updateChoice, writeTimetable, type ArrangePrefs, type ModChoice, type TimetableState } from './state';
 import './timetable.css';
 
-const lessonId = (l: Lesson) => `${l.code}|${l.lessonType}|${l.classNo}|${l.day}|${l.start}`;
+const lessonId = (l: Lesson) => `${l.variant ?? l.code}|${l.lessonType}|${l.classNo}|${l.day}|${l.start}`;
 /** Today in Singapore, "2026-12-07". */
 const todayIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Singapore' });
 /** A code that is a module of its own in the planner's catalogue, not a section of another. */
-const isOwnModule = (code: string) => listedUnits(code) !== undefined;
+const isOwnModule = (code: string) => listedUnits(code) !== undefined && !isSectionCode(code);
 const hoursLabel = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
 
 /** The terms to choose from: four years of two semesters (more when the plan has later years),
@@ -94,7 +95,7 @@ export const TimetableApp = () => {
   const loadedSection = (code: string) => { const r = loads[code]; return r?.status === 'ok' && r.data.sections?.length ? r.data.code : undefined; };
   const lessons = useMemo(() => Object.fromEntries(mods.map((m) => {
     const r = loads[m.code];
-    return [m.code, r?.status === 'ok' ? lessonsOf(m.code, r.data.semester) : []];
+    return [m.code, r?.status === 'ok' ? lessonsOf(m.code, r.data.semester, r.data.sections?.length ? r.data.code : undefined) : []];
   })), [mods, loads]);
   const choice = Object.fromEntries(mods.map((m) => [m.code, resolveChoice(lessons[m.code], saved[m.code]?.classes)]));
   const colours = assignColours(mods.map((m) => m.code), Object.fromEntries(mods.map((m) => [m.code, saved[m.code]?.colour])));
@@ -163,9 +164,6 @@ export const TimetableApp = () => {
   const [picked, setPicked] = useState<{ code: string; type: string } | null>(null);
   useEffect(() => setPicked(null), [view]);
   const isLocked = (code: string, type: string) => !!saved[code]?.locked?.includes(type);
-  const alternatives = picked && !isLocked(picked.code, picked.type)
-    ? dated(lessons[picked.code]?.filter((l) => l.lessonType === picked.type && l.classNo !== choice[picked.code]?.[picked.type]) ?? [])
-    : [];
 
   const setClass = (code: string, type: string, classNo: string) => {
     save(updateChoice(state, view, code, (c) => ({ ...c, classes: { ...choice[code], ...c.classes, [type]: classNo } })));
@@ -181,26 +179,76 @@ export const TimetableApp = () => {
     changeLedger((b) => { delete b[code]; return b; });
     save(dropChoice(readTimetable(), view, code));
   };
-  /** Every section's lessons of a mod taught in sections (ACC1701A, B…), dated; none for one that isn't. */
+  /** Every section's lessons of a mod taught in sections (ACC1701A, B…), by section; none for one that isn't. */
   const sectionLessons = async (code: string): Promise<Record<string, Lesson[]> | null> => {
     const r = loads[code], list = r?.status === 'ok' ? r.data.sections ?? [] : [];
     if (list.length < 2) return null;
     const all = await Promise.all(list.map((section) => loadTimetable(code, ay, sem, { section, own: isOwnModule })));
     return Object.fromEntries(list.flatMap((section, i) => {
       const x = all[i];
-      return x.status === 'ok' ? [[section, lessonsOf(code, x.data.semester).map((l) => datedLesson(l, weeks))]] : [];
+      return x.status === 'ok' ? [[section, lessonsOf(code, x.data.semester, section)]] : [];
     }));
   };
-  // a lesson dragged on the grid takes the class of its type nearest where it was let go, from any section
-  const moveLesson = async (l: Lesson, day: number, minute: number) => {
-    const code = l.code, own = loadedSection(code) ?? '';
-    const bySection = (await sectionLessons(code)) ?? { [own]: lessons[code] };
-    const r = dropClass(bySection, { section: own, classes: choice[code], lessons: chosenLessons(lessons[code], choice[code]) }, l.lessonType, day, minute);
-    if (!r) return;
-    const now = readTimetable();
-    save(updateChoice(now, view, code, (x) => (r.section !== own ? { ...x, section: r.section, classes: r.classes } : { ...x, classes: { ...x.classes, ...r.classes } })));
+  /** A mod's variants, loaded once a visit: its own lessons, each other section's, and each family
+   * module's (NTW2041 for NTW2035), by the code the lessons are listed under. */
+  type Loaded = { by: Record<string, Lesson[]>; of: Record<string, Variant> };
+  const [variants, setVariants] = useState<Record<string, Loaded>>({});
+  const loading = useRef<Record<string, Promise<Loaded>>>({});
+  useEffect(() => { setVariants({}); loading.current = {}; }, [view]);
+  const loadVariants = (code: string): Promise<Loaded> => loading.current[code] ??= (async () => {
+    const own = loadedSection(code) ?? code;
+    const by: Record<string, Lesson[]> = { [own]: lessons[code] ?? [] }, of: Record<string, Variant> = { [own]: { module: code, ...(loadedSection(code) ? { section: own } : {}) } };
+    const secs = await sectionLessons(code);
+    for (const [k, ls] of Object.entries(secs ?? {})) { by[k] = ls; of[k] = { module: code, section: k }; }
+    const members = familyMembers(code).filter((m) => !mods.some((x) => x.code === m)); // (not one already in the term)
+    const all = await Promise.all(members.map((m) => loadTimetable(m, ay, sem, { own: isOwnModule })));
+    all.forEach((r, i) => {
+      if (r.status !== 'ok' || !r.data.semester.timetable?.length) return;
+      const k = r.data.code;
+      by[k] = lessonsOf(code, r.data.semester, k); of[k] = { module: members[i], ...(r.data.sections?.length ? { section: k } : {}) };
+    });
+    const loaded = { by, of };
+    setVariants((was) => ({ ...was, [code]: loaded }));
+    return loaded;
+  })();
+  /** The mod takes a variant's classes: another section, or another module of its family in its
+   * place in the plan (keeping the colour). */
+  const takeVariant = (code: string, key: string, v: Variant, classes: Record<string, string>) => {
+    let next = readTimetable();
+    if (v.module === code) {
+      next = updateChoice(next, view, code, (x) => (key !== ownKey(code) ? { ...x, section: key, classes } : { ...x, classes: { ...x.classes, ...classes } }));
+    } else {
+      const was = readLedger()[code];
+      if (!was) return;
+      changeLedger((b) => { const { [code]: _old, ...rest } = b; return { ...rest, [v.module]: { code: v.module, title: COURSES[v.module]?.name ?? v.module, units: listedUnits(v.module) ?? was.units, year: was.year, sem: was.sem } }; });
+      const colour = next.terms[view]?.[code]?.colour;
+      next = updateChoice(dropChoice(next, view, code), view, v.module, (x) => ({ ...x, ...(colour !== undefined ? { colour } : {}), classes, ...(v.section ? { section: v.section } : {}) }));
+    }
+    save(next);
     setPicked(null);
   };
+  // a lesson dragged on the grid takes the class of its type nearest where it was let go, from any variant
+  const moveLesson = async (l: Lesson, day: number, minute: number) => {
+    const code = l.code;
+    setBusy(true);
+    const { by, of } = await loadVariants(code).finally(() => setBusy(false));
+    const r = dropClass(by, { section: ownKey(code), classes: choice[code], lessons: chosenLessons(lessons[code], choice[code]) }, l.lessonType, day, minute);
+    if (r) takeVariant(code, r.section, of[r.section], r.classes);
+  };
+  // a faint lesson clicked: that class, in its variant
+  const pickAlternative = (l: Lesson) => {
+    const key = l.variant ?? l.code;
+    if (key === ownKey(l.code)) { setClass(l.code, l.lessonType, l.classNo); return; }
+    const v = variants[l.code]?.of[key], ls = variants[l.code]?.by[key];
+    if (v && ls) takeVariant(l.code, key, v, variantClasses(ls, l.lessonType, l.classNo, chosenLessons(lessons[l.code], choice[l.code])));
+  };
+  // its other classes, and the same lesson type in every other variant (section or family module)
+  const ownKey = (code: string) => loadedSection(code) ?? code;
+  const alternatives = picked && !isLocked(picked.code, picked.type)
+    ? dated([...(lessons[picked.code]?.filter((l) => l.lessonType === picked.type && l.classNo !== choice[picked.code]?.[picked.type]) ?? []),
+      ...Object.entries(variants[picked.code]?.by ?? {}).filter(([k]) => k !== ownKey(picked.code)).flatMap(([, ls]) => ls.filter((l) => l.lessonType === picked.type))])
+    : [];
+  useEffect(() => { if (picked) void loadVariants(picked.code); }, [picked]); // eslint-disable-line react-hooks/exhaustive-deps
   const setPrefs = (p: ArrangePrefs) => save({ ...readTimetable(), prefs: p });
   // every generated arrangement can be undone, back to the timetable before the first one
   const [applied, setApplied] = useState<Record<string, ModChoice>[]>([]);
@@ -216,7 +264,7 @@ export const TimetableApp = () => {
     await Promise.all(arrangeable.map(async (m) => {
       if (lockedOf[m.code].length) return;
       const all = await sectionLessons(m.code);
-      if (all) sections[m.code] = all;
+      if (all) sections[m.code] = Object.fromEntries(Object.entries(all).map(([k, ls]) => [k, ls.map((l) => datedLesson(l, weeks))]));
     }));
     setBusy(false);
     const run = (keys: string[]) => arrange({ ...Object.fromEntries(arrangeable.map((m) => [m.code, lessons[m.code].map((l) => datedLesson(l, weeks))])), ...fixed }, choice, lockedOf, prefs,
@@ -338,7 +386,7 @@ export const TimetableApp = () => {
           ) : (
             <Grid flip={!!state.flip} chosen={onGrid} overlay={overlay} free={free} alternatives={alternatives} colours={colours} clashIds={clashIds} picked={picked} monday={week?.monday} due={dueByDay}
               locked={isLocked} onPick={(l) => setPicked(picked?.code === l.code && picked.type === l.lessonType ? null : { code: l.code, type: l.lessonType })}
-              onAlternative={(l) => setClass(l.code, l.lessonType, l.classNo)} onMove={(l, d, m) => void moveLesson(l, d, m)} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} onAdd={addFromGrid} />
+              onAlternative={pickAlternative} onMove={(l, d, m) => void moveLesson(l, d, m)} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} onAdd={addFromGrid} />
           )}
           {mode === 'week' && ovTerms.length > 0 && <FreeList slots={free} names={ovTerms.map((t) => t.o.name)} week={week} />}
           <div className="tt-adds">
@@ -389,7 +437,7 @@ const Warnings = ({ offline, none, examClashes: examPairs }: { offline: string[]
   return <ul className="tt-notes">{notes.map((n) => <li key={n} role="alert"><Icon name="warn" /> {n}</li>)}</ul>;
 };
 
-const lessonLabel = (l: Lesson) => `${l.code} ${l.lessonType} ${l.classNo}, ${DAYS[l.day]} ${clock(l.start)}–${clock(l.end)}${l.venue ? `, ${l.venue}` : ''}, ${weeksLabel(l.weeks)}`;
+const lessonLabel = (l: Lesson) => `${l.variant ?? l.code} ${l.lessonType} ${l.classNo}, ${DAYS[l.day]} ${clock(l.start)}–${clock(l.end)}${l.venue ? `, ${l.venue}` : ''}, ${weeksLabel(l.weeks)}`;
 
 /** The week grid: a column a day, an hour a row. Each empty hour is a block: hovering (or tapping, on
  * a touch screen) shows "+ Add commitment"; clicking it, or dragging down across several, opens the
@@ -571,7 +619,7 @@ const Grid = ({ flip = false, chosen, overlay = [], free = [], alternatives, col
                   aria-pressed={alt ? undefined : on}
                   onPointerDown={movable ? (e) => startCarry(e, l) : undefined}
                   onClick={() => { if (carried.current) { carried.current = false; return; } if (alt) onAlternative(l); else onPick(l); }}>
-                  <b>{l.code}</b>
+                  <b>{l.variant ?? l.code}</b>
                   <span>{typeShort(l.lessonType)} [{l.classNo}]{locked(l.code, l.lessonType) && !alt && <> <Icon name="lock" className="lk" /></>}</span>
                   <span className="v">{l.venue}</span>
                 </button>

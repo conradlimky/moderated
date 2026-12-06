@@ -32,6 +32,9 @@ export interface Lesson {
   /** minutes after midnight */
   start: number; end: number;
   weeks: Weeks; venue: string;
+  /** the code the lesson is listed under when it isn't the module's own: a section (ACC1701B), or
+   * another module of its family (NTW2041 for NTW2035) */
+  variant?: string;
 }
 
 /** "1430" → 870 */
@@ -58,12 +61,12 @@ export const shareWeek = (a: Weeks, b: Weeks): boolean => {
 };
 
 /** A semester's lessons for one mod. Lessons on a day NUSMods doesn't name are left out. */
-export const lessonsOf = (code: string, sem: RawSemester | undefined): Lesson[] => (sem?.timetable ?? [])
+export const lessonsOf = (code: string, sem: RawSemester | undefined, variant?: string): Lesson[] => (sem?.timetable ?? [])
   .map((l) => ({ l, day: DAYS.indexOf(l.day as (typeof DAYS)[number]) }))
   .filter(({ l, day }) => day >= 0 && /^\d{4}$/.test(l.startTime) && /^\d{4}$/.test(l.endTime))
   .map(({ l, day }) => ({
     code, lessonType: l.lessonType, classNo: l.classNo, day,
-    start: minutes(l.startTime), end: minutes(l.endTime), weeks: weeksOf(l.weeks), venue: l.venue ?? '',
+    start: minutes(l.startTime), end: minutes(l.endTime), weeks: weeksOf(l.weeks), venue: l.venue ?? '', ...(variant && variant !== code ? { variant } : {}),
   }));
 
 /** The order lesson types are listed in: the big ones first, then NUSMods' order. */
@@ -223,11 +226,29 @@ const classesByNo = (ls: Lesson[], type: string) => {
 };
 const nearest = (ls: Lesson[], at: number) => Math.min(...ls.map((l) => Math.abs(weekMinute(l) - at)));
 
+/** What a variant of a module is: one of its sections, or another module of its family (with that
+ * module's section, when it has sections). */
+export interface Variant { module: string; section?: string }
+
+/** The classes a module takes in a variant once one lesson type's class is chosen there: the other
+ * lesson types take the classes nearest the ones it had. */
+export const variantClasses = (ls: Lesson[], type: string, classNo: string, had: Lesson[]): Record<string, string> => {
+  const classes: Record<string, string> = { [type]: classNo };
+  for (const t of new Set(ls.map((l) => l.lessonType))) {
+    if (t === type) continue;
+    const was = had.filter((l) => l.lessonType === t);
+    const options = classesByNo(ls, t).map(([no, cls]) => ({ no, d: was.length ? Math.min(...was.map((h) => nearest(cls, weekMinute(h)))) : 0 }));
+    classes[t] = options.reduce((a, b) => (b.d < a.d ? b : a)).no;
+  }
+  return classes;
+};
+
 /**
  * Where a lesson dropped at (day, minute) goes: the class of the same lesson type whose lesson starts
- * nearest that time in the week, from any of the module's sections (ACC1701A, B…; a module without
- * sections has one, ''). In another section, the module's other lesson types take the classes nearest
- * the ones they had. Ties keep the section, then the class, it has.
+ * nearest that time in the week, from any of the module's variants (its sections ACC1701A, B…; the
+ * other modules of its family; a module with neither has one, its own code). In another variant, the
+ * module's other lesson types take the classes nearest the ones they had. Ties keep the variant,
+ * then the class, it has.
  */
 export const dropClass = (
   bySection: Record<string, Lesson[]>,
@@ -244,15 +265,7 @@ export const dropClass = (
   }
   if (!best) return null;
   if (best.section === now.section) return { section: best.section, classes: { ...now.classes, [type]: best.classNo } };
-  const ls = bySection[best.section];
-  const classes: Record<string, string> = { [type]: best.classNo };
-  for (const t of new Set(ls.map((l) => l.lessonType))) {
-    if (t === type) continue;
-    const had = now.lessons.filter((l) => l.lessonType === t);
-    const options = classesByNo(ls, t).map(([classNo, cls]) => ({ classNo, d: had.length ? Math.min(...had.map((h) => nearest(cls, weekMinute(h)))) : 0 }));
-    classes[t] = options.reduce((a, b) => (b.d < a.d ? b : a)).classNo;
-  }
-  return { section: best.section, classes };
+  return { section: best.section, classes: variantClasses(bySection[best.section], type, best.classNo, now.lessons) };
 };
 
 // ── Generate Timetable ──────────────────────────────────────────────────────────────────────

@@ -493,3 +493,9 @@ skill suggestion list; the panel's look on phones.
   with a semester (Y3S1 by default).
 - **Undo (both):** a Generate press that changes nothing no longer adds a step, so Undo goes once every
   real change is undone.
+- **Module variants (Timetable):** a section is a run of lettered codes from A with the same title
+  (NGN2001A…M, FIN3101A–C; 45 such modules in the catalogue, plus those NUSMods alone lists, like
+  ACC1701A–D); a lettered code outside a run (ACC1701X, CS1010E, CS1231S) is a module of its own. The
+  grid names the section. A clicked lesson shows the same lesson type in every section and in every
+  module of its family (the pattern a college row names: NTW*, NHS*, NST*, UTC11*, RVX*…); clicking
+  one takes that section, or swaps that module into the plan. Dragging does the same by nearest time.

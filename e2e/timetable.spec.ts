@@ -186,3 +186,33 @@ test('phones show a list per day', async ({ page }) => {
   await expect(TT(page).locator('.tt-days h3').first()).toHaveText('Monday');
   await expect(TT(page).locator('.tt-grid')).toHaveCount(0);
 });
+
+test('variants: a module in sections shows its section and swaps to another; a family module becomes another of its family', async ({ page }) => {
+  // NGN2001 lists its lessons only under its sections; NTW2035 and NTW2041 both fill NUS College's NTW row
+  const S = (code: string, day: string, from: string, to: string) => ({ moduleCode: code, title: code.startsWith('NGN') ? 'Global Narratives' : code, moduleCredit: '4',
+    semesterData: [{ semester: SEM, timetable: code === 'NGN2001' ? [] : [L('Seminar-Style Module Class', '1', day, from, to)] }] });
+  const pages: Record<string, ReturnType<typeof S>> = {
+    NGN2001: S('NGN2001', '', '', ''), NGN2001A: S('NGN2001A', 'Monday', '1000', '1200'), NGN2001B: S('NGN2001B', 'Wednesday', '1400', '1600'),
+    NTW2035: S('NTW2035', 'Tuesday', '0900', '1100'), NTW2041: S('NTW2041', 'Thursday', '1400', '1600'),
+  };
+  await page.route(/api\.nusmods\.com\/v2\/[\d-]+\/modules\/[^/]+\.json$/, (r: Route) => {
+    const code = r.request().url().match(/modules\/([^/]+)\.json$/)![1];
+    return pages[code] ? r.fulfill({ json: pages[code], headers: { 'access-control-allow-origin': '*' } }) : r.fulfill({ status: 404, json: {}, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await seed(page, {
+    'moderated.profile': { v: 1, degree: DEG['computer-science'], majorId: 'computer-science', college: 'NUS College', matric: MATRIC, minorIds: [], pathways: [] },
+    'moderated.modules': { NGN2001: { code: 'NGN2001', title: 'Global Narratives', units: 4, year: 1, sem: SEM }, NTW2035: { code: 'NTW2035', title: 'NTW2035', units: 4, year: 1, sem: SEM } },
+  }, '#timetable');
+  // the grid names the section the lessons come from
+  await lesson(page, 'NGN2001A Seminar-Style Module Class 1, Monday').click();
+  await lesson(page, 'Switch to NGN2001B Seminar-Style Module Class 1, Wednesday').click();
+  await expect(lesson(page, 'NGN2001B Seminar-Style Module Class 1, Wednesday')).toBeVisible();
+  expect(JSON.parse((await saved(page))['moderated.timetable']).terms[`1-${SEM}`].NGN2001.section).toBe('NGN2001B');
+  // another module of the family takes its place in the plan
+  await lesson(page, 'NTW2035 Seminar-Style Module Class 1, Tuesday').click();
+  await lesson(page, 'Switch to NTW2041 Seminar-Style Module Class 1, Thursday').click();
+  await expect(lesson(page, 'NTW2041 Seminar-Style Module Class 1, Thursday')).toBeVisible();
+  const book = JSON.parse((await saved(page))['moderated.modules']);
+  expect(Object.keys(book).sort()).toEqual(['NGN2001', 'NTW2041']);
+  expect(book.NTW2041).toMatchObject({ year: 1, sem: SEM });
+});
