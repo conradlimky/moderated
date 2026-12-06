@@ -388,13 +388,13 @@ button, a, [role="button"] { touch-action: manipulation; }
 .cm-pick { align-self:flex-end }
 .explore-show { margin:0 0 14px }
 
-/* Progress: Load and Journal */
+/* Progress: Workload */
 .progress-extra { display:grid; gap:18px; margin-top:24px }
 .load { position:relative; min-width:0; max-width:100%; background:#fff; border-radius:16px; padding:46px 18px 18px; margin-top:34px; display:flex; flex-direction:column; gap:12px }
 /* the header: an orange sticky note, stuck on at the top left */
-.sticky-note { position:absolute; top:-30px; left:18px; padding:10px 22px 14px; font-size:30px; background:rgb(var(--pin)); transform:rotate(-2.5deg);
+.load-note { position:absolute; top:-30px; left:18px; padding:10px 22px 14px; font-size:30px; background:rgb(var(--pin)); transform:rotate(-2.5deg);
   box-shadow:0 6px 10px -6px rgba(0,0,0,.45); clip-path:polygon(0 0,100% 0,100% 78%,90% 100%,0 100%) }
-.sticky-note::after { content:''; position:absolute; right:0; bottom:0; width:10%; height:22%; background:linear-gradient(135deg,#c94a10 50%,transparent 50%) }
+.load-note::after { content:''; position:absolute; right:0; bottom:0; width:10%; height:22%; background:linear-gradient(135deg,#c94a10 50%,transparent 50%) }
 .load-bar-top { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px }
 .load-bar-top select { width:auto }
 .load-rate { display:flex; align-items:center; gap:8px; font-size:13px; margin-left:auto }

@@ -247,15 +247,15 @@ export const Home = () => {
         </div>
         <div className="id-foot">
           <div className="bc-wrap">
-            <button type="button" className="bc" title="Copy a backup link: everything you've entered" aria-label="Copy backup link" onClick={() => saveLink('backup')}>
+            <button type="button" className="bc" title="Save a backup link" aria-label="Copy backup link" onClick={() => saveLink('backup')}>
               <span id="bc"><Barcode text={P.matricNo} /></span>
             </button>
             <div className="bc-links">
               {([
-                ['backup', 'link', 'Backup', 'Copy a backup link: everything you\'ve entered', () => saveLink('backup')],
-                ['share', 'share', 'Share', 'Copy a share link: name, degree, plan, timetable and commitments', () => saveLink('share')],
-                ['download', 'file-down', 'Download save file', 'Download save file', downloadSave],
-                ['load', 'file-up', 'Load save file', 'Load save file', () => fileRef.current?.click()],
+                ['backup', 'link', 'Backup', 'Save a backup link', () => saveLink('backup')],
+                ['share', 'share', 'Share', 'Save a shareable link', () => saveLink('share')],
+                ['download', 'file-down', 'Download save file', 'Download a save file', downloadSave],
+                ['load', 'file-up', 'Load save file', 'Upload a save file', () => fileRef.current?.click()],
               ] as const).map(([id, icon, label, title, run]) => (
                 <button key={id} type="button" className={`bc-cap${copied === id ? ' done' : ''}`} aria-label={label} title={copied === id ? 'Link copied' : title} onClick={run}>
                   <Icon name={copied === id ? 'check' : icon} className="h-[18px] w-[18px]" /></button>

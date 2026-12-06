@@ -42,7 +42,7 @@ export const LoadSection = ({ semesters }: { semesters: StudentSemester[] }) => 
   const shown = load.filter((l) => l.modules + l.commitments > 0 || columns.find((c) => c.id === l.id)?.kind === 'term');
   return (
     <section className="load" aria-label="Workload">
-      <div className="sticky-note" aria-hidden="true"><Found text="Workload" salt="workload" scr={['w', 'k', 'w']} /></div>
+      <div className="load-note" aria-hidden="true"><Found text="Workload" salt="workload" scr={['w', 'k', 'w']} /></div>
       <div className="load-bar-top">
         <Segmented label="Workload by" value={mode} onChange={setMode} options={[{ id: 'semester', label: 'Semester' }, { id: 'weekly', label: 'Weekly' }]} />
         {mode === 'weekly' && col && (
