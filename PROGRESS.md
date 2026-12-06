@@ -1,5 +1,63 @@
 # Progress
 
+## Testing checklist (start here)
+Every phase of the original prompt and of NEXT.md is done and committed. Nothing of the final cleanup
+has been started: `backup/` and `legacy/` are untouched. Tell me what you find; I'll fix it and re-run
+the checks after each fix. When you say testing is done, I'll do the final cleanup.
+
+**Start the app**
+1. `npm install` (once), then `npm run dev`, and open http://localhost:5173/.
+2. Checks: `npm test`, `npm run test:e2e`, `npm run build` (all pass now: vitest 1,364; Playwright 100
+   passed, 2 skipped).
+
+**Compare with the old build using a save link**
+1. Open `backup/moderated-nus.html` (double-click) and set up a student there, or use your own data.
+2. On its Home, click the barcode ("Copy save link").
+3. Paste the link's `#preset=…` part after http://localhost:5173/ and open it. The app now always asks:
+   choose **Load entire plan**. Everything should be there: profile, plan, grades, timetable.
+4. Go through each tab side by side with the old file.
+
+**Original prompt**
+- Home: name, matric number, matriculated term; degree with sub-option, second degree, second major, up
+  to 3 minors; Residence (colleges and halls); admission; global pathways; disabled programmes with
+  reasons; the cohort note under the degree; the wordmark and initials badge.
+- Calculator: add from NUSMods search or custom; edit; drag between terms; assessments with weights and
+  scores; cohort mean/SD; predicted and target grades; S/U checks; GPA per term and cumulative.
+- Planner: Generate Plan (top right, disabled until Home has a degree); columns and rows; drag and drop;
+  add/edit/waived dialogs; prerequisite warnings; details dialog; requirement buckets; specialisations;
+  print view; phone layout.
+- Timetable: the plan's modules for a term with NUSMods lessons; pick classes; lock; hide; clashes;
+  exams view; Auto-arrange (press again for another arrangement, Back/Forward, Use, Undo); calendar file.
+- Progress (spider, river, network) and Explore (minors, second majors, pathways).
+
+**NEXT.md**
+- Phase 0: "Calculator", "Planner", "module" wording everywhere; Halls in Residence; Auto-arrange
+  repeats; the discipline tag fixes.
+- Phase 1: Home warns when a year has no NUS calendar. In the Timetable: "Add commitment"; hover, drag,
+  tap or keyboard on empty hours; Date vs Week/Day entry (try "W2 Thu", "Recess Mon", a date in a
+  vacation, "W14 Mon"); Typical week vs a week (today's marked); "Show past"; clashes with lessons;
+  commitments in the calendar file.
+- Phase 2: Planner's Modules | Commitments switch (December and May–Jul columns, Continue next term,
+  never counted in AU). Explore's Modules | CCAs (your residence first, Business clubs, add to a term).
+  The CCA directory button in the commitment form.
+- Phase 3: Progress's Load (semester bars, hours per AU, week by week with busy weeks) and Journal (goals
+  done/dropped/reopened, dated entries). "+ Due date" under Calculator assessments; due dates on the
+  Timetable's days and in Due soon.
+- Phase 4: under Home's barcode, **Backup** and **Share**. Open a share link in another browser profile:
+  it offers Load academic plan / Overlay plan / Keep mine, saying what each replaces. Overlay: faint
+  modules under each Planner term (shared ones marked); in the Timetable, striped lessons and commitments,
+  green free hours and the "Free for you and …" list; rename, hide or delete overlays on Home. Open a
+  newer link from the same person: the overlay updates.
+- Phase 5: Calculator → Points under the board. Business School degree: the SEP points (partly
+  published); Computing degree: the SEP-CCA template; a hall as Residence: the hall template. Other
+  students see none. Change levels, add entries, fill in template values.
+- Phase 6: Resume tab. Check each section against your data; click text on the page to edit it; change
+  the underlying commitment and see the edit kept ("edited", then Reset); reorder (drag or ↑ ↓); switch
+  entries off; GPA, relevant modules, planned items and skills toggles; Download PDF (print to PDF) and
+  Download .tex.
+
+**Still waiting for you:** the list below.
+
 ## Waiting for you
 - **Residential houses as halls?** OSA lists four newer houses (Pioneer House, LightHouse, Helix House,
   Valour House; [OSA's 2025 student-group list](https://osa.nus.edu.sg/wp-content/uploads/2025/04/participating_student_groups.pdf),
@@ -310,3 +368,44 @@ Playwright 98 passed, 2 skipped (new `e2e/points.spec.ts`); check-terms, check-u
 - The BBA scheme counts each CCA once (not per year); the Computing and hall schemes count per year.
 
 **To look at:** the BBA levels' wording; whether a FASS calculator (GPA and seniority only) is wanted.
+
+## NEXT.md Phase 6: Resume tab (commit c2a3f1d)
+**What changed**
+- **The Resume tab** (`src/resume/ResumeApp.tsx`, `src/lib/resume.ts`), in its place between Timetable and
+  Progress. Each section comes from the app's data:
+  - Header: the name from Home; phone, email and a link entered once in the tab. No matric number.
+  - Education: NUS, "BComp (Hons) in Computer Science, Second Major in …, Minors in … and …; college",
+    start term to expected graduation (the plan's last term, but never before the degree's usual four
+    years; "(expected)" until it has passed). GPA (released grades only) and a Relevant modules line are
+    opt-in; the modules are picked from completed and current ones.
+  - Experience ← work commitments; Leadership & Activities ← CCAs and committees; Awards & Competitions ←
+    competition commitments. Role as the title, organisation under it, terms as "Aug 2025 – Present"
+    (from the calendar files), notes as bullet points.
+  - Projects: added by the student. Skills: suggested from module titles
+    (`shared/data/resume/skills.json`), on the page only once picked; own skills too.
+  - Only terms that have begun count unless "Planned modules and commitments" is on.
+- **Edits are kept.** Text edited on the page wins over the app's data and is marked "edited"; "Reset to
+  Moderated data" brings that entry's text back. New commitments show up as new entries (on).
+- **Content and layout apart:** content per entry (stable id, fields, bullets); layout is the order of
+  sections and, per section, `order`, `enabled` and `seen` (so a new entry is on until switched off).
+- **Editing:** click any text on the A4 page; the side panel (below the page on phones) drags or moves
+  (↑ ↓) sections and entries, ticks entries on and off, adds and deletes entries and points, and holds the
+  options and skills. Saved at every keystroke under the new key `moderated.resume` (private).
+- **Downloads:** Download PDF prints the page through an A4 print stylesheet (only the page, no empty
+  placeholders); Download .tex writes the same resume in the Jake's Resume structure, escaped.
+  Jake's Resume (MIT) is credited under the panel and in the .tex file.
+
+**Checked:** vitest 1,364 (new `resume.test.ts`: building from data, planned items, date ranges, edits
+kept and reset, order/enabled, skills, saved-data reading, LaTeX escaping and structure); Playwright 100
+passed, 2 skipped (new `e2e/resume.spec.ts`: edit in place, a source change keeping the edit, reset,
+moving and switching, a skill, a project, PDF and .tex downloads, and dragging an entry); check-terms,
+check-unused, build. Printed the page to PDF: one clean A4 page.
+
+**Decisions**
+- GPA on the resume uses released grades only, not the Calculator's predictions.
+- The Skills section is one line ("Skills: …"); the .tex has the same line.
+- Editing happens on the page itself (no separate form); single-line fields finish on Enter.
+- Expected graduation follows the plan when it runs longer than four years (or a double degree).
+
+**To look at:** the page's typeface (a serif close to Computer Modern, falling back to Georgia); the
+skill suggestion list; the panel's look on phones.
