@@ -3,6 +3,7 @@
  * made from their commitments (a CCA in each academic year it runs). */
 import * as storage from '@shared/storage';
 import type { Commitment } from '../commitments';
+import { termDates } from '../resume';
 import { levelFor, type Entry, type EntriesPart, type Inputs, type Scheme } from './engine';
 
 const FILES = import.meta.glob<Scheme>('../../../shared/data/points/*.json', { eager: true, import: 'default' });
@@ -73,9 +74,18 @@ export const entriesFor = (p: EntriesPart, commitments: Commitment[], c: SchemeC
   return [...auto, ...manual].map((e) => ({ ...e, level: c.levels?.[e.key] ?? e.level }));
 };
 
-/** The engine's inputs for a scheme. */
-export const inputsFor = (s: Scheme, commitments: Commitment[], c: SchemeChoices, calculatorGpa: number | null): Inputs => ({
+/** Semesters 1 and 2 finished (exams over) between matriculating and today. */
+export const semestersDone = (matric: string | undefined, today: string) => {
+  if (!matric || !/^\d{4}/.test(matric)) return null;
+  let n = 0;
+  for (let y = +matric.slice(0, 4); y <= +today.slice(0, 4); y++) for (const sem of [1, 2]) if (termDates(`${y}-${y + 1}:${sem}`).to < today) n++;
+  return n;
+};
+
+/** The engine's inputs for a scheme. A number the student typed (`counts[part]`) wins over the app's for seniority. */
+export const inputsFor = (s: Scheme, commitments: Commitment[], c: SchemeChoices, calculatorGpa: number | null, semesters: number | null = null): Inputs => ({
   gpa: c.gpa !== undefined && c.gpa !== null ? c.gpa : calculatorGpa,
+  semesters: s.parts.find((p) => p.kind === 'seniority' && c.counts?.[p.id] !== undefined) ? c.counts![s.parts.find((p) => p.kind === 'seniority')!.id] : semesters,
   entries: Object.fromEntries(s.parts.flatMap((p) => (p.kind === 'entries' ? [[p.id, entriesFor(p, commitments, c).filter((e) => e.on)]] : []))),
   counts: c.counts ?? {},
   values: c.values ?? {},

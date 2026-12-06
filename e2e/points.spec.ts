@@ -54,3 +54,14 @@ test('a hall resident gets a template to fill in; a student it does not apply to
   await expect(page.locator('#p-calculator')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Points calculators' })).toHaveCount(0);
 });
+
+test('an Arts and Social Sciences student sees the exchange ranking, with seniority from their matriculation term', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-20T10:00:00+08:00'));
+  await start(page, { degree: DEG['psychology'], majorId: 'psychology' });
+  const s = page.getByRole('region', { name: 'Points calculators' }).getByRole('article', { name: 'Arts and Social Sciences exchange (SEP) ranking' });
+  await expect(s).toContainText('Partly published');
+  await expect(s.getByLabel('Seniority: semesters completed')).toHaveAttribute('placeholder', '3');
+  await s.getByLabel('GPA for Arts and Social Sciences exchange (SEP) ranking').fill('4');
+  await s.getByLabel('Personal statement: your own rating (0–10)').fill('7');
+  await expect(s.getByRole('status')).toContainText('69 / 100'); // 40 + 3/6 × 30 + 7/10 × 20
+});

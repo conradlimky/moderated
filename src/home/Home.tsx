@@ -218,7 +218,7 @@ export const Home = () => {
             )}
           </div></div>
           <label className="idf"><span>Residence</span>
-            {/* a college is saved as `college` (it drives requirements, as before); a hall as `hall` */}
+            {/* a college is saved as `college` (it drives requirements, as before); a hall or house as `hall` */}
             <select id="h-col" aria-label="Residence" value={P.hall ? `hall:${P.hall}` : P.college ?? ''}
               onChange={(e) => {
                 const v = e.target.value;
@@ -230,6 +230,9 @@ export const Home = () => {
               </optgroup>
               <optgroup label="Halls">
                 {DATA.halls.map((h) => <option key={h.id} value={`hall:${h.id}`}>{h.label}</option>)}
+              </optgroup>
+              <optgroup label="Houses">
+                {DATA.houses.map((h) => <option key={h.id} value={`hall:${h.id}`}>{h.label}</option>)}
               </optgroup>
             </select>
           </label>

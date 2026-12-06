@@ -58,6 +58,8 @@ export const HOME_DATA = {
   colleges: collegeFiles.map((c) => c.label),
   /** Halls of Residence, A to Z (no academic effect) */
   halls: [...halls.halls].sort(byLabel((h) => h.label)),
+  /** the newer residential Houses, A to Z (no academic effect; saved like a hall) */
+  houses: [...halls.houses].sort(byLabel((h) => h.label)),
   maxMinors: university.maxMinors as number,
   // ids older saved profiles may hold (the planner reads the same files)
   legacy: {

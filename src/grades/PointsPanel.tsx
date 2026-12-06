@@ -7,7 +7,7 @@ import * as storage from '@shared/storage';
 import { COMMITMENTS_KEY, readCommitments } from '../lib/commitments';
 import { HOME_DATA } from '../lib/home/data';
 import { appliesTo, score, type EntriesPart, type Scheme } from '../lib/points/engine';
-import { changeChoices, entriesFor, inputsFor, POINTS_KEY, readPoints, SCHEMES, type SchemeChoices } from '../lib/points/inputs';
+import { changeChoices, entriesFor, inputsFor, POINTS_KEY, readPoints, SCHEMES, semestersDone, type SchemeChoices } from '../lib/points/inputs';
 import { newId } from '../lib/commitments';
 import { Button, IconButton, fieldClass } from '../ui';
 
@@ -45,7 +45,8 @@ export const PointsPanel = ({ gpa }: { gpa: number | null }) => {
 };
 
 const SchemeCard = ({ s, c, gpa, commitments, matric }: { s: Scheme; c: SchemeChoices; gpa: number | null; commitments: ReturnType<typeof readCommitments>; matric?: string }) => {
-  const r = score(s, inputsFor(s, commitments, c, gpa));
+  const done = semestersDone(matric, new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Singapore' }));
+  const r = score(s, inputsFor(s, commitments, c, gpa, done));
   const set = (fn: (c: SchemeChoices) => SchemeChoices) => changeChoices(s.id, fn);
   const first = +(matric ?? '2025').slice(0, 4);
   const years = Array.from({ length: 6 }, (_, i) => `${first + i}-${first + i + 1}`);
@@ -68,10 +69,18 @@ const SchemeCard = ({ s, c, gpa, commitments, matric }: { s: Scheme; c: SchemeCh
             {p.note && <p className="pt-note">{p.note}</p>}
           </div>
         );
+        if (p.kind === 'seniority') return (
+          <div key={p.id} className="pt-part">{head}
+            <label className="pt-row">Semesters completed {c.counts?.[p.id] === undefined ? <small>{done === null ? '(set your matriculation term on Home)' : '(from your matriculation term)'}</small> : <small>(your own figure)</small>}
+              <input className={fieldClass('num')} inputMode="numeric" aria-label={`${p.label}: semesters completed`} placeholder={done === null ? '' : String(done)} value={c.counts?.[p.id] ?? ''}
+                onChange={(e) => { const v = num(e.target.value); set((x) => ({ ...x, counts: setValue(x.counts, p.id, v) })); }} /></label>
+            {p.note && <p className="pt-note">{p.note}</p>}
+          </div>
+        );
         if (p.kind === 'count') return (
           <div key={p.id} className="pt-part">{head}
-            <label className="pt-row">How many
-              <input className={fieldClass('num')} inputMode="numeric" aria-label={`${p.label}: how many`} value={c.counts?.[p.id] ?? ''}
+            <label className="pt-row">{p.prompt ?? 'How many'}
+              <input className={fieldClass('num')} inputMode="numeric" aria-label={`${p.label}: ${(p.prompt ?? 'how many').toLowerCase()}`} value={c.counts?.[p.id] ?? ''}
                 onChange={(e) => set((x) => ({ ...x, counts: { ...x.counts, [p.id]: num(e.target.value) ?? 0 } }))} /></label>
             {p.each === null && <ValueField label={`${p.label}: points each`} value={c.values?.[p.id]} onChange={(v) => set((x) => ({ ...x, values: setValue(x.values, p.id, v) }))} />}
             {p.note && <p className="pt-note">{p.note}</p>}

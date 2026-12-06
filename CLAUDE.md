@@ -71,7 +71,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 **Home**
 - Name, matric number and matriculated term
 - Degree, with its sub-option; second degree; second major; up to 3 minors
-- Residence (Residential Colleges and Halls, in two groups), admission pathway, global pathways
+- Residence (Residential Colleges, Halls and Houses, in three groups; a hall or house is saved as `hall`), admission pathway, global pathways
 - Programmes that can't be taken are disabled, with the reason shown
 - Opening any save link or file asks: Load entire plan (backups only), Load academic plan, Overlay plan, Keep mine, each saying what it replaces
 - Overlays: kept by the person's name, refreshed by their newer link, renamed, turned on or off, deleted on Home; faint in the Planner (shared modules marked) and the Timetable (free hours and a free-hours list); never counted

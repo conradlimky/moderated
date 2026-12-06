@@ -41,9 +41,11 @@ export interface EntriesPart extends Base {
   /** at most this many points */
   cap?: number;
 }
-/** A number the student types (events attended, talks…), times points each. */
-export interface CountPart extends Base { kind: 'count'; each: number | null; cap?: number }
-export type Part = GpaPart | EntriesPart | CountPart;
+/** A number the student types (events attended, talks…), times points each. `prompt` names the number. */
+export interface CountPart extends Base { kind: 'count'; each: number | null; cap?: number; prompt?: string }
+/** Seniority: semesters completed since matriculating (Semesters 1 and 2), times points each. */
+export interface SeniorityPart extends Base { kind: 'seniority'; each: number; cap?: number }
+export type Part = GpaPart | EntriesPart | CountPart | SeniorityPart;
 
 export interface Scheme {
   id: string;
@@ -64,6 +66,8 @@ export interface Entry { id: string; label: string; ay: string; level: string | 
 
 export interface Inputs {
   gpa: number | null;
+  /** semesters completed (for seniority), or null when the matriculation term isn't known */
+  semesters: number | null;
   entries: Record<string, Entry[]>;
   counts: Record<string, number>;
   /** values the student filled in where the scheme has none: `<part>.<level>` or `<part>` (points each) */
@@ -141,6 +145,10 @@ export const score = (s: Scheme, inputs: Inputs): Result => {
       if (inputs.gpa === null) missing.add('GPA');
       if (inputs.gpa === null) return { ...base, points: null, max: p.points ?? p.outOf };
       return p.points ? { ...base, points: round(Math.min(inputs.gpa / p.outOf, 1) * p.points), max: p.points } : { ...base, points: round(inputs.gpa), max: p.outOf };
+    }
+    if (p.kind === 'seniority') {
+      if (inputs.semesters === null) missing.add('Semesters completed');
+      return { ...base, points: inputs.semesters === null ? null : round(p.cap !== undefined ? Math.min(inputs.semesters * p.each, p.cap) : inputs.semesters * p.each), max: p.cap ?? null };
     }
     if (p.kind === 'count') {
       const each = p.each ?? inputs.values[p.id] ?? null;

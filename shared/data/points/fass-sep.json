@@ -1,0 +1,18 @@
+{
+  "id": "fass-sep",
+  "label": "Arts and Social Sciences exchange (SEP) ranking",
+  "status": "partial",
+  "appliesTo": { "schools": ["Faculty of Arts & Social Sciences"] },
+  "total": "weighted",
+  "sourceUrl": "https://fass.nus.edu.sg/wp-content/uploads/2026/09/SEP-application-flow.pdf",
+  "reviewedOn": "2026-12-07",
+  "about": "FASS ranks SEP applicants by 50% GPA, 30% seniority and 20% personal statement with the answer to an additional question (application flow, September 2026). How seniority and the statement are scored isn't published: the seniority rule and the statement rating here are Moderated's estimates.",
+  "parts": [
+    { "id": "gpa", "label": "GPA", "kind": "gpa", "outOf": 5, "weight": 0.5,
+      "note": "Moderated counts GPA ÷ 5 of the 50%." },
+    { "id": "seniority", "label": "Seniority", "kind": "seniority", "each": 1, "cap": 6, "weight": 0.3,
+      "note": "Moderated's estimate: a sixth of the 30% for each semester completed, full from six semesters (exchange is usually in Year 3 or 4, applied for a year ahead)." },
+    { "id": "statement", "label": "Personal statement", "kind": "count", "each": 1, "cap": 10, "weight": 0.2, "prompt": "Your own rating (0–10)",
+      "note": "How the statement and the additional answer are marked isn't published. Rate your own out of 10 to see its effect." }
+  ]
+}

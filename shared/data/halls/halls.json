@@ -1,13 +1,60 @@
 {
-  "about": "NUS's Halls of Residence, for Home's Residence field. Halls have no modules: a hall never changes plan generation or requirements. It decides which CCAs are listed first and which points calculator is shown. The newer residential houses (Pioneer House, LightHouse, Helix House, Valour House) are not listed yet (see PROGRESS.md).",
+  "about": "NUS's Halls of Residence and the newer residential Houses, for Home's Residence field (a third group, Houses). Neither has modules: a hall or house never changes plan generation or requirements. Both are saved in the profile's `hall` field; they decide which CCAs are listed first and which points calculator is shown (the houses have no points system).",
   "sourceUrl": "https://osa.nus.edu.sg/wp-content/uploads/2026/07/Halls-of-Residence-Hostel-Rates-for-Undergraduates-as-at-17-July-2026-2.pdf",
   "reviewedOn": "2026-12-07",
   "halls": [
-    { "id": "eusoff", "label": "Eusoff Hall", "url": "https://eusoff.nus.edu.sg/" },
-    { "id": "kent-ridge", "label": "Kent Ridge Hall", "url": "https://kentridge.nus.edu.sg/" },
-    { "id": "king-edward-vii", "label": "King Edward VII Hall", "url": "https://kevii.nus.edu.sg/" },
-    { "id": "raffles", "label": "Raffles Hall", "url": "https://raffles.nus.edu.sg/" },
-    { "id": "sheares", "label": "Sheares Hall", "url": "https://sheares.nus.edu.sg/" },
-    { "id": "temasek", "label": "Temasek Hall", "url": "https://temasek.nus.edu.sg/" }
-  ]
+    {
+      "id": "eusoff",
+      "label": "Eusoff Hall",
+      "url": "https://eusoff.nus.edu.sg/"
+    },
+    {
+      "id": "kent-ridge",
+      "label": "Kent Ridge Hall",
+      "url": "https://kentridge.nus.edu.sg/"
+    },
+    {
+      "id": "king-edward-vii",
+      "label": "King Edward VII Hall",
+      "url": "https://kevii.nus.edu.sg/"
+    },
+    {
+      "id": "raffles",
+      "label": "Raffles Hall",
+      "url": "https://raffles.nus.edu.sg/"
+    },
+    {
+      "id": "sheares",
+      "label": "Sheares Hall",
+      "url": "https://sheares.nus.edu.sg/"
+    },
+    {
+      "id": "temasek",
+      "label": "Temasek Hall",
+      "url": "https://temasek.nus.edu.sg/"
+    }
+  ],
+  "houses": [
+    {
+      "id": "helix-house",
+      "label": "Helix House",
+      "url": "https://nus.edu.sg/osa/helixhouse"
+    },
+    {
+      "id": "lighthouse",
+      "label": "LightHouse",
+      "url": "https://nus.edu.sg/osa/lighthouse"
+    },
+    {
+      "id": "pioneer-house",
+      "label": "Pioneer House",
+      "url": "https://pioneerhouse.nus.edu.sg/"
+    },
+    {
+      "id": "valour-house",
+      "label": "Valour House",
+      "url": "https://valourhouse.nus.edu.sg/"
+    }
+  ],
+  "housesSourceUrl": "https://osa.nus.edu.sg/wp-content/uploads/2025/04/participating_student_groups.pdf"
 }

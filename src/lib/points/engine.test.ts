@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Commitment } from '../commitments';
 import { appliesTo, levelFor, score, type Scheme } from './engine';
-import { entriesFor, inputsFor, normalizePoints, SCHEMES } from './inputs';
+import { entriesFor, inputsFor, normalizePoints, SCHEMES, semestersDone } from './inputs';
 
 const LEVELS = [
   { id: 'member', label: 'Member', points: 1 },
@@ -101,5 +101,17 @@ describe('points engine', () => {
     expect(part('lead').points).toBe(5);
     expect(r.total).toBe(61);
     expect(r.max).toBe(100);
+  });
+  it('the FASS ranking: 50% GPA, 30% seniority by semesters completed, 20% the student\'s own statement rating', () => {
+    const fass = SCHEMES.find((s) => s.id === 'fass-sep')!;
+    expect(semestersDone('2025-2026', '2025-08-01')).toBe(0);
+    expect(semestersDone('2025-2026', '2026-06-01')).toBe(2);
+    expect(semestersDone(undefined, '2026-06-01')).toBeNull();
+    let r = score(fass, inputsFor(fass, [], { counts: { statement: 7 } }, 4, 3));
+    expect(r.parts.map((p) => p.points)).toEqual([40, 15, 14]);
+    expect(r.total).toBe(69);
+    // a semester count the student typed wins over the app's
+    r = score(fass, inputsFor(fass, [], { counts: { statement: 7, seniority: 6 } }, 4, 3));
+    expect(r.total).toBe(84);
   });
 });
