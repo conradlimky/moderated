@@ -1,3 +1,4 @@
+import * as storage from './storage';
 import { academicTerm } from './host';
 export interface NusModsModuleSummary {
   moduleCode: string;
@@ -231,4 +232,114 @@ export const checkSemesterAvailability = (
     isAvailable: false,
     warning: `Not usually offered in ${currentStr} (typically offered in ${offeredStr})`,
   };
+};
+
+/* ---------- timetables (the Timetable tab) ---------- */
+
+/** A lesson as NUSMods lists it; see src/lib/timetable.ts for how it is read. */
+export interface NusModsLesson {
+  classNo: string; lessonType: string; day: string; startTime: string; endTime: string;
+  weeks: number[] | { start: string; end: string; weekInterval?: number; weeks?: number[] };
+  venue?: string; size?: number;
+}
+export interface NusModsSemesterTimetable { semester: number; timetable?: NusModsLesson[]; examDate?: string; examDuration?: number }
+
+/** One mod in one academic year, as kept in the browser: `none` when that year doesn't list it. */
+interface CachedYear { t: number; none?: true; title?: string; units?: number; sems?: NusModsSemesterTimetable[] }
+
+export interface ModuleTimetable {
+  code: string; title: string; units: number;
+  /** the academic year the lessons come from */
+  acadYear: string;
+  /** that year's data for the semester asked for (lessons and exam) */
+  semester: NusModsSemesterTimetable;
+  /** true when the lessons are from an earlier year than the one asked for, because that year's
+   * timetable isn't published: an estimate */
+  estimate: boolean;
+  /** when the data was fetched from NUSMods */
+  fetchedAt: number;
+}
+export type TimetableLoad =
+  | { status: 'ok'; data: ModuleTimetable; offline: boolean }
+  /** NUSMods has no lessons for this mod in this semester in any recent year */
+  | { status: 'none'; title?: string; units?: number }
+  /** NUSMods can't be reached and nothing is kept for this mod */
+  | { status: 'offline' };
+
+/** Kept a day, then fetched again in the background. Left out of save links (`moderated.list.`). */
+export const TIMETABLE_CACHE_PREFIX = 'moderated.list.module.';
+const DAY = 864e5;
+const cacheKey = (ay: string, code: string) => `${TIMETABLE_CACHE_PREFIX}${ay}.${code}`;
+
+class Offline extends Error {}
+const inFlight = new Map<string, Promise<CachedYear>>();
+
+/** Fetch one year of a mod from NUSMods and keep it; throws Offline when NUSMods can't be reached. */
+const fetchYear = (ay: string, code: string): Promise<CachedYear> => {
+  const key = cacheKey(ay, code);
+  let p = inFlight.get(key);
+  if (!p) {
+    p = (async () => {
+      let r: Response;
+      try { r = await fetch(`${API_BASE}/${ay}/modules/${encodeURIComponent(code)}.json`); } catch { throw new Offline(); }
+      if (r.status === 404) { const none: CachedYear = { t: Date.now(), none: true }; storage.writeJSON(key, none); return none; }
+      if (!r.ok) throw new Offline();
+      const d = (await r.json()) as Omit<NusModsModuleDetail, 'semesterData'> & { semesterData?: NusModsSemesterTimetable[] };
+      const kept: CachedYear = {
+        t: Date.now(), title: d.title, units: Number(d.moduleCredit) || 0,
+        sems: (d.semesterData ?? []).map((s) => ({ semester: s.semester, timetable: s.timetable ?? [], examDate: s.examDate, examDuration: s.examDuration })),
+      };
+      storage.writeJSON(key, kept);
+      return kept;
+    })().finally(() => inFlight.delete(key));
+    inFlight.set(key, p);
+  }
+  return p;
+};
+
+/** A year of a mod: what the browser keeps (fetched again in the background once it is a day old),
+ * else from NUSMods. `offline` says NUSMods couldn't be reached and the data is what was kept. */
+const yearOf = async (ay: string, code: string): Promise<{ year: CachedYear; offline: boolean }> => {
+  const kept = storage.readJSON<CachedYear | null>(cacheKey(ay, code), null);
+  if (kept && Date.now() - kept.t < DAY) return { year: kept, offline: false };
+  if (kept) {
+    // shown at once; the fresh copy replaces it when it comes (the tab listens to storage)
+    void fetchYear(ay, code).catch(() => {});
+    return { year: kept, offline: typeof navigator !== 'undefined' && navigator.onLine === false };
+  }
+  return { year: await fetchYear(ay, code), offline: false };
+};
+
+/** The years to try for a semester of `ay`: that year (at most next year, which NUSMods publishes
+ * before it starts), then the two before it, whose lessons serve as an estimate. */
+export const timetableYears = (ay: string, now = new Date()): string[] => {
+  const latest = academicTerm(now).year + 1;
+  const first = Math.min(+ay.slice(0, 4), latest);
+  return [first, first - 1, first - 2].map((y) => `${y}-${y + 1}`);
+};
+
+/** A mod's lessons and exam for a semester of an academic year. */
+export const loadTimetable = async (code: string, ay: string, semester: number): Promise<TimetableLoad> => {
+  const c = code.trim().toUpperCase();
+  let reached = false, offline = false, title: string | undefined, units: number | undefined;
+  for (const year of timetableYears(ay)) {
+    let got: { year: CachedYear; offline: boolean };
+    try { got = await yearOf(year, c); } catch (e) { if (e instanceof Offline) { offline = true; continue; } throw e; }
+    reached = true;
+    offline ||= got.offline;
+    title ??= got.year.title; units ??= got.year.units;
+    const sem = got.year.sems?.find((s) => s.semester === semester);
+    if (sem && (sem.timetable?.length || sem.examDate)) {
+      return { status: 'ok', offline, data: { code: c, title: got.year.title ?? c, units: got.year.units ?? 0, acadYear: year, semester: sem, estimate: year !== ay, fetchedAt: got.year.t } };
+    }
+  }
+  return reached ? { status: 'none', title, units } : { status: 'offline' };
+};
+
+/** Forget kept timetables older than a month, so the browser's storage doesn't fill up. */
+export const pruneTimetableCache = (now = Date.now()) => {
+  storage.removeWhere(TIMETABLE_CACHE_PREFIX, (rest) => {
+    const v = storage.readJSON<CachedYear | null>(TIMETABLE_CACHE_PREFIX + rest, null);
+    return !!v && now - v.t < 30 * DAY;
+  });
 };

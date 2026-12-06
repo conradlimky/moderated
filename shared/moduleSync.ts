@@ -37,3 +37,9 @@ export const reconcileModules = (app: 'planner' | 'grades', current: SyncBook): 
   return out;
 };
 export const hasChanges = (c: SyncChanges) => c.add.length + c.remove.length + c.move.length > 0;
+
+/** The shared list as it is: every mod in the plan, by code. */
+export const readLedger = (): SyncBook => read(LEDGER_KEY) || {};
+/** A change from a tab that keeps no copy of its own (the Timetable) goes straight to the shared
+ * list; the planner and the Grade Predictor take it in as a change made elsewhere. */
+export const changeLedger = (fn: (book: SyncBook) => SyncBook) => { write(LEDGER_KEY, fn({ ...readLedger() })); };

@@ -18,14 +18,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({ look = 'line
 ));
 Button.displayName = 'Button';
 
-const ICON_OF = { remove: 'x', close: 'x', edit: 'edit' } as const satisfies Record<string, IconName>;
+const ICON_OF = { remove: 'x', close: 'x', edit: 'edit', lock: 'lock', unlock: 'unlock', show: 'eye', hide: 'eye-off' } as const satisfies Record<string, IconName>;
 
-/** A small button that is only an icon: remove (×), edit (pencil) or close. `label` names it for
- * screen readers and shows as its tooltip. */
-export const IconButton = ({ kind, label, quiet, className, ...rest }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
-  kind: keyof typeof ICON_OF; label: string; quiet?: boolean;
+/** A small button that is only an icon: remove (×), edit (pencil), close, lock / unlock, show /
+ * hide. `label` names it for screen readers and shows as its tooltip; `pressed` makes it a toggle. */
+export const IconButton = ({ kind, label, quiet, pressed, className, ...rest }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
+  kind: keyof typeof ICON_OF; label: string; quiet?: boolean; pressed?: boolean;
 }) => (
-  <button type="button" aria-label={label} title={label} className={cx('ui-icon', `ui-icon--${kind}`, quiet && 'ui-icon--quiet', className)} {...rest}>
+  <button type="button" aria-label={label} title={label} aria-pressed={pressed}
+    className={cx('ui-icon', `ui-icon--${kind}`, quiet && 'ui-icon--quiet', pressed && 'on', className)} {...rest}>
     <Icon name={ICON_OF[kind]} />
   </button>
 );

@@ -71,6 +71,12 @@ npm run update-data -- path/to/moduleInfo.json
 - `src/home/`, `src/lib/home/`: Home and its rules.
 - `src/grades/`, `src/lib/grades/`: the Grade Predictor; its maths (curve, predictions,
   targets, S/U, GPA) are pure functions in `src/lib/grades/`.
+- `src/timetable/`, `src/lib/timetable.ts`: the Timetable. It shows the plan's mods for one
+  term (adding or removing a mod there changes the plan) with their NUSMods lessons, kept in
+  the browser for a day (`shared/nusmods.ts`; last year's lessons, marked as an estimate, when
+  a term isn't published yet). Weeks, classes, clashes, contact hours and colours are pure
+  functions in `src/lib/timetable.ts`; the choices (classes, locks, hidden mods) are saved
+  under `moderated.timetable`, so they travel in save links and save files.
 - `src/App.tsx`, `src/components/`, `src/hooks/useStudyPlan.ts`, `src/lib/`: the Module
   Planner. `compose.ts` builds a degree from the data layers, `generate.ts` makes sample
   plans, `prereqs.ts` holds the prerequisite and bridging rules, `requirementAllocation.ts`

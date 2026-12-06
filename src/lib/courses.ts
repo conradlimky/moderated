@@ -1,5 +1,5 @@
 /**
- * The course list (courses.json, built from NUSMods by scripts/courses.py), read one way
+ * The course list (courses.json, built from NUSMods by `npm run update-data`), read one way
  * everywhere: name, units (4 unless listed), single semester, not offered this year (`x`),
  * prerequisites (`pre`, see prereqs.ts) and bridging course (`b`).
  */

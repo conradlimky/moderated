@@ -23,6 +23,17 @@
   --ok: 12 122 71;        /* #0c7a47 */
   --bad: 192 38 26;       /* #c0261a */
 
+  /* the mod palette: one paper colour per mod wherever mods are told apart by colour (the
+     Timetable); ink text reads on every one */
+  --mod-0: 255 176 138;   /* peach */
+  --mod-1: 170 189 255;   /* periwinkle */
+  --mod-2: 255 214 102;   /* marigold */
+  --mod-3: 141 214 178;   /* mint */
+  --mod-4: 244 164 196;   /* rose */
+  --mod-5: 158 214 232;   /* sky */
+  --mod-6: 205 180 240;   /* lavender */
+  --mod-7: 214 200 160;   /* kraft */
+
   /* fonts (loaded once, in index.html) */
   --sans: 'IBM Plex Sans Condensed', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;

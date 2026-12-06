@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import PlannerApp from '../App';
 import { GradesApp } from '../grades/GradesApp';
 import { Home } from '../home/Home';
+import { TimetableApp } from '../timetable/TimetableApp';
 import { navigate, useRoute, type Tab } from './route';
 import { useGeneration } from './session';
 import './shell.css';
@@ -18,10 +19,6 @@ const BUTTONS: { tab: Tab; label: string; short?: string }[] = [
   { tab: 'progress', label: 'Progress' },
   { tab: 'explore', label: 'Explore' },
 ];
-
-const Placeholder = ({ children }: { children: ReactNode }) => (
-  <div style={{ padding: '48px 20px', color: '#dfe6ff', fontFamily: 'var(--mono)', textAlign: 'center' }}>{children}</div>
-);
 
 export const Shell = () => {
   const tab = useRoute();
@@ -41,7 +38,7 @@ export const Shell = () => {
     home: () => <Home />,
     grades: () => <GradesApp />,
     planner: () => <PlannerApp />,
-    timetable: () => <Placeholder>Timetable arrives in Phase 2.</Placeholder>,
+    timetable: () => <TimetableApp />,
   };
 
   return (

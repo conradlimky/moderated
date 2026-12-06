@@ -1,0 +1,120 @@
+// The Timetable tab: the plan's mods in a term, classes, clashes, locking and hiding, adding and
+// removing mods (the plan follows), saving, estimates and offline. NUSMods is answered from the
+// timetables below (the same for every year, unless a test says otherwise).
+import type { Page, Route } from '@playwright/test';
+import { DEG, expect, planner, planShown, saved, seed, tab, test } from './helpers';
+
+// the term on show by default: this semester of Year 1 (matriculated this academic year)
+const now = new Date(), AY0 = now.getMonth() + 1 >= 8 ? now.getFullYear() : now.getFullYear() - 1, SEM = now.getMonth() + 1 >= 8 ? 1 : 2;
+const W = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+const L = (lessonType: string, classNo: string, day: string, startTime: string, endTime: string, venue = 'LT1') => ({ lessonType, classNo, day, startTime, endTime, weeks: W, venue });
+const PAGES: Record<string, { title: string; lessons: ReturnType<typeof L>[]; exam: string }> = {
+  CS2030S: { title: 'Programming Methodology II', exam: '2026-11-26T05:00:00.000Z', lessons: [
+    L('Lecture', '1', 'Monday', '1000', '1200'), L('Recitation', '01', 'Wednesday', '0900', '1000'), L('Recitation', '02', 'Thursday', '0900', '1000'),
+    L('Laboratory', '10A', 'Friday', '1400', '1600'), L('Laboratory', '10B', 'Tuesday', '1400', '1600')] },
+  MA1521: { title: 'Calculus for Computing', exam: '2026-11-28T01:00:00.000Z', lessons: [
+    L('Lecture', '1', 'Monday', '1100', '1300'), L('Lecture', '2', 'Tuesday', '1000', '1200'), L('Tutorial', '3', 'Thursday', '1600', '1700')] },
+  GEA1000: { title: 'Quantitative Reasoning with Data', exam: '2026-11-26T05:00:00.000Z', lessons: [L('Tutorial', 'E1', 'Friday', '1000', '1300')] },
+};
+const page_ = (code: string) => ({
+  moduleCode: code, title: PAGES[code].title, moduleCredit: '4',
+  semesterData: [{ semester: SEM, timetable: PAGES[code].lessons, examDate: PAGES[code].exam, examDuration: 120 }],
+});
+/** NUSMods' mod pages: `years` limits which years have a page (others: not published). */
+const answer = (page: Page, years?: string[]) => page.route(/api\.nusmods\.com\/v2\/[\d-]+\/modules\/[^/]+\.json$/, (r: Route) => {
+  const [, ay, code] = r.request().url().match(/v2\/([\d-]+)\/modules\/([^/]+)\.json$/)!;
+  if (!PAGES[code]) return r.abort();
+  if (years && !years.includes(ay)) return r.fulfill({ status: 404, json: {}, headers: { 'access-control-allow-origin': '*' } });
+  return r.fulfill({ json: page_(code), headers: { 'access-control-allow-origin': '*' } });
+});
+
+const MATRIC = `${AY0}-${AY0 + 1}`;
+const entry = (code: string) => ({ code, title: PAGES[code]?.title ?? code, units: 4, year: 1, sem: SEM });
+const start = async (page: Page, codes: string[]) => seed(page, {
+  'moderated.profile': { v: 1, degree: DEG['computer-science'], majorId: 'computer-science', matric: MATRIC, minorIds: [], pathways: [] },
+  'moderated.modules': Object.fromEntries(codes.map((c) => [c, entry(c)])),
+}, '#timetable');
+const TT = (page: Page) => page.locator('#p-timetable');
+const lesson = (page: Page, label: string) => TT(page).getByRole('button', { name: new RegExp(`^${label}`) });
+
+test('choose classes: clashes, alternatives, locking, hiding, saved at once', async ({ page }) => {
+  await answer(page);
+  await start(page, ['CS2030S', 'MA1521']);
+  const notes = TT(page).locator('.tt-notes');
+  await expect(notes).toContainText('Clash: CS2030S LEC 1 and MA1521 LEC 1 (Mon 11:00–12:00)');
+  await expect(TT(page).locator('.tt-sum')).toContainText('2 mods · 8 AU');
+
+  // a lesson's other classes show faintly; picking one switches to it and is saved
+  await lesson(page, 'MA1521 Lecture 1,').click();
+  await lesson(page, 'Switch to MA1521 Lecture 2,').click();
+  await expect(notes).toHaveCount(0);
+  expect(JSON.parse((await saved(page))['moderated.timetable']).terms[`1-${SEM}`].MA1521.classes.Lecture).toBe('2');
+
+  // a locked lesson keeps its class: no alternatives, and its list choice is disabled
+  await TT(page).getByRole('button', { name: 'Lock CS2030S Recitation' }).click();
+  await expect(TT(page).getByLabel('CS2030S Recitation class')).toBeDisabled();
+  await lesson(page, 'CS2030S Recitation 01,').click();
+  await expect(TT(page).getByRole('button', { name: /^Switch to CS2030S Recitation/ })).toHaveCount(0);
+  await expect(TT(page).locator('.tt-hint')).toContainText('locked');
+
+  // hiding a mod takes it off the grid
+  await TT(page).getByRole('button', { name: 'Hide MA1521' }).click();
+  await expect(lesson(page, 'MA1521 Lecture 2,')).toHaveCount(0);
+
+  // everything is still there after a reload
+  await page.reload();
+  await expect(lesson(page, 'CS2030S Recitation 01,')).toHaveAccessibleName(/locked$/);
+  await expect(TT(page).getByRole('button', { name: 'Show MA1521' })).toBeVisible();
+  await TT(page).getByRole('button', { name: 'Show MA1521' }).click();
+  await expect(lesson(page, 'MA1521 Lecture 2,')).toBeVisible();
+});
+
+test('adding and removing a mod here changes the plan, and the other way round', async ({ page }) => {
+  await answer(page);
+  await start(page, ['CS2030S']);
+  const search = TT(page).getByRole('combobox', { name: 'Add a mod to this term' });
+  await search.fill('GEA1000');
+  await TT(page).getByRole('listbox').getByRole('option').first().click();
+  await expect(TT(page).locator('.tt-mod[data-code="GEA1000"]')).toBeVisible();
+  // the two exams are at the same time
+  await expect(TT(page).locator('.tt-notes')).toContainText('Exam clash: CS2030S and GEA1000');
+
+  await tab(page, 'Module Planner');
+  await planShown(page).catch(() => {});
+  await expect(planner(page).locator('[data-code="GEA1000"]').first()).toBeVisible();
+
+  // already in the plan: offered a move instead
+  await tab(page, 'Timetable');
+  await search.fill('CS2030S');
+  await TT(page).getByRole('listbox').getByRole('option').first().click();
+  await expect(TT(page).locator('.tt-err')).toContainText(`CS2030S is already in Y1S${SEM}`);
+
+  await TT(page).getByRole('button', { name: 'Remove GEA1000 from the plan' }).click();
+  await expect(TT(page).locator('.tt-mod[data-code="GEA1000"]')).toHaveCount(0);
+  await tab(page, 'Module Planner');
+  await expect(planner(page).locator('[data-code="GEA1000"]')).toHaveCount(0);
+
+  // removed in the planner: gone from the Timetable
+  const card = planner(page).locator('[data-code="CS2030S"]').first();
+  await card.hover();
+  await planner(page).locator('[aria-label="Remove CS2030S"]').first().click({ force: true });
+  await tab(page, 'Timetable');
+  await expect(TT(page).locator('.tt-mod[data-code="CS2030S"]')).toHaveCount(0);
+});
+
+test("last year's lessons are an estimate; offline is said plainly", async ({ page }) => {
+  await answer(page, [`${AY0 - 1}-${AY0}`]);
+  await start(page, ['CS2030S', 'CS1231S']);
+  await expect(TT(page).locator('.tt-mod[data-code="CS2030S"] .tag')).toContainText(`Estimate · AY${String(AY0 - 1).slice(2)}/${String(AY0).slice(2)}`);
+  await expect(TT(page).locator('.tt-notes')).toContainText("timetable isn't published yet for CS2030S");
+  // CS1231S: NUSMods can't be reached and nothing is kept
+  await expect(TT(page).locator('.tt-notes')).toContainText("Offline: NUSMods can't be reached, and no lessons are kept on this device for CS1231S");
+});
+
+test('phones show a list per day', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await answer(page);
+  await start(page, ['CS2030S']);
+  await expect(TT(page).locator('.tt-days h3').first()).toHaveText('Monday');
+  await expect(TT(page).locator('.tt-grid')).toHaveCount(0);
+});

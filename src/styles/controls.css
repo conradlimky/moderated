@@ -43,6 +43,9 @@
 .ui-icon--edit:hover { color:rgb(var(--ink));background:rgb(var(--canvas)) }
 .ui-icon--close { font-size:16px }
 .ui-icon--close:hover { color:rgb(var(--ink));background:rgb(var(--ink) / .1) }
+.ui-icon--lock, .ui-icon--unlock, .ui-icon--show, .ui-icon--hide { font-size:14px }
+.ui-icon--lock:hover, .ui-icon--unlock:hover, .ui-icon--show:hover, .ui-icon--hide:hover { color:rgb(var(--ink));background:rgb(var(--canvas)) }
+.ui-icon.on { color:rgb(var(--pin-d)) }
 .ui-icon--quiet { color:rgb(var(--muted));padding:0 4px }
 .ui-icon--quiet:hover { background:none }
 

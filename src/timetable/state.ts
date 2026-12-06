@@ -1,0 +1,77 @@
+/** What the Timetable saves, under `moderated.timetable` (so it travels in save links and save
+ * files with everything else). The mods themselves are not here: they are the plan's, read from
+ * and written to the shared mod list (`moderated.modules`, shared/moduleSync.ts). */
+import * as storage from '@shared/storage';
+
+export const TIMETABLE_KEY = 'moderated.timetable';
+
+/** A mod's choices in one term. */
+export interface ModChoice {
+  /** lesson type → class number */
+  classes?: Record<string, string>;
+  /** lesson types whose class is locked: never switched, never moved by Auto-arrange */
+  locked?: string[];
+  hidden?: boolean;
+  /** its colour in the palette (tokens.css `--mod-0` …) */
+  colour?: number;
+}
+
+/** What Auto-arrange tries for. */
+export interface ArrangePrefs {
+  /** no lessons starting before 9am */
+  noEarly?: boolean;
+  /** keep one weekday free (Monday to Friday) */
+  freeDay?: boolean;
+  /** keep each day's lessons close together (fewer long gaps) */
+  compact?: boolean;
+}
+
+export interface TimetableState {
+  /** the term on show ("2-1": Year 2 Semester 1) */
+  view?: string;
+  /** term → mod code → choices */
+  terms: Record<string, Record<string, ModChoice>>;
+  prefs?: ArrangePrefs;
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : undefined);
+
+/** Saved state as it is, with anything malformed left out. */
+export const normalizeTimetable = (v: unknown): TimetableState => {
+  const out: TimetableState = { terms: {} };
+  if (!isObj(v)) return out;
+  if (typeof v.view === 'string' && /^\d+-[1-4]$/.test(v.view)) out.view = v.view;
+  if (isObj(v.terms)) for (const [term, mods] of Object.entries(v.terms)) {
+    if (!/^\d+-[1-4]$/.test(term) || !isObj(mods)) continue;
+    const t: Record<string, ModChoice> = {};
+    for (const [code, c] of Object.entries(mods)) {
+      if (!isObj(c)) continue;
+      const m: ModChoice = {};
+      if (isObj(c.classes)) m.classes = Object.fromEntries(Object.entries(c.classes).filter((e): e is [string, string] => typeof e[1] === 'string'));
+      const locked = strings(c.locked);
+      if (locked?.length) m.locked = locked;
+      if (c.hidden === true) m.hidden = true;
+      if (typeof c.colour === 'number' && Number.isInteger(c.colour) && c.colour >= 0) m.colour = c.colour;
+      t[code] = m;
+    }
+    out.terms[term] = t;
+  }
+  if (isObj(v.prefs)) out.prefs = { noEarly: v.prefs.noEarly === true, freeDay: v.prefs.freeDay === true, compact: v.prefs.compact === true };
+  return out;
+};
+
+export const readTimetable = () => normalizeTimetable(storage.readJSON<unknown>(TIMETABLE_KEY, null));
+export const writeTimetable = (s: TimetableState) => { storage.writeJSON(TIMETABLE_KEY, s); };
+
+/** One change to a mod's choices in a term, saved at once. */
+export const updateChoice = (s: TimetableState, term: string, code: string, fn: (c: ModChoice) => ModChoice): TimetableState => ({
+  ...s, terms: { ...s.terms, [term]: { ...s.terms[term], [code]: fn(s.terms[term]?.[code] ?? {}) } },
+});
+
+/** A mod's choices dropped from a term (it left the plan there). */
+export const dropChoice = (s: TimetableState, term: string, code: string): TimetableState => {
+  const t = { ...s.terms[term] };
+  delete t[code];
+  return { ...s, terms: { ...s.terms, [term]: t } };
+};

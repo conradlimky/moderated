@@ -18,10 +18,11 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-/** The words the app never shows: "course"/"courses" in any case; "MC"/"MCs" and "CAP" in capitals. */
+/** The words the app never shows: "course"/"courses" in any case; "MC"/"MCs" and "CAP" in capitals; "Modular Credits" in any case. */
 const BANNED: [RegExp, string][] = [
   [/\bcourses?\b/i, 'say "mod" / "mods"'],
   [/\bMCs?\b/, 'say "AU"'],
+  [/\bmodular credits?\b/i, 'say "AU"'],
   [/\bCAP\b/, 'say "GPA"'],
   [/\bmodules?\b(?! Planner\b)/i, 'say "mod" / "mods" ("module" only in "Module Planner")'],
 ];

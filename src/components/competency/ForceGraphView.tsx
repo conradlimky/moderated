@@ -1297,7 +1297,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
 
           <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-ink/10 pt-2.5 text-[11px]">
             <div>
-              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted">Modular Credits</div>
+              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted">Units</div>
               <div className="font-medium text-ink">{focalNode.mcs} AU</div>
             </div>
             <div>
