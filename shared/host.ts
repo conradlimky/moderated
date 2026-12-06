@@ -1,16 +1,5 @@
 import * as storage from './storage';
 
-/** The Moderated site embeds this planner in a frame. Share links and imports use the
- * outer page's address so a link opens the site on the Module Planner tab. */
-export const hostWindow = (): Window => {
-  try {
-    if (window.top && window.top !== window && window.top.location.href) return window.top;
-  } catch {
-    /* cross-origin parent: fall back to this frame */
-  }
-  return window;
-};
-
 /** Profile the student fills in on the site's Home tab. */
 export interface HomeProfile {
   v?: number;

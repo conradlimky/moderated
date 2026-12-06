@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GENERATE_KEY, HOME_KEY, hostWindow, readHomeProfile, writeHomeProfile, yearOfStudy } from '@shared/host';
+import { GENERATE_KEY, HOME_KEY, readHomeProfile, writeHomeProfile, yearOfStudy } from '@shared/host';
 import * as storage from '@shared/storage';
 import { collegeIdFromHome } from './lib/compose';
 import { migrateMajorId } from './lib/migrate';
@@ -22,8 +22,7 @@ import {
 
 const clearImportHash = () => {
   try {
-    const host = hostWindow();
-    host.history.replaceState(null, '', host.location.pathname + host.location.search + '#planner');
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + '#planner');
   } catch {
     /* sandboxed viewers block history changes */
   }
@@ -129,10 +128,10 @@ const App = () => {
 
   useEffect(() => {
     const hasImport =
-      hostWindow().location.hash.includes(`${IMPORT_HASH_KEY}=`) ||
-      hostWindow().location.hash.includes(`${SHORT_IMPORT_HASH_KEY}=`);
+      window.location.hash.includes(`${IMPORT_HASH_KEY}=`) ||
+      window.location.hash.includes(`${SHORT_IMPORT_HASH_KEY}=`);
     if (!hasImport) return;
-    const payload = readImportFromHash(hostWindow().location.hash);
+    const payload = readImportFromHash(window.location.hash);
     if (payload) setPendingImport(payload);
     else setImportError(true);
     // Clear the hash either way so a refresh doesn't retry the import.

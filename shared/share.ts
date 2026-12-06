@@ -37,7 +37,6 @@ const CURRENT_VERSION = 1 as const;
 const COMPACT_VERSION = 2 as const;
 
 /** URL hash key under which the encoded payload lives, e.g. `#import=<data>`. */
-import { hostWindow } from './host';
 export const IMPORT_HASH_KEY = 'import';
 export const SHORT_IMPORT_HASH_KEY = 'i';
 
@@ -344,7 +343,7 @@ export const decodeCompactPlan = (encoded: string): SharePayload | null => {
 
 /** Builds a full share link for the current page from a payload. */
 export const buildShareLink = (payload: Omit<SharePayload, 'v'>, catalog?: ModuleCatalog): string => {
-  const base = hostWindow().location.href.split('#')[0];
+  const base = window.location.href.split('#')[0];
   return `${base}#planner&${SHORT_IMPORT_HASH_KEY}=${encodeCompactPlan(payload, catalog)}`;
 };
 
