@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as storage from './storage';
-import { loadTimetable, pruneTimetableCache, timetableYears, TIMETABLE_CACHE_PREFIX } from './nusmods';
+import { loadTimetable, pruneTimetableCache, nusmodsYears, TIMETABLE_CACHE_PREFIX } from './nusmods';
 
 const lesson = { classNo: '1', lessonType: 'Lecture', day: 'Monday', startTime: '1000', endTime: '1200', weeks: [1, 2, 3], venue: 'LT19' };
 const page = (sems: number[]) => ({
@@ -24,8 +24,11 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('timetables from NUSMods', () => {
   it('tries the year asked for (at most next year), then the two before it', () => {
-    expect(timetableYears('2026-2027')).toEqual(['2026-2027', '2025-2026', '2024-2025']);
-    expect(timetableYears('2029-2030')).toEqual(['2027-2028', '2026-2027', '2025-2026']);
+    expect(nusmodsYears('2026-2027')).toEqual(['2026-2027', '2025-2026', '2024-2025']);
+    expect(nusmodsYears('2029-2030')).toEqual(['2027-2028', '2026-2027', '2025-2026']);
+    // with no year asked for: next year first (once NUSMods publishes it), then this year and last
+    expect(nusmodsYears()).toEqual(['2027-2028', '2026-2027', '2025-2026']);
+    expect(nusmodsYears(undefined, 1)).toEqual(['2027-2028', '2026-2027']);
   });
 
   it("loads the semester asked for, and keeps it in the browser (left out of save links)", async () => {

@@ -1,18 +1,13 @@
 /** NUSMods for the Grade Predictor: the mod list of a year (kept 5 days under `moderated.list.<ay>`,
- * left out of save links) and mod pages. Never asks for a year that isn't published yet. */
+ * left out of save links) and mod pages. Tries next year's data first (shared/nusmods.ts
+ * `nusmodsYears`), and falls back to earlier years until it's published. */
 import * as storage from '@shared/storage';
 import type { ModDetail } from './scheme';
-import { nowTerm } from './terms';
+import { nusmodsYears } from '@shared/nusmods';
 
 const API = 'https://api.nusmods.com/v2/';
 export interface ListItem { c: string; t: string }
 
-/** Academic years to try for one: itself (or this year, if later), then back to AY2022/23. */
-export const ayFallbacks = (ay: string, ay0 = +nowTerm().ay.slice(0, 4)) => {
-  const out: string[] = [];
-  for (let y = Math.min(+ay.slice(0, 4), ay0); y >= 2022; y--) out.push(`${y}-${y + 1}`);
-  return out;
-};
 
 const LISTS: Record<string, Promise<ListItem[] | null>> = {};
 export const yearList = (a: string) => {
@@ -34,13 +29,13 @@ export const yearList = (a: string) => {
 /** The mod list for a term's year, from the newest published of up to three years; null when
  * NUSMods can't be reached. */
 export const loadList = async (ay: string): Promise<ListItem[] | null> => {
-  for (const a of ayFallbacks(ay).slice(0, 3)) { const d = await yearList(a); if (d && d.length) return d; }
+  for (const a of nusmodsYears(ay)) { const d = await yearList(a); if (d && d.length) return d; }
   return null;
 };
 
 /** A mod's NUSMods page, from the newest of up to three years that lists it. */
 export const fetchModule = async (code: string, ay: string): Promise<ModDetail | null> => {
-  for (const a of ayFallbacks(ay).slice(0, 3)) {
+  for (const a of nusmodsYears(ay)) {
     const list = await yearList(a);
     if (!list) continue;
     if (!list.some((m) => m.c === code)) continue; // only request pages that exist

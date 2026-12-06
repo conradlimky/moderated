@@ -1,0 +1,8 @@
+{
+  "about": "The Monday of week 1 in each term, from NUS's academic calendar, for calendar export. A term not listed uses the rule in src/lib/timetable.ts (termStart), which the student can correct before exporting. Terms: 1 and 2 are the semesters, 3 and 4 the special terms.",
+  "weekOne": {
+    "2023-2024": { "1": "2023-08-07", "2": "2024-01-15" },
+    "2024-2025": { "1": "2024-08-12", "2": "2025-01-13" },
+    "2025-2026": { "1": "2025-08-11", "2": "2026-01-12" }
+  }
+}

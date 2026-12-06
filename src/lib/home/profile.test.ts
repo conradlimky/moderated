@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOME_DATA } from './data';
-import { blocked, degreeMatches, initials, loadProfile, nameSize, saveProfile, secondMatches, secondSub, setDegree, setSecond, yearOf, type Profile } from './profile';
+import { blocked, degreeDataNote, degreeMatches, initials, loadProfile, nameSize, saveProfile, secondMatches, secondSub, setDegree, setSecond, yearOf, type Profile } from './profile';
 
 const base = (extra: Partial<Profile> = {}): Profile => ({ matric: '2025-2026', minorIds: [], pathways: [], ...extra });
 
@@ -86,5 +86,18 @@ describe('Home profile', () => {
     expect(nameSize('x'.repeat(25))).toBe('xs');
     expect(initials('  ada   king lovelace ')).toBe('AL');
     expect(initials('')).toBe('?');
+  });
+});
+
+describe('degree data freshness', () => {
+  const cs = { l: 'Computer Science', d: 'BComp', s: 'SoC', p: 'computer-science', r: '2026-12-02', b: ['AY2026/2027'] };
+  it('is quiet when the requirements cover the cohort and were checked this academic year', () => {
+    expect(degreeDataNote(cs, '2026-2027', '2026-2027')).toBeNull();
+    expect(degreeDataNote({ l: 'Law', d: 'LLB', s: 'Law' }, '2020-2021', '2026-2027')).toBeNull(); // no requirements in the planner
+  });
+  it('says when they are for other cohorts, or not checked since the year began', () => {
+    expect(degreeDataNote(cs, '2024-2025', '2026-2027')).toBe('Check with your faculty: its requirements are for the AY26/27 cohort, not AY24/25.');
+    expect(degreeDataNote(cs, '2026-2027', '2027-2028')).toBe('Check with your faculty: they were last checked on 2026-12-02, before AY27/28 began.');
+    expect(degreeDataNote({ ...cs, r: undefined, b: ['AY2025/2026', 'AY2026/2027'] }, '2027-2028', '2027-2028')).toMatch(/AY25\/26, AY26\/27 cohorts, not AY27\/28, and they haven't been checked/);
   });
 });

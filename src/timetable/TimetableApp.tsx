@@ -11,11 +11,12 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { listedUnits } from '../lib/courses';
 import { Found } from '../lib/found';
 import {
-  acadYearOf, assignColours, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
-  gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, typeName, typeShort, weeksLabel, type Exam, type Lesson,
+  acadYearOf, arrange, assignColours, examSchedule, termStart, toIcs, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
+  gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, typeName, typeShort, weeksLabel, type ArrangeResult, type Exam, type Lesson,
 } from '../lib/timetable';
-import { Button, EmptyState, Icon, IconButton, fieldClass } from '../ui';
-import { dropChoice, readTimetable, TIMETABLE_KEY, updateChoice, writeTimetable, type TimetableState } from './state';
+import { Button, Dialog, EmptyState, Icon, IconButton, Segmented, Toggle, fieldClass } from '../ui';
+import { downloadFile } from '../lib/download';
+import { dropChoice, readTimetable, TIMETABLE_KEY, updateChoice, writeTimetable, type ArrangePrefs, type ModChoice, type TimetableState } from './state';
 import './timetable.css';
 
 const lessonId = (l: Lesson) => `${l.code}|${l.lessonType}|${l.classNo}|${l.day}|${l.start}`;
@@ -114,6 +115,41 @@ export const TimetableApp = () => {
     changeLedger((b) => { delete b[code]; return b; });
     save(dropChoice(readTimetable(), view, code));
   };
+  // Auto-arrange: the shown mods' unlocked lesson types get new classes (hidden mods stay as they are)
+  const [arranged, setArranged] = useState<{ text: string; before: Record<string, ModChoice> } | null>(null);
+  useEffect(() => setArranged(null), [view]);
+  const prefs = state.prefs ?? {};
+  const setPref = (k: keyof ArrangePrefs, on: boolean) => save({ ...state, prefs: { ...prefs, [k]: on } });
+  const arrangeable = shown.filter((m) => lessons[m.code]?.length);
+  const runArrange = () => {
+    const r = arrange(Object.fromEntries(arrangeable.map((m) => [m.code, lessons[m.code]])), choice,
+      Object.fromEntries(arrangeable.map((m) => [m.code, saved[m.code]?.locked ?? []])), prefs);
+    let next = state;
+    for (const [code, c] of Object.entries(r.choice)) next = updateChoice(next, view, code, (x) => ({ ...x, classes: { ...x.classes, ...c } }));
+    save(next);
+    setPicked(null);
+    setArranged({ text: arrangeReport(r, prefs), before: saved });
+  };
+  const undoArrange = () => {
+    if (!arranged) return;
+    const now = readTimetable();
+    save({ ...now, terms: { ...now.terms, [view]: arranged.before } });
+    setArranged(null);
+  };
+
+  // the exams view and the calendar file
+  const mode = state.mode ?? 'week';
+  const [exporting, setExporting] = useState(false);
+  const known = termStart(ay, sem);
+  const start = { date: state.weekOne?.[view] ?? known.date, estimate: !state.weekOne?.[view] && known.estimate };
+  const downloadIcs = () => {
+    const ics = toIcs(shown.map((m) => ({
+      code: m.code, title: m.title, lessons: chosenLessons(lessons[m.code], choice[m.code]), exam: exams.find((e) => e.code === m.code),
+    })), start.date, sem);
+    downloadFile(`moderated-${termName(year, sem)}-${ay}.ics`, ics, 'text/calendar');
+    setExporting(false);
+  };
+
   /** Adds a mod to this term; a mod the plan has in another term can be moved here instead. */
   const addMod = (code: string, title: string): { message: string; move?: () => void } | null => {
     const there = readLedger()[code];
@@ -160,8 +196,17 @@ export const TimetableApp = () => {
 
         <div className="tt-main">
           <section className="tt-card tt-grid-card" aria-label={`Timetable for ${termName(year, sem)}`}>
+            {mods.length > 0 && (
+              <div className="tt-tools">
+                <Segmented label="Show" value={mode} onChange={(m) => save({ ...state, mode: m })}
+                  options={[{ id: 'week', label: 'Week' }, { id: 'exams', label: `Exams${exams.length ? ` (${exams.length})` : ''}` }]} />
+                <Button look="line" icon="calendar" onClick={() => setExporting(true)}>Calendar file</Button>
+              </div>
+            )}
             {!mods.length ? (
               <EmptyState>No mods in {termName(year, sem)} yet. Add one here or in the Module Planner.</EmptyState>
+            ) : mode === 'exams' ? (
+              <ExamList exams={exams} mods={mods} />
             ) : mobile ? (
               <DayList lessons={chosen} colours={colours} clashIds={clashIds} />
             ) : (
@@ -169,7 +214,7 @@ export const TimetableApp = () => {
                 locked={isLocked} onPick={(l) => setPicked(picked?.code === l.code && picked.type === l.lessonType ? null : { code: l.code, type: l.lessonType })}
                 onAlternative={(l) => setClass(l.code, l.lessonType, l.classNo)} />
             )}
-            {!mobile && mods.length > 0 && <p className="tt-hint">{picked ? (isLocked(picked.code, picked.type)
+            {!mobile && mode === 'week' && mods.length > 0 && <p className="tt-hint">{picked ? (isLocked(picked.code, picked.type)
               ? `${picked.code} ${typeName(picked.type)} is locked. Unlock it in the list to switch class.`
               : alternatives.length ? 'Pick one of the faint classes to switch to it, or press Escape.' : `${picked.code} ${typeName(picked.type)} has no other class.`)
               : 'Click a lesson to see its other classes.'}</p>}
@@ -177,6 +222,9 @@ export const TimetableApp = () => {
 
           <aside className="tt-card tt-side" aria-label="Mods this term">
             <AddMod onAdd={addMod} here={termName(year, sem)} />
+            {mods.length > 0 && (
+              <ArrangeBox prefs={prefs} onPref={setPref} onRun={runArrange} disabled={!arrangeable.length} report={arranged?.text} onUndo={arranged ? undoArrange : undefined} />
+            )}
             {mods.map((m) => (
               <ModPanel key={m.code} mod={m} load={loads[m.code]} lessons={lessons[m.code]} choice={choice[m.code]} colour={colours[m.code]}
                 hidden={!!saved[m.code]?.hidden} locked={saved[m.code]?.locked ?? []} clashIds={clashIds}
@@ -185,6 +233,10 @@ export const TimetableApp = () => {
           </aside>
         </div>
       </div>
+      {exporting && (
+        <ExportDialog term={termName(year, sem)} start={start} onStart={(d) => save({ ...state, weekOne: { ...state.weekOne, [view]: d } })}
+          onClose={() => setExporting(false)} onDownload={downloadIcs} />
+      )}
     </div>
   );
 };
@@ -370,3 +422,76 @@ const AddMod = ({ onAdd, here }: { onAdd: (code: string, title: string) => { mes
     </div>
   );
 };
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** What Auto-arrange did, in a sentence or two. */
+const arrangeReport = (r: ArrangeResult, prefs: ArrangePrefs) => {
+  const parts = [r.moves.length ? `Changed ${plural(r.moves.length, 'class', 'classes')}.` : 'Nothing to change.'];
+  parts.push(r.clashes ? `${plural(r.clashes, 'clash', 'clashes')} can't be avoided (locked lessons, or no other class fits).` : 'No clashes.');
+  if (prefs.freeDay) parts.push(r.freeDay === null ? 'No weekday could be kept free.' : `${DAYS[r.freeDay]} is free.`);
+  if (prefs.noEarly) parts.push(r.early ? `${plural(r.early, 'lesson')} still start${r.early === 1 ? 's' : ''} before 9am.` : 'Nothing before 9am.');
+  return parts.join(' ');
+};
+
+/** Auto-arrange: the preferences (saved at once), the button, and what it did, with Undo. */
+const ArrangeBox = ({ prefs, onPref, onRun, disabled, report, onUndo }: {
+  prefs: ArrangePrefs; onPref: (k: keyof ArrangePrefs, on: boolean) => void; onRun: () => void; disabled: boolean; report?: string; onUndo?: () => void;
+}) => (
+  <div className="tt-arrange" role="group" aria-label="Auto-arrange">
+    <div className="tt-prefs">
+      <Toggle tone="dark" checked={!!prefs.noEarly} onChange={(on) => onPref('noEarly', on)}>No lessons before 9am</Toggle>
+      <Toggle tone="dark" checked={!!prefs.freeDay} onChange={(on) => onPref('freeDay', on)}>Keep a weekday free</Toggle>
+      <Toggle tone="dark" checked={!!prefs.compact} onChange={(on) => onPref('compact', on)}>Keep lessons close together</Toggle>
+    </div>
+    <Button look="ink" icon="wand" onClick={onRun} disabled={disabled}>Auto-arrange</Button>
+    <p className="tt-mod-note">Picks classes without clashes. Locked lessons and hidden mods stay as they are.</p>
+    {report && (
+      <p className="tt-arranged" role="status">{report}{onUndo && <Button look="line" className="tt-move" onClick={onUndo}>Undo</Button>}</p>
+    )}
+  </div>
+);
+
+const examDay = (iso: string) => new Date(iso).toLocaleDateString('en-SG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Singapore' });
+const examTime = (iso: string, plus = 0) => new Date(Date.parse(iso) + plus * 60_000).toLocaleTimeString('en-SG', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Singapore' });
+
+/** The term's exams in date order, clashes marked; mods without a final exam listed after. */
+const ExamList = ({ exams, mods }: { exams: Exam[]; mods: SyncEntry[] }) => {
+  const list = examSchedule(exams);
+  const without = mods.filter((m) => !exams.some((e) => e.code === m.code));
+  const days = [...new Set(list.map((e) => examDay(e.date)))];
+  return (
+    <div className="tt-exams">
+      {!list.length && <EmptyState look="quiet">No exam dates for this term's mods on NUSMods.</EmptyState>}
+      {days.map((d) => (
+        <section key={d}>
+          <h3>{d}</h3>
+          <ul>
+            {list.filter((e) => examDay(e.date) === d).map((e) => (
+              <li key={e.code} className={e.clashesWith.length ? 'clash' : undefined}>
+                <span className="t">{examTime(e.date)}–{examTime(e.date, e.duration)}</span>
+                <span><b>{e.code}</b> {mods.find((m) => m.code === e.code)?.title}
+                  {e.clashesWith.length > 0 && <small>Clashes with {e.clashesWith.join(', ')}</small>}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {without.length > 0 && <p className="tt-mod-note">No final exam listed: {without.map((m) => m.code).join(', ')}.</p>}
+    </div>
+  );
+};
+
+/** The calendar file: every meeting of the chosen lessons, and the exams, from week 1's Monday. */
+const ExportDialog = ({ term, start, onStart, onClose, onDownload }: {
+  term: string; start: { date: string; estimate: boolean }; onStart: (d: string) => void; onClose: () => void; onDownload: () => void;
+}) => (
+  <Dialog title={`Calendar file for ${term}`} subtitle="For Google Calendar, Apple Calendar or Outlook (.ics)" onClose={onClose} size="sm"
+    actions={[{ label: 'Cancel', onClick: onClose, variant: 'secondary' }, { label: 'Download', onClick: onDownload, variant: 'primary' }]}>
+    <label className="ui-label" htmlFor="tt-week1">Monday of week 1</label>
+    <input id="tt-week1" type="date" className={fieldClass()} value={start.date} onChange={(e) => { if (e.target.value) onStart(e.target.value); }} />
+    <p className="tt-mod-note">{start.estimate
+      ? "Estimated: NUS's calendar for this term isn't in Moderated. Check it against NUS's academic calendar."
+      : 'From NUS\'s academic calendar.'} Recess week (after week 6) is skipped. Hidden mods are left out.</p>
+  </Dialog>
+);

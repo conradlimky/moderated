@@ -62,6 +62,7 @@
 .home .id-foot .ay b { display:block;color:rgb(var(--ink));font-size:13px;letter-spacing:.04em }
 .home .idf small .bad { color:rgb(var(--bad));font-weight:600 }
 .home .idf small .ok { color:rgb(var(--pin-d));font-weight:600 }
+.home .idf small.stale { color:rgb(var(--pin-d));margin-top:3px;line-height:1.35 }
 .home .bc { border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:rgb(var(--ink)) }
 .home .bc #bc { display:block;line-height:0;transition:opacity .15s }
 .home .bc:hover #bc { opacity:.7 }

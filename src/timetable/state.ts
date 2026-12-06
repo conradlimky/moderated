@@ -32,6 +32,10 @@ export interface TimetableState {
   /** term → mod code → choices */
   terms: Record<string, Record<string, ModChoice>>;
   prefs?: ArrangePrefs;
+  /** what the grid card shows: the week, or the term's exams */
+  mode?: 'week' | 'exams';
+  /** term → the Monday of week 1, when the student corrected it for calendar export */
+  weekOne?: Record<string, string>;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -58,6 +62,8 @@ export const normalizeTimetable = (v: unknown): TimetableState => {
     out.terms[term] = t;
   }
   if (isObj(v.prefs)) out.prefs = { noEarly: v.prefs.noEarly === true, freeDay: v.prefs.freeDay === true, compact: v.prefs.compact === true };
+  if (v.mode === 'week' || v.mode === 'exams') out.mode = v.mode;
+  if (isObj(v.weekOne)) out.weekOne = Object.fromEntries(Object.entries(v.weekOne).filter((e): e is [string, string] => /^\d+-[1-4]$/.test(e[0]) && typeof e[1] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e[1])));
   return out;
 };
 

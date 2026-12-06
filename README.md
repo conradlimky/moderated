@@ -60,6 +60,13 @@ npm run update-data -- 2025-2026
 npm run update-data -- path/to/moduleInfo.json
 ```
 
+`npm run dev` warns when `courses.json` is more than a week old. In the browser, the app asks
+NUSMods for the next academic year's data first and falls back to earlier years until it is
+published (`nusmodsYears` in `shared/nusmods.ts`). Home warns when a degree's requirements are
+for other cohorts (`batches`) or weren't checked since the academic year began (`reviewedOn`).
+Week 1 dates for calendar export are in `shared/data/rules/academic-calendar.json`; add each
+new academic year from NUS's calendar (a rule estimates years that aren't there).
+
 ## Layout
 
 - `src/styles/`: `tokens.css` is the one style file (colours, fonts, radii, shadows, spacing),
@@ -75,7 +82,9 @@ npm run update-data -- path/to/moduleInfo.json
   term (adding or removing a mod there changes the plan) with their NUSMods lessons, kept in
   the browser for a day (`shared/nusmods.ts`; last year's lessons, marked as an estimate, when
   a term isn't published yet). Weeks, classes, clashes, contact hours and colours are pure
-  functions in `src/lib/timetable.ts`; the choices (classes, locks, hidden mods) are saved
+  functions in `src/lib/timetable.ts`, with Auto-arrange (a branch-and-bound search for
+  clash-free classes that meets the preferences and never moves locked lessons), the calendar
+  file (.ics) and the exam schedule; the choices (classes, locks, hidden mods) are saved
   under `moderated.timetable`, so they travel in save links and save files.
 - `src/App.tsx`, `src/components/`, `src/hooks/useStudyPlan.ts`, `src/lib/`: the Module
   Planner. `compose.ts` builds a degree from the data layers, `generate.ts` makes sample
@@ -86,5 +95,6 @@ npm run update-data -- path/to/moduleInfo.json
   browser blocks storage), the NUSMods client, the sync between the planner and the Grade
   Predictor (`moduleSync.ts`), save links (`share.ts`), and `data/` (see
   `shared/data/README.md` for how degrees and programmes are written).
-- `scripts/`: `update-data.ts`, `check-unused.ts` and `check-terms.ts`.
+- `scripts/`: `update-data.ts`, `check-unused.ts`, `check-terms.ts`, and `data-age.ts` (the
+  dev server's warning about old data).
 - `e2e/`: the Playwright checks.

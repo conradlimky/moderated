@@ -36,15 +36,16 @@ export const clearNusModsCachesForTesting = (): void => {
   detailCache.clear();
 };
 
-const toAcadYearSlug = (startYear: number): string => `${startYear}-${startYear + 1}`;
-
-const getLikelyAcadYearStart = (date: Date): number => academicTerm(date).year;
-
-const getAcadYearCandidates = (): string[] => {
-  const start = getLikelyAcadYearStart(new Date());
-  // next year's data is not published until late in the current year, so never ask for it
-  return [toAcadYearSlug(start), toAcadYearSlug(start - 1)];
+/** The academic years to ask NUSMods for, newest first: `ay` (by default the next academic year,
+ * which NUSMods publishes a few months before it starts), never later than next year, then the
+ * `back` years before it. A year that isn't published yet isn't found, and the next is tried. */
+export const nusmodsYears = (ay?: string, back = 2, now = new Date()): string[] => {
+  const latest = academicTerm(now).year + 1;
+  const first = Math.min(ay ? +ay.slice(0, 4) : latest, latest);
+  return Array.from({ length: back + 1 }, (_, i) => `${first - i}-${first - i + 1}`);
 };
+
+const getAcadYearCandidates = (): string[] => nusmodsYears();
 
 const uniqNumbers = (values: number[]): number[] => Array.from(new Set(values)).sort((a, b) => a - b);
 
@@ -159,10 +160,7 @@ export const fetchNusModsModuleDetail = async (
     return cached;
   }
 
-  const published = (ay: string) => Number(ay.slice(0, 4)) <= getLikelyAcadYearStart(new Date());
-  const candidates = preferredAcadYear && published(preferredAcadYear)
-    ? [preferredAcadYear, ...getAcadYearCandidates().filter((item) => item !== preferredAcadYear)]
-    : getAcadYearCandidates();
+  const candidates = [...new Set([...(preferredAcadYear ? nusmodsYears(preferredAcadYear, 0) : []), ...getAcadYearCandidates()])];
 
   let lastError: unknown = null;
 
@@ -310,19 +308,11 @@ const yearOf = async (ay: string, code: string): Promise<{ year: CachedYear; off
   return { year: await fetchYear(ay, code), offline: false };
 };
 
-/** The years to try for a semester of `ay`: that year (at most next year, which NUSMods publishes
- * before it starts), then the two before it, whose lessons serve as an estimate. */
-export const timetableYears = (ay: string, now = new Date()): string[] => {
-  const latest = academicTerm(now).year + 1;
-  const first = Math.min(+ay.slice(0, 4), latest);
-  return [first, first - 1, first - 2].map((y) => `${y}-${y + 1}`);
-};
-
 /** A mod's lessons and exam for a semester of an academic year. */
 export const loadTimetable = async (code: string, ay: string, semester: number): Promise<TimetableLoad> => {
   const c = code.trim().toUpperCase();
   let reached = false, offline = false, title: string | undefined, units: number | undefined;
-  for (const year of timetableYears(ay)) {
+  for (const year of nusmodsYears(ay)) {
     let got: { year: CachedYear; offline: boolean };
     try { got = await yearOf(year, c); } catch (e) { if (e instanceof Offline) { offline = true; continue; } throw e; }
     reached = true;

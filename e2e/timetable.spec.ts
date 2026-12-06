@@ -69,6 +69,27 @@ test('choose classes: clashes, alternatives, locking, hiding, saved at once', as
   await expect(lesson(page, 'MA1521 Lecture 2,')).toBeVisible();
 });
 
+test('Auto-arrange removes clashes, keeps locked lessons, saves the preferences, and can be undone', async ({ page }) => {
+  await answer(page);
+  await start(page, ['CS2030S', 'MA1521']);
+  const notes = TT(page).locator('.tt-notes');
+  await expect(notes).toContainText('Clash: CS2030S LEC 1 and MA1521 LEC 1');
+  await TT(page).getByRole('button', { name: 'Lock CS2030S Laboratory' }).click();
+  await TT(page).getByRole('switch', { name: 'Keep a weekday free' }).check();
+  await TT(page).getByRole('button', { name: 'Auto-arrange' }).click();
+  await expect(TT(page).getByRole('status')).toContainText('No clashes.');
+  await expect(notes).toHaveCount(0);
+  const tt = JSON.parse((await saved(page))['moderated.timetable']);
+  expect(tt.prefs.freeDay).toBe(true);
+  expect(tt.terms[`1-${SEM}`].MA1521.classes.Lecture).toBe('2');
+  expect(tt.terms[`1-${SEM}`].CS2030S.classes.Laboratory).toBe('10A');
+
+  await TT(page).getByRole('button', { name: 'Undo' }).click();
+  await expect(notes).toContainText('Clash: CS2030S LEC 1 and MA1521 LEC 1');
+  await page.reload();
+  await expect(TT(page).getByRole('switch', { name: 'Keep a weekday free' })).toBeChecked();
+});
+
 test('adding and removing a mod here changes the plan, and the other way round', async ({ page }) => {
   await answer(page);
   await start(page, ['CS2030S']);
@@ -100,6 +121,29 @@ test('adding and removing a mod here changes the plan, and the other way round',
   await planner(page).locator('[aria-label="Remove CS2030S"]').first().click({ force: true });
   await tab(page, 'Timetable');
   await expect(TT(page).locator('.tt-mod[data-code="CS2030S"]')).toHaveCount(0);
+});
+
+test('the exams view lists exams in order with clashes, and the calendar file downloads', async ({ page }) => {
+  await answer(page);
+  await start(page, ['CS2030S', 'MA1521', 'GEA1000']);
+  await TT(page).getByRole('button', { name: 'Exams (3)' }).click();
+  const items = TT(page).locator('.tt-exams li');
+  await expect(items).toHaveCount(3);
+  await expect(items.nth(0)).toHaveClass(/clash/);
+  await expect(items.nth(0)).toContainText('Clashes with');
+  await expect(items.nth(2)).toContainText('MA1521');
+  expect(JSON.parse((await saved(page))['moderated.timetable']).mode).toBe('exams');
+
+  await TT(page).getByRole('button', { name: 'Calendar file' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Monday of week 1').fill('2026-08-17');
+  expect(JSON.parse((await saved(page))['moderated.timetable']).weekOne[`1-${SEM}`]).toBe('2026-08-17');
+  const [file] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Download' }).click()]);
+  expect(file.suggestedFilename()).toMatch(/^moderated-Y1S\d-\d{4}-\d{4}\.ics$/);
+  const text = await (await file.createReadStream()).toArray().then((b) => Buffer.concat(b).toString());
+  expect(text).toContain('SUMMARY:CS2030S Lecture 1');
+  expect(text).toContain('DTSTART:20260817T020000Z');
+  expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(6 * 13 + 3); // 6 chosen lessons, 13 weeks each, and 3 exams
 });
 
 test("last year's lessons are an estimate; offline is said plainly", async ({ page }) => {

@@ -15,7 +15,9 @@ interface CollegeFile { id: string; label: string }
 interface PairFile { id: string; degrees: [string, string] }
 
 /** A degree on Home's list: label, degree name, school, and the planner's id when it has one. */
-export interface HomeDegree { l: string; d: string; s: string; p?: string }
+/** A degree: label, degree name, school, the planner's degree id (p), and from its file the date its
+ * requirements were last checked (r) and the cohorts they apply to (b, e.g. "AY2026/2027"). */
+export interface HomeDegree { l: string; d: string; s: string; p?: string; r?: string; b?: string[] }
 /** A second major or minor: the degrees it can't be taken with (x), and notes naming its start term. */
 export interface HomeProgramme { id: string; label: string; x?: string[]; notes?: string }
 
@@ -27,7 +29,7 @@ const progs = (files: Record<string, unknown>): HomeProgramme[] => values<Progra
   .sort(byLabel((x) => x.label));
 
 const degrees: HomeDegree[] = [
-  ...degreeFiles.map((g) => ({ l: g.label, d: g.degree, s: g.school, p: g.id })),
+  ...degreeFiles.map((g) => ({ l: g.label, d: g.degree, s: g.school, p: g.id, ...(g.reviewedOn ? { r: g.reviewedOn } : {}), ...(g.batches ? { b: g.batches } : {}) })),
   ...homeOnly.degrees.map((d) => ({ l: d.label, d: d.degree, s: d.school })),
 ].sort(byLabel((d) => d.l));
 

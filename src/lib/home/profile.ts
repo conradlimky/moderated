@@ -152,3 +152,19 @@ export const plannedCount = (majorId: string | null | undefined): number => {
   const p = storage.readJSON<{ semesters?: { modules?: unknown[] }[] } | null>(`studyplan:${majorId}`, null);
   try { return p?.semesters ? p.semesters.reduce((n, s) => n + (s.modules || []).length, 0) : 0; } catch { return 0; }
 };
+
+/** When a degree's requirements in Moderated may be out of date for this student: they are written
+ * for other cohorts (its `batches` leave out the year the student matriculated), or they were last
+ * checked before the current academic year began. Null when they're current, or for degrees the
+ * planner has no requirements for. `matric` and `currentAy` are "2026-2027". */
+export const degreeDataNote = (deg: HomeDegree | undefined, matric: string, currentAy: string): string | null => {
+  if (!deg?.p) return null;
+  const ay = (batch: string) => batch.replace(/^AY/, '').replace('/', '-');
+  const notes: string[] = [];
+  if (deg.b?.length && !deg.b.map(ay).includes(matric)) {
+    notes.push(`its requirements are for the ${deg.b.map((b) => ayShort(ay(b))).join(', ')} cohort${deg.b.length > 1 ? 's' : ''}, not ${ayShort(matric)}`);
+  }
+  const began = `${currentAy.slice(0, 4)}-08-01`;
+  if (!deg.r || deg.r < began) notes.push(deg.r ? `they were last checked on ${deg.r}, before ${ayShort(currentAy)} began` : "they haven't been checked since " + ayShort(currentAy) + ' began');
+  return notes.length ? `Check with your faculty: ${notes.join(', and ')}.` : null;
+};

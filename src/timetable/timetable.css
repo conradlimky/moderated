@@ -85,3 +85,21 @@
   .tt-sum { width:100% }
 }
 .tt-move { display:flex; margin-top:6px; padding:3px 9px; font-size:12.5px }
+
+/* Auto-arrange */
+.tt-arrange { display:grid; gap:8px; padding:10px; border:1px dashed rgb(var(--line)); border-radius:var(--r) }
+.tt-prefs { display:grid; gap:6px }
+.tt-prefs .ui-switch { font-size:12px }
+.tt-arrange > .ui-btn { justify-self:start }
+.tt-arrange .tt-mod-note { margin:0 }
+.tt-arranged { margin:0; font-size:13px }
+
+/* the grid card's tools, and the exams view */
+.tt-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px }
+.tt-exams { display:grid; gap:14px }
+.tt-exams h3 { margin:0 0 6px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:rgb(var(--muted)) }
+.tt-exams ul { list-style:none; margin:0; padding:0; display:grid; gap:6px }
+.tt-exams li { display:grid; grid-template-columns:150px 1fr; gap:8px; padding:8px 10px; border-radius:var(--r); background:rgb(var(--canvas)) }
+.tt-exams li.clash { box-shadow:inset 0 0 0 2px rgb(var(--bad)) }
+.tt-exams li small { display:block; color:rgb(var(--bad)); font-size:12px }
+.tt-exams .t { font-family:var(--mono); font-size:12px }

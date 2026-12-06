@@ -8,6 +8,7 @@
  * sessions clash only when their times overlap in at least one week they share. No NUSMods code is
  * copied here.
  */
+import calendar from '@shared/data/rules/academic-calendar.json';
 
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 export const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
@@ -213,3 +214,187 @@ export const parseTerm = (key: string) => { const [y, s] = key.split('-').map(Nu
 export const termName = (year: number, sem: number) => `Y${year}${sem <= 2 ? `S${sem}` : sem === 3 ? 'ST1' : 'ST2'}`;
 /** The academic year a year of study falls in, counted from the matriculation year ("2025-2026"). */
 export const acadYearOf = (year: number, matric: string) => { const a = +matric.slice(0, 4) + year - 1; return `${a}-${a + 1}`; };
+
+// ── Auto-arrange ────────────────────────────────────────────────────────────────────────────
+
+/** What Auto-arrange tries for, most important first after "no clashes". */
+export interface ArrangeGoals {
+  /** keep one weekday (Monday to Friday) free */
+  freeDay?: boolean;
+  /** no lessons starting before 9am */
+  noEarly?: boolean;
+  /** keep each day's lessons close together (short gaps) */
+  compact?: boolean;
+}
+export interface ArrangeResult {
+  /** mod → lesson type → class number, for every mod given */
+  choice: Record<string, Record<string, string>>;
+  /** what changed */
+  moves: { code: string; type: string; from: string; to: string }[];
+  /** clashing pairs left (only when no clash-free set exists) */
+  clashes: number;
+  /** lessons starting before 9am */
+  early: number;
+  /** the first weekday without lessons, or null */
+  freeDay: number | null;
+}
+
+const EARLY = 9 * 60;
+// One cost, in order of importance: a clash outweighs everything below it, and so on down to
+// moving a class the student had (the least change wins a tie).
+const COST = { clash: 1e7, freeDay: 1e5, early: 1e3, gapHour: 10, move: 1 };
+
+/** Minutes of gaps between lessons, day by day. */
+const gapMinutes = (lessons: Lesson[]) => {
+  let gaps = 0;
+  for (let d = 0; d < 7; d++) {
+    const day = lessons.filter((l) => l.day === d).sort((a, b) => a.start - b.start);
+    let end = day[0]?.end ?? 0;
+    for (const l of day.slice(1)) { if (l.start > end) gaps += l.start - end; end = Math.max(end, l.end); }
+  }
+  return gaps;
+};
+const firstFreeWeekday = (lessons: Lesson[]) => [0, 1, 2, 3, 4].find((d) => !lessons.some((l) => l.day === d)) ?? null;
+const sameTimes = (ls: Lesson[]) => ls.map((l) => `${l.day}.${l.start}.${l.end}.${JSON.stringify(l.weeks)}`).sort().join('|');
+
+/**
+ * Picks a class for every lesson type that isn't locked, so that nothing clashes and the goals
+ * are met as far as they can be. Locked lesson types (and types with one class) keep their class.
+ * A branch-and-bound search: lesson types with the fewest choices first, cheapest classes first,
+ * classes at the same times tried once; `budget` caps the steps (the best found so far is kept).
+ * With "a free day", each weekday is tried as the free one.
+ */
+export const arrange = (
+  mods: Record<string, Lesson[]>, current: Record<string, Record<string, string>>, locked: Record<string, string[]>,
+  goals: ArrangeGoals = {}, budget = 60_000,
+): ArrangeResult => {
+  const fixed: Lesson[] = [];
+  const choice: Record<string, Record<string, string>> = {};
+  const slots: { code: string; type: string; now: string; options: { classNo: string; lessons: Lesson[] }[] }[] = [];
+  for (const [code, lessons] of Object.entries(mods)) {
+    const now = resolveChoice(lessons, current[code]);
+    choice[code] = { ...now };
+    for (const [type, byClass] of classesOf(lessons)) {
+      if (byClass.size === 1 || locked[code]?.includes(type)) { fixed.push(...byClass.get(now[type])!); continue; }
+      const seen = new Map<string, { classNo: string; lessons: Lesson[] }>();
+      // the class the student has comes first, so it stands for any class at the same times
+      for (const [classNo, ls] of [...byClass].sort(([a], [b]) => +(b === now[type]) - +(a === now[type]))) {
+        const key = sameTimes(ls);
+        if (!seen.has(key)) seen.set(key, { classNo, lessons: ls });
+      }
+      slots.push({ code, type, now: now[type], options: [...seen.values()] });
+    }
+  }
+  slots.sort((a, b) => a.options.length - b.options.length);
+
+  const lessonCost = (ls: Lesson[], placed: Lesson[], free: number) => {
+    let c = 0;
+    for (const l of ls) {
+      for (const p of placed) if (overlaps(l, p)) c += COST.clash;
+      if (goals.noEarly && l.start < EARLY) c += COST.early;
+      if (l.day === free) c += COST.freeDay;
+    }
+    return c;
+  };
+  const leafCost = (placed: Lesson[]) => (goals.compact ? Math.round((gapMinutes(placed) / 60) * COST.gapHour) : 0);
+
+  let best = { cost: Infinity, picks: slots.map((s) => s.now) };
+  const search = (free: number, steps: number) => {
+    const picks: string[] = [];
+    let left = steps;
+    const fixedCost = fixed.reduce((c, l, i) => c + lessonCost([l], fixed.slice(0, i), free), 0);
+    const go = (i: number, placed: Lesson[], cost: number) => {
+      if (cost >= best.cost || left-- <= 0) return;
+      if (i === slots.length) {
+        const total = cost + leafCost(placed);
+        if (total < best.cost) best = { cost: total, picks: [...picks] };
+        return;
+      }
+      const s = slots[i];
+      const tries = s.options.map((o) => ({ o, c: lessonCost(o.lessons, placed, free) + (o.classNo === s.now ? 0 : COST.move) })).sort((a, b) => a.c - b.c);
+      for (const { o, c } of tries) {
+        picks[i] = o.classNo;
+        go(i + 1, placed.concat(o.lessons), cost + c);
+      }
+    };
+    go(0, fixed, fixedCost);
+  };
+  const frees = goals.freeDay ? [0, 1, 2, 3, 4] : [-1];
+  for (const d of frees) search(d, Math.ceil(budget / frees.length));
+
+  const moves: ArrangeResult['moves'] = [];
+  slots.forEach((s, i) => {
+    const to = best.picks[i] ?? s.now;
+    if (to !== s.now) moves.push({ code: s.code, type: s.type, from: s.now, to });
+    choice[s.code][s.type] = to;
+  });
+  const result = Object.entries(mods).flatMap(([code, ls]) => chosenLessons(ls, choice[code]));
+  return {
+    choice, moves, clashes: clashes(result).length,
+    early: result.filter((l) => l.start < EARLY).length, freeDay: firstFreeWeekday(result),
+  };
+};
+
+// ── Calendar export ─────────────────────────────────────────────────────────────────────────
+
+/** The `n`th Monday of a month (month 1–12). */
+const nthMonday = (year: number, month: number, n: number) => {
+  const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  return new Date(Date.UTC(year, month - 1, 1 + ((8 - first) % 7) + (n - 1) * 7)).toISOString().slice(0, 10);
+};
+/** The Monday of week 1 of a term: from NUS's calendar when it's in academic-calendar.json, else
+ * by rule (Semester 1: 2nd Monday of August; Semester 2: 2nd Monday of January; Special Term 1:
+ * 2nd Monday of May; Special Term 2: 4th Monday of June), which is then an estimate. */
+export const termStart = (ay: string, sem: number): { date: string; estimate: boolean } => {
+  const known = (calendar.weekOne as Record<string, Record<string, string>>)[ay]?.[String(sem)];
+  if (known) return { date: known, estimate: false };
+  const y = +ay.slice(0, 4);
+  const [year, month, n] = sem === 1 ? [y, 8, 2] : sem === 2 ? [y + 1, 1, 2] : sem === 3 ? [y + 1, 5, 2] : [y + 1, 6, 4];
+  return { date: nthMonday(year, month, n), estimate: true };
+};
+/** The date a lesson falls on in a teaching week. Semesters have a recess week after week 6;
+ * special terms don't. */
+export const lessonDate = (weekOne: string, sem: number, week: number, day: number) =>
+  addDays(weekOne, (week - 1 + (sem <= 2 && week > 6 ? 1 : 0)) * 7 + day);
+/** Every date a lesson meets on. */
+export const lessonDates = (l: Lesson, weekOne: string, sem: number) =>
+  'numbers' in l.weeks ? l.weeks.numbers.map((w) => lessonDate(weekOne, sem, w, l.day)) : l.weeks.dates;
+
+const icsText = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+/** Lines over 75 characters continue on the next line, after a space (RFC 5545). */
+const fold = (line: string): string => {
+  const parts = [line.slice(0, 75)];
+  for (let i = 75; i < line.length; i += 74) parts.push(' ' + line.slice(i, i + 74));
+  return parts.join('\r\n');
+};
+/** Singapore time (UTC+8, no daylight saving) to an iCalendar UTC stamp. */
+const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const sgt = (date: string, min: number) => Date.parse(`${date}T00:00:00+08:00`) + min * 60_000;
+
+export interface IcsMod { code: string; title: string; lessons: Lesson[]; exam?: { date: string; duration: number } }
+/** An iCalendar file: one event for each meeting of each chosen lesson, and each exam. */
+export const toIcs = (mods: IcsMod[], weekOne: string, sem: number, now = Date.now()): string => {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Moderated//Timetable//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  const event = (uid: string, start: number, end: number, summary: string, location: string, description: string) => lines.push(
+    'BEGIN:VEVENT', `UID:${uid}@moderated`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
+    `SUMMARY:${icsText(summary)}`, ...(location ? [`LOCATION:${icsText(location)}`] : []), `DESCRIPTION:${icsText(description)}`, 'END:VEVENT');
+  for (const m of mods) {
+    for (const l of m.lessons) for (const date of lessonDates(l, weekOne, sem)) {
+      event(`${m.code}-${l.lessonType}-${l.classNo}-${date}-${l.start}`.replace(/\s+/g, ''), sgt(date, l.start), sgt(date, l.end),
+        `${m.code} ${typeName(l.lessonType)} ${l.classNo}`, l.venue, m.title);
+    }
+    if (m.exam) {
+      const start = Date.parse(m.exam.date);
+      event(`${m.code}-exam-${m.exam.date.slice(0, 10)}`, start, start + m.exam.duration * 60_000, `${m.code} Exam`, '', m.title);
+    }
+  }
+  lines.push('END:VCALENDAR');
+  return lines.map(fold).join('\r\n') + '\r\n';
+};
+
+/** The exams in date order, each with the exams it clashes with. */
+export const examSchedule = (exams: Exam[]) => {
+  const pairs = examClashes(exams);
+  return [...exams].sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || a.code.localeCompare(b.code))
+    .map((e) => ({ ...e, clashesWith: pairs.flatMap(([a, b]) => (a === e ? [b.code] : b === e ? [a.code] : [])) }));
+};

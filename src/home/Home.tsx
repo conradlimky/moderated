@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { downloadFile, today } from '../lib/download';
 import { ayShort, ayStart } from '@shared/common';
-import { GENERATE_KEY, HOME_KEY } from '@shared/host';
+import { academicTerm, GENERATE_KEY, HOME_KEY } from '@shared/host';
 import * as storage from '@shared/storage';
 import { Found } from '../lib/found';
 import { HOME_DATA, type HomeDegree } from '../lib/home/data';
 import {
-  ADMISSION, PATHWAYS, barcodeBars, blocked, degreeMatches, degreeOf, initials, loadProfile, nameSize,
+  ADMISSION, PATHWAYS, barcodeBars, blocked, degreeDataNote, degreeMatches, degreeOf, initials, loadProfile, nameSize,
   plannedCount, saveProfile, secondMatches, secondSub, setDegree, setSecond, yearOf, type Profile,
 } from '../lib/home/profile';
 import { applySnapshot, copyText, isBlank, isSavedKey, isSnapshot, pack, pageURL, presetIn, snapshot, unpack, whoIn, type Snapshot } from '../lib/saveLink';
@@ -40,6 +41,9 @@ export const Home = () => {
   const ays: string[] = [];
   for (let y = now - 6; y <= now + 1; y++) ays.push(`${y}-${y + 1}`);
   const deg = degreeOf(P);
+  // degree requirements that may be out of date for this student, first degree and second
+  const nowAy = academicTerm().year, currentAy = `${nowAy}-${nowAy + 1}`;
+  const stale = [deg, DATA.degrees.find((d) => d.l === P.secondDegree)].map((d) => degreeDataNote(d, P.matric, currentAy));
   const sub2 = secondSub(P);
 
   // ---- the name box grows with its text ----
@@ -116,15 +120,7 @@ export const Home = () => {
     else setPreset({ data, who: whoIn(data), from });
   };
   // ---- save file: every saved key in one JSON file ----
-  const downloadSave = () => {
-    const blob = new Blob([JSON.stringify(snapshot(), null, 1)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    a.download = `moderated-save-${day}.json`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  };
+  const downloadSave = () => downloadFile(`moderated-save-${today()}.json`, JSON.stringify(snapshot(), null, 1), 'application/json');
   const loadSave = async (file: File | undefined) => {
     if (!file) return;
     setFileError('');
@@ -190,13 +186,15 @@ export const Home = () => {
             <input id="h-deg" value={P.degree || ''} placeholder="Start typing your degree" autoComplete="off" aria-label="Degree"
               onChange={(e) => { const next = setSecond(setDegree(P, e.target.value), P.secondDegree || ''); update(next); draw('deg', next, e.target.value); }}
               onKeyDown={onAcKey('deg')} onBlur={() => hideAc('deg')} />
-            <small id="h-degsub">{deg ? `${deg.d} · ${deg.s}` : ''}</small></div>{acList('deg')}</label>
+            <small id="h-degsub">{deg ? `${deg.d} · ${deg.s}` : ''}</small>
+            {stale[0] && <small className="stale" role="note">{stale[0]}</small>}</div>{acList('deg')}</label>
           <label className="idf"><span>Second degree</span><div>
             <input id="h-deg2" value={P.secondDegree || ''} placeholder={P.degree ? 'None, or start typing' : 'Enter your degree first'} autoComplete="off" aria-label="Second degree"
               onChange={(e) => { const next = setSecond(P, e.target.value); update(next); draw('deg2', next, e.target.value); }}
               onFocus={(e) => draw('deg2', P, e.target.value)}
               onKeyDown={onAcKey('deg2')} onBlur={() => hideAc('deg2')} />
-            <small id="h-deg2sub">{sub2 && (sub2.bad ? <b className="bad">{sub2.text}</b> : sub2.text)}</small></div>{acList('deg2')}</label>
+            <small id="h-deg2sub">{sub2 && (sub2.bad ? <b className="bad">{sub2.text}</b> : sub2.text)}</small>
+            {stale[1] && <small className="stale" role="note">{stale[1]}</small>}</div>{acList('deg2')}</label>
           <label className="idf"><span>Second major</span>
             <select id="h-sm" aria-label="Second major" value={P.secondMajorId ?? ''} onChange={(e) => update({ ...P, secondMajorId: e.target.value || null })}>
               <option value="">None</option>
