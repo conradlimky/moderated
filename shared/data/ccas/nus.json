@@ -1,12 +1,12 @@
 {
   "about": "NUS-wide student groups, made by `npm run update-ccas` (scripts/update-ccas.ts). Categories are NUSync's. Tags: varsity / recreational (sports), ras (Residence Admission Scheme), business.",
   "sources": {
-    "nusync": null,
+    "nusync": "https://nusync.nus.edu.sg/club_signup?view=all",
     "ras": "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf",
     "varsity": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp",
     "business": "https://bba.nus.edu.sg/wp-content/uploads/sites/51/2025/10/SEP_Allocation-Grading-Criteria.pdf"
   },
-  "nusyncSavedOn": null,
+  "nusyncSavedOn": "2026-12-06",
   "reviewedOn": "2026-12-06",
   "categories": [
     "Academic",
@@ -21,6 +21,7 @@
     "Games",
     "Governance",
     "Green",
+    "Group Not Registered Yet",
     "Halls",
     "Healthcare",
     "Hobby",
@@ -35,9 +36,21 @@
     "Sports",
     "Technology",
     "Uniform",
-    "Wellness"
+    "Wellness",
+    "x1",
+    "x2",
+    "x3",
+    "x5"
   ],
   "groups": [
+    {
+      "name": "1.5degreeNUS",
+      "categories": [
+        "x1"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35448"
+    },
     {
       "name": "180 Degrees Consulting NUS",
       "categories": [
@@ -47,6 +60,28 @@
         "business"
       ],
       "about": "The NUS branch of 180 Degrees Consulting, which runs consulting projects for non-profits and social enterprises (seen in search results; not confirmed on an official page)."
+    },
+    {
+      "name": "Acacia College",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35449"
+    },
+    {
+      "name": "AIESEC in NUS",
+      "categories": [
+        "Group Not Registered Yet"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35450"
+    },
+    {
+      "name": "American Society of Mechanical Engineers NUS Student Section",
+      "categories": [
+        "x1"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35451"
     },
     {
       "name": "Art Groups (Managed by Centre for the Arts)",
@@ -67,15 +102,88 @@
       ]
     },
     {
+      "name": "BreakiNUS",
+      "categories": [
+        "x1"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35455"
+    },
+    {
+      "name": "Building and Estate Management Society National University of Singapore",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35456"
+    },
+    {
       "name": "Business Analytics Consulting Team",
       "categories": [
-        "Business"
+        "x1"
       ],
       "tags": [
         "ras",
         "business"
       ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35457",
       "about": "A student team that takes on business analytics consulting projects."
+    },
+    {
+      "name": "Catholic Students' Society",
+      "categories": [
+        "x5"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35696"
+    },
+    {
+      "name": "CDE - Biomedical Engineering Club",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35714"
+    },
+    {
+      "name": "CDE - Civil Engineering Club",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35713"
+    },
+    {
+      "name": "CDE - ECE Undergraduate Student Council",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35707"
+    },
+    {
+      "name": "CDE - Environmental & Sustainability Engineering Student Club",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35715"
+    },
+    {
+      "name": "CDE - Industrial and Systems Engineering Club",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35724"
+    },
+    {
+      "name": "CDE - NUS Semiconductor Club",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35723"
+    },
+    {
+      "name": "CDE - Robotics and Machine Intelligence Club",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35718"
+    },
+    {
+      "name": "Centre for the Arts",
+      "categories": [
+        "x2"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35459"
     },
     {
       "name": "Chemical Engineering Students' Society",
@@ -105,13 +213,36 @@
       ]
     },
     {
-      "name": "Computing For Voluntary Welfare Organisations",
+      "name": "College of Alice & Peter Tan",
+      "categories": [
+        "x1"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35462"
+    },
+    {
+      "name": "College of Design and Engineering",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35463"
+    },
+    {
+      "name": "Community Integration, Service and Learning",
+      "categories": [
+        "x1"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35464"
+    },
+    {
+      "name": "Computing for Voluntary Welfare Organisations",
       "categories": [
         "Social Cause"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35465"
     },
     {
       "name": "Consulting Club",
@@ -126,11 +257,18 @@
     {
       "name": "Electrical and Computer Engineering Club",
       "categories": [
-        "Academic"
+        "x3"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35466"
+    },
+    {
+      "name": "Engineering Good Student Chapter",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35467"
     },
     {
       "name": "Entrepreneurship Club",
@@ -149,7 +287,38 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35469"
+    },
+    {
+      "name": "Facilitators@NUS",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35470"
+    },
+    {
+      "name": "Faculty of Arts and Social Sciences",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35471"
+    },
+    {
+      "name": "Faculty of Dentistry",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35472"
+    },
+    {
+      "name": "Faculty of Law",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35473"
+    },
+    {
+      "name": "FASS - Philosophy, Politics, and Economics Club",
+      "categories": [],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35709"
     },
     {
       "name": "Finance Club",
@@ -977,6 +1146,14 @@
       "tags": [
         "ras"
       ]
+    },
+    {
+      "name": "Office of Student Engagement (Test)",
+      "categories": [
+        "Group Not Registered Yet"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=18633"
     },
     {
       "name": "Outdoor Adventure Club",

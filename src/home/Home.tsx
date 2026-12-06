@@ -1,21 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { downloadFile, today } from '../lib/download';
 import { ayShort, ayStart } from '@shared/common';
-import { academicTerm, HOME_KEY } from '@shared/host';
-import { missingCalendars } from '../lib/calendar';
-import { DIRECTORY_REVIEWED, directoryAgeNote } from '../lib/ccas';
+import { HOME_KEY } from '@shared/host';
 import * as storage from '@shared/storage';
 import { Found } from '../lib/found';
 import { HOME_DATA, type HomeDegree } from '../lib/home/data';
 import {
-  ADMISSION, PATHWAYS, barcodeBars, blocked, degreeDataNote, degreeMatches, degreeOf, initials, loadProfile, nameSize,
+  ADMISSION, PATHWAYS, barcodeBars, blocked, degreeMatches, degreeOf, initials, loadProfile, nameSize,
   saveProfile, secondMatches, secondSub, setDegree, setSecond, yearOf, type Profile,
 } from '../lib/home/profile';
 import { applyAcademic, applySnapshot, copyText, isSavedKey, isSnapshot, kindOf, linkFor, presetIn, replaced, snapshot, unpack, whoIn, type LinkKind, type Snapshot } from '../lib/saveLink';
 import { addOverlay, changeOverlay, OVERLAYS_KEY, readOverlays, writeOverlays } from '../lib/overlays';
 import { newId } from '../lib/commitments';
 import { navigate } from '../shell/route';
-import { Button, Chip, IconButton, PickChip, Toggle } from '../ui';
+import { Button, Chip, Icon, IconButton, PickChip, Toggle } from '../ui';
 import { reloadApps } from '../shell/session';
 import './home.css';
 
@@ -45,13 +43,7 @@ export const Home = () => {
   const ays: string[] = [];
   for (let y = now - 6; y <= now + 1; y++) ays.push(`${y}-${y + 1}`);
   const deg = degreeOf(P);
-  // degree requirements that may be out of date for this student, first degree and second
-  const nowAy = academicTerm().year, currentAy = `${nowAy}-${nowAy + 1}`;
-  const stale = [deg, DATA.degrees.find((d) => d.l === P.secondDegree)].map((d) => degreeDataNote(d, P.matric, currentAy));
   const sub2 = secondSub(P);
-  // NUS calendars the app should have (this academic year and the next) but doesn't
-  const noCalendar = missingCalendars([currentAy, `${nowAy + 1}-${nowAy + 2}`]);
-  const ccaNote = directoryAgeNote(DIRECTORY_REVIEWED, new Date().toISOString().slice(0, 10));
 
   // ---- the name box grows with its text ----
   const nameRef = useRef<HTMLTextAreaElement>(null);
@@ -187,14 +179,14 @@ export const Home = () => {
               onChange={(e) => { const next = setSecond(setDegree(P, e.target.value), P.secondDegree || ''); update(next); draw('deg', next, e.target.value); }}
               onKeyDown={onAcKey('deg')} onBlur={() => hideAc('deg')} />
             <small id="h-degsub">{deg ? `${deg.d} · ${deg.s}` : ''}</small>
-            {stale[0] && <small className="stale" role="note">{stale[0]}</small>}</div>{acList('deg')}</label>
+</div>{acList('deg')}</label>
           <label className="idf"><span>Second degree</span><div>
             <input id="h-deg2" value={P.secondDegree || ''} placeholder={P.degree ? 'None, or start typing' : 'Enter your degree first'} autoComplete="off" aria-label="Second degree"
               onChange={(e) => { const next = setSecond(P, e.target.value); update(next); draw('deg2', next, e.target.value); }}
               onFocus={(e) => draw('deg2', P, e.target.value)}
               onKeyDown={onAcKey('deg2')} onBlur={() => hideAc('deg2')} />
             <small id="h-deg2sub">{sub2 && (sub2.bad ? <b className="bad">{sub2.text}</b> : sub2.text)}</small>
-            {stale[1] && <small className="stale" role="note">{stale[1]}</small>}</div>{acList('deg2')}</label>
+</div>{acList('deg2')}</label>
           <label className="idf"><span>Second major</span>
             <select id="h-sm" aria-label="Second major" value={P.secondMajorId ?? ''} onChange={(e) => update({ ...P, secondMajorId: e.target.value || null })}>
               <option value="">None</option>
@@ -259,31 +251,28 @@ export const Home = () => {
               <span id="bc"><Barcode text={P.matricNo} /></span>
             </button>
             <div className="bc-links">
-              <button type="button" className={`bc-cap${copied === 'backup' ? ' done' : ''}`} title="Copy a link that holds everything you've entered, to open on another device" onClick={() => saveLink('backup')}>
-                {copied === 'backup' ? 'Link copied' : 'Backup'}</button>
-              <button type="button" className={`bc-cap${copied === 'share' ? ' done' : ''}`} title="Copy a link for a friend: your name, degree, plan, timetable and commitments. No matric number, grades, journal or resume." onClick={() => saveLink('share')}>
-                {copied === 'share' ? 'Link copied' : 'Share'}</button>
+              {([
+                ['backup', 'link', 'Backup', 'Copy a backup link: everything you\'ve entered', () => saveLink('backup')],
+                ['share', 'share', 'Share', 'Copy a share link: name, degree, plan, timetable and commitments', () => saveLink('share')],
+                ['download', 'file-down', 'Download save file', 'Download save file', downloadSave],
+                ['load', 'file-up', 'Load save file', 'Load save file', () => fileRef.current?.click()],
+              ] as const).map(([id, icon, label, title, run]) => (
+                <button key={id} type="button" className={`bc-cap${copied === id ? ' done' : ''}`} aria-label={label} title={copied === id ? 'Link copied' : title} onClick={run}>
+                  <Icon name={copied === id ? 'check' : icon} className="h-[18px] w-[18px]" /></button>
+              ))}
+              <input ref={fileRef} type="file" accept=".json,application/json" hidden
+                onChange={(e) => { void loadSave(e.target.files?.[0]); e.target.value = ''; }} />
             </div>
           </div>
         </div>
       </div></div>
       <div className="linkbox" id="linkbox" hidden={manualLink === null}>
-        <span>{manualLink?.kind === 'share'
-          ? 'Copy this link for a friend. It holds your name, degree, plan, timetable and commitments.'
-          : 'Copy this link. Opening it on another device offers to load everything you\'ve entered.'}</span>
         <input ref={linkRef} id="linkout" readOnly aria-label="Save link" value={manualLink?.link ?? ''} />
-      </div>
-      <div className="savefile">
-        <Button look="tape" lift onClick={downloadSave} title="A file of everything saved on this device">Download save file</Button>
-        <Button look="tape" lift onClick={() => fileRef.current?.click()} title="Load a save file downloaded from Moderated">Load save file</Button>
-        <input ref={fileRef} type="file" accept=".json,application/json" hidden
-          onChange={(e) => { void loadSave(e.target.files?.[0]); e.target.value = ''; }} />
       </div>
       {fileError && <div className="savefile-err" role="alert">{fileError}</div>}
       {overlays.length > 0 && (
         <section className="overlays" aria-label="Overlays">
           <h2>Overlays</h2>
-          <p>Other people's plans, opened from their links. They show faintly in the Planner and the Timetable and never change your plan.</p>
           <ul>
             {overlays.map((o) => (
               <li key={o.id}>
@@ -296,13 +285,6 @@ export const Home = () => {
           </ul>
         </section>
       )}
-      {noCalendar.length > 0 && (
-        <p className="calnote" role="note">
-          Moderated doesn't have NUS's academic calendar for {noCalendar.map((y) => `AY${y.slice(2, 4)}/${y.slice(7, 9)}`).join(' or ')} yet,
-          so week numbers and dates for {noCalendar.length > 1 ? 'those years' : 'that year'} are estimates.
-        </p>
-      )}
-      {ccaNote && <p className="calnote" role="note">{ccaNote}</p>}
     </div>
   );
 };

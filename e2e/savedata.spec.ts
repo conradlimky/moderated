@@ -20,7 +20,7 @@ test('a backup link copies everything to another device, once asked', async ({ p
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await setUp(page);
   await page.locator('button.bc').click();
-  await expect(page.locator('.bc-links .bc-cap.done')).toHaveText('Link copied');
+  await expect(page.locator('.bc-links .bc-cap.done')).toHaveAttribute('title', 'Link copied');
   const link = await page.evaluate(() => navigator.clipboard.readText());
   expect(link).toMatch(/#preset=[zj]/);
   const before = carried(await saved(page));
@@ -43,9 +43,9 @@ test('a save file round-trips; a file that isn\'t one is refused', async ({ page
   const before = carried(await saved(page));
   const other = await (await browser.newContext({ baseURL: info.project.use.baseURL })).newPage();
   await other.goto('/#home');
-  await other.locator('.savefile input[type="file"]').setInputFiles({ name: 'nope.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
+  await other.locator('.bc-links input[type="file"]').setInputFiles({ name: 'nope.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
   await expect(other.getByRole('alert')).toHaveText('nope.json isn\'t a Moderated save file.');
-  await other.locator('.savefile input[type="file"]').setInputFiles(file);
+  await other.locator('.bc-links input[type="file"]').setInputFiles(file);
   await other.getByRole('button', { name: 'Load entire plan' }).click();
   await expect.poll(async () => carried(await saved(other))['moderated.profile']).toBe(before['moderated.profile']);
   const after = carried(await saved(other));
