@@ -53,7 +53,7 @@
       "categoryId": "malay-studies-major"
     },
     {
-      "name": "Level-4000 MS courses (20 units)",
+      "name": "Level-4000 MS mods (20 units)",
       "fulfilledBy": [
         "MS4*"
       ],
@@ -61,7 +61,7 @@
       "categoryId": "malay-studies-major"
     },
     {
-      "name": "Level-3000 MS courses (16 units)",
+      "name": "Level-3000 MS mods (16 units)",
       "fulfilledBy": [
         "MS3*"
       ],
@@ -69,7 +69,7 @@
       "categoryId": "malay-studies-major"
     },
     {
-      "name": "Malay Studies major (60 units of MS or MS-recognised courses)",
+      "name": "Malay Studies major (60 units of MS or MS-recognised mods)",
       "fulfilledBy": [
         "MS1*",
         "MS2*",

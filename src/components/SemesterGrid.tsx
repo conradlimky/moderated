@@ -296,7 +296,7 @@ const SemesterBox = ({
         <div className={rows ? 'flex items-center gap-1.5' : 'sem-btns'}>
           <button type="button" onClick={() => setIsAdding((open) => !open)} aria-expanded={isAdding}
             className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-canvas transition-colors hover:bg-ink/80"
-            aria-label={isAdding ? `Close add module for ${label}` : `Add module to ${label}`}>
+            aria-label={isAdding ? `Close add mod for ${label}` : `Add mod to ${label}`}>
             {isAdding ? <XIcon /> : <PlusIcon />}
           </button>
         </div>
@@ -305,7 +305,7 @@ const SemesterBox = ({
       {!rows && loadWarning && <LoadWarningChip warning={loadWarning} />}
 
       {isAdding && (
-        <AddCourseDialog title={`Add module · ${label}`} major={major} onClose={() => setIsAdding(false)}
+        <AddCourseDialog title={`Add mod · ${label}`} major={major} onClose={() => setIsAdding(false)}
           onAdd={(module) => {
             if (!canPlaceModule(semester, module)) return `Y1S1 max is ${YEAR_ONE_MAX_MCS} AU.`;
             addOrMoveModule(semester.year, semester.sem, module);
@@ -326,7 +326,7 @@ const SemesterBox = ({
           return rows ? <div key={module.code} className="w-[155px] min-w-[155px] flex-shrink-0">{card}</div> : card;
         })}
         {semester.modules.length === 0 && (
-          <EmptyHint layout={layout}>No modules yet. Tap + to add one{rows ? '' : ' or drag one in'}.</EmptyHint>
+          <EmptyHint layout={layout}>No mods yet. Tap + to add one{rows ? '' : ' or drag one in'}.</EmptyHint>
         )}
         {isOver && !rows && <div className="pointer-events-none mx-2 my-1 h-1 rounded-full bg-ink shadow-soft" />}
       </div>
@@ -454,7 +454,7 @@ const RemoveTermButton = ({ semester, onDelete }: { semester: StudentSemester; o
       type="button"
       className="term-remove"
       onClick={() => {
-        if (semester.modules.length === 0 || window.confirm(`Delete ${label} and all its modules?`)) onDelete(semester.year, semester.sem);
+        if (semester.modules.length === 0 || window.confirm(`Delete ${label} and all its mods?`)) onDelete(semester.year, semester.sem);
       }}
       aria-label={`Delete ${label}`}
       title={`Delete ${label}`}

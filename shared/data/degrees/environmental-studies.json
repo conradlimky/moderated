@@ -72,7 +72,7 @@
       "categoryId": "environmental-studies-major"
     },
     {
-      "name": "Level-4000 ENV courses (8 units)",
+      "name": "Level-4000 ENV mods (8 units)",
       "fulfilledBy": [
         "ENV4*",
         "GE4*",
@@ -82,7 +82,7 @@
       "categoryId": "environmental-studies-major"
     },
     {
-      "name": "Level-3000 ENV courses (12 units)",
+      "name": "Level-3000 ENV mods (12 units)",
       "fulfilledBy": [
         "ENV3*",
         "GE3*"
@@ -91,7 +91,7 @@
       "categoryId": "environmental-studies-major"
     },
     {
-      "name": "Environmental Studies major (60 units of ENV or ENV-recognised courses)",
+      "name": "Environmental Studies major (60 units of ENV or ENV-recognised mods)",
       "fulfilledBy": [
         "ENV1*",
         "ENV2*",

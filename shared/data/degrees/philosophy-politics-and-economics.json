@@ -60,7 +60,7 @@
       "categoryId": "philosophy-politics-and-economics-major"
     },
     {
-      "name": "Level-4000 PE courses (20 units)",
+      "name": "Level-4000 PE mods (20 units)",
       "fulfilledBy": [
         "PE4*",
         "PH4*",
@@ -71,7 +71,7 @@
       "categoryId": "philosophy-politics-and-economics-major"
     },
     {
-      "name": "Level-3000 PE courses (16 units)",
+      "name": "Level-3000 PE mods (16 units)",
       "fulfilledBy": [
         "PE3*",
         "PH3*",
@@ -82,7 +82,7 @@
       "categoryId": "philosophy-politics-and-economics-major"
     },
     {
-      "name": "Philosophy, Politics, and Economics major (60 units of PE or PE-recognised courses)",
+      "name": "Philosophy, Politics, and Economics major (60 units of PE or PE-recognised mods)",
       "fulfilledBy": [
         "PE1*",
         "PE2*",

@@ -213,12 +213,12 @@ export const StatsSummary = ({
             ) : (
               // a programme listed without its course rules: the courses the student filed to it
               <>
-                <p className="mb-3 text-xs text-muted">This programme's course rules aren't in the planner yet. Choose it under "Counts toward" when you edit a course to count it here; check the requirements with the faculty.</p>
+                <p className="mb-3 text-xs text-muted">This programme's mod rules aren't in the planner yet. Choose it under "Counts toward" when you edit a mod to count it here; check the requirements with the faculty.</p>
                 {openPart.owned.length ? (
                   <ul className="grid items-start gap-2 grid-cols-1 sm:grid-cols-3 xl:grid-cols-6">
                     {openPart.owned.map((code) => <ModuleStatusRow key={code} module={{ code, name: lookup(code)?.name ?? nameOf(code) ?? '', mcs: lookup(code)?.mcs ?? 4 }} fulfilled />)}
                   </ul>
-                ) : <p className="text-xs text-muted">No courses counted here yet.</p>}
+                ) : <p className="text-xs text-muted">No mods counted here yet.</p>}
               </>
             )}
           </section>
@@ -640,7 +640,7 @@ const CategoryPanel = ({
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-muted">No modules added yet.</p>
+            <p className="text-xs text-muted">No mods added yet.</p>
           )}
         </div>
       )}
@@ -695,7 +695,7 @@ const BucketPanel = ({ categoryId, heading, lists, specs, semesters, waivedModul
               return <ModuleStatusRow key={code} module={{ code, name: info?.name ?? '', mcs: info?.mcs ?? 0 }} fulfilled status={info?.waived ? 'Waived' : undefined} />;
             })}
           </ul>
-        ) : <p className="text-xs text-muted">No courses planned here yet.</p>}
+        ) : <p className="text-xs text-muted">No mods planned here yet.</p>}
       </div>
       {lists.map((l) => <CourseChips key={l.label} label={l.label} codes={l.courses} has={has} />)}
       {specs && specs.items.length > 0 && (
@@ -854,8 +854,8 @@ export const RequirementRow = ({
             type="button"
             onClick={() => setPickerOpen((open) => !open)}
             disabled={!hasCandidates}
-            title="Link a module from your plan to this requirement"
-            aria-label="Link a module from your plan to this requirement"
+            title="Link a mod from your plan to this requirement"
+            aria-label="Link a mod from your plan to this requirement"
             className={`flex-shrink-0 text-sm leading-none transition-colors ${
               hasCandidates ? 'text-muted hover:text-ink' : 'cursor-not-allowed text-muted/30'
             } ${!right ? 'ml-auto' : ''}`}

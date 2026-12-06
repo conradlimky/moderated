@@ -450,10 +450,10 @@ export const computeRequirements = (
       const needsTaught = isNocWaiver && (nocDuration === '1-year' ? !taughtHss && !taughtSt : !taughtHss || !taughtSt);
       if (hssCount < minDomain || stCount < minDomain) {
         fulfilled = false;
-        info = `Need at least ${minDomain} HSS & ${minDomain} ST courses (${hssCount} HSS, ${stCount} ST on plan)`;
+        info = `Need at least ${minDomain} HSS & ${minDomain} ST mods (${hssCount} HSS, ${stCount} ST on plan)`;
       } else if (needsTaught) {
         fulfilled = false;
-        info = nocDuration === '1-year' ? 'Read at least one NHS/NST course in NUSC' : 'Read at least one NHS and one NST course in NUSC';
+        info = nocDuration === '1-year' ? 'Read at least one NHS/NST mod in NUSC' : 'Read at least one NHS and one NST mod in NUSC';
 
       }
     }
@@ -462,7 +462,7 @@ export const computeRequirements = (
     if (req.culturesConnections) {
       const nhs = allCodes.filter(code => code.startsWith('NHS'));
       if (nhs.length && !nhs.some(code => req.culturesConnections!.some(listed => sameCourse(listed, code)))) {
-        warning = `${nhs.join(', ')} won't clear GE: Cultures & Connections. Only ${req.culturesConnections.join(', ')} do; otherwise read a GEC course.`;
+        warning = `${nhs.join(', ')} won't clear GE: Cultures & Connections. Only ${req.culturesConnections.join(', ')} do; otherwise read a GEC mod.`;
       }
     }
 
@@ -505,7 +505,7 @@ export const applyPwwWaiver = (major: Major, waivers = 3): Major => {
         : c.id === 'unrestricted-electives' && c.mcTarget !== undefined ? { ...c, mcTarget: c.mcTarget + freed } : c),
     requirements: major.requirements.map((r, i) => (i === index ? {
       ...r, count, pwwWaivers: waivers,
-      hint: `Programme with waiver: ${waivers} of ${count + waivers} are waived. Read at least one taught NHS (HSS) and one taught NST (ST) course; at most one can be mapped from overseas.`,
+      hint: `Programme with waiver: ${waivers} of ${count + waivers} are waived. Read at least one taught NHS (HSS) and one taught NST (ST) mod; at most one can be mapped from overseas.`,
     } : r)),
   };
 };
@@ -659,7 +659,7 @@ export const computeBreadthDepth = (
     },
     {
       id: 'coding',
-      label: `Non-IE courses must be ${cfg.allowedPrefixes.join('/')}-coded`,
+      label: `Non-IE mods must be ${cfg.allowedPrefixes.join('/')}-coded`,
       short: `${cfg.allowedPrefixes.join('/')} only`,
       detail: codingViolations.length > 0 ? `${codingViolations.join(', ')} ✕` : undefined,
       fulfilled: codingViolations.length === 0,
@@ -730,8 +730,8 @@ export const computeProgrammeElectives = (
   const constraints: ConstraintStatus[] = [
     {
       id: 'course-count',
-      label: `${cfg.minCourses} distinct elective courses`,
-      short: 'Courses',
+      label: `${cfg.minCourses} distinct elective mods`,
+      short: 'Mods',
       detail: `${matched.length}/${cfg.minCourses}`,
       fulfilled: matched.length >= cfg.minCourses,
     },
@@ -740,7 +740,7 @@ export const computeProgrammeElectives = (
   if (cfg.minLevel4000Courses) {
     constraints.push({
       id: 'level-4000',
-      label: `≥ ${cfg.minLevel4000Courses} courses at level-4000+`,
+      label: `≥ ${cfg.minLevel4000Courses} mods at level-4000+`,
       short: 'L4000+',
       detail: `${level4000Count}/${cfg.minLevel4000Courses}`,
       fulfilled: level4000Count >= cfg.minLevel4000Courses,
@@ -751,7 +751,7 @@ export const computeProgrammeElectives = (
     const count = matched.filter((m) => m.code.startsWith(rule.prefix)).length;
     constraints.push({
       id: `prefix-${rule.prefix}`,
-      label: `≥ ${rule.minCourses} ${rule.prefix}-coded courses`,
+      label: `≥ ${rule.minCourses} ${rule.prefix}-coded mods`,
       short: `${rule.prefix} ≥${rule.minCourses}`,
       detail: `${count}/${rule.minCourses}`,
       fulfilled: count >= rule.minCourses,

@@ -95,7 +95,7 @@
       "categoryId": "economics-major"
     },
     {
-      "name": "Level-4000 EC courses (20 units)",
+      "name": "Level-4000 EC mods (20 units)",
       "fulfilledBy": [
         "EC4*"
       ],
@@ -103,7 +103,7 @@
       "categoryId": "economics-major"
     },
     {
-      "name": "Level-3000 EC courses (16 units)",
+      "name": "Level-3000 EC mods (16 units)",
       "fulfilledBy": [
         "EC3*"
       ],
@@ -111,7 +111,7 @@
       "categoryId": "economics-major"
     },
     {
-      "name": "Economics major (60 units of EC or EC-recognised courses)",
+      "name": "Economics major (60 units of EC or EC-recognised mods)",
       "fulfilledBy": [
         "EC1*",
         "EC2*",

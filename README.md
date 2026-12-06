@@ -29,12 +29,13 @@ single-file build (`#preset=`) and the planner's share links (`#i=`, `#import=`)
 | Command | What it does |
 |---|---|
 | `npm run dev` | The site at http://localhost:5173/, reloading as files change |
-| `npm run build` | Type-checks, then builds the site into `dist/` |
+| `npm run build` | Checks the wording (`check-terms`), type-checks, then builds the site into `dist/` |
 | `npm run preview` | Serves the built `dist/` at http://localhost:5173/ (stop `npm run dev` first) |
 | `npm test` | The unit tests (vitest): every degree, college and programme is checked end to end |
 | `npm run test:e2e` | The browser checks (Playwright), on their own server at port 5181 |
 | `npm run update-data` | Rebuilds `shared/data/courses.json` from NUSMods (see below) |
 | `npm run check-unused` | Fails on dead code: a file nothing imports, or an export used nowhere |
+| `npm run check-terms` | Fails if the app's own text says "course", "MC", "CAP", or "module" outside the name Module Planner (the glossary in `CLAUDE.md`). Text from NUSMods is left as NUS wrote it |
 
 ### Browser checks
 
@@ -61,6 +62,10 @@ npm run update-data -- path/to/moduleInfo.json
 
 ## Layout
 
+- `src/styles/`: `tokens.css` is the one style file (colours, fonts, radii, shadows, spacing),
+  read by Tailwind and every tab's CSS; `controls.css` styles the shared controls.
+- `src/ui/`: the shared controls every tab uses (buttons, icon buttons, toggles, segmented
+  choices, chips, fields, empty states), the one icon set (`Icon.tsx`) and the dialog.
 - `src/shell/`: the tab bar and hash addresses (`#home`, `#grades`, `#planner`,
   `#timetable`, `#progress`, `#explore`), so a refresh keeps you on the same tab.
 - `src/home/`, `src/lib/home/`: Home and its rules.
@@ -75,5 +80,5 @@ npm run update-data -- path/to/moduleInfo.json
   browser blocks storage), the NUSMods client, the sync between the planner and the Grade
   Predictor (`moduleSync.ts`), save links (`share.ts`), and `data/` (see
   `shared/data/README.md` for how degrees and programmes are written).
-- `scripts/`: `update-data.ts` and `check-unused.ts`.
+- `scripts/`: `update-data.ts`, `check-unused.ts` and `check-terms.ts`.
 - `e2e/`: the Playwright checks.

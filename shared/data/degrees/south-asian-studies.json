@@ -46,7 +46,7 @@
       "categoryId": "south-asian-studies-major"
     },
     {
-      "name": "Level-4000 SN courses (20 units)",
+      "name": "Level-4000 SN mods (20 units)",
       "fulfilledBy": [
         "SN4*"
       ],
@@ -54,7 +54,7 @@
       "categoryId": "south-asian-studies-major"
     },
     {
-      "name": "Level-3000 SN courses (16 units)",
+      "name": "Level-3000 SN mods (16 units)",
       "fulfilledBy": [
         "SN3*"
       ],
@@ -62,7 +62,7 @@
       "categoryId": "south-asian-studies-major"
     },
     {
-      "name": "South Asian Studies major (60 units of SN or SN-recognised courses)",
+      "name": "South Asian Studies major (60 units of SN or SN-recognised mods)",
       "fulfilledBy": [
         "SN1*",
         "SN2*",

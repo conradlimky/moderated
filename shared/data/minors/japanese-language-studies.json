@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Level-3000+ Japanese language courses (4 units)",
+      "name": "Level-3000+ Japanese language mods (4 units)",
       "fulfilledBy": [
         "LAJ3*",
         "LAJ4*"
@@ -25,7 +25,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "20 units of Japanese language courses (LAJ)",
+      "name": "20 units of Japanese language mods (LAJ)",
       "fulfilledBy": [
         "LAJ1*",
         "LAJ2*",

@@ -46,7 +46,7 @@
       "categoryId": "theatre-and-performance-studies-major"
     },
     {
-      "name": "Level-4000 TS courses (20 units)",
+      "name": "Level-4000 TS mods (20 units)",
       "fulfilledBy": [
         "TS4*"
       ],
@@ -54,7 +54,7 @@
       "categoryId": "theatre-and-performance-studies-major"
     },
     {
-      "name": "Level-3000 TS courses (16 units)",
+      "name": "Level-3000 TS mods (16 units)",
       "fulfilledBy": [
         "TS3*"
       ],
@@ -62,7 +62,7 @@
       "categoryId": "theatre-and-performance-studies-major"
     },
     {
-      "name": "Theatre and Performance Studies major (60 units of TS or TS-recognised courses)",
+      "name": "Theatre and Performance Studies major (60 units of TS or TS-recognised mods)",
       "fulfilledBy": [
         "TS1*",
         "TS2*",

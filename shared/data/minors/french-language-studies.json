@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Level-3000+ French language courses (4 units)",
+      "name": "Level-3000+ French language mods (4 units)",
       "fulfilledBy": [
         "LAF3*",
         "LAF4*"
@@ -25,7 +25,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "20 units of French language courses (LAF)",
+      "name": "20 units of French language mods (LAF)",
       "fulfilledBy": [
         "LAF1*",
         "LAF2*",

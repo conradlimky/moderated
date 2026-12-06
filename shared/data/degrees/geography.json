@@ -53,7 +53,7 @@
       "categoryId": "geography-major"
     },
     {
-      "name": "Level-4000 GE courses (20 units)",
+      "name": "Level-4000 GE mods (20 units)",
       "fulfilledBy": [
         "GE4*"
       ],
@@ -61,7 +61,7 @@
       "categoryId": "geography-major"
     },
     {
-      "name": "Level-3000 GE courses (16 units)",
+      "name": "Level-3000 GE mods (16 units)",
       "fulfilledBy": [
         "GE3*"
       ],
@@ -69,7 +69,7 @@
       "categoryId": "geography-major"
     },
     {
-      "name": "Geography major (60 units of GE or GE-recognised courses)",
+      "name": "Geography major (60 units of GE or GE-recognised mods)",
       "fulfilledBy": [
         "GE1*",
         "GE2*",

@@ -43,7 +43,7 @@ export const CourseSharingBadge = ({ code, allocation, onManageProgramme, onInte
     onTouchStart={event => event.stopPropagation()}>
     <button ref={buttonRef} type="button"
       className={`relative inline-flex h-6 shrink-0 cursor-pointer items-center rounded-full px-2 font-sans text-[9px] font-semibold leading-none ${FOCUS_RING} ${conflict ? 'bg-amber-100 text-amber-900' : 'bg-ink/10 text-ink/80'}`}
-      aria-label={`${label} course ${code}`} aria-haspopup="dialog" aria-describedby={tooltip ? tooltipId : undefined}
+      aria-label={`${label} mod ${code}`} aria-haspopup="dialog" aria-describedby={tooltip ? tooltipId : undefined}
       onPointerDown={event => event.stopPropagation()}
       onMouseEnter={showTooltip} onMouseLeave={() => setTooltip(null)} onFocus={showTooltip} onBlur={() => setTooltip(null)}
       onClick={event => { event.stopPropagation(); onInteract?.(); setTooltip(null); setDetailsOpen(true); onDetailsChange?.(true); }}>

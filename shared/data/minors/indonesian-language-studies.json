@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Level-3000+ Indonesian language courses (4 units)",
+      "name": "Level-3000+ Indonesian language mods (4 units)",
       "fulfilledBy": [
         "LAB3*",
         "LAB4*"
@@ -25,7 +25,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "20 units of Indonesian language courses (LAB)",
+      "name": "20 units of Indonesian language mods (LAB)",
       "fulfilledBy": [
         "LAB1*",
         "LAB2*",

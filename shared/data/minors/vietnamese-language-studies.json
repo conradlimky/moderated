@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Level-3000+ Vietnamese language courses (4 units)",
+      "name": "Level-3000+ Vietnamese language mods (4 units)",
       "fulfilledBy": [
         "LAV3*",
         "LAV4*"
@@ -25,7 +25,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "20 units of Vietnamese language courses (LAV)",
+      "name": "20 units of Vietnamese language mods (LAV)",
       "fulfilledBy": [
         "LAV1*",
         "LAV2*",

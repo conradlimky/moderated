@@ -124,7 +124,7 @@ describe('primary major requirements', () => {
 
     const college = groups.find((group) => group.id === 'nus-college')!;
     expect(college.requirements.find((requirement) => requirement.name === 'Making Connections')).toMatchObject({
-      amount: '6 courses',
+      amount: '6 mods',
       nonCourse: false,
     });
     expect(college.requirements.find((requirement) => requirement.globalPathway)).toMatchObject({
@@ -200,10 +200,10 @@ describe('Explore gallery rendering', () => {
       ...detailProps,
       target: { kind: 'major', major: cs },
     }));
-    expect(markup).toContain('Course requirements');
+    expect(markup).toContain('Mod requirements');
     expect(markup).toContain('Programming Methodology (CS1101S)');
     expect(markup).toContain('Global Pathways');
-    expect(markup).toContain('Non-course requirement');
+    expect(markup).toContain('Non-mod requirement');
     expect(markup).not.toContain('Sample plan entries');
     expect(markup).not.toContain('Requirement rows');
     expect(markup).not.toContain('Authored categories');
@@ -217,7 +217,7 @@ describe('Explore gallery rendering', () => {
       semesters: planned(['EC1101E', 'EC2101']),
       target: { kind: 'secondary', programme: economics },
     }));
-    expect(authored).toContain('course requirements covered by your current plan');
+    expect(authored).toContain('mod requirements covered by your current plan');
     expect(authored).toContain('Partly covered');
     expect(authored).toContain('need manual review');
 

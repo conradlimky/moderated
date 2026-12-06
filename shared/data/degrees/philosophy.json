@@ -39,7 +39,7 @@
   ],
   "requirements": [
     {
-      "name": "Level-4000 PH courses (20 units)",
+      "name": "Level-4000 PH mods (20 units)",
       "fulfilledBy": [
         "PH4*"
       ],
@@ -47,7 +47,7 @@
       "categoryId": "philosophy-major"
     },
     {
-      "name": "Level-3000 PH courses (16 units)",
+      "name": "Level-3000 PH mods (16 units)",
       "fulfilledBy": [
         "PH3*"
       ],
@@ -55,7 +55,7 @@
       "categoryId": "philosophy-major"
     },
     {
-      "name": "Philosophy major (60 units of PH or PH-recognised courses)",
+      "name": "Philosophy major (60 units of PH or PH-recognised mods)",
       "fulfilledBy": [
         "PH1*",
         "PH2*",

@@ -86,7 +86,7 @@
       "categoryId": "pharmaceutical-science-major"
     },
     {
-      "name": "Level-4000 PHS courses (8 units)",
+      "name": "Level-4000 PHS mods (8 units)",
       "fulfilledBy": [
         "PHS4*"
       ],
@@ -94,7 +94,7 @@
       "categoryId": "pharmaceutical-science-major"
     },
     {
-      "name": "Level-3000 PHS courses (12 units)",
+      "name": "Level-3000 PHS mods (12 units)",
       "fulfilledBy": [
         "PHS3*"
       ],
@@ -102,7 +102,7 @@
       "categoryId": "pharmaceutical-science-major"
     },
     {
-      "name": "Pharmaceutical Science major (60 units of PHS or PHS-recognised courses)",
+      "name": "Pharmaceutical Science major (60 units of PHS or PHS-recognised mods)",
       "fulfilledBy": [
         "PHS1*",
         "PHS2*",

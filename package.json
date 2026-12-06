@@ -6,12 +6,13 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run check-terms && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "update-data": "tsx scripts/update-data.ts",
     "check-unused": "tsx scripts/check-unused.ts",
+    "check-terms": "tsx scripts/check-terms.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

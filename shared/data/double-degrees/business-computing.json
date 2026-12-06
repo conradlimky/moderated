@@ -54,7 +54,7 @@
     "DAO2702"
   ],
   "rowExtras": {
-    "Level-4000 business courses": [
+    "Level-4000 business mods": [
       "XFC4101",
       "XFB4001",
       "CS4234",
@@ -62,12 +62,12 @@
     ]
   },
   "rowEquivalents": {
-    "Level-4000 business courses": [
+    "Level-4000 business mods": [
       [
         "XFC4101",
         "XFB4001"
       ]
     ]
   },
-  "notes": "BBA side of the double degree, using the General Management major (MNO2705 plus Level-3000 and Level-4000 business courses). A named business major can replace it. Excluding the GE pillars, at most 32 units may count towards both degrees. Work Experience and Global Experience milestones are not credit-bearing and are not tracked here. Up to 3 of DOS3712, DBA3701, DBA3711 and DBA4811 can replace CS electives."
+  "notes": "BBA side of the double degree, using the General Management major (MNO2705 plus Level-3000 and Level-4000 business mods). A named business major can replace it. Excluding the GE pillars, at most 32 units may count towards both degrees. Work Experience and Global Experience milestones are not credit-bearing and are not tracked here. Up to 3 of DOS3712, DBA3701, DBA3711 and DBA4811 can replace CS electives."
 }

@@ -11,12 +11,12 @@ test('add, drag between terms, and sync with the planner', async ({ page }) => {
   await expect(G.locator('.ui-empty')).toBeVisible();
   await G.locator('.ui-seg button', { hasText: 'Sem 1' }).click();
   // NUSMods search, then a custom mod
-  await G.getByRole('button', { name: '+ Add module' }).click();
+  await G.getByRole('button', { name: '+ Add mod' }).click();
   await G.locator('#q').fill('CS2030S');
   await expect(G.locator('#ac li').first()).toContainText('CS2030S');
   await G.locator('#q').press('Enter');
   await expect(G.locator('.mod .code', { hasText: 'CS2030S' })).toBeVisible();
-  await G.getByRole('button', { name: '+ Add module' }).click();
+  await G.getByRole('button', { name: '+ Add mod' }).click();
   await G.getByRole('button', { name: 'Custom' }).click();
   await G.locator('#c_code').fill('XX9999');
   await G.locator('#c_title').fill('My own mod');

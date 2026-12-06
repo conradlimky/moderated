@@ -31,7 +31,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "Two approved level-2000 courses",
+      "name": "Two approved level-2000 mods",
       "fulfilledBy": [
         "MA2101",
         "MA2101S",
@@ -53,7 +53,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "One approved advanced course",
+      "name": "One approved advanced mod",
       "fulfilledBy": [
         "MA32*",
         "ST3236",

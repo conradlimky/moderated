@@ -63,7 +63,7 @@
       "categoryId": "political-science-major"
     },
     {
-      "name": "Level-4000 PS courses (20 units)",
+      "name": "Level-4000 PS mods (20 units)",
       "fulfilledBy": [
         "PS4*"
       ],
@@ -71,7 +71,7 @@
       "categoryId": "political-science-major"
     },
     {
-      "name": "Level-3000 PS courses (16 units)",
+      "name": "Level-3000 PS mods (16 units)",
       "fulfilledBy": [
         "PS3*"
       ],
@@ -79,7 +79,7 @@
       "categoryId": "political-science-major"
     },
     {
-      "name": "Political Science major (60 units of PS or PS-recognised courses)",
+      "name": "Political Science major (60 units of PS or PS-recognised mods)",
       "fulfilledBy": [
         "PS1*",
         "PS2*",

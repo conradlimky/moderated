@@ -166,7 +166,7 @@ const MajorDetails = ({
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold text-ink">Course requirements</h3>
+        <h3 className="text-sm font-semibold text-ink">Mod requirements</h3>
         {groups.map((group) => (
           <div key={group.id} className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-2">
@@ -210,14 +210,14 @@ const MajorRequirementRow = ({ requirement }: { requirement: MajorRequirementIte
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       <span className="min-w-0 flex-1 break-words text-sm text-ink">{requirement.name}</span>
       {requirement.nonCourse ? (
-        <span className="shrink-0 text-xs font-medium text-muted">Non-course requirement</span>
+        <span className="shrink-0 text-xs font-medium text-muted">Non-mod requirement</span>
       ) : requirement.amount ? (
         <span className="shrink-0 text-xs text-muted">{requirement.amount}</span>
       ) : null}
     </div>
     {requirement.courses.length > 0 && (
       <p className="mt-1 break-words text-xs leading-snug text-muted">
-        Eligible courses: {requirement.courses.join(', ')}
+        Eligible mods: {requirement.courses.join(', ')}
       </p>
     )}
     {requirement.alternatives.length > 0 && (
@@ -257,8 +257,8 @@ const SecondaryDetails = ({
         <div className="rounded-xl border border-ink/10 bg-paper/55 px-3 py-2.5">
           <p className="text-sm font-medium leading-relaxed text-ink">
             {coverage.allCovered
-              ? `All ${coverage.rows.length} course requirements are covered by your current plan.`
-              : `${coverage.covered} of ${coverage.rows.length} course requirements covered by your current plan${coverage.partial > 0 ? ` · ${coverage.partial} partly covered` : ''}.`}
+              ? `All ${coverage.rows.length} mod requirements are covered by your current plan.`
+              : `${coverage.covered} of ${coverage.rows.length} mod requirements covered by your current plan${coverage.partial > 0 ? ` · ${coverage.partial} partly covered` : ''}.`}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted">
             Checklist coverage only; transfers, substitutions, approvals and exact remaining units still
@@ -273,13 +273,13 @@ const SecondaryDetails = ({
       </section>
     ) : (
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold text-ink">Course requirements</h3>
+        <h3 className="text-sm font-semibold text-ink">Mod requirements</h3>
         <div className="rounded-xl border border-ink/10 bg-paper/55 px-3 py-3">
           <p className="text-sm font-medium leading-relaxed text-ink">
-            Manual review required — this planner does not store the course checklist for this programme.
+            Manual review required — this planner does not store the mod checklist for this programme.
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted">
-            Target: {programme.mcTarget} AU. Confirm course rules, substitutions and eligibility with the
+            Target: {programme.mcTarget} AU. Confirm mod rules, substitutions and eligibility with the
             official source or the programme office before relying on this planning choice.
           </p>
         </div>
@@ -299,7 +299,7 @@ const SecondaryDetails = ({
 
     {selected && (
       <p className="text-xs text-muted">
-        Selected in your plan. Coverage updates as courses are placed, waived or removed.
+        Selected in your plan. Coverage updates as mods are placed, waived or removed.
       </p>
     )}
     {blockReason && <p className="text-xs font-medium text-amber-800">{blockReason}</p>}
@@ -461,8 +461,8 @@ const NocDetails = ({ specialProgrammes, nocPreviews, togglePathway }: {
     <>
       <ul className="flex flex-col gap-1.5">
         {['Selecting NOC satisfies the planned Global Pathway requirement in your plan.',
-          'Longer NOCs waive Making Connections electives (MCEs); HSS/ST domain and taught-course minimums still apply.',
-          'Industry Experience credit needs an approved internship course placed on the plan.'].map((effect) => (
+          'Longer NOCs waive Making Connections electives (MCEs); HSS/ST domain and taught-mod minimums still apply.',
+          'Industry Experience credit needs an approved internship mod placed on the plan.'].map((effect) => (
           <li key={effect} className="flex items-start gap-2 text-sm leading-relaxed text-muted">
             <span aria-hidden="true" className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-ink/50" />
             <span>{effect}</span>

@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Level-3000+ German language courses (4 units)",
+      "name": "Level-3000+ German language mods (4 units)",
       "fulfilledBy": [
         "LAG3*",
         "LAG4*"
@@ -25,7 +25,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "20 units of German language courses (LAG)",
+      "name": "20 units of German language mods (LAG)",
       "fulfilledBy": [
         "LAG1*",
         "LAG2*",

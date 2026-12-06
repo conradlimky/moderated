@@ -122,7 +122,7 @@ describe('fetchNusModsModuleDetail', () => {
   });
 
   it('throws synchronously without calling fetch when the module code is empty or whitespace-only', async () => {
-    await expect(fetchNusModsModuleDetail('   ')).rejects.toThrow('Module code is required');
+    await expect(fetchNusModsModuleDetail('   ')).rejects.toThrow('Mod code is required');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

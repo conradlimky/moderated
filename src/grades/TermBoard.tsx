@@ -81,7 +81,7 @@ const ModRow = ({ m, g, go, onEdit }: { m: GradeMod; g: Grades; go: (v: string) 
       <span className="tt">{m.title || '—'}<small>{m.units} units{m.mode === 'cscu' ? ' · CS/CU' : ''}{suTxt}</small></span>
       <span className="sucell" data-stop="1">{m.mode === 'letter' && <><SuWarnings m={m} g={g} /><Toggle tone="dark" checked={m.su} onChange={(on) => update((S2) => { S2.mods.find((x) => x.id === m.id)!.su = on; })}>S/U</Toggle></>}</span>
       <span className="gcell" data-stop="1">{gcell}</span>
-      <IconButton kind="edit" label="Edit module" onClick={onEdit} />
+      <IconButton kind="edit" label="Edit mod" onClick={onEdit} />
       <IconButton kind="remove" label="Remove" onClick={() => update((S2) => { S2.mods = S2.mods.filter((x) => x.id !== m.id); })} />
     </div>
   );
@@ -92,7 +92,7 @@ const EditRow = ({ m, g, err, setErr, done }: { m: GradeMod; g: Grades; err: str
   const save = () => {
     const code = cleanCode(f.code), title = f.title.trim(), units = f.units.trim();
     const [ay, sem] = f.term.split('|');
-    const e = (!CODE_RE.test(code) ? 'Enter a module code, e.g. CS1010.' : '')
+    const e = (!CODE_RE.test(code) ? 'Enter a mod code, e.g. CS1010.' : '')
       || (g.S.mods.some((x) => x.id !== m.id && x.code === code && x.ay === ay && +x.sem === +sem) ? `${code} is already in ${termLabel(ay, sem)}.` : '')
       || (!/^\d{1,2}$/.test(units) ? 'Units must be a whole number, 0 or more.' : '');
     if (e) { setErr(e); return; }
@@ -181,7 +181,7 @@ export const TermBoard = ({ g, go, ui, setUi }: { g: Grades; go: (v: string) => 
         <ModList>{mods.length ? mods.map((m) => ui.edit === m.id
           ? <EditRow key={m.id} m={m} g={g} err={ui.err} setErr={(err) => setUi({ ...ui, err })} done={() => setUi({ ...ui, edit: null, err: '' })} />
           : <ModRow key={m.id} m={m} g={g} go={go} onEdit={() => setUi({ ...ui, edit: m.id, err: '' })} />)
-          : <EmptyState>No modules in {termLabel(T.ay, T.sem)}</EmptyState>}</ModList>
+          : <EmptyState>No mods in {termLabel(T.ay, T.sem)}</EmptyState>}</ModList>
       </div>
       <SuCard g={g} />
     </TermDrag>

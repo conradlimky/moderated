@@ -68,12 +68,12 @@ const WaivedCard = ({ module, major, onDelete, onEdit, onMove, moveTargets = [],
         onClick={(e) => { e.stopPropagation(); onDelete(module.code); }}>
         <XIcon className="h-3 w-3" />
       </button>
-      <button type="button" className={`${btn} top-1 right-8 text-[11px] font-serif italic`} aria-label={`Details for ${module.code}`} title="Course details" onPointerDown={(e) => e.stopPropagation()}
+      <button type="button" className={`${btn} top-1 right-8 text-[11px] font-serif italic`} aria-label={`Details for ${module.code}`} title="Mod details" onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => { e.stopPropagation(); setShowDetail(true); }}>
         i
       </button>
       {onEdit && (
-        <button type="button" className={`${btn} bottom-1 right-1`} aria-label={`Edit ${module.code}`} title="Edit module" onPointerDown={(e) => e.stopPropagation()}
+        <button type="button" className={`${btn} bottom-1 right-1`} aria-label={`Edit ${module.code}`} title="Edit mod" onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => { e.stopPropagation(); setEditing(true); }}>
           <EditIcon className="h-3 w-3" />
         </button>
@@ -113,19 +113,19 @@ export const WaivedCourses = ({ major, waivedModules, onAdd, onDelete, onEdit, o
         <span className="dymo-col">Waived</span>
         <button type="button" onClick={() => setIsAdding((open) => !open)} aria-expanded={isAdding}
           className="flex h-6 w-6 items-center justify-center rounded-full bg-ink/75 text-canvas transition-colors hover:bg-ink"
-          aria-label={isAdding ? 'Close waived course search' : 'Add waived course'}>
+          aria-label={isAdding ? 'Close waived mod search' : 'Add waived mod'}>
           {isAdding ? <XIcon /> : <PlusIcon />}
         </button>
       </div>
       {isAdding && (
-        <AddCourseDialog title="Add a waived course" major={major} onClose={() => setIsAdding(false)}
+        <AddCourseDialog title="Add a waived mod" major={major} onClose={() => setIsAdding(false)}
           onAdd={(module) => { onAdd(module); setIsAdding(false); return null; }} />
       )}
       <div className={rows ? 'flex gap-2 overflow-x-auto pb-1 scrollbar-none items-stretch min-h-[75px]' : 'flex flex-col gap-2 flex-1'}>
         {waivedModules.map((module) => (
           <WaivedCard key={module.code} module={module} major={major} onDelete={onDelete} onEdit={onEdit} onMove={onMove} moveTargets={moveTargets} compact={rows} />
         ))}
-        {waivedModules.length === 0 && <EmptyHint layout={layout}>No waived courses. Tap + to add one.</EmptyHint>}
+        {waivedModules.length === 0 && <EmptyHint layout={layout}>No waived mods. Tap + to add one.</EmptyHint>}
       </div>
     </div>
   );

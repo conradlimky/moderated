@@ -46,7 +46,7 @@ export const appBuild = (page: Page): Build => ({
 export const STEPS: [string, (b: Build) => Promise<void>][] = [
   ['home', async (b) => { await b.tab('home'); }],
   ['grades', async (b) => { await b.tab('grades'); }],
-  ['grades-add', async (b) => { await b.grades.getByRole('button', { name: '+ Add module' }).click(); await b.page.waitForTimeout(300); }],
+  ['grades-add', async (b) => { await b.grades.getByRole('button', { name: /^\+ Add mod(ule)?$/ }).click(); await b.page.waitForTimeout(300); }],
   ['grades-custom', async (b) => { await b.grades.getByRole('button', { name: 'Custom' }).click(); await b.page.waitForTimeout(300); }],
   ['grades-edit', async (b) => { await b.grades.getByRole('button', { name: 'Cancel' }).click(); await b.grades.locator('.mod .ed, .mod .ui-icon--edit').first().click(); await b.page.waitForTimeout(300); }],
   ['grades-su', async (b) => { await b.grades.locator('.medit .btn.ghost, .medit .ui-btn--ghost').first().click(); await b.scroll(700); }],
@@ -60,9 +60,9 @@ export const STEPS: [string, (b: Build) => Promise<void>][] = [
     await b.planner.locator('[data-code="CS2040S"]').first().hover();
     await b.planner.locator('[aria-label="Edit CS2040S"]').first().click({ force: true }); await b.page.waitForTimeout(400);
   }],
-  ['dialog-add', async (b) => { await b.page.keyboard.press('Escape'); await b.planner.locator('[aria-label="Add module to Y1S2"]').click(); await b.page.waitForTimeout(400); }],
+  ['dialog-add', async (b) => { await b.page.keyboard.press('Escape'); await b.planner.locator('[aria-label="Add module to Y1S2"], [aria-label="Add mod to Y1S2"]').click(); await b.page.waitForTimeout(400); }],
   ['dialog-add-custom', async (b) => { await b.dialogs.getByRole('button', { name: /NUSMods doesn/ }).click(); await b.page.waitForTimeout(300); }],
-  ['dialog-add-waived', async (b) => { await b.page.keyboard.press('Escape'); await b.planner.locator('[aria-label="Add waived course"]').click(); await b.page.waitForTimeout(400); }],
+  ['dialog-add-waived', async (b) => { await b.page.keyboard.press('Escape'); await b.planner.locator('[aria-label="Add waived course"], [aria-label="Add waived mod"]').click(); await b.page.waitForTimeout(400); }],
   ['dialog-details', async (b) => {
     await b.page.keyboard.press('Escape');
     await b.planner.locator('[data-code="CS2040S"]').first().hover();

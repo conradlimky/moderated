@@ -86,7 +86,7 @@
       "categoryId": "physics-major"
     },
     {
-      "name": "Level-4000 PC courses (8 units)",
+      "name": "Level-4000 PC mods (8 units)",
       "fulfilledBy": [
         "PC4*"
       ],
@@ -94,7 +94,7 @@
       "categoryId": "physics-major"
     },
     {
-      "name": "Level-3000 PC courses (16 units)",
+      "name": "Level-3000 PC mods (16 units)",
       "fulfilledBy": [
         "PC3*"
       ],
@@ -102,7 +102,7 @@
       "categoryId": "physics-major"
     },
     {
-      "name": "Physics major (60 units of PC or PC-recognised courses)",
+      "name": "Physics major (60 units of PC or PC-recognised mods)",
       "fulfilledBy": [
         "PC1*",
         "PC2*",

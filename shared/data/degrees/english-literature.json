@@ -46,7 +46,7 @@
       "categoryId": "english-literature-major"
     },
     {
-      "name": "Level-4000 EN courses (20 units)",
+      "name": "Level-4000 EN mods (20 units)",
       "fulfilledBy": [
         "EN4*"
       ],
@@ -54,7 +54,7 @@
       "categoryId": "english-literature-major"
     },
     {
-      "name": "Level-3000 EN courses (16 units)",
+      "name": "Level-3000 EN mods (16 units)",
       "fulfilledBy": [
         "EN3*"
       ],
@@ -62,7 +62,7 @@
       "categoryId": "english-literature-major"
     },
     {
-      "name": "English Literature major (60 units of EN or EN-recognised courses)",
+      "name": "English Literature major (60 units of EN or EN-recognised mods)",
       "fulfilledBy": [
         "EN1*",
         "EN2*",

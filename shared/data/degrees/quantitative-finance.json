@@ -79,7 +79,7 @@
       "categoryId": "quantitative-finance-major"
     },
     {
-      "name": "Level-4000 QF courses (8 units)",
+      "name": "Level-4000 QF mods (8 units)",
       "fulfilledBy": [
         "QF4*"
       ],
@@ -87,7 +87,7 @@
       "categoryId": "quantitative-finance-major"
     },
     {
-      "name": "Level-3000 QF courses (12 units)",
+      "name": "Level-3000 QF mods (12 units)",
       "fulfilledBy": [
         "QF3*",
         "MA3*",
@@ -98,7 +98,7 @@
       "categoryId": "quantitative-finance-major"
     },
     {
-      "name": "Quantitative Finance major (60 units of QF or QF-recognised courses)",
+      "name": "Quantitative Finance major (60 units of QF or QF-recognised mods)",
       "fulfilledBy": [
         "QF1*",
         "QF2*",

@@ -60,7 +60,7 @@
       "categoryId": "sociology-major"
     },
     {
-      "name": "Level-4000 SC courses (20 units)",
+      "name": "Level-4000 SC mods (20 units)",
       "fulfilledBy": [
         "SC4*"
       ],
@@ -68,7 +68,7 @@
       "categoryId": "sociology-major"
     },
     {
-      "name": "Level-3000 SC courses (16 units)",
+      "name": "Level-3000 SC mods (16 units)",
       "fulfilledBy": [
         "SC3*"
       ],
@@ -76,7 +76,7 @@
       "categoryId": "sociology-major"
     },
     {
-      "name": "Sociology major (60 units of SC or SC-recognised courses)",
+      "name": "Sociology major (60 units of SC or SC-recognised mods)",
       "fulfilledBy": [
         "SC1*",
         "SC2*",

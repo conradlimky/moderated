@@ -547,7 +547,7 @@ export const RiverView = ({ data }: Props) => {
                 <p className="mt-1 text-[10px] leading-relaxed text-muted">
                   {hoveredStreamInfo.pebbles.length > 0
                     ? hoveredStreamInfo.pebbles.map((pebble) => pebble.code).join(', ')
-                    : 'No modules in this discipline this term'}
+                    : 'No mods in this discipline this term'}
                 </p>
                 {mode === 'cumulative' && (
                   <p className="mt-1 text-[9px] text-muted">

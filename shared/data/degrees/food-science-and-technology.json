@@ -72,7 +72,7 @@
       "categoryId": "food-science-and-technology-major"
     },
     {
-      "name": "Level-4000 FST courses (12 units)",
+      "name": "Level-4000 FST mods (12 units)",
       "fulfilledBy": [
         "FST4*"
       ],
@@ -80,7 +80,7 @@
       "categoryId": "food-science-and-technology-major"
     },
     {
-      "name": "Level-3000 FST courses (16 units)",
+      "name": "Level-3000 FST mods (16 units)",
       "fulfilledBy": [
         "FST3*"
       ],
@@ -88,7 +88,7 @@
       "categoryId": "food-science-and-technology-major"
     },
     {
-      "name": "Food Science and Technology major (60 units of FST or FST-recognised courses)",
+      "name": "Food Science and Technology major (60 units of FST or FST-recognised mods)",
       "fulfilledBy": [
         "FST1*",
         "FST2*",

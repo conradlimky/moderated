@@ -80,7 +80,7 @@
       "categoryId": "major"
     },
     {
-      "name": "Level-3000+ Economics, 16 AU (4 courses incl. EC3101/EC3102/EC3303)",
+      "name": "Level-3000+ Economics, 16 AU (4 mods incl. EC3101/EC3102/EC3303)",
       "fulfilledBy": [
         "EC3*",
         "EC4*"
@@ -89,7 +89,7 @@
       "categoryId": "major"
     },
     {
-      "name": "Economics courses toward 40 AU total (10 courses incl. cores)",
+      "name": "Economics mods toward 40 AU total (10 mods incl. cores)",
       "fulfilledBy": [
         "EC*"
       ],

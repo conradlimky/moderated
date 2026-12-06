@@ -3,6 +3,7 @@ import { normalizeSpecialProgrammes, getNocDuration, toggleSpecialProgramme } fr
 import { collegeIdFromHome, composeDoubleDegree, getCollege, composeMajor, composeOutline, getDegree, listDegrees, listProgrammes, partOfRule, partsOf, planContext, withPlan } from '../lib/compose';
 import { readHomeProfile } from '@shared/host';
 import * as storage from '@shared/storage';
+import { inGlossaryWords } from '@shared/glossary';
 import { LEGACY_COLLEGE, LEGACY_MAJOR_IDS, migrateDoubleDegreeId, migrateMajorId } from '../lib/migrate';
 import yourDegree from '../../shared/data/your-degree.json';
 import { doubleCountCap, mayDoubleCount } from '../lib/requirementAllocation';
@@ -111,12 +112,15 @@ export interface SavedPlanState {
 const normalizeNocDuration = (value: unknown): NocDuration | null =>
   value === '3-month' || value === '6-month' || value === '1-year' ? value as NocDuration : null;
 
-const normalizeRequirementMappings = (value: unknown): Record<string, string[]> => {
+/** Mappings are keyed by row name; a name saved before the rows were reworded to the glossary
+ * ("… courses" → "… mods") is read under its new name, so the student's choice still applies. */
+export const normalizeRequirementMappings = (value: unknown): Record<string, string[]> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const result: Record<string, string[]> = {};
-  for (const [name, codes] of Object.entries(value as Record<string, unknown>)) {
+  for (const [saved, codes] of Object.entries(value as Record<string, unknown>)) {
     if (!Array.isArray(codes)) continue;
-    const cleaned = codes.filter((code): code is string => typeof code === 'string');
+    const name = inGlossaryWords(saved);
+    const cleaned = [...new Set([...(result[name] ?? []), ...codes.filter((code): code is string => typeof code === 'string')])];
     if (cleaned.length > 0) result[name] = cleaned;
   }
   return result;
@@ -790,7 +794,7 @@ export const useStudyPlan = () => {
       destination?: { year: number; sem: number },
     ): { ok: true } | { ok: false; error: string } => {
       const code = updates.code.trim().toUpperCase();
-      if (!code) return { ok: false, error: 'Course code is required.' };
+      if (!code) return { ok: false, error: 'Mod code is required.' };
       const existing = [...semesters.flatMap((s) => s.modules), ...waivedModules].find((m) => m.code === oldCode);
       const name = updates.name.trim() || code;
       // whole units only; 0 is allowed (STR1000, STR2000)
@@ -801,7 +805,7 @@ export const useStudyPlan = () => {
         const codeTaken =
           semesters.some((s) => s.modules.some((m) => m.code === code)) ||
           waivedModules.some((m) => m.code === code);
-        if (codeTaken) return { ok: false, error: 'Module already in your plan.' };
+        if (codeTaken) return { ok: false, error: 'Mod already in your plan.' };
       }
 
       if (destination) {

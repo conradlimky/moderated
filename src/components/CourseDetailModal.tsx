@@ -77,9 +77,9 @@ export const CourseDetailModal = ({
           {detail?.acadYear && <Pill>AY{detail.acadYear}</Pill>}
         </div>
       }>
-        {status === 'loading' && <p className="text-xs text-muted">Loading course details…</p>}
+        {status === 'loading' && <p className="text-xs text-muted">Loading mod details…</p>}
         {status === 'error' && (
-          <p className="text-xs text-muted">Couldn&rsquo;t load details from NUSMods for this course.</p>
+          <p className="text-xs text-muted">Couldn&rsquo;t load details from NUSMods for this mod.</p>
         )}
 
         {status === 'ready' && detail && (
@@ -111,7 +111,7 @@ export const CourseDetailModal = ({
                 <span className="font-semibold">Missing prerequisites: </span>
                 {missing}
                 <span className="mt-0.5 block opacity-80">
-                  Based on courses scheduled before this one in your plan.
+                  Based on mods scheduled before this one in your plan.
                 </span>
               </div>
             )}
@@ -138,7 +138,7 @@ export const CourseDetailModal = ({
                 </div>
                 {dependents.some((d) => d.isScheduledEarlier) && (
                   <p className="text-[10px] text-amber-800 font-medium">
-                    ⚠️ One or more downstream courses requiring this module are scheduled in an earlier or same semester.
+                    ⚠️ One or more downstream mods requiring this mod are scheduled in an earlier or same semester.
                   </p>
                 )}
               </Section>

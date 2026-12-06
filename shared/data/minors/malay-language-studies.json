@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Level-3000+ Malay language courses (4 units)",
+      "name": "Level-3000+ Malay language mods (4 units)",
       "fulfilledBy": [
         "LAM3*",
         "LAM4*"
@@ -25,7 +25,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "20 units of Malay language courses (LAM)",
+      "name": "20 units of Malay language mods (LAM)",
       "fulfilledBy": [
         "LAM1*",
         "LAM2*",

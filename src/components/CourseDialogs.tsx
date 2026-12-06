@@ -95,14 +95,14 @@ export const AddCourseDialog = ({ title, major, onAdd, onClose }: {
       <form ref={formRef} onSubmit={submit} className="relative flex flex-col gap-3">
         {custom ? (
           <>
-            <input type="text" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} aria-label="Course code" placeholder="Course code" className={field} autoComplete="off" autoFocus />
-            <label className={label}>Course name</label>
+            <input type="text" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} aria-label="Mod code" placeholder="Mod code" className={field} autoComplete="off" autoFocus />
+            <label className={label}>Mod name</label>
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Special Topics in…" className={field} autoComplete="off" />
           </>
         ) : (
           <div className="relative">
             <input type="text" value={query} onChange={(e) => search(e.target.value)} onFocus={() => suggestions.length > 0 && setOpen(true)}
-              aria-label="Course code" placeholder="Course code or title" className={field} autoComplete="off" autoFocus />
+              aria-label="Mod code" placeholder="Mod code or title" className={field} autoComplete="off" autoFocus />
             {loading && <span className="absolute right-4 top-3 text-xs text-muted">…</span>}
             {open && (
               <ul className="absolute left-0 right-0 top-full z-40 mt-1 max-h-60 overflow-hidden overflow-y-auto rounded-2xl bg-ink shadow-soft">
@@ -121,7 +121,7 @@ export const AddCourseDialog = ({ title, major, onAdd, onClose }: {
         )}
         <button type="button" onClick={() => { setCustom(!custom); setSuggestions([]); setOpen(false); }}
           className="self-start text-xs font-medium text-muted underline-offset-2 hover:text-ink hover:underline">
-          {custom ? '← Search instead' : '+ Add a course NUSMods doesn’t list'}
+          {custom ? '← Search instead' : '+ Add a mod NUSMods doesn’t list'}
         </button>
         <label className={label}>Units (AU)</label>
         <UnitsInput value={units} onChange={(v) => { setError(null); setUnits(v); }} />
@@ -160,10 +160,10 @@ export const EditCourseDialog = ({ module, major, destinations, current, onSave,
   return (
     <Dialog title={`Edit ${module.code}`} onClose={onClose}>
       <form onSubmit={submit} className="flex flex-col gap-3">
-        <label className={label}>Course code</label>
-        <input autoFocus value={code} onChange={(e) => setCode(e.target.value)} className={field} aria-label={`Course code for ${module.code}`} />
-        <label className={label}>Course name</label>
-        <input value={name} onChange={(e) => setName(e.target.value)} className={field} aria-label={`Course name for ${module.code}`} />
+        <label className={label}>Mod code</label>
+        <input autoFocus value={code} onChange={(e) => setCode(e.target.value)} className={field} aria-label={`Mod code for ${module.code}`} />
+        <label className={label}>Mod name</label>
+        <input value={name} onChange={(e) => setName(e.target.value)} className={field} aria-label={`Mod name for ${module.code}`} />
         <label className={label}>Units (AU)</label>
         <UnitsInput value={units} onChange={setUnits} />
         <label className={label}>Counts toward</label>

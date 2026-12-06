@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Level-3000+ Spanish language courses (4 units)",
+      "name": "Level-3000+ Spanish language mods (4 units)",
       "fulfilledBy": [
         "LAS3*",
         "LAS4*"
@@ -25,7 +25,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "20 units of Spanish language courses (LAS)",
+      "name": "20 units of Spanish language mods (LAS)",
       "fulfilledBy": [
         "LAS1*",
         "LAS2*",

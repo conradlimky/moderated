@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Foundation Business courses, 8 AU (choose 2)",
+      "name": "Foundation Business mods, 8 AU (choose 2)",
       "fulfilledBy": [
         "BSP1702",
         "BSP1702X",
@@ -39,7 +39,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "Advanced entrepreneurship courses, 12 AU (choose 3)",
+      "name": "Advanced entrepreneurship mods, 12 AU (choose 3)",
       "fulfilledBy": [
         "ACC2706",
         "BSN3703",
