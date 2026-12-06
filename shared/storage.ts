@@ -44,18 +44,21 @@ export const readJSON = <T>(key: string, fallback: T): T => {
   try { return JSON.parse(raw) as T; } catch { return fallback; }
 };
 
-/** Returns false when the value could not be kept (quota full). */
+/** Returns false when the value could not be kept (quota full). Listeners hear only of real
+ * changes, so a tab that writes back what it just read doesn't set off another round. */
 export const write = (key: string, value: string): boolean => {
+  if (read(key) === value) return true;
   let ok = true;
   try { store().setItem(key, value); } catch { ok = false; }
-  notify(key);
+  if (ok) notify(key);
   return ok;
 };
 
 export const writeJSON = (key: string, value: unknown): boolean => write(key, JSON.stringify(value));
 
 export const remove = (key: string) => {
-  try { store().removeItem(key); } catch { /* nothing to remove */ }
+  if (read(key) === null) return;
+  try { store().removeItem(key); } catch { /* blocked */ }
   notify(key);
 };
 

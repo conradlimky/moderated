@@ -1,0 +1,37 @@
+/* The site's frame: the felt board, the top bar with the Moderated wordmark and the tabs.
+   Ported as-is from legacy/shell.html. */
+:root {
+  --felt: #2143c0; --felt-d: #17308f; --pin: #ff5b1a; --pin-d: #c93d06; --pin-l: #ffb08a;
+  --mute: #5d6477; --soft: #f3f5fa; --bad: #c0261a;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace; --sans: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+  --bar: 58px;
+}
+body {
+  background-color: var(--felt);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.08  0 0 0 0 0.3  0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.38'/></svg>");
+  min-height: 100vh;
+}
+
+/* ---- top bar ---- */
+.bar { position: sticky; top: 0; z-index: 20; height: var(--bar); display: flex; align-items: center; gap: 22px; padding: 0 20px;
+  background-color: var(--felt); border-bottom: 1px solid rgba(0,0,0,.18); font-family: var(--sans); line-height: 1.4; }
+.dymo { display: inline-block; background: #0d0f16; color: #f1f1f1; font-family: var(--mono); font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  padding: 5px 10px 4px; border-radius: 2px; box-shadow: 0 2px 0 rgba(0,0,0,.35); font-size: 13px; white-space: nowrap; }
+.wordmark { transform: rotate(-1.2deg); cursor: pointer; border: 0; flex-shrink: 0; transition: transform .12s, background .12s; }
+.wordmark:hover { transform: rotate(-1.2deg) translateY(-1px); }
+.wordmark.on { background: var(--pin); }
+nav.tabs .sm { display: none; }
+.wordmark small { opacity: .55; letter-spacing: .08em; font-size: smaller; }
+nav.tabs { display: flex; gap: 4px; align-items: center; overflow-x: auto; scrollbar-width: none; }
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs button { border: 0; background: none; color: #dfe6ff; font-family: var(--mono); font-size: 12.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  padding: 8px 12px 7px; border-radius: 2px; white-space: nowrap; display: inline-flex; align-items: center; line-height: 1.4; }
+nav.tabs button:hover { color: #fff; background: rgba(255,255,255,.1); }
+nav.tabs button.on { background: var(--pin); color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.pane[hidden] { display: none; }
+
+@media (max-width: 620px) {
+  .bar { gap: 8px; padding: 0 10px; } .wordmark { font-size: 11px; padding: 4px 7px 3px; letter-spacing: .1em; } .wordmark small { display: none; }
+  nav.tabs .lg { display: none; } nav.tabs .sm { display: inline; }
+  nav.tabs { gap: 2px; } nav.tabs button { font-size: 11px; padding: 7px 7px 6px; letter-spacing: .05em; }
+}

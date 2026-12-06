@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GENERATE_KEY, hostWindow, readHomeProfile, writeHomeProfile, yearOfStudy } from '@shared/host';
+import { GENERATE_KEY, HOME_KEY, hostWindow, readHomeProfile, writeHomeProfile, yearOfStudy } from '@shared/host';
 import * as storage from '@shared/storage';
 import { collegeIdFromHome } from './lib/compose';
 import { migrateMajorId } from './lib/migrate';
@@ -23,7 +23,7 @@ import {
 const clearImportHash = () => {
   try {
     const host = hostWindow();
-    host.history.replaceState(null, '', host.location.pathname + host.location.search + (host === window ? '' : '#planner'));
+    host.history.replaceState(null, '', host.location.pathname + host.location.search + '#planner');
   } catch {
     /* sandboxed viewers block history changes */
   }
@@ -41,16 +41,13 @@ const App = () => {
 
   // Module Planner ⇄ Grade Predictor: keep both apps' modules in step through the shared ledger.
   const [ledgerTick, setLedgerTick] = useState(0);
-  // the site shows this planner again after Home or the Grade Predictor changed something: read
-  // both again here (the planner stays loaded, so nothing the student did is reloaded over)
+  // Home or the Grade Predictor changed something: read it again here as soon as it is saved
+  // (the planner stays loaded, so nothing the student did is reloaded over)
   const [homeTick, setHomeTick] = useState(0);
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => { if (e.key === LEDGER_KEY || e.key === null) setLedgerTick((t) => t + 1); };
-    const onMessage = (e: MessageEvent) => { if (e.data?.moderated === 'refresh') { setLedgerTick((t) => t + 1); setHomeTick((t) => t + 1); } };
-    window.addEventListener('storage', onStorage);
-    window.addEventListener('message', onMessage);
-    return () => { window.removeEventListener('storage', onStorage); window.removeEventListener('message', onMessage); };
-  }, []);
+  useEffect(() => storage.subscribe((key) => {
+    if (key === LEDGER_KEY || key === null) setLedgerTick((t) => t + 1);
+    if (key === HOME_KEY || key === null) setHomeTick((t) => t + 1);
+  }), []);
   // layout effect: the shared list is up to date before the student can switch tab
   useLayoutEffect(() => {
     if (plan.isReviewMode) return;
@@ -103,11 +100,9 @@ const App = () => {
   // Home's "Generate sample plan" leaves a request; it runs once the planner has applied Home's
   // degree, college and programmes, so the plan is for the combination the student just entered.
   const [generateTick, setGenerateTick] = useState(0);
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => { if (e.key === GENERATE_KEY && e.newValue) setGenerateTick((t) => t + 1); };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
+  useEffect(() => storage.subscribe((key) => {
+    if (key === GENERATE_KEY && storage.read(GENERATE_KEY)) setGenerateTick((t) => t + 1);
+  }), []);
   // Home's degree, college and programmes reach the planner over a render or two; a choice the
   // planner can't take as Home has it (it normalises it) would otherwise keep the request waiting
   // and let it fire later over the student's edits, so it waits one render at most and expires.

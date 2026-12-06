@@ -4,6 +4,7 @@ import { buildSemesterTimeline, extractGraphNodesAndLinks, extractRiverData } fr
 import { ForceGraphView } from './ForceGraphView';
 import { RiverView } from './RiverView';
 import { SpiderChart } from './SpiderChart';
+import { navigate } from '../../shell/route';
 
 interface Props {
   major: Major;
@@ -30,7 +31,7 @@ export const CompetencyExplorer = ({ major, semesters, waivedModules, studentYea
   const river = useMemo(() => extractRiverData(major, semesters, waivedModules), [major, semesters, waivedModules]);
 
   const openPlanner = () => {
-    try { window.parent.postMessage({ moderated: 'tab', tab: 'planner' }, '*'); } catch { /* not embedded */ }
+    navigate('planner');
   };
 
   return (

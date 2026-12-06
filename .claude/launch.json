@@ -4,8 +4,20 @@
     {
       "name": "moderated",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 5173
+    },
+    {
+      "name": "backup",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "/private/tmp/claude-501/s/483679998764/scratchpad/srv/serve-backup.mjs",
+        "/Users/conradlimky/Desktop/projects/moderated/backup/moderated-nus.html"
+      ],
+      "port": 5174
     }
   ]
 }

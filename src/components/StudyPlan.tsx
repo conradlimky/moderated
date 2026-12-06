@@ -15,6 +15,7 @@ import { CompetencyExplorer } from './competency/CompetencyExplorer';
 import { Found } from '../lib/found';
 import { readHomeProfile, writeHomeProfile, GENERATE_KEY } from '@shared/host';
 import * as storage from '@shared/storage';
+import { plannerPageOf, useRoute } from '../shell/route';
 
 interface Props {
   majors: Major[];
@@ -96,23 +97,11 @@ export const StudyPlan = ({
   doubleDegreeProgramme = null,
   toggleDoubleCount,
 }: Props) => {
-  // the site's top tabs (Module Planner / Progress / Explore) pick the page; there is no sidebar here
-  const [activePage, setActivePage] = useState<AppDestination>(() => {
-    try {
-      const p = (window.parent as Window & { __moderatedPage?: string }).__moderatedPage;
-      return p === 'visualise' || p === 'explore' ? p : 'home';
-    } catch {
-      return 'home';
-    }
-  });
-  useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      const page = e.data?.moderated === 'page' ? e.data.page : null;
-      if (page === 'home' || page === 'visualise' || page === 'explore') { setActivePage(page); window.scrollTo(0, 0); }
-    };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, []);
+  // the site's top tabs (Module Planner / Progress / Explore) pick the page; there is no sidebar here.
+  // On another tab the planner keeps the page it last showed.
+  const route = useRoute();
+  const [activePage, setActivePage] = useState<AppDestination>(() => plannerPageOf(route) ?? 'home');
+  useEffect(() => { const page = plannerPageOf(route); if (page) setActivePage(page); }, [route]);
   const [pendingMajorId, setPendingMajorId] = useState<string | null>(null);
 
   const reviewLabel = reviewOwnerName?.trim() || 'Shared plan';

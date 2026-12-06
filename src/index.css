@@ -107,13 +107,6 @@ button, a, [role="button"] { touch-action: manipulation; }
 .planner-shell .app-frame { background-color: #2143c0;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.08  0 0 0 0 0.3  0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.38'/></svg>"); }
 
-/* cut-paper letters */
-.fl { display: inline-block; padding: .03em .09em .05em; margin: 0 .015em; line-height: 1; vertical-align: baseline; }
-.fl.w { background: #fff; color: #10131d; } .fl.o { background: #ff5b1a; color: #fff; } .fl.k { background: #0d0f16; color: #fff; }
-.fl.n { color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
-.fl.w, .fl.o, .fl.k { box-shadow: 0 3px 0 rgba(0,0,0,.28); }
-.fl.dot { color: #fff; font-family: 'Archivo Black', sans-serif; font-size: .55em; padding: 0 .04em; }
-
 /* title: a ribbon bookmark laid on its side, notched at the free end */
 .bookmark { display: inline-flex; margin: 0 0 22px 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
 .bm-body { display: flex; align-items: center; height: 50px; padding: 0 44px 0 18px; background: #ff5b1a; font-size: 30px;

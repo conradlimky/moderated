@@ -1,13 +1,8 @@
 import type { CSSProperties } from 'react';
 
-// Cut-paper letters, the display type used across the Moderated site.
-const FONTS = ["'Archivo Black'", "'DM Serif Display'", "'Rubik Mono One'", "'Bowlby One'", "'IBM Plex Mono'"];
-const hash = (s: string) => {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return h >>> 0;
-};
+import { FONTS, hash } from '@shared/common';
 
+// Cut-paper letters, the display type used across the Moderated site (legacy common.js found()).
 export const Found = ({ text, salt = '', scr = ['w', 'o', 'k', 'n', 'w', 'k'] }: { text: string; salt?: string; scr?: string[] }) => (
   <>
     {[...text].map((ch, i) => {
