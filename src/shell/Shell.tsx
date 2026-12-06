@@ -11,9 +11,9 @@ const paneOf = (tab: Tab): Pane => (tab === 'progress' || tab === 'explore' ? 'p
 const BUTTONS: { tab: Tab; label: string; short?: string }[] = [
   { tab: 'grades', label: 'Grade Predictor', short: 'Grades' },
   { tab: 'planner', label: 'Module Planner', short: 'Planner' },
+  { tab: 'timetable', label: 'Timetable' },
   { tab: 'progress', label: 'Progress' },
   { tab: 'explore', label: 'Explore' },
-  { tab: 'timetable', label: 'Timetable' },
 ];
 
 const Placeholder = ({ children }: { children: ReactNode }) => (
