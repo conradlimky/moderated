@@ -59,14 +59,9 @@ the checks after each fix. When you say testing is done, I'll do the final clean
 **Still waiting for you:** the list below.
 
 ## Waiting for you
-- **Residential houses as halls?** OSA lists four newer houses (Pioneer House, LightHouse, Helix House,
-  Valour House; [OSA's 2025 student-group list](https://osa.nus.edu.sg/wp-content/uploads/2025/04/participating_student_groups.pdf),
-  [ORL housing FAQ](https://uci.nus.edu.sg/resources/faqs/housing-student-and-faculty)). Should they appear
-  under Halls in Home's Residence field (or a third "Houses" group)? Only the six halls are listed for now.
 - **NUSync's directory needs your sign-in.** NUSync lists groups only to signed-in students (anonymous visits show "Groups (0)"), so `npm run update-ccas` can't fetch it. To add NUSync's groups and categories: sign in at nusync.nus.edu.sg, open the group list (club_signup?view=all, every group shown), save it (File → Save Page As…, HTML only), then run `npm run update-ccas -- <saved file>`. The reader is tested on sample markup only; if it finds no groups, send me the saved page.
-- **Varsity / recreational tags are empty.** NUS's sports pages block automated reading, so `shared/data/ccas/varsity.json` has no teams. Paste the team list from the OSA Sports page (or tell me where it is) and I'll fill it; the two "(Recreational)" groups on the RAS list are tagged RAS already.
 - **Business clubs to confirm:** NUS Management Consulting Club, 180 Degrees Consulting NUS and NUS Real Estate Fund Management Club were seen only in search snippets, so they're left out. Say if they should go in.
-- **Points (Phase 5):** FASS's SEP formula (50% GPA, 30% seniority, 20% statement) is published but its parts' scoring isn't; say if you want a calculator for it. The Business School GPA-to-points rule is assumed (GPA ÷ 5 × 60).
+- **Points (Phase 5):** the Business School GPA-to-points rule is assumed (GPA ÷ 5 × 60); the FASS seniority rule is Moderated's estimate (see below).
 
 ## Original prompt, Phase 2: Timetable (commit 70899ef)
 Reported in the session. In short: the Timetable tab (between Module Planner and Progress) shows
@@ -409,3 +404,23 @@ check-unused, build. Printed the page to PDF: one clean A4 page.
 
 **To look at:** the page's typeface (a serif close to Computer Modern, falling back to Georgia); the
 skill suggestion list; the panel's look on phones.
+
+## After your first look (commit 74f7c2b and the next)
+- **Houses** are a third group in Home's Residence: Helix House, LightHouse, Pioneer House, Valour House.
+  Saved in the profile's `hall` field like a hall: no academic effect, and no points calculator (none of
+  them runs a points system).
+- **FASS exchange ranking** (`shared/data/points/fass-sep.json`, partly published): 50% GPA (÷ 5), 30%
+  seniority, 20% personal statement. Seniority is Moderated's estimate: a sixth of the 30% for each
+  semester completed since matriculating (Semesters 1 and 2 whose exams are over), full at six; the
+  student can type their own count. The statement is the student's own rating out of 10. The engine
+  gained a `seniority` part.
+- **Varsity teams** (`shared/data/ccas/varsity.json`, then `npm run update-ccas`: 106 groups now): no
+  current official roster can be read, so a sport is listed when recent results show an NUS team:
+  Badminton, Basketball, Bowling, Floorball, Football, Handball, Netball, Road Race, Swimming, Table
+  Tennis, Tennis, Touch Football, Track and Field, Ultimate Frisbee, Volleyball (NTU's IVP 2023/24 results,
+  https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp; NUS News on SUniG 2019,
+  https://news.nus.edu.sg/teamnus-champions-again/). Sports only in NUS's 2019–20 welcome guide (Dragon
+  Boat, Rugby, Sailing, Squash, Water Polo, Wushu…) are left out. Recreational tag: only the three groups
+  OSA names recreational (Cross-Country, Floorball, Football).
+
+**Checked:** vitest 1,365; Playwright 101 passed, 2 skipped; check-terms, check-unused, build.

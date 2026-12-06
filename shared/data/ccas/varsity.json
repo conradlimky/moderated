@@ -1,11 +1,124 @@
 {
-  "sourceUrl": "https://osa.nus.edu.sg/experience-communities/sports/",
+  "sourceUrl": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp",
   "sources": [
-    "https://osa.nus.edu.sg/experience-communities/sports/",
-    "https://web.archive.org/web/20261101154733/https://osa.nus.edu.sg/experience-communities/sports/",
-    "https://www.nussportsclub.org/clubs"
+    "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp",
+    "https://news.nus.edu.sg/teamnus-champions-again/",
+    "https://www.susc.sg/",
+    "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf"
   ],
   "reviewedOn": "2026-12-07",
-  "note": "No public page naming NUS varsity teams could be read. osa.nus.edu.sg HTML pages (Sports, IVP Games stories, Sports Scholarship, Sports Guidelines) and nus.edu.sg pages are behind bot protection (Incapsula) for automated fetches; most Internet Archive copies of them hold only the block page. The one readable copy (OSA Sports page, archived 1 Nov 2026) names TeamNUS and the NUS Students' Sports Club ('18 member groups') but lists no team or club names. nussportsclub.org loads its club list with JavaScript, so its names could not be read. sports.nus.edu.sg did not resolve. NUSync was not used, as instructed. Sports interest groups that recommend members for housing (including 'NUS Floorball (Recreational)' and 'NUS Football (Recreational)') are in ras.json. To fill this list, open the OSA Sports page in a browser and copy the team names.",
-  "groups": []
+  "note": "NUS publishes no current list of its varsity teams that can be read automatically (the OSA Sports pages are behind bot protection). A sport is listed when recent inter-varsity results show an NUS team: NTU's IVP 2023/24 results (top three) and NUS News on SUniG 2019. Other sports NUS's 2019–20 welcome guide named (for example Dragon Boat, Rugby, Sailing, Squash, Water Polo, Wushu) aren't listed, since no recent result shows them. Recreational: only groups OSA itself names recreational. Add teams here and run `npm run update-ccas`.",
+  "groups": [
+    {
+      "name": "NUS Badminton (Varsity)",
+      "category": "Sports",
+      "about": "Men and women. IVP 2023/24: men 3rd, women 2nd.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Basketball (Varsity)",
+      "category": "Sports",
+      "about": "Men and women. IVP 2023/24: men 3rd, women 2nd.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Bowling (Varsity)",
+      "category": "Sports",
+      "about": "Women 3rd at IVP 2023/24.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Floorball (Varsity)",
+      "category": "Sports",
+      "about": "Women's gold at SUniG 2019; an IVP sport.",
+      "url": "https://news.nus.edu.sg/teamnus-champions-again/"
+    },
+    {
+      "name": "NUS Football (Varsity)",
+      "category": "Sports",
+      "about": "Men's gold at SUniG 2019; an IVP sport.",
+      "url": "https://news.nus.edu.sg/teamnus-champions-again/"
+    },
+    {
+      "name": "NUS Handball (Varsity)",
+      "category": "Sports",
+      "about": "Women's gold at SUniG 2019.",
+      "url": "https://news.nus.edu.sg/teamnus-champions-again/"
+    },
+    {
+      "name": "NUS Netball (Varsity)",
+      "category": "Sports",
+      "about": "Women. 3rd at IVP 2023/24.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Road Race (Varsity)",
+      "category": "Sports",
+      "about": "Men and women. IVP 2023/24: men 2nd, women 1st.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Swimming (Varsity)",
+      "category": "Sports",
+      "about": "Men and women. IVP 2023/24: both 2nd.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Table Tennis (Varsity)",
+      "category": "Sports",
+      "about": "Men and women. IVP 2023/24: both 1st.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Tennis (Varsity)",
+      "category": "Sports",
+      "about": "Men and women. Both won gold at SUniG 2019.",
+      "url": "https://news.nus.edu.sg/teamnus-champions-again/"
+    },
+    {
+      "name": "NUS Touch Football (Varsity)",
+      "category": "Sports",
+      "about": "2nd at IVP 2023/24.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Track and Field (Varsity)",
+      "category": "Sports",
+      "about": "Men and women. IVP 2023/24: both 1st.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Ultimate Frisbee (Varsity)",
+      "category": "Sports",
+      "about": "Mixed. 3rd at IVP 2023/24.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Volleyball (Varsity)",
+      "category": "Sports",
+      "about": "Men and women. IVP 2023/24: both 1st.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Cross-Country Recreational Team",
+      "category": "Sports",
+      "tag": "recreational",
+      "about": "Named recreational on OSA's Residence Admission Scheme list (27 Mar 2026).",
+      "url": "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf"
+    },
+    {
+      "name": "NUS Floorball (Recreational)",
+      "category": "Sports",
+      "tag": "recreational",
+      "about": "Named recreational on OSA's Residence Admission Scheme list (27 Mar 2026).",
+      "url": "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf"
+    },
+    {
+      "name": "NUS Football (Recreational)",
+      "category": "Sports",
+      "tag": "recreational",
+      "about": "Named recreational on OSA's Residence Admission Scheme list (27 Mar 2026).",
+      "url": "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf"
+    }
+  ]
 }

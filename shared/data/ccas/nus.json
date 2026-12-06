@@ -3,7 +3,7 @@
   "sources": {
     "nusync": null,
     "ras": "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf",
-    "varsity": "https://osa.nus.edu.sg/experience-communities/sports/",
+    "varsity": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp",
     "business": "https://bba.nus.edu.sg/wp-content/uploads/sites/51/2025/10/SEP_Allocation-Grading-Criteria.pdf"
   },
   "nusyncSavedOn": null,
@@ -243,6 +243,28 @@
       ]
     },
     {
+      "name": "NUS Badminton (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Men and women. IVP 2023/24: men 3rd, women 2nd.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Basketball (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Men and women. IVP 2023/24: men 3rd, women 2nd.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
       "name": "NUS Board Games",
       "categories": [
         "Games"
@@ -250,6 +272,17 @@
       "tags": [
         "ras"
       ]
+    },
+    {
+      "name": "NUS Bowling (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Women 3rd at IVP 2023/24.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
     },
     {
       "name": "NUS Buddhist Society",
@@ -347,8 +380,11 @@
         "Sports"
       ],
       "tags": [
-        "ras"
-      ]
+        "ras",
+        "recreational"
+      ],
+      "about": "Named recreational on OSA's Residence Admission Scheme list (27 Mar 2026).",
+      "url": "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf"
     },
     {
       "name": "NUS Dental Society",
@@ -432,8 +468,22 @@
         "Sports"
       ],
       "tags": [
-        "ras"
-      ]
+        "ras",
+        "recreational"
+      ],
+      "about": "Named recreational on OSA's Residence Admission Scheme list (27 Mar 2026).",
+      "url": "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf"
+    },
+    {
+      "name": "NUS Floorball (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Women's gold at SUniG 2019; an IVP sport.",
+      "url": "https://news.nus.edu.sg/teamnus-champions-again/"
     },
     {
       "name": "NUS Football (Recreational)",
@@ -441,8 +491,22 @@
         "Sports"
       ],
       "tags": [
-        "ras"
-      ]
+        "ras",
+        "recreational"
+      ],
+      "about": "Named recreational on OSA's Residence Admission Scheme list (27 Mar 2026).",
+      "url": "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf"
+    },
+    {
+      "name": "NUS Football (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Men's gold at SUniG 2019; an IVP sport.",
+      "url": "https://news.nus.edu.sg/teamnus-champions-again/"
     },
     {
       "name": "NUS Game Development Group",
@@ -479,6 +543,17 @@
       "tags": [
         "ras"
       ]
+    },
+    {
+      "name": "NUS Handball (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Women's gold at SUniG 2019.",
+      "url": "https://news.nus.edu.sg/teamnus-champions-again/"
     },
     {
       "name": "NUS Human Capital Society",
@@ -656,6 +731,17 @@
       ]
     },
     {
+      "name": "NUS Netball (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Women. 3rd at IVP 2023/24.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
       "name": "NUS Peer Student Supporters",
       "categories": [
         "Wellness"
@@ -710,6 +796,17 @@
       ]
     },
     {
+      "name": "NUS Road Race (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Men and women. IVP 2023/24: men 2nd, women 1st.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
       "name": "NUS Rovers",
       "categories": [
         "Adventure"
@@ -757,6 +854,28 @@
       "url": "https://nusbizadclub.com/"
     },
     {
+      "name": "NUS Swimming (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Men and women. IVP 2023/24: both 2nd.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Table Tennis (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Men and women. IVP 2023/24: both 1st.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
       "name": "NUS Taekwondo",
       "categories": [
         "Sports"
@@ -764,6 +883,61 @@
       "tags": [
         "ras"
       ]
+    },
+    {
+      "name": "NUS Tennis (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Men and women. Both won gold at SUniG 2019.",
+      "url": "https://news.nus.edu.sg/teamnus-champions-again/"
+    },
+    {
+      "name": "NUS Touch Football (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "2nd at IVP 2023/24.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Track and Field (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Men and women. IVP 2023/24: both 1st.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Ultimate Frisbee (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Mixed. 3rd at IVP 2023/24.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Volleyball (Varsity)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "varsity"
+      ],
+      "about": "Men and women. IVP 2023/24: both 1st.",
+      "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
     },
     {
       "name": "NUSSU Committees & Clubs",
