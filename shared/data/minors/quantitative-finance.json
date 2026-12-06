@@ -1,0 +1,81 @@
+{
+  "id": "quantitative-finance",
+  "label": "Quantitative Finance",
+  "kind": "minor",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/minor-programmes",
+  "reviewedOn": "2026-11-05",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Quantitative Finance",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Quantitative Finance (QF1100)",
+      "fulfilledBy": [
+        "QF1100"
+      ],
+      "count": 1,
+      "categoryId": "minor"
+    },
+    {
+      "name": "Level-2000 mathematics prerequisite (MA2301 [discontinued from AY2025/26 S1], or MA15xx/MA1312/MA2001/MA2002/MA2104/MA2213/MA2216/MA2116/MA2116T/ST2131/MA2311/DSA2102/QF2103/ST2334)",
+      "fulfilledBy": [
+        "MA2301",
+        "MA15*",
+        "MA1312",
+        "MA2001",
+        "MA2002",
+        "MA2104",
+        "MA2213",
+        "MA2216",
+        "MA2116",
+        "MA2116T",
+        "ST2131",
+        "MA2311",
+        "DSA2102",
+        "QF2103",
+        "ST2334"
+      ],
+      "count": 1,
+      "categoryId": "minor"
+    },
+    {
+      "name": "Fundamentals of Quantitative Finance (QF2104)",
+      "fulfilledBy": [
+        "QF2104"
+      ],
+      "count": 1,
+      "categoryId": "minor"
+    },
+    {
+      "name": "Investment Instruments and Risk Management (QF3101)",
+      "fulfilledBy": [
+        "QF3101"
+      ],
+      "count": 1,
+      "categoryId": "minor"
+    },
+    {
+      "name": "Level-3000 elective (QF3103, ST3131, EC3303, FIN3702/A/B/C/D, or FIN3716)",
+      "fulfilledBy": [
+        "QF3103",
+        "ST3131",
+        "EC3303",
+        "FIN3702",
+        "FIN3702A",
+        "FIN3702B",
+        "FIN3702C",
+        "FIN3702D",
+        "FIN3716"
+      ],
+      "count": 1,
+      "categoryId": "minor"
+    }
+  ]
+}

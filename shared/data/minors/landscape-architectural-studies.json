@@ -1,0 +1,40 @@
+{
+  "id": "landscape-architectural-studies",
+  "label": "Landscape Architectural Studies",
+  "kind": "minor",
+  "school": "College of Design and Engineering",
+  "admission": "open",
+  "sourceUrl": "https://cde.nus.edu.sg/undergraduate/minors/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Landscape Architectural Studies",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Landscape Architecture (LAD1003)",
+      "fulfilledBy": [
+        "LAD1003"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Landscape Architectural Studies courses",
+      "fulfilledBy": [
+        "LAD1*",
+        "LAD2*",
+        "LAD3*",
+        "LAD1003"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "excludedDegrees": [
+    "landscape-architecture"
+  ]
+}

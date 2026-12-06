@@ -1,0 +1,44 @@
+{
+  "id": "business-business-analytics",
+  "degrees": [
+    "business-analytics",
+    "business-administration"
+  ],
+  "sourceUrl": "https://nus.edu.sg/prog/bzabba/2024-bza-hons-bba-hons.html",
+  "reviewedOn": "2026-12-01",
+  "doubleCountCap": 32,
+  "doubleCountCodes": [
+    "IS2101",
+    "IS4228",
+    "IS4241",
+    "BSE4711",
+    "DBA3701",
+    "DBA3712",
+    "DBA3803",
+    "DBA4811",
+    "MKT4812",
+    "XFC4101",
+    "XFB4001"
+  ],
+  "primarySubstitutes": {
+    "IS2101": [
+      "ES2002"
+    ]
+  },
+  "homeTheses": {
+    "business": "XFB4002"
+  },
+  "exempt": [
+    "DAO1704",
+    "DAO2702"
+  ],
+  "excludeBusinessMajors": [
+    "applied-business-analytics"
+  ],
+  "rowRemovals": {
+    "Level-3000 business courses": [
+      "IT3010"
+    ]
+  },
+  "notes": "BBA side of the double degree, using the General Management major (MNO2705 plus Level-3000 and Level-4000 business courses). A named business major can replace it. Excluding the GE pillars, at most 32 units may count towards both degrees. Work Experience and Global Experience milestones are not credit-bearing and are not tracked here. DDP students cannot major in Applied Business Analytics. Up to 3 of BSE4711, DBA3701, DBA3712, DBA3803, DBA4811 and MKT4812 can count as BZA programme electives."
+}

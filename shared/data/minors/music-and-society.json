@@ -1,0 +1,47 @@
+{
+  "id": "music-and-society",
+  "label": "Music and Society",
+  "kind": "minor",
+  "school": "Yong Siew Toh Conservatory of Music",
+  "admission": "open",
+  "sourceUrl": "https://www.ystmusic.nus.edu.sg/programmes/minor/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Music and Society",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Critical Approaches to Musical Discovery (MUH1101)",
+      "fulfilledBy": [
+        "MUH1101"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "Foundational Area Study 1 (MUA1168)",
+      "fulfilledBy": [
+        "MUA1168"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "Music and society courses",
+      "fulfilledBy": [
+        "MUA1*",
+        "MUA2*",
+        "MUH*",
+        "MUT1*"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "excludedDegrees": [
+    "music-and-society"
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "id": "physics",
+  "label": "Physics",
+  "degree": "BSc (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Science",
+  "sourceUrl": "https://www.physics.nus.edu.sg/undergraduate/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {
+    "writing": {
+      "name": "Writing (SP1541)",
+      "fulfilledBy": [
+        "SP1541",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (CS1010S)",
+      "fulfilledBy": [
+        "CS1010S",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "physics-major",
+      "label": "Physics Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Frontiers of Physics (PC1101)",
+      "fulfilledBy": [
+        "PC1101"
+      ],
+      "categoryId": "physics-major"
+    },
+    {
+      "name": "Electricity & Magnetism I (PC2031)",
+      "fulfilledBy": [
+        "PC2031"
+      ],
+      "categoryId": "physics-major"
+    },
+    {
+      "name": "Classical Mechanics I (PC2032)",
+      "fulfilledBy": [
+        "PC2032"
+      ],
+      "categoryId": "physics-major"
+    },
+    {
+      "name": "Quantum Mechanics I (PC2130)",
+      "fulfilledBy": [
+        "PC2130"
+      ],
+      "categoryId": "physics-major"
+    },
+    {
+      "name": "Thermodynamics and Statistical Mechanics (PC2135)",
+      "fulfilledBy": [
+        "PC2135"
+      ],
+      "categoryId": "physics-major"
+    },
+    {
+      "name": "Mathematical Methods in Physics I (PC2174A)",
+      "fulfilledBy": [
+        "PC2174A"
+      ],
+      "categoryId": "physics-major"
+    },
+    {
+      "name": "Experimental Physics and Data Analysis (PC2193)",
+      "fulfilledBy": [
+        "PC2193"
+      ],
+      "categoryId": "physics-major"
+    },
+    {
+      "name": "Level-4000 PC courses (8 units)",
+      "fulfilledBy": [
+        "PC4*"
+      ],
+      "minUnits": 8,
+      "categoryId": "physics-major"
+    },
+    {
+      "name": "Level-3000 PC courses (16 units)",
+      "fulfilledBy": [
+        "PC3*"
+      ],
+      "minUnits": 16,
+      "categoryId": "physics-major"
+    },
+    {
+      "name": "Physics major (60 units of PC or PC-recognised courses)",
+      "fulfilledBy": [
+        "PC1*",
+        "PC2*",
+        "PC3*",
+        "PC4*",
+        "PC1101",
+        "PC2031",
+        "PC2032",
+        "PC2130",
+        "PC2135",
+        "PC2174A",
+        "PC2193"
+      ],
+      "minUnits": 60,
+      "categoryId": "physics-major"
+    }
+  ],
+  "defaultPlan": []
+}

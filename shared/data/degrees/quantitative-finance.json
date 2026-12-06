@@ -1,0 +1,123 @@
+{
+  "id": "quantitative-finance",
+  "label": "Quantitative Finance",
+  "degree": "BSc (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Science",
+  "sourceUrl": "https://www.math.nus.edu.sg/undergraduates/quantitative-finance/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {
+    "writing": {
+      "name": "Writing (SP1541)",
+      "fulfilledBy": [
+        "SP1541",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (CS1010S)",
+      "fulfilledBy": [
+        "CS1010S",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "quantitative-finance-major",
+      "label": "Quantitative Finance Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Quantitative Finance (QF1100)",
+      "fulfilledBy": [
+        "QF1100"
+      ],
+      "categoryId": "quantitative-finance-major"
+    },
+    {
+      "name": "Computing with AI for Quantitative Finance (QF2103)",
+      "fulfilledBy": [
+        "QF2103"
+      ],
+      "categoryId": "quantitative-finance-major"
+    },
+    {
+      "name": "Fundamentals of Quantitative Finance (QF2104)",
+      "fulfilledBy": [
+        "QF2104"
+      ],
+      "categoryId": "quantitative-finance-major"
+    },
+    {
+      "name": "Linear Algebra I (MA2001)",
+      "fulfilledBy": [
+        "MA2001"
+      ],
+      "categoryId": "quantitative-finance-major"
+    },
+    {
+      "name": "Calculus (MA2002)",
+      "fulfilledBy": [
+        "MA2002"
+      ],
+      "categoryId": "quantitative-finance-major"
+    },
+    {
+      "name": "Probability (ST2131)",
+      "fulfilledBy": [
+        "ST2131"
+      ],
+      "categoryId": "quantitative-finance-major"
+    },
+    {
+      "name": "Level-4000 QF courses (8 units)",
+      "fulfilledBy": [
+        "QF4*"
+      ],
+      "minUnits": 8,
+      "categoryId": "quantitative-finance-major"
+    },
+    {
+      "name": "Level-3000 QF courses (12 units)",
+      "fulfilledBy": [
+        "QF3*",
+        "MA3*",
+        "ST3*",
+        "EC3*"
+      ],
+      "minUnits": 12,
+      "categoryId": "quantitative-finance-major"
+    },
+    {
+      "name": "Quantitative Finance major (60 units of QF or QF-recognised courses)",
+      "fulfilledBy": [
+        "QF1*",
+        "QF2*",
+        "QF3*",
+        "QF4*",
+        "MA2*",
+        "MA3*",
+        "ST3*",
+        "EC3*",
+        "QF1100",
+        "QF2103",
+        "QF2104",
+        "MA2001",
+        "MA2002",
+        "ST2131"
+      ],
+      "minUnits": 60,
+      "categoryId": "quantitative-finance-major"
+    }
+  ],
+  "defaultPlan": []
+}

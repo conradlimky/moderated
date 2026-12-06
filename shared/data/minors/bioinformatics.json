@@ -1,0 +1,37 @@
+{
+  "id": "bioinformatics",
+  "label": "Bioinformatics",
+  "kind": "minor",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "sourceUrl": "https://www.dbs.nus.edu.sg/education/minor-in-bioinformatics/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Bioinformatics",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introductory Bioinformatics (ZB2101)",
+      "fulfilledBy": [
+        "ZB2101"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Bioinformatics courses",
+      "fulfilledBy": [
+        "ZB2*",
+        "ZB3*",
+        "ZB4*",
+        "ZB2101"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ]
+}

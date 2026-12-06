@@ -1,0 +1,63 @@
+{
+  "id": "food-science",
+  "label": "Food Science",
+  "kind": "second-major",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "sourceUrl": "https://www.chemistry.nus.edu.sg/undergraduates/food-science-technology/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Food Science",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Science and Technology of Foods (FST1101B)",
+      "fulfilledBy": [
+        "FST1101B"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Chemistry of Food Components (FST2102B)",
+      "fulfilledBy": [
+        "FST2102B"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Food Microbiology and Fermentation (FST2110)",
+      "fulfilledBy": [
+        "FST2110"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Level-3000+ FST courses (16 units)",
+      "fulfilledBy": [
+        "FST3*",
+        "FST4*"
+      ],
+      "minUnits": 16,
+      "categoryId": "major"
+    },
+    {
+      "name": "40 units of FST or FST-recognised courses",
+      "fulfilledBy": [
+        "FST1*",
+        "FST2*",
+        "FST3*",
+        "FST4*"
+      ],
+      "minUnits": 40,
+      "categoryId": "major"
+    }
+  ],
+  "excludedDegrees": [
+    "food-science-and-technology"
+  ]
+}

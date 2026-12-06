@@ -1,0 +1,56 @@
+{
+  "id": "artificial-intelligence",
+  "label": "Artificial Intelligence",
+  "kind": "minor",
+  "school": "School of Computing",
+  "admission": "open",
+  "sourceUrl": "https://www.comp.nus.edu.sg/programmes/ug/minors/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Artificial Intelligence",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to AI and Machine Learning (CS2109S)",
+      "fulfilledBy": [
+        "CS2109S"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "Introduction to Artificial Intelligence (CS3243)",
+      "fulfilledBy": [
+        "CS3243"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "Machine Learning (CS3244)",
+      "fulfilledBy": [
+        "CS3244"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Artificial Intelligence courses",
+      "fulfilledBy": [
+        "CS3*",
+        "CS4*",
+        "CS2109S",
+        "CS3243",
+        "CS3244"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "excludedDegrees": [
+    "artificial-intelligence",
+    "computer-science"
+  ]
+}

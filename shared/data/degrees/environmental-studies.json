@@ -1,0 +1,117 @@
+{
+  "id": "environmental-studies",
+  "label": "Environmental Studies",
+  "degree": "BES (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Science / Faculty of Arts & Social Sciences",
+  "sourceUrl": "https://www.science.nus.edu.sg/undergraduates/academic-programmes/majors",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {
+    "writing": {
+      "name": "Writing (SP1541)",
+      "fulfilledBy": [
+        "SP1541",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (CS1010S)",
+      "fulfilledBy": [
+        "CS1010S",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "environmental-studies-major",
+      "label": "Environmental Studies Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Environmental Studies: An Interdisciplinary Overview (ENV1101)",
+      "fulfilledBy": [
+        "ENV1101"
+      ],
+      "categoryId": "environmental-studies-major"
+    },
+    {
+      "name": "Environmental Law (ENV2102)",
+      "fulfilledBy": [
+        "ENV2102"
+      ],
+      "categoryId": "environmental-studies-major"
+    },
+    {
+      "name": "The Environment and Public Health (ENV2103)",
+      "fulfilledBy": [
+        "ENV2103"
+      ],
+      "categoryId": "environmental-studies-major"
+    },
+    {
+      "name": "Methods and Techniques for Environmental Studies (ENV2301)",
+      "fulfilledBy": [
+        "ENV2301"
+      ],
+      "categoryId": "environmental-studies-major"
+    },
+    {
+      "name": "Communications for Environmental Studies (ENV2302)",
+      "fulfilledBy": [
+        "ENV2302"
+      ],
+      "categoryId": "environmental-studies-major"
+    },
+    {
+      "name": "Level-4000 ENV courses (8 units)",
+      "fulfilledBy": [
+        "ENV4*",
+        "GE4*",
+        "LSM4*"
+      ],
+      "minUnits": 8,
+      "categoryId": "environmental-studies-major"
+    },
+    {
+      "name": "Level-3000 ENV courses (12 units)",
+      "fulfilledBy": [
+        "ENV3*",
+        "GE3*"
+      ],
+      "minUnits": 12,
+      "categoryId": "environmental-studies-major"
+    },
+    {
+      "name": "Environmental Studies major (60 units of ENV or ENV-recognised courses)",
+      "fulfilledBy": [
+        "ENV1*",
+        "ENV2*",
+        "ENV3*",
+        "ENV4*",
+        "LSM2251",
+        "LSM2252",
+        "GE2*",
+        "GE3*",
+        "GE4*",
+        "LSM4*",
+        "ENV1101",
+        "ENV2102",
+        "ENV2103",
+        "ENV2301",
+        "ENV2302"
+      ],
+      "minUnits": 60,
+      "categoryId": "environmental-studies-major"
+    }
+  ],
+  "defaultPlan": []
+}

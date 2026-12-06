@@ -1,0 +1,69 @@
+{
+  "id": "music-and-society",
+  "label": "Music and Society",
+  "kind": "second-major",
+  "school": "Yong Siew Toh Conservatory of Music",
+  "admission": "restricted",
+  "sourceUrl": "https://www.ystmusic.nus.edu.sg/programmes/second-major/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Music and Society",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Foundational Area Study 1 (MUA1168)",
+      "fulfilledBy": [
+        "MUA1168"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Foundational Area Study 2 (MUA1169)",
+      "fulfilledBy": [
+        "MUA1169"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Continuing Area Study 1 (MUA2168)",
+      "fulfilledBy": [
+        "MUA2168"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Continuing Area Study 2 (MUA2169)",
+      "fulfilledBy": [
+        "MUA2169"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Critical Approaches to Musical Discovery (MUH1101)",
+      "fulfilledBy": [
+        "MUH1101"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Music courses",
+      "fulfilledBy": [
+        "MUA*",
+        "MUT*",
+        "MUH*",
+        "CFA*"
+      ],
+      "minUnits": 40,
+      "categoryId": "major"
+    }
+  ],
+  "notes": "By audition or portfolio.",
+  "excludedDegrees": [
+    "music-and-society"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "id": "rvrc",
+  "label": "Ridge View Residential College",
+  "homeNames": [
+    "Ridge View Residential College"
+  ],
+  "sourceUrl": "https://rvrc.nus.edu.sg/rvrc-programme/",
+  "reviewedOn": "2026-12-02",
+  "category": {
+    "id": "rvrc",
+    "label": "Ridge View Residential College",
+    "color": "#dcebd0"
+  },
+  "rows": [
+    {
+      "id": "rvx",
+      "name": "Critique & Expression (RVX)",
+      "fulfilledBy": [
+        "RVX*"
+      ],
+      "display": {
+        "code": "RVX10XX",
+        "name": "Critique & Expression"
+      }
+    },
+    {
+      "id": "rvc",
+      "name": "Cultures & Connections (RVC)",
+      "fulfilledBy": [
+        "RVC*"
+      ],
+      "display": {
+        "code": "RVC1XXX",
+        "name": "Cultures & Connections"
+      }
+    },
+    {
+      "id": "rvss",
+      "name": "Singapore Studies (RVSS)",
+      "fulfilledBy": [
+        "RVSS*"
+      ],
+      "display": {
+        "code": "RVSS10XX",
+        "name": "Singapore Studies"
+      }
+    },
+    {
+      "id": "rvn",
+      "name": "Communities & Engagement (RVN)",
+      "fulfilledBy": [
+        "RVN*"
+      ],
+      "display": {
+        "code": "RVN20XX",
+        "name": "Communities & Engagement"
+      }
+    }
+  ],
+  "faculties": {
+    "soc": {
+      "replaces": [
+        "critique-expression",
+        "cultures-connections",
+        "singapore-studies",
+        "communities-engagement"
+      ]
+    },
+    "biz": {
+      "replaces": [
+        "critique-expression",
+        "cultures-connections",
+        "singapore-studies",
+        "communities-engagement"
+      ]
+    },
+    "chs": {
+      "replaces": [
+        "writing",
+        "communities-engagement",
+        "interdisciplinary"
+      ]
+    },
+    "default": {
+      "replaces": [
+        "critique-expression",
+        "cultures-connections",
+        "singapore-studies",
+        "communities-engagement"
+      ]
+    }
+  },
+  "recommended": [
+    "RVX1000",
+    "RVC1000",
+    "RVSS1000",
+    "RVN2000"
+  ],
+  "terms": {
+    "RVX1000": [
+      1,
+      1
+    ],
+    "RVC1000": [
+      1,
+      2
+    ],
+    "RVSS1000": [
+      2,
+      1
+    ],
+    "RVN2000": [
+      2,
+      2
+    ]
+  }
+}

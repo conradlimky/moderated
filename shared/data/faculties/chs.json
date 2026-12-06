@@ -1,0 +1,107 @@
+{
+  "id": "chs",
+  "label": "College of Humanities and Sciences",
+  "sourceUrl": "https://chs.nus.edu.sg/programmes/common-curriculum/",
+  "reviewedOn": "2026-12-02",
+  "common": {
+    "id": "chs-common",
+    "label": "CHS Common Curriculum",
+    "color": "#b4c2f2"
+  },
+  "rows": [
+    {
+      "slot": "writing",
+      "pillar": "critique-expression",
+      "name": "Writing (FAS1101 / SP1541)",
+      "fulfilledBy": [
+        "FAS1101",
+        "SP1541",
+        "UTW*"
+      ]
+    },
+    {
+      "slot": "data-literacy",
+      "name": "Data Literacy (GEA1000)",
+      "fulfilledBy": [
+        "GEA1000"
+      ]
+    },
+    {
+      "slot": "digital-literacy",
+      "name": "Digital Literacy (GEI1000 / GEI1001 / GEI1002 / CS1010S)",
+      "fulfilledBy": [
+        "GEI1000",
+        "GEI1001",
+        "GEI1002",
+        "CS1010*"
+      ]
+    },
+    {
+      "slot": "design-thinking",
+      "name": "Design Thinking (DTK1234)",
+      "fulfilledBy": [
+        "DTK1234"
+      ]
+    },
+    {
+      "slot": "artificial-intelligence",
+      "name": "Artificial Intelligence (HS150x)",
+      "fulfilledBy": [
+        "HS150*",
+        "NST2046",
+        "NST2056",
+        "NST2062"
+      ]
+    },
+    {
+      "slot": "communities-engagement"
+    },
+    {
+      "slot": "asian-studies",
+      "pillar": "cultures-connections",
+      "name": "Asian Studies (HSA1000)",
+      "fulfilledBy": [
+        "HSA1000",
+        "GEC*"
+      ]
+    },
+    {
+      "slot": "social-sciences",
+      "pillar": "singapore-studies",
+      "name": "Understanding Social Complexity (HSS1000)",
+      "fulfilledBy": [
+        "HSS1000"
+      ]
+    },
+    {
+      "slot": "humanities",
+      "name": "The Human Condition (HSH1000)",
+      "fulfilledBy": [
+        "HSH1000"
+      ]
+    },
+    {
+      "slot": "scientific-inquiry-1",
+      "name": "How Science Works (HSI1000)",
+      "fulfilledBy": [
+        "HSI1000"
+      ]
+    },
+    {
+      "slot": "scientific-inquiry-2",
+      "name": "Scientific Inquiry II (HSI2xxx)",
+      "fulfilledBy": [
+        "HSI2*"
+      ]
+    },
+    {
+      "slot": "interdisciplinary",
+      "name": "Interdisciplinary Courses I & II",
+      "fulfilledBy": [
+        "HS2*",
+        "HS3*"
+      ],
+      "count": 2
+    }
+  ]
+}

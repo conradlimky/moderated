@@ -1,0 +1,102 @@
+{
+  "id": "social-work",
+  "label": "Social Work",
+  "degree": "BSocSci (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Arts & Social Sciences",
+  "sourceUrl": "https://fass.nus.edu.sg/swk/entry-graduation-requirement-undergraduate/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {
+    "writing": {
+      "name": "Writing (FAS1101)",
+      "fulfilledBy": [
+        "FAS1101",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (GEI1000 / GEI1001 / GEI1002)",
+      "fulfilledBy": [
+        "GEI1000",
+        "GEI1001",
+        "GEI1002",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "social-work-major",
+      "label": "Social Work Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Catalysts for Social Good: Social Work in Action (SW1101E)",
+      "fulfilledBy": [
+        "SW1101E"
+      ],
+      "categoryId": "social-work-major"
+    },
+    {
+      "name": "Values & Skills for Helping Relationships (SW2105)",
+      "fulfilledBy": [
+        "SW2105"
+      ],
+      "categoryId": "social-work-major"
+    },
+    {
+      "name": "Evidence with Empathy: Social Work Research Methods (SW3101)",
+      "fulfilledBy": [
+        "SW3101"
+      ],
+      "categoryId": "social-work-major"
+    },
+    {
+      "name": "What Works? Program Evaluation and Research (SW4103)",
+      "fulfilledBy": [
+        "SW4103"
+      ],
+      "categoryId": "social-work-major"
+    },
+    {
+      "name": "Level-4000 SW courses (20 units)",
+      "fulfilledBy": [
+        "SW4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "social-work-major"
+    },
+    {
+      "name": "Level-3000 SW courses (16 units)",
+      "fulfilledBy": [
+        "SW3*"
+      ],
+      "minUnits": 16,
+      "categoryId": "social-work-major"
+    },
+    {
+      "name": "Social Work major (60 units of SW or SW-recognised courses)",
+      "fulfilledBy": [
+        "SW1*",
+        "SW2*",
+        "SW3*",
+        "SW4*",
+        "SW1101E",
+        "SW2105",
+        "SW3101",
+        "SW4103"
+      ],
+      "minUnits": 60,
+      "categoryId": "social-work-major"
+    }
+  ],
+  "defaultPlan": []
+}

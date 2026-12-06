@@ -1,0 +1,19 @@
+{
+  "id": "human-ai-systems",
+  "label": "Human-AI Systems",
+  "kind": "minor",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "notes": "(wef AY2026/2027)",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/minor-programmes",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "review-needed",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Human-AI Systems",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": []
+}

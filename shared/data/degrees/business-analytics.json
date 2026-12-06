@@ -1,0 +1,452 @@
+{
+  "id": "business-analytics",
+  "label": "Business Analytics",
+  "degree": "BSc (Hons)",
+  "faculty": "soc",
+  "school": "School of Computing",
+  "sourceUrl": "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-26-27/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2026/2027"
+  ],
+  "pillars": {
+    "digital-literacy": {
+      "name": "Programming Methodology (CS1010A)",
+      "fulfilledBy": [
+        "CS1010A",
+        "UTC2851"
+      ],
+      "degreeCourse": true
+    },
+    "data-literacy": {
+      "name": "Introduction to Business Analytics (BT1101)",
+      "fulfilledBy": [
+        "BT1101"
+      ],
+      "degreeCourse": true
+    }
+  },
+  "categories": [
+    {
+      "id": "ba-foundation",
+      "label": "BA Foundation",
+      "mcTarget": 48,
+      "color": "#c8d2f6"
+    },
+    {
+      "id": "math-sciences",
+      "label": "Math & Sciences",
+      "mcTarget": 12,
+      "color": "#d9deeb"
+    },
+    {
+      "id": "ba-electives",
+      "label": "Programme Electives",
+      "mcTarget": 20,
+      "color": "#ffd6c4"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Programming Methodology II (CS2030)",
+      "fulfilledBy": [
+        "CS2030"
+      ],
+      "categoryId": "ba-foundation"
+    },
+    {
+      "name": "Data Structures and Algorithms (CS2040)",
+      "fulfilledBy": [
+        "CS2040"
+      ],
+      "categoryId": "ba-foundation"
+    },
+    {
+      "name": "Data Management and Visualisation (BT2102)",
+      "fulfilledBy": [
+        "BT2102"
+      ],
+      "categoryId": "ba-foundation"
+    },
+    {
+      "name": "Business and Technical Communication (IS2101)",
+      "fulfilledBy": [
+        "IS2101"
+      ],
+      "categoryId": "ba-foundation"
+    },
+    {
+      "name": "Information Systems Leadership and Communication (IS3103)",
+      "fulfilledBy": [
+        "IS3103"
+      ],
+      "categoryId": "ba-foundation"
+    },
+    {
+      "name": "Econometrics Modeling for Business Analytics (BT2101)",
+      "fulfilledBy": [
+        "BT2101"
+      ],
+      "categoryId": "ba-foundation"
+    },
+    {
+      "name": "Application Systems Development for Business Analytics (BT3103)",
+      "fulfilledBy": [
+        "BT3103"
+      ],
+      "categoryId": "ba-foundation"
+    },
+    {
+      "name": "Business Analytics Capstone Project (BT4103)",
+      "fulfilledBy": [
+        "BT4103"
+      ],
+      "categoryId": "ba-foundation"
+    },
+    {
+      "name": "Industry Experience (12 AU, or BT4101 dissertation)",
+      "fulfilledBy": [
+        "CP3880",
+        "IS4010",
+        "ETP3201L",
+        "ETP3205",
+        "ETP3206L",
+        "CP3200",
+        "CP3202",
+        "CP3107",
+        "CP3110",
+        "BT4101"
+      ],
+      "count": 1,
+      "altGroups": [
+        [
+          "CP3200",
+          "CP3202"
+        ],
+        [
+          "CP3200",
+          "IS4236",
+          "CP3201"
+        ],
+        [
+          "CP3200",
+          "IS4236",
+          "CS4352"
+        ],
+        [
+          "CP3200",
+          "IS4243",
+          "CP3201"
+        ],
+        [
+          "CP3200",
+          "IS4243",
+          "CS4352"
+        ],
+        [
+          "CP3200",
+          "BT4301",
+          "CP3201"
+        ],
+        [
+          "CP3200",
+          "BT4301",
+          "CS4352"
+        ],
+        [
+          "CP3200",
+          "IS4236",
+          "IS4243"
+        ],
+        [
+          "CP3200",
+          "IS4236",
+          "BT4301"
+        ],
+        [
+          "CP3200",
+          "IS4243",
+          "BT4301"
+        ],
+        [
+          "ETP3202L",
+          "ETP3203L"
+        ]
+      ],
+      "categoryId": "ba-foundation"
+    },
+    {
+      "name": "Calculus for Computing (MA1521)",
+      "fulfilledBy": [
+        "MA1521"
+      ],
+      "categoryId": "math-sciences"
+    },
+    {
+      "name": "Linear Algebra for Computing (MA1522)",
+      "fulfilledBy": [
+        "MA1522"
+      ],
+      "categoryId": "math-sciences"
+    },
+    {
+      "name": "Probability and Statistics (ST2334)",
+      "fulfilledBy": [
+        "ST2334"
+      ],
+      "categoryId": "math-sciences"
+    }
+  ],
+  "programmeElectives": {
+    "categoryId": "ba-electives",
+    "totalUnits": 20,
+    "minCourses": 5,
+    "minLevel4000Courses": 3,
+    "minPrefixCourses": [
+      {
+        "prefix": "BT",
+        "minCourses": 3
+      }
+    ],
+    "categories": [
+      {
+        "id": "business-applications",
+        "label": "Business Applications",
+        "courses": [
+          "BT4013",
+          "BT4016",
+          "BT4211",
+          "BT4212",
+          "DBA4811",
+          "IE3120",
+          "IS3150",
+          "IS3240",
+          "IS4241",
+          "IS4242",
+          "IS4250",
+          "IS4262"
+        ]
+      },
+      {
+        "id": "analytics-methods",
+        "label": "Analytics Methods",
+        "courses": [
+          "BT3017",
+          "BT3102",
+          "BT3104",
+          "BT4012",
+          "BT4015",
+          "BT4221",
+          "BT4222",
+          "BT4240",
+          "BT4241",
+          "CP3100",
+          "CS3243",
+          "CS3244",
+          "CS4248",
+          "IS4241",
+          "ST4245"
+        ]
+      },
+      {
+        "id": "technology-implementation",
+        "label": "Technology Implementation",
+        "courses": [
+          "BT4014",
+          "BT4301",
+          "IS3107",
+          "IS3221",
+          "IS4226",
+          "IS4228",
+          "IS4234",
+          "IS4246",
+          "IS4302",
+          "IS4303"
+        ]
+      }
+    ],
+    "specialisations": [
+      {
+        "id": "financial-analytics",
+        "label": "Financial Analytics",
+        "courses": [
+          "BT3102",
+          "BT4012",
+          "BT4013",
+          "BT4016",
+          "BT4221",
+          "IS4226",
+          "IS4228",
+          "IS4234",
+          "IS4302",
+          "IS4303"
+        ],
+        "minCourses": 5
+      },
+      {
+        "id": "ml-analytics",
+        "label": "Machine Learning-based Analytics",
+        "courses": [
+          "BT3017",
+          "BT4012",
+          "BT4014",
+          "BT4221",
+          "BT4222",
+          "BT4240",
+          "BT4241",
+          "BT4301",
+          "CS3243",
+          "CS4248",
+          "IS4246"
+        ],
+        "minCourses": 5
+      },
+      {
+        "id": "marketing-analytics",
+        "label": "Marketing Analytics",
+        "courses": [
+          "BT3017",
+          "BT4014",
+          "BT4015",
+          "BT4211",
+          "BT4212",
+          "BT4222",
+          "IS3150",
+          "IS4241",
+          "IS4262"
+        ],
+        "minCourses": 5
+      }
+    ]
+  },
+  "defaultWaivedModules": [
+    {
+      "code": "MA1301",
+      "name": "Introductory Mathematics",
+      "mcs": 4,
+      "categoryId": "math-sciences"
+    }
+  ],
+  "recommended": [
+    "CS1010A",
+    "BT1101",
+    "MA1521",
+    "GES1003",
+    "IS1108",
+    "CS2030",
+    "CS2040",
+    "MA1522",
+    "GEX1005",
+    "GEN2004",
+    "BT2101",
+    "BT2102",
+    "ST2334",
+    "HS2906",
+    "GEC1014",
+    "IS2101",
+    "BT3103",
+    "HS2904",
+    "HS2907",
+    "IS3103",
+    "BT4012",
+    "CS3244",
+    "BT4101",
+    "BT4103",
+    "BT4013",
+    "BT4016",
+    "BT4221",
+    "NSW2001A",
+    "NTW2035",
+    "NEP2001A",
+    "NGN2001A",
+    "NHS2053",
+    "NST2001",
+    "NSS2001A",
+    "NHS2026",
+    "NST2008",
+    "NHS2030",
+    "NST2015"
+  ],
+  "terms": {
+    "CS1010A": [
+      1,
+      1
+    ],
+    "BT1101": [
+      1,
+      1
+    ],
+    "MA1521": [
+      1,
+      1
+    ],
+    "IS1108": [
+      1,
+      1
+    ],
+    "CS2030": [
+      1,
+      2
+    ],
+    "CS2040": [
+      1,
+      2
+    ],
+    "MA1522": [
+      1,
+      2
+    ],
+    "BT2101": [
+      2,
+      1
+    ],
+    "BT2102": [
+      2,
+      1
+    ],
+    "ST2334": [
+      2,
+      1
+    ],
+    "IS2101": [
+      2,
+      2
+    ],
+    "BT3103": [
+      2,
+      2
+    ],
+    "IS3103": [
+      3,
+      1
+    ],
+    "BT4012": [
+      3,
+      1
+    ],
+    "CS3244": [
+      3,
+      1
+    ],
+    "BT4101": [
+      3,
+      2
+    ],
+    "BT4103": [
+      4,
+      1
+    ],
+    "BT4013": [
+      4,
+      1
+    ],
+    "BT4016": [
+      4,
+      1
+    ],
+    "BT4221": [
+      4,
+      2
+    ]
+  }
+}

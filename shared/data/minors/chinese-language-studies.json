@@ -1,0 +1,30 @@
+{
+  "id": "chinese-language-studies",
+  "label": "Chinese Language Studies",
+  "kind": "minor",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "sourceUrl": "https://fass.nus.edu.sg/cls/minor-programmes/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Chinese Language Studies",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "20 units of Chinese Language Studies courses",
+      "fulfilledBy": [
+        "LAC1*",
+        "LAC2*",
+        "LAC3*",
+        "LAC4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ]
+}

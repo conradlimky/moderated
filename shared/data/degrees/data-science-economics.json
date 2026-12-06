@@ -1,0 +1,414 @@
+{
+  "id": "data-science-economics",
+  "label": "Data Science and Economics",
+  "degree": "BSc (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Science",
+  "sourceUrl": "https://www.stat.nus.edu.sg/prospective-students/undergraduate-programme/data-science-and-economics/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2026/2027"
+  ],
+  "xdp": true,
+  "pillars": {
+    "digital-literacy": {
+      "name": "Digital Literacy (CS1010S)",
+      "fulfilledBy": [
+        "CS1010*",
+        "CS2030",
+        "CS2030S"
+      ],
+      "degreeCourse": true
+    },
+    "data-literacy": {
+      "name": "Data Literacy (DSE1101)",
+      "fulfilledBy": [
+        "DSE1101"
+      ],
+      "degreeCourse": true,
+      "countsIn": "dse-major"
+    },
+    "asian-studies": {
+      "name": "Asian Studies (HSA1000)",
+      "fulfilledBy": [
+        "HSA1000",
+        "GEC*"
+      ]
+    },
+    "artificial-intelligence": {
+      "name": "Artificial Intelligence (HS1501)",
+      "fulfilledBy": [
+        "HS150*",
+        "NST2046",
+        "NST2056",
+        "NST2062"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "dse-major",
+      "label": "DSE Major",
+      "mcTarget": 92,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introductory Data Science for Economics (DSE1101)",
+      "fulfilledBy": [
+        "DSE1101"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Introduction to Economic Analysis (EC1101E)",
+      "fulfilledBy": [
+        "EC1101E"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Calculus for Data Science (MA1531)",
+      "fulfilledBy": [
+        "MA1531"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Data Structures and Algorithms (CS2040)",
+      "fulfilledBy": [
+        "CS2040"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Essential Data Analytics Tools: Data Visualisation (DSA2101)",
+      "fulfilledBy": [
+        "DSA2101"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Practical AI for Data Science Pipelines (DSA2112)",
+      "fulfilledBy": [
+        "DSA2112"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Microeconomic Analysis I (EC2101)",
+      "fulfilledBy": [
+        "EC2101"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Macroeconomic Analysis I (EC2102)",
+      "fulfilledBy": [
+        "EC2102"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Linear Algebra I (MA2001)",
+      "fulfilledBy": [
+        "MA2001"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Probability (ST2131 / MA2116)",
+      "fulfilledBy": [
+        "ST2131",
+        "MA2116",
+        "MA2116T"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Mathematical Statistics (ST2132)",
+      "fulfilledBy": [
+        "ST2132"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Numerical Computation and Optimisation (DSA3111)",
+      "fulfilledBy": [
+        "DSA3111"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Practical Data Science for Economics (DSE3101)",
+      "fulfilledBy": [
+        "DSE3101"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Microeconomic Analysis II (EC3101)",
+      "fulfilledBy": [
+        "EC3101"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Macroeconomic Analysis II (EC3102)",
+      "fulfilledBy": [
+        "EC3102"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Econometrics II (EC3304)",
+      "fulfilledBy": [
+        "EC3304"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Regression Analysis (ST3131)",
+      "fulfilledBy": [
+        "ST3131"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Applied Econometrics (EC4305)",
+      "fulfilledBy": [
+        "EC4305"
+      ],
+      "categoryId": "dse-major"
+    },
+    {
+      "name": "Level-4000 electives (20 AU)",
+      "fulfilledBy": [
+        "DSA4264",
+        "DSA4265",
+        "DSE4211",
+        "QF4211",
+        "DSE4212",
+        "QF4212",
+        "DSE4231",
+        "DSE4288",
+        "EC4308",
+        "EC4325",
+        "EC4501",
+        "FE5213"
+      ],
+      "categoryId": "dse-major",
+      "minUnits": 20,
+      "equivalentGroups": [
+        [
+          "DSA4264",
+          "DSA4265"
+        ],
+        [
+          "DSE4211",
+          "QF4211"
+        ],
+        [
+          "DSE4212",
+          "QF4212"
+        ]
+      ]
+    },
+    {
+      "name": "One DSE elective (DSE4288 / DSE4211 / DSE4212 / DSE4231)",
+      "fulfilledBy": [
+        "DSE4288",
+        "DSE4211",
+        "QF4211",
+        "DSE4212",
+        "QF4212",
+        "DSE4231"
+      ],
+      "categoryId": "dse-major",
+      "count": 1
+    },
+    {
+      "name": "Capstone: DSE4288, UPIP or NOC internship",
+      "fulfilledBy": [
+        "DSE4288",
+        "ETP3*",
+        "TR3*"
+      ],
+      "categoryId": "dse-major",
+      "count": 1
+    }
+  ],
+  "sameSemesterGroups": [],
+  "defaultWaivedModules": [],
+  "recommended": [
+    "DSE1101",
+    "EC1101E",
+    "MA1531",
+    "CS1010S",
+    "HSS1000",
+    "CS2040",
+    "MA2001",
+    "EC2101",
+    "FAS1101",
+    "HSA1000",
+    "GEN2004",
+    "DSA2101",
+    "ST2131",
+    "EC2102",
+    "HSH1000",
+    "HSI2001",
+    "ST2132",
+    "DSA2112",
+    "HS1501",
+    "HS2906",
+    "HSI1000",
+    "DSA3111",
+    "EC3101",
+    "ST3131",
+    "HS2907",
+    "DSE3101",
+    "EC3102",
+    "EC3304",
+    "EC4305",
+    "EC4308",
+    "DSE4231",
+    "DSA4265",
+    "DSE4288",
+    "DTK1234",
+    "NSW2001A",
+    "NTW2035",
+    "NEP2001A",
+    "NGN2001A",
+    "NHS2017",
+    "NST2001",
+    "NSS2001A",
+    "NHS2026"
+  ],
+  "terms": {
+    "DSE1101": [
+      1,
+      1
+    ],
+    "EC1101E": [
+      1,
+      1
+    ],
+    "MA1531": [
+      1,
+      1
+    ],
+    "CS1010S": [
+      1,
+      1
+    ],
+    "HSS1000": [
+      1,
+      1
+    ],
+    "CS2040": [
+      1,
+      2
+    ],
+    "MA2001": [
+      1,
+      2
+    ],
+    "EC2101": [
+      1,
+      2
+    ],
+    "FAS1101": [
+      1,
+      2
+    ],
+    "HSA1000": [
+      1,
+      2
+    ],
+    "DSA2101": [
+      2,
+      1
+    ],
+    "ST2131": [
+      2,
+      1
+    ],
+    "EC2102": [
+      2,
+      1
+    ],
+    "HSH1000": [
+      2,
+      1
+    ],
+    "HSI2001": [
+      2,
+      1
+    ],
+    "ST2132": [
+      2,
+      2
+    ],
+    "DSA2112": [
+      2,
+      2
+    ],
+    "HS1501": [
+      2,
+      2
+    ],
+    "HSI1000": [
+      2,
+      2
+    ],
+    "DSA3111": [
+      3,
+      1
+    ],
+    "EC3101": [
+      3,
+      1
+    ],
+    "ST3131": [
+      3,
+      1
+    ],
+    "DSE3101": [
+      3,
+      2
+    ],
+    "EC3102": [
+      3,
+      2
+    ],
+    "EC3304": [
+      3,
+      2
+    ],
+    "EC4305": [
+      4,
+      1
+    ],
+    "EC4308": [
+      4,
+      1
+    ],
+    "DSE4231": [
+      4,
+      1
+    ],
+    "DSA4265": [
+      4,
+      1
+    ],
+    "DSE4288": [
+      4,
+      2
+    ],
+    "DTK1234": [
+      4,
+      2
+    ]
+  }
+}

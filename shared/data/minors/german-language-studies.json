@@ -1,0 +1,39 @@
+{
+  "id": "german-language-studies",
+  "label": "German Language Studies",
+  "kind": "minor",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "sourceUrl": "https://fass.nus.edu.sg/cls/minor-programmes/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "German Language Studies",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Level-3000+ German language courses (4 units)",
+      "fulfilledBy": [
+        "LAG3*",
+        "LAG4*"
+      ],
+      "minUnits": 4,
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of German language courses (LAG)",
+      "fulfilledBy": [
+        "LAG1*",
+        "LAG2*",
+        "LAG3*",
+        "LAG4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ]
+}

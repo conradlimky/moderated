@@ -1,0 +1,31 @@
+{
+  "id": "music",
+  "label": "Yong Siew Toh Conservatory of Music",
+  "sourceUrl": "https://www.ystmusic.nus.edu.sg/programmes/bachelor-of-music/",
+  "reviewedOn": "2026-12-02",
+  "common": {
+    "id": "music-common",
+    "label": "Conservatory Common Curriculum",
+    "color": "#b4c2f2"
+  },
+  "rows": [
+    {
+      "slot": "digital-literacy"
+    },
+    {
+      "slot": "critique-expression"
+    },
+    {
+      "slot": "cultures-connections"
+    },
+    {
+      "slot": "data-literacy"
+    },
+    {
+      "slot": "singapore-studies"
+    },
+    {
+      "slot": "communities-engagement"
+    }
+  ]
+}

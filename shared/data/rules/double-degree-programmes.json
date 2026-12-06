@@ -1,0 +1,285 @@
+{
+ "sourceUrl": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-degree-programmes",
+ "reviewedOn": "2026-12-02",
+ "programmes": [
+  {
+   "id": "business-business-analytics",
+   "label": "Business Administration / Accountancy + Business Analytics",
+   "sides": [
+    [
+     "business-administration",
+     "accountancy"
+    ],
+    [
+     "business-analytics"
+    ]
+   ]
+  },
+  {
+   "id": "business-cnm",
+   "label": "Business Administration / Accountancy + Communications and New Media",
+   "sides": [
+    [
+     "business-administration",
+     "accountancy"
+    ],
+    [
+     "communications-and-new-media"
+    ]
+   ]
+  },
+  {
+   "id": "business-computing",
+   "label": "Business Administration / Accountancy + Computer Science / Information Systems",
+   "sides": [
+    [
+     "business-administration",
+     "accountancy"
+    ],
+    [
+     "computer-science",
+     "business-ai-systems"
+    ]
+   ]
+  },
+  {
+   "id": "business-engineering",
+   "label": "Business Administration / Accountancy + Engineering",
+   "sides": [
+    [
+     "business-administration",
+     "accountancy"
+    ],
+    [
+     "biomedical-engineering",
+     "chemical-engineering",
+     "civil-engineering",
+     "computer-engineering",
+     "electrical-engineering",
+     "engineering-science",
+     "environmental-and-sustainability-engineering",
+     "industrial-and-systems-engineering",
+     "infrastructure-and-project-management",
+     "materials-science-and-engineering",
+     "mechanical-engineering",
+     "robotics-and-machine-intelligence"
+    ]
+   ]
+  },
+  {
+   "id": "business-law",
+   "label": "Business Administration / Accountancy + Law",
+   "sides": [
+    [
+     "business-administration",
+     "accountancy"
+    ],
+    [
+     "law"
+    ]
+   ]
+  },
+  {
+   "id": "cs-mathematics",
+   "label": "Computer Science + Mathematics",
+   "sides": [
+    [
+     "computer-science"
+    ],
+    [
+     "mathematics"
+    ]
+   ]
+  },
+  {
+   "id": "ai-mathematics",
+   "label": "Artificial Intelligence + Mathematics",
+   "sides": [
+    [
+     "artificial-intelligence"
+    ],
+    [
+     "mathematics"
+    ]
+   ]
+  },
+  {
+   "id": "economics-business",
+   "label": "Economics + Business Administration / Accountancy",
+   "sides": [
+    [
+     "economics"
+    ],
+    [
+     "business-administration",
+     "accountancy"
+    ]
+   ]
+  },
+  {
+   "id": "economics-business-analytics",
+   "label": "Economics + Business Analytics",
+   "sides": [
+    [
+     "economics"
+    ],
+    [
+     "business-analytics"
+    ]
+   ]
+  },
+  {
+   "id": "economics-law",
+   "label": "Economics + Law",
+   "sides": [
+    [
+     "economics"
+    ],
+    [
+     "law"
+    ]
+   ]
+  },
+  {
+   "id": "economics-information-systems",
+   "label": "Economics + Information Systems",
+   "sides": [
+    [
+     "economics"
+    ],
+    [
+     "business-ai-systems"
+    ]
+   ]
+  },
+  {
+   "id": "cde-chs",
+   "label": "Engineering / Design / Architecture + Humanities / Sciences",
+   "sides": [
+    [
+     "biomedical-engineering",
+     "chemical-engineering",
+     "civil-engineering",
+     "computer-engineering",
+     "electrical-engineering",
+     "engineering-science",
+     "environmental-and-sustainability-engineering",
+     "industrial-and-systems-engineering",
+     "infrastructure-and-project-management",
+     "materials-science-and-engineering",
+     "mechanical-engineering",
+     "robotics-and-machine-intelligence",
+     "industrial-design",
+     "architecture",
+     "landscape-architecture"
+    ],
+    [
+     "anthropology",
+     "chemistry",
+     "chinese-language",
+     "chinese-studies",
+     "communications-and-new-media",
+     "data-science-and-analytics",
+     "data-science-economics",
+     "economics",
+     "english-language-and-linguistics",
+     "english-literature",
+     "environmental-studies",
+     "food-science-and-technology",
+     "geography",
+     "global-studies",
+     "history",
+     "japanese-studies",
+     "life-sciences",
+     "malay-studies",
+     "mathematics",
+     "pharmaceutical-science",
+     "philosophy",
+     "philosophy-politics-and-economics",
+     "physics",
+     "political-science",
+     "psychology",
+     "quantitative-finance",
+     "social-work",
+     "sociology",
+     "south-asian-studies",
+     "southeast-asian-studies",
+     "statistics",
+     "theatre-and-performance-studies"
+    ]
+   ]
+  },
+  {
+   "id": "engineering-design",
+   "label": "Engineering + Industrial Design / Architecture / Landscape Architecture",
+   "sides": [
+    [
+     "biomedical-engineering",
+     "chemical-engineering",
+     "civil-engineering",
+     "computer-engineering",
+     "electrical-engineering",
+     "engineering-science",
+     "environmental-and-sustainability-engineering",
+     "industrial-and-systems-engineering",
+     "infrastructure-and-project-management",
+     "materials-science-and-engineering",
+     "mechanical-engineering",
+     "robotics-and-machine-intelligence"
+    ],
+    [
+     "industrial-design",
+     "architecture",
+     "landscape-architecture"
+    ]
+   ]
+  },
+  {
+   "id": "design-architecture",
+   "label": "Industrial Design + Architecture / Landscape Architecture",
+   "sides": [
+    [
+     "industrial-design"
+    ],
+    [
+     "architecture",
+     "landscape-architecture"
+    ]
+   ]
+  },
+  {
+   "id": "engineering-engineering",
+   "label": "Two Engineering degrees",
+   "sides": [
+    [
+     "biomedical-engineering",
+     "chemical-engineering",
+     "civil-engineering",
+     "computer-engineering",
+     "electrical-engineering",
+     "engineering-science",
+     "environmental-and-sustainability-engineering",
+     "industrial-and-systems-engineering",
+     "infrastructure-and-project-management",
+     "materials-science-and-engineering",
+     "mechanical-engineering",
+     "robotics-and-machine-intelligence"
+    ],
+    [
+     "biomedical-engineering",
+     "chemical-engineering",
+     "civil-engineering",
+     "computer-engineering",
+     "electrical-engineering",
+     "engineering-science",
+     "environmental-and-sustainability-engineering",
+     "industrial-and-systems-engineering",
+     "infrastructure-and-project-management",
+     "materials-science-and-engineering",
+     "mechanical-engineering",
+     "robotics-and-machine-intelligence"
+    ]
+   ]
+  }
+ ]
+}

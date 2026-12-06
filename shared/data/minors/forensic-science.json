@@ -1,0 +1,37 @@
+{
+  "id": "forensic-science",
+  "label": "Forensic Science",
+  "kind": "minor",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "sourceUrl": "https://www.science.nus.edu.sg/undergraduates/academic-programmes/minors/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Forensic Science",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Forensic Science (FSC2101)",
+      "fulfilledBy": [
+        "FSC2101"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Forensic Science courses",
+      "fulfilledBy": [
+        "FSC2*",
+        "FSC3*",
+        "FSC4*",
+        "FSC2101"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ]
+}

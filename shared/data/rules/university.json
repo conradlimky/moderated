@@ -1,0 +1,87 @@
+{
+  "id": "nus",
+  "sourceUrl": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/curriculum-structure",
+  "reviewedOn": "2026-12-02",
+  "degreeUnits": 160,
+  "unitsPerCourse": 4,
+  "pillars": [
+    {
+      "id": "digital-literacy",
+      "label": "Digital Literacy",
+      "fulfilledBy": [
+        "GEI*"
+      ]
+    },
+    {
+      "id": "critique-expression",
+      "label": "Critique & Expression",
+      "fulfilledBy": [
+        "GEX*"
+      ]
+    },
+    {
+      "id": "cultures-connections",
+      "label": "Cultures & Connections",
+      "fulfilledBy": [
+        "GEC*"
+      ]
+    },
+    {
+      "id": "data-literacy",
+      "label": "Data Literacy",
+      "fulfilledBy": [
+        "GEA*"
+      ]
+    },
+    {
+      "id": "singapore-studies",
+      "label": "Singapore Studies",
+      "fulfilledBy": [
+        "GES*"
+      ]
+    },
+    {
+      "id": "communities-engagement",
+      "label": "Communities & Engagement",
+      "fulfilledBy": [
+        "GEN*"
+      ]
+    }
+  ],
+  "doubleDegree": {
+    "sourceUrl": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-degree-programmes/double-degree-programme-framework-and-guidelines",
+    "minUnits": 160,
+    "doubleCountShare": 0.4,
+    "pillarsOnce": true,
+    "sameFacultyCommonOnce": true,
+    "dropsSecondUnrestrictedElectives": true
+  },
+  "secondMajor": {
+    "units": 40,
+    "doubleCountMaxUnits": 16,
+    "note": "A second major is 40 units; at most 16 may also count for the first major (40%)."
+  },
+  "minor": {
+    "units": 20,
+    "doubleCountMaxUnits": 8,
+    "note": "A minor is 20 units; at most 8 may also count elsewhere (40%)."
+  },
+  "recommended": [
+    "GEA1000",
+    "GEC1014",
+    "GES1003",
+    "GEX1005",
+    "GEN2004",
+    "HS2904",
+    "HS2906",
+    "HS2907"
+  ],
+  "maxMinors": 3,
+  "semesterLoad": {
+    "note": "Units a regular semester: below underload or above normal is flagged; no semester goes above max, the first (Y1S1) above firstSemesterMax.",
+    "underload": 18,
+    "normal": 20,
+    "max": 26,
+    "firstSemesterMax": 26
+  }
+}

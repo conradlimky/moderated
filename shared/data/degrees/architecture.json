@@ -1,0 +1,159 @@
+{
+  "id": "architecture",
+  "label": "Architecture",
+  "degree": "BA (Architecture)",
+  "faculty": "cde",
+  "school": "College of Design and Engineering",
+  "sourceUrl": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-arts-architecture/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "architecture-major",
+      "label": "Architecture Major",
+      "mcTarget": 100,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Design 1: Seeing, Thinking, Making (AR1101A)",
+      "fulfilledBy": [
+        "AR1101A"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Design 2 (AR1102)",
+      "fulfilledBy": [
+        "AR1102"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Design 3 (AR2101)",
+      "fulfilledBy": [
+        "AR2101"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Design 4 (AR2102)",
+      "fulfilledBy": [
+        "AR2102"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Design 5 (AR3101)",
+      "fulfilledBy": [
+        "AR3101"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Design 6 (AR3102)",
+      "fulfilledBy": [
+        "AR3102"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Architectural Materials and Construction (AR1328A)",
+      "fulfilledBy": [
+        "AR1328A"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Climate, Ecology & Architecture (AR1329)",
+      "fulfilledBy": [
+        "AR1329"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "History & Theory of Architecture I (AR2227)",
+      "fulfilledBy": [
+        "AR2227"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "History & Theory of Architecture II (AR2228)",
+      "fulfilledBy": [
+        "AR2228"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Architectural Tectonics and Structural Systems (AR2328A)",
+      "fulfilledBy": [
+        "AR2328A"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Spatial Computational Thinking (AR2524)",
+      "fulfilledBy": [
+        "AR2524"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Introduction to Urbanism (AR3223)",
+      "fulfilledBy": [
+        "AR3223"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Architectural Structures and Forces (AR3328)",
+      "fulfilledBy": [
+        "AR3328"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Sustainable Environmental System (AR3722)",
+      "fulfilledBy": [
+        "AR3722"
+      ],
+      "categoryId": "architecture-major"
+    },
+    {
+      "name": "Architecture electives (16 units)",
+      "fulfilledBy": [
+        "AR2*",
+        "AR3*",
+        "AR4*"
+      ],
+      "minUnits": 16,
+      "categoryId": "architecture-major",
+      "excludedCodes": [
+        "AR1101A",
+        "AR1102",
+        "AR2101",
+        "AR2102",
+        "AR3101",
+        "AR3102",
+        "AR1328A",
+        "AR1329",
+        "AR2227",
+        "AR2228",
+        "AR2328A",
+        "AR2524",
+        "AR3223",
+        "AR3328",
+        "AR3722"
+      ]
+    }
+  ],
+  "defaultPlan": [],
+  "pww": true
+}

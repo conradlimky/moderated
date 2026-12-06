@@ -1,0 +1,156 @@
+{
+  "id": "robotics-and-machine-intelligence",
+  "label": "Robotics and Machine Intelligence",
+  "degree": "BEng (Hons)",
+  "faculty": "cde",
+  "school": "College of Design and Engineering",
+  "sourceUrl": "https://cde.nus.edu.sg/me/undergraduate/robotics-and-machine-intelligence/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "engineering-core",
+      "label": "Engineering Core",
+      "mcTarget": 20,
+      "color": "#c8d2f6"
+    },
+    {
+      "id": "rb-major",
+      "label": "Robotics and Machine Intelligence Major",
+      "mcTarget": 60,
+      "color": "#cfe3d2"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Engineering Calculus (MA1511)",
+      "fulfilledBy": [
+        "MA1511"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Differential Equations for Engineering (MA1512)",
+      "fulfilledBy": [
+        "MA1512"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Linear Algebra for Engineering (MA1508E)",
+      "fulfilledBy": [
+        "MA1508E"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Fundamentals of Robotics I (RB1101)",
+      "fulfilledBy": [
+        "RB1101"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Fundamentals of Robotics II (RB2101)",
+      "fulfilledBy": [
+        "RB2101"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Robot Programming (RB2301)",
+      "fulfilledBy": [
+        "RB2301"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Kinematics and Dynamics for Robotics (RB2202)",
+      "fulfilledBy": [
+        "RB2202"
+      ],
+      "categoryId": "rb-major"
+    },
+    {
+      "name": "Robot Control (RB2203)",
+      "fulfilledBy": [
+        "RB2203"
+      ],
+      "categoryId": "rb-major"
+    },
+    {
+      "name": "Fundamentals of Artificial Neural Networks (RB2302)",
+      "fulfilledBy": [
+        "RB2302"
+      ],
+      "categoryId": "rb-major"
+    },
+    {
+      "name": "Sensors and Actuators for Robots (RB3201)",
+      "fulfilledBy": [
+        "RB3201"
+      ],
+      "categoryId": "rb-major"
+    },
+    {
+      "name": "Introduction to Machine Intelligence (RB3301)",
+      "fulfilledBy": [
+        "RB3301"
+      ],
+      "categoryId": "rb-major"
+    },
+    {
+      "name": "Planning and Navigation (RB3302)",
+      "fulfilledBy": [
+        "RB3302"
+      ],
+      "categoryId": "rb-major"
+    },
+    {
+      "name": "Robotic System Design and Applications (RB3303)",
+      "fulfilledBy": [
+        "RB3303"
+      ],
+      "categoryId": "rb-major"
+    },
+    {
+      "name": "B.Eng. Dissertation (RB4101A)",
+      "fulfilledBy": [
+        "RB4101A"
+      ],
+      "categoryId": "rb-major"
+    },
+    {
+      "name": "RB technical electives (24 units)",
+      "fulfilledBy": [
+        "RB3*",
+        "RB4*",
+        "ME3*",
+        "ME4*",
+        "EE3*",
+        "EE4*"
+      ],
+      "minUnits": 24,
+      "categoryId": "rb-major",
+      "excludedCodes": [
+        "RB4101A",
+        "RB2202",
+        "RB2203",
+        "RB2302",
+        "RB3201",
+        "RB3301",
+        "RB3302",
+        "RB3303",
+        "RB1101",
+        "RB2101",
+        "RB2301"
+      ]
+    }
+  ],
+  "defaultPlan": []
+}

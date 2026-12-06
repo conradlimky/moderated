@@ -1,0 +1,21 @@
+{
+  "id": "biz",
+  "label": "NUS Business School",
+  "sourceUrl": "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/",
+  "reviewedOn": "2026-12-02",
+  "common": { "id": "biz-common", "label": "BIZ Common Curriculum", "color": "#fde7a1" },
+  "rows": [
+    { "slot": "digital-literacy", "name": "Decision Analytics using Spreadsheets and AI (DAO1704)", "fulfilledBy": ["DAO1704"], "degreeCourse": true },
+    { "slot": "critique-expression" },
+    { "slot": "cultures-connections" },
+    { "slot": "data-literacy" },
+    { "slot": "singapore-studies" },
+    { "slot": "communities-engagement" },
+    { "slot": "legal-environment", "name": "Legal Environment of Business (BSP1702)", "fulfilledBy": ["BSP1702"] },
+    { "slot": "managerial-economics", "name": "Managerial Economics (BSP1703)", "fulfilledBy": ["BSP1703"] },
+    { "slot": "business-communication", "name": "Business Communication for Leaders (ES2002)", "fulfilledBy": ["ES2002"] },
+    { "slot": "real-estate", "name": "Real Estate, Society and Enterprise (RE1708)", "fulfilledBy": ["RE1708"] },
+    { "slot": "business-ethics", "name": "Business Ethics and Society (MNO2708)", "fulfilledBy": ["MNO2708"] },
+    { "slot": "field-service", "name": "Field Service Project (FSP4003)", "fulfilledBy": ["FSP4003"], "units": 8 }
+  ]
+}

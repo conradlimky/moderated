@@ -1,0 +1,225 @@
+{
+  "id": "mathematics",
+  "label": "Mathematics",
+  "degree": "BSc (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Science",
+  "sourceUrl": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/06/MA_2122_15062026.pdf",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2026/2027"
+  ],
+  "pillars": {
+    "writing": {
+      "name": "Writing (SP1541)",
+      "fulfilledBy": [
+        "SP1541",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (CS1010S)",
+      "fulfilledBy": [
+        "CS1010S",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "math-major",
+      "label": "Mathematics Major",
+      "mcTarget": 60,
+      "color": "#cfe3d2"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Basic Discrete Mathematics (MA1100)",
+      "fulfilledBy": [
+        "MA1100",
+        "MA1100T"
+      ],
+      "categoryId": "math-major"
+    },
+    {
+      "name": "Linear Algebra I (MA2001)",
+      "fulfilledBy": [
+        "MA2001"
+      ],
+      "categoryId": "math-major"
+    },
+    {
+      "name": "Calculus (MA2002)",
+      "fulfilledBy": [
+        "MA2002"
+      ],
+      "categoryId": "math-major"
+    },
+    {
+      "name": "Linear Algebra II (MA2101)",
+      "fulfilledBy": [
+        "MA2101",
+        "MA2101S"
+      ],
+      "categoryId": "math-major"
+    },
+    {
+      "name": "Multivariable Calculus (MA2104)",
+      "fulfilledBy": [
+        "MA2104"
+      ],
+      "categoryId": "math-major"
+    },
+    {
+      "name": "Mathematical Analysis I (MA2108)",
+      "fulfilledBy": [
+        "MA2108",
+        "MA2108S"
+      ],
+      "categoryId": "math-major"
+    },
+    {
+      "name": "Probability (MA2116 / MA2216 / ST2131)",
+      "fulfilledBy": [
+        "MA2116",
+        "MA2116T",
+        "MA2216",
+        "ST2131"
+      ],
+      "categoryId": "math-major"
+    },
+    {
+      "name": "Two more Level-2000+ MA courses",
+      "fulfilledBy": [
+        "MA22*",
+        "MA32*",
+        "MA42*"
+      ],
+      "count": 2,
+      "excludedCodes": [
+        "MA2288*",
+        "MA2289*",
+        "MA3288*",
+        "MA3289*",
+        "MA4288*",
+        "MA4289*",
+        "MA2216"
+      ],
+      "allocationGroup": "ma-upper",
+      "categoryId": "math-major"
+    },
+    {
+      "name": "Five Level-3000+ MA courses",
+      "fulfilledBy": [
+        "MA32*",
+        "MA42*",
+        "MA52*",
+        "MA62*",
+        "ST3236",
+        "ST4238"
+      ],
+      "count": 5,
+      "excludedCodes": [
+        "MA2288*",
+        "MA2289*",
+        "MA3288*",
+        "MA3289*",
+        "MA4288*",
+        "MA4289*",
+        "MA4198",
+        "MA5232",
+        "MA5266"
+      ],
+      "allocationGroup": "ma-upper",
+      "categoryId": "math-major"
+    },
+    {
+      "name": "Mathematics Capstone Project (MA4198)",
+      "fulfilledBy": [
+        "MA4198"
+      ],
+      "categoryId": "math-major"
+    }
+  ],
+  "defaultPlan": [],
+  "recommended": [
+    "MA1100",
+    "MA2001",
+    "MA2002",
+    "MA2101",
+    "MA2104",
+    "MA2108",
+    "MA2116",
+    "MA2202",
+    "MA2213",
+    "MA3201",
+    "MA3209",
+    "MA3211",
+    "MA3252",
+    "MA3236",
+    "MA4198"
+  ],
+  "terms": {
+    "MA1100": [
+      1,
+      1
+    ],
+    "MA2001": [
+      1,
+      1
+    ],
+    "MA2002": [
+      1,
+      2
+    ],
+    "MA2101": [
+      1,
+      2
+    ],
+    "MA2104": [
+      2,
+      1
+    ],
+    "MA2108": [
+      2,
+      1
+    ],
+    "MA2116": [
+      2,
+      2
+    ],
+    "MA2202": [
+      2,
+      2
+    ],
+    "MA2213": [
+      3,
+      1
+    ],
+    "MA3201": [
+      3,
+      1
+    ],
+    "MA3209": [
+      3,
+      1
+    ],
+    "MA3211": [
+      3,
+      2
+    ],
+    "MA3252": [
+      3,
+      2
+    ],
+    "MA3236": [
+      4,
+      1
+    ],
+    "MA4198": [
+      4,
+      2
+    ]
+  }
+}

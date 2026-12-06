@@ -1,0 +1,40 @@
+{
+  "id": "biomedical-engineering",
+  "label": "Biomedical Engineering",
+  "kind": "minor",
+  "school": "College of Design and Engineering",
+  "admission": "open",
+  "sourceUrl": "https://cde.nus.edu.sg/undergraduate/minors/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Biomedical Engineering",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Biomedical Engineering Principles and Practice II (BN2111)",
+      "fulfilledBy": [
+        "BN2111"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Biomedical Engineering courses",
+      "fulfilledBy": [
+        "BN2*",
+        "BN3*",
+        "BN4*",
+        "BN2111"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "excludedDegrees": [
+    "biomedical-engineering"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "vietnamese-language-studies",
+  "label": "Vietnamese Language Studies",
+  "kind": "minor",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "sourceUrl": "https://fass.nus.edu.sg/cls/minor-programmes/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Vietnamese Language Studies",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Level-3000+ Vietnamese language courses (4 units)",
+      "fulfilledBy": [
+        "LAV3*",
+        "LAV4*"
+      ],
+      "minUnits": 4,
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Vietnamese language courses (LAV)",
+      "fulfilledBy": [
+        "LAV1*",
+        "LAV2*",
+        "LAV3*",
+        "LAV4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "interactive-media-development",
+  "label": "Interactive Media Development",
+  "kind": "minor",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/minor-programmes",
+  "reviewedOn": "2026-11-05",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Interactive Media Development",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Communications & New Media courses, 8 AU (choose 2)",
+      "fulfilledBy": [
+        "NM2207",
+        "NM3217",
+        "NM3230",
+        "NM3243",
+        "NM4259",
+        "NM4260",
+        "NM5219R"
+      ],
+      "count": 2,
+      "categoryId": "minor"
+    },
+    {
+      "name": "Computer Science courses, 8 AU (choose 2)",
+      "fulfilledBy": [
+        "CS1010",
+        "CS1010S",
+        "CS1010E",
+        "CS1010J",
+        "CS1010X",
+        "CS1101S",
+        "CS3240",
+        "CS3249",
+        "CS4240",
+        "CS4249",
+        "CS4350"
+      ],
+      "count": 2,
+      "categoryId": "minor"
+    },
+    {
+      "name": "Elective IMD course, 4 AU (choose 1)",
+      "fulfilledBy": [
+        "NM2207",
+        "NM3217",
+        "NM3230",
+        "NM3243",
+        "NM4259",
+        "NM4260",
+        "NM5219R",
+        "CS1010",
+        "CS1010S",
+        "CS1010E",
+        "CS1010J",
+        "CS1010X",
+        "CS1101S",
+        "CS3240",
+        "CS3249",
+        "CS4240",
+        "CS4249",
+        "CS4350"
+      ],
+      "count": 1,
+      "categoryId": "minor"
+    }
+  ]
+}

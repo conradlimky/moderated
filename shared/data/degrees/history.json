@@ -1,0 +1,87 @@
+{
+  "id": "history",
+  "label": "History",
+  "degree": "BA (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Arts & Social Sciences",
+  "sourceUrl": "https://fass.nus.edu.sg/hist/history-requirements/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "verified",
+  "pillars": {
+    "writing": {
+      "name": "Writing (FAS1101)",
+      "fulfilledBy": [
+        "FAS1101",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (GEI1000 / GEI1001 / GEI1002)",
+      "fulfilledBy": [
+        "GEI1000",
+        "GEI1001",
+        "GEI1002",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "history-major",
+      "label": "History Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Engaging Asia: A Global History (HY1101E)",
+      "fulfilledBy": [
+        "HY1101E"
+      ],
+      "categoryId": "history-major"
+    },
+    {
+      "name": "The Craft of History (HY2259)",
+      "fulfilledBy": [
+        "HY2259"
+      ],
+      "categoryId": "history-major"
+    },
+    {
+      "name": "Level-4000 HY courses (20 units)",
+      "fulfilledBy": [
+        "HY4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "history-major"
+    },
+    {
+      "name": "Level-3000+ HY courses (36 units)",
+      "fulfilledBy": [
+        "HY3*",
+        "HY4*"
+      ],
+      "minUnits": 36,
+      "categoryId": "history-major"
+    },
+    {
+      "name": "History major (60 units of HY or HY-recognised courses)",
+      "fulfilledBy": [
+        "HY1*",
+        "HY2*",
+        "HY3*",
+        "HY4*",
+        "HY1101E",
+        "HY2259"
+      ],
+      "minUnits": 60,
+      "categoryId": "history-major"
+    }
+  ],
+  "defaultPlan": []
+}

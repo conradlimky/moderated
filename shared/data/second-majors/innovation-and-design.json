@@ -1,0 +1,65 @@
+{
+  "id": "innovation-and-design",
+  "label": "Innovation and Design",
+  "kind": "second-major",
+  "school": "College of Design and Engineering",
+  "admission": "open",
+  "sourceUrl": "https://cde.nus.edu.sg/edic/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Innovation and Design",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Advanced Design Thinking (DTK2234)",
+      "fulfilledBy": [
+        "DTK2234"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Product Design and Innovation (CDE2300)",
+      "fulfilledBy": [
+        "CDE2300"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Value Creation in Innovation (CDE2301)",
+      "fulfilledBy": [
+        "CDE2301"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Level-3000+ courses (16 units)",
+      "fulfilledBy": [
+        "CDE3*",
+        "CDE4*",
+        "EG3301R"
+      ],
+      "minUnits": 16,
+      "categoryId": "major"
+    },
+    {
+      "name": "40 units of Innovation and Design courses",
+      "fulfilledBy": [
+        "CDE2*",
+        "CDE3*",
+        "CDE4*",
+        "DTK2*",
+        "EG3301R",
+        "DTK2234",
+        "CDE2300",
+        "CDE2301"
+      ],
+      "minUnits": 40,
+      "categoryId": "major"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "biomedical-informatics",
+  "label": "Biomedical Informatics",
+  "kind": "minor",
+  "school": "Yong Loo Lin School of Medicine",
+  "admission": "open",
+  "notes": "(With effect from Semester 1, AY2023/24)",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/minor-programmes",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "review-needed",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Biomedical Informatics",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": []
+}

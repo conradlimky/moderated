@@ -1,0 +1,73 @@
+{
+  "id": "systems-engineering",
+  "label": "Systems Engineering",
+  "kind": "second-major",
+  "school": "College of Design and Engineering",
+  "admission": "open",
+  "sourceUrl": "https://cde.nus.edu.sg/isem/undergraduate/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Systems Engineering",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Systems Thinking and Dynamics (IE2141)",
+      "fulfilledBy": [
+        "IE2141"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Probability Models With Applications (IE2100)",
+      "fulfilledBy": [
+        "IE2100"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Operations Research I (IE2110)",
+      "fulfilledBy": [
+        "IE2110"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Systems Engineering Project (IE3102)",
+      "fulfilledBy": [
+        "IE3102"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Level-3000+ courses (12 units)",
+      "fulfilledBy": [
+        "IE3*",
+        "IE4*"
+      ],
+      "minUnits": 12,
+      "categoryId": "major"
+    },
+    {
+      "name": "40 units of Systems Engineering courses",
+      "fulfilledBy": [
+        "IE2*",
+        "IE3*",
+        "IE4*",
+        "IE2141",
+        "IE2100",
+        "IE2110",
+        "IE3102"
+      ],
+      "minUnits": 40,
+      "categoryId": "major"
+    }
+  ],
+  "excludedDegrees": [
+    "industrial-and-systems-engineering"
+  ]
+}

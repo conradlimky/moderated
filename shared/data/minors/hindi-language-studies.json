@@ -1,0 +1,39 @@
+{
+  "id": "hindi-language-studies",
+  "label": "Hindi Language Studies",
+  "kind": "minor",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "sourceUrl": "https://fass.nus.edu.sg/cls/minor-programmes/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Hindi Language Studies",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Level-3000+ Hindi language courses (4 units)",
+      "fulfilledBy": [
+        "LAH3*",
+        "LAH4*"
+      ],
+      "minUnits": 4,
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Hindi language courses (LAH)",
+      "fulfilledBy": [
+        "LAH1*",
+        "LAH2*",
+        "LAH3*",
+        "LAH4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ]
+}

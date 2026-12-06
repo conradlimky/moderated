@@ -1,0 +1,12 @@
+{
+  "note": "Ids older saved data may hold. A degree bound to NUS College became the plain degree with NUS College as its college; old double degree ids are in double-degrees/*.json (id \u2192 its second degree).",
+  "majors": {
+    "computer-science-nusc": "computer-science",
+    "artificial-intelligence-nusc": "artificial-intelligence",
+    "business-analytics-nusc": "business-analytics",
+    "business-ai-systems-nusc": "business-ai-systems",
+    "information-security-nusc": "information-security",
+    "data-science-economics-nusc": "data-science-economics"
+  },
+  "college": "nus-college"
+}

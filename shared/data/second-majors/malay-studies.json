@@ -1,0 +1,49 @@
+{
+  "id": "malay-studies",
+  "label": "Malay Studies",
+  "kind": "second-major",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "sourceUrl": "https://fass.nus.edu.sg/mls/honours-programme-and-single-major/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Malay Studies",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Understanding the Contemporary Malay World (MS1102E)",
+      "fulfilledBy": [
+        "MS1102E"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Level-3000+ MS courses (16 units)",
+      "fulfilledBy": [
+        "MS3*",
+        "MS4*"
+      ],
+      "minUnits": 16,
+      "categoryId": "major"
+    },
+    {
+      "name": "40 units of MS or MS-recognised courses",
+      "fulfilledBy": [
+        "MS1*",
+        "MS2*",
+        "MS3*",
+        "MS4*"
+      ],
+      "minUnits": 40,
+      "categoryId": "major"
+    }
+  ],
+  "excludedDegrees": [
+    "malay-studies"
+  ]
+}

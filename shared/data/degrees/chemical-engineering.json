@@ -1,0 +1,164 @@
+{
+  "id": "chemical-engineering",
+  "label": "Chemical Engineering",
+  "degree": "BEng (Hons)",
+  "faculty": "cde",
+  "school": "College of Design and Engineering",
+  "sourceUrl": "https://cde.nus.edu.sg/chbe/undergraduate/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "engineering-core",
+      "label": "Engineering Core",
+      "mcTarget": 20,
+      "color": "#c8d2f6"
+    },
+    {
+      "id": "cn-major",
+      "label": "Chemical Engineering Major",
+      "mcTarget": 60,
+      "color": "#cfe3d2"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Engineering Calculus (MA1511)",
+      "fulfilledBy": [
+        "MA1511"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Differential Equations for Engineering (MA1512)",
+      "fulfilledBy": [
+        "MA1512"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Linear Algebra for Engineering (MA1508E)",
+      "fulfilledBy": [
+        "MA1508E"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Chemical Engineering Principles and Practice I (CN1101A)",
+      "fulfilledBy": [
+        "CN1101A"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Chemical Engineering Principles and Practice II (CN2102)",
+      "fulfilledBy": [
+        "CN2102"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Material and Energy Balances (CN2103)",
+      "fulfilledBy": [
+        "CN2103"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Chemical Engineering Thermodynamics (CN2104)",
+      "fulfilledBy": [
+        "CN2104"
+      ],
+      "categoryId": "cn-major"
+    },
+    {
+      "name": "Reaction Engineering (CN2105)",
+      "fulfilledBy": [
+        "CN2105"
+      ],
+      "categoryId": "cn-major"
+    },
+    {
+      "name": "Fluid Mechanics and Heat Transfer (CN2106)",
+      "fulfilledBy": [
+        "CN2106"
+      ],
+      "categoryId": "cn-major"
+    },
+    {
+      "name": "Fundamentals of Biomolecular Engineering (CN2111)",
+      "fulfilledBy": [
+        "CN2111"
+      ],
+      "categoryId": "cn-major"
+    },
+    {
+      "name": "Mass Transfer and Separation Processes (CN3103)",
+      "fulfilledBy": [
+        "CN3103"
+      ],
+      "categoryId": "cn-major"
+    },
+    {
+      "name": "Computer-Aided Chemical Process Simulation (CN3104)",
+      "fulfilledBy": [
+        "CN3104"
+      ],
+      "categoryId": "cn-major"
+    },
+    {
+      "name": "Separation Processes (CN3106)",
+      "fulfilledBy": [
+        "CN3106"
+      ],
+      "categoryId": "cn-major"
+    },
+    {
+      "name": "Machine Learning in Chemical Engineering (CN3105)",
+      "fulfilledBy": [
+        "CN3105"
+      ],
+      "categoryId": "cn-major"
+    },
+    {
+      "name": "Final Year Design Project or Dissertation (CN4119 / CN4118)",
+      "fulfilledBy": [
+        "CN4119",
+        "CN4118",
+        "CN4118N"
+      ],
+      "categoryId": "cn-major"
+    },
+    {
+      "name": "CN technical electives (20 units)",
+      "fulfilledBy": [
+        "CN3*",
+        "CN4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "cn-major",
+      "excludedCodes": [
+        "CN4119",
+        "CN4118",
+        "CN4118N",
+        "CN2104",
+        "CN2105",
+        "CN2106",
+        "CN2111",
+        "CN3103",
+        "CN3104",
+        "CN3106",
+        "CN3105",
+        "CN1101A",
+        "CN2102",
+        "CN2103"
+      ]
+    }
+  ],
+  "defaultPlan": []
+}

@@ -1,0 +1,146 @@
+{
+  "id": "data-science-and-analytics",
+  "label": "Data Science and Analytics",
+  "degree": "BSc (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Science",
+  "sourceUrl": "https://www.stat.nus.edu.sg/prospective-students/undergraduate-programme/data-science-and-analytics/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {
+    "writing": {
+      "name": "Writing (SP1541)",
+      "fulfilledBy": [
+        "SP1541",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (CS1010S)",
+      "fulfilledBy": [
+        "CS1010S",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "data-science-and-analytics-major",
+      "label": "Data Science and Analytics Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Data Science (DSA1101)",
+      "fulfilledBy": [
+        "DSA1101"
+      ],
+      "categoryId": "data-science-and-analytics-major"
+    },
+    {
+      "name": "Essential Data Analytics Tools: Data Visualisation (DSA2101)",
+      "fulfilledBy": [
+        "DSA2101"
+      ],
+      "categoryId": "data-science-and-analytics-major"
+    },
+    {
+      "name": "Essential Data Analytics Tools: Numerical Computation (DSA2102)",
+      "fulfilledBy": [
+        "DSA2102"
+      ],
+      "categoryId": "data-science-and-analytics-major"
+    },
+    {
+      "name": "Data Structures and Algorithms (CS2040)",
+      "fulfilledBy": [
+        "CS2040"
+      ],
+      "categoryId": "data-science-and-analytics-major"
+    },
+    {
+      "name": "Linear Algebra I (MA2001)",
+      "fulfilledBy": [
+        "MA2001"
+      ],
+      "categoryId": "data-science-and-analytics-major"
+    },
+    {
+      "name": "Calculus (MA2002)",
+      "fulfilledBy": [
+        "MA2002"
+      ],
+      "categoryId": "data-science-and-analytics-major"
+    },
+    {
+      "name": "Probability (ST2131)",
+      "fulfilledBy": [
+        "ST2131"
+      ],
+      "categoryId": "data-science-and-analytics-major"
+    },
+    {
+      "name": "Mathematical Statistics (ST2132)",
+      "fulfilledBy": [
+        "ST2132"
+      ],
+      "categoryId": "data-science-and-analytics-major"
+    },
+    {
+      "name": "Data Science in Practice (DSA3101)",
+      "fulfilledBy": [
+        "DSA3101"
+      ],
+      "categoryId": "data-science-and-analytics-major"
+    },
+    {
+      "name": "Essential Data Analytics Tools: Convex Optimisation (DSA3102)",
+      "fulfilledBy": [
+        "DSA3102"
+      ],
+      "categoryId": "data-science-and-analytics-major"
+    },
+    {
+      "name": "Level-4000 DSA courses (8 units)",
+      "fulfilledBy": [
+        "DSA4*",
+        "ST4*"
+      ],
+      "minUnits": 8,
+      "categoryId": "data-science-and-analytics-major"
+    },
+    {
+      "name": "Data Science and Analytics major (60 units of DSA or DSA-recognised courses)",
+      "fulfilledBy": [
+        "DSA1*",
+        "DSA2*",
+        "DSA3*",
+        "DSA4*",
+        "ST3*",
+        "ST4*",
+        "CS3244",
+        "MA2104",
+        "MA2213",
+        "DSA1101",
+        "DSA2101",
+        "DSA2102",
+        "CS2040",
+        "MA2001",
+        "MA2002",
+        "ST2131",
+        "ST2132",
+        "DSA3101",
+        "DSA3102"
+      ],
+      "minUnits": 60,
+      "categoryId": "data-science-and-analytics-major"
+    }
+  ],
+  "defaultPlan": []
+}

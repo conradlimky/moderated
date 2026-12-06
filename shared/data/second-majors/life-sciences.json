@@ -1,0 +1,63 @@
+{
+  "id": "life-sciences",
+  "label": "Life Sciences",
+  "kind": "second-major",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "sourceUrl": "https://www.dbs.nus.edu.sg/wp-content/uploads/sites/7/2024/07/lifesciencesAY2122.pdf",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Life Sciences",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Biological Challenges and Opportunities for Humankind (LSM1111)",
+      "fulfilledBy": [
+        "LSM1111"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Fundamental Biochemistry (LSM2106)",
+      "fulfilledBy": [
+        "LSM2106"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Cell Biology (LSM2233)",
+      "fulfilledBy": [
+        "LSM2233"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Level-3000+ LSM courses (16 units)",
+      "fulfilledBy": [
+        "LSM3*",
+        "LSM4*"
+      ],
+      "minUnits": 16,
+      "categoryId": "major"
+    },
+    {
+      "name": "40 units of LSM or LSM-recognised courses",
+      "fulfilledBy": [
+        "LSM1*",
+        "LSM2*",
+        "LSM3*",
+        "LSM4*"
+      ],
+      "minUnits": 40,
+      "categoryId": "major"
+    }
+  ],
+  "excludedDegrees": [
+    "life-sciences"
+  ]
+}

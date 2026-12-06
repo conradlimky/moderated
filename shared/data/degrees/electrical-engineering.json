@@ -1,0 +1,170 @@
+{
+  "id": "electrical-engineering",
+  "label": "Electrical Engineering",
+  "degree": "BEng (Hons)",
+  "faculty": "cde",
+  "school": "College of Design and Engineering",
+  "sourceUrl": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "engineering-core",
+      "label": "Engineering Core",
+      "mcTarget": 20,
+      "color": "#c8d2f6"
+    },
+    {
+      "id": "ee-major",
+      "label": "Electrical Engineering Major",
+      "mcTarget": 60,
+      "color": "#cfe3d2"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Engineering Calculus (MA1511)",
+      "fulfilledBy": [
+        "MA1511"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Differential Equations for Engineering (MA1512)",
+      "fulfilledBy": [
+        "MA1512"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Linear Algebra for Engineering (MA1508E)",
+      "fulfilledBy": [
+        "MA1508E"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Electrical Engineering Principles and Practice I (EE1111A)",
+      "fulfilledBy": [
+        "EE1111A"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Electrical Engineering Principles and Practice II (EE2111A)",
+      "fulfilledBy": [
+        "EE2111A"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Analytical Methods in Electrical and Computer Engineering (EE2012)",
+      "fulfilledBy": [
+        "EE2012"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Electrical Energy Systems (EE2022)",
+      "fulfilledBy": [
+        "EE2022"
+      ],
+      "categoryId": "ee-major"
+    },
+    {
+      "name": "Signals and Systems (EE2023)",
+      "fulfilledBy": [
+        "EE2023"
+      ],
+      "categoryId": "ee-major"
+    },
+    {
+      "name": "Digital Design (EE2026)",
+      "fulfilledBy": [
+        "EE2026"
+      ],
+      "categoryId": "ee-major"
+    },
+    {
+      "name": "Electronic Circuits (EE2027)",
+      "fulfilledBy": [
+        "EE2027"
+      ],
+      "categoryId": "ee-major"
+    },
+    {
+      "name": "Microcontroller Programming and Interfacing (EE2028)",
+      "fulfilledBy": [
+        "EE2028"
+      ],
+      "categoryId": "ee-major"
+    },
+    {
+      "name": "Communication Systems (EE3131C)",
+      "fulfilledBy": [
+        "EE3131C"
+      ],
+      "categoryId": "ee-major"
+    },
+    {
+      "name": "Feedback Control Systems (EE3331C)",
+      "fulfilledBy": [
+        "EE3331C"
+      ],
+      "categoryId": "ee-major"
+    },
+    {
+      "name": "Integrated Analog Design (EE3408C)",
+      "fulfilledBy": [
+        "EE3408C"
+      ],
+      "categoryId": "ee-major"
+    },
+    {
+      "name": "Signal Analytics (EE3731C)",
+      "fulfilledBy": [
+        "EE3731C"
+      ],
+      "categoryId": "ee-major"
+    },
+    {
+      "name": "Design or Research Capstone (EE4002D / EE4002R)",
+      "fulfilledBy": [
+        "EE4002D",
+        "EE4002R"
+      ],
+      "categoryId": "ee-major"
+    },
+    {
+      "name": "EE technical electives (16 units)",
+      "fulfilledBy": [
+        "EE3*",
+        "EE4*"
+      ],
+      "minUnits": 16,
+      "categoryId": "ee-major",
+      "excludedCodes": [
+        "EE4002D",
+        "EE4002R",
+        "EE2022",
+        "EE2023",
+        "EE2026",
+        "EE2027",
+        "EE2028",
+        "EE3131C",
+        "EE3331C",
+        "EE3408C",
+        "EE3731C",
+        "EE1111A",
+        "EE2111A",
+        "EE2012"
+      ]
+    }
+  ],
+  "defaultPlan": []
+}

@@ -1,0 +1,276 @@
+{
+  "id": "voice",
+  "label": "Voice",
+  "degree": "BMus (Hons)",
+  "faculty": "music",
+  "school": "Yong Siew Toh Conservatory of Music",
+  "sourceUrl": "https://www.ystmusic.nus.edu.sg/programmes/bachelor-of-music/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "music-major",
+      "label": "Voice Major",
+      "mcTarget": 112,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Musical Concepts and Materials 1 (MUT1101)",
+      "fulfilledBy": [
+        "MUT1101"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Musical Concepts and Materials 2 (MUT1102)",
+      "fulfilledBy": [
+        "MUT1102"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Musical Concepts and Materials 3 (MUT2101)",
+      "fulfilledBy": [
+        "MUT2101"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Musical Concepts and Materials 4 (MUT2102)",
+      "fulfilledBy": [
+        "MUT2102"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Critical Approaches to Musical Discovery (MUH1101)",
+      "fulfilledBy": [
+        "MUH1101"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "The Profession of Music 1 (MUA1163)",
+      "fulfilledBy": [
+        "MUA1163"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "The Profession of Music 2 (MUA1167)",
+      "fulfilledBy": [
+        "MUA1167"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Applied Voice Major Study 1A (MUA1190)",
+      "fulfilledBy": [
+        "MUA1190"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Applied Voice Major Studies 1B (MUA1191)",
+      "fulfilledBy": [
+        "MUA1191"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Applied Voice Major Study 2A (MUA2190)",
+      "fulfilledBy": [
+        "MUA2190"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Applied Voice Major Study 2B (MUA2191)",
+      "fulfilledBy": [
+        "MUA2191"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Applied Voice Major Study 3B (MUA3190)",
+      "fulfilledBy": [
+        "MUA3190"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Junior Recital in Voice (MUA3191)",
+      "fulfilledBy": [
+        "MUA3191"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Applied Voice Major Study 4A (MUA4190)",
+      "fulfilledBy": [
+        "MUA4190"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Senior Recital in Voice (MUA4191)",
+      "fulfilledBy": [
+        "MUA4191"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Chamber Singers (MUA1192)",
+      "fulfilledBy": [
+        "MUA1192"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Chamber Singers (MUA1193)",
+      "fulfilledBy": [
+        "MUA1193"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Chamber Singers (MUA2192)",
+      "fulfilledBy": [
+        "MUA2192"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Chamber Singers (MUA2193)",
+      "fulfilledBy": [
+        "MUA2193"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Diction for Singers 1 (MUA1196)",
+      "fulfilledBy": [
+        "MUA1196"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Diction for Singers 2 (MUA2196)",
+      "fulfilledBy": [
+        "MUA2196"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Voice Literature 1 (MUA3194)",
+      "fulfilledBy": [
+        "MUA3194"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Voice Literature 2 (MUA3195)",
+      "fulfilledBy": [
+        "MUA3195"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Opera Workshop 1 (MUA3196)",
+      "fulfilledBy": [
+        "MUA3196"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Opera Workshop 2 (MUA3197)",
+      "fulfilledBy": [
+        "MUA3197"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Italian for Musicians 1 (MUL1105)",
+      "fulfilledBy": [
+        "MUL1105"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Italian for Musicians 2 (MUL1106)",
+      "fulfilledBy": [
+        "MUL1106"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "French for Musicians 1 (MUL2107)",
+      "fulfilledBy": [
+        "MUL2107"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "German for Musicians 1 (MUL2109)",
+      "fulfilledBy": [
+        "MUL2109"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Music electives (14 units)",
+      "fulfilledBy": [
+        "MUA2*",
+        "MUA3*",
+        "MUA4*",
+        "MUH2*",
+        "MUH3*",
+        "MUT3*",
+        "CFA2*",
+        "CFA3*"
+      ],
+      "minUnits": 14,
+      "categoryId": "music-major",
+      "excludedCodes": [
+        "MUT1101",
+        "MUT1102",
+        "MUT2101",
+        "MUT2102",
+        "MUH1101",
+        "MUA1163",
+        "MUA1167",
+        "MUA1190",
+        "MUA1191",
+        "MUA2190",
+        "MUA2191",
+        "MUA3190",
+        "MUA3191",
+        "MUA4190",
+        "MUA4191",
+        "MUA1192",
+        "MUA1193",
+        "MUA2192",
+        "MUA2193",
+        "MUA1196",
+        "MUA2196",
+        "MUA3194",
+        "MUA3195",
+        "MUA3196",
+        "MUA3197",
+        "MUL1105",
+        "MUL1106",
+        "MUL2107",
+        "MUL2109"
+      ]
+    }
+  ],
+  "defaultPlan": [],
+  "pww": true
+}

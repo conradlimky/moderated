@@ -1,0 +1,17 @@
+{
+  "id": "soc",
+  "label": "School of Computing",
+  "sourceUrl": "https://www.comp.nus.edu.sg/cug/per-cohort/cs/cs-26-27/",
+  "reviewedOn": "2026-12-02",
+  "common": { "id": "soc-common", "label": "SoC Common Curriculum", "color": "#b4c2f2" },
+  "rows": [
+    { "slot": "digital-literacy" },
+    { "slot": "critique-expression" },
+    { "slot": "cultures-connections" },
+    { "slot": "data-literacy", "name": "Data Literacy (GEA1000 / BT1101 / ST1131 / DSA1101)", "fulfilledBy": ["GEA1000", "BT1101", "ST1131", "DSA1101"] },
+    { "slot": "singapore-studies" },
+    { "slot": "communities-engagement" },
+    { "slot": "computing-ethics", "name": "Digital and AI Ethics (IS1108)", "fulfilledBy": ["IS1108"] },
+    { "slot": "interdisciplinary", "name": "Interdisciplinary & Cross-Disciplinary (12 AU)", "fulfilledBy": ["HS2*", "HS3*"], "count": 3 }
+  ]
+}

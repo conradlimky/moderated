@@ -1,0 +1,40 @@
+{
+  "id": "chinese-language",
+  "label": "Chinese Language",
+  "kind": "minor",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "sourceUrl": "https://fass.nus.edu.sg/chs/honours-programme/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Chinese Language",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Transformers: Decoding Language and Cultural Changes (CL1101E)",
+      "fulfilledBy": [
+        "CL1101E"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of CL or CL-recognised courses",
+      "fulfilledBy": [
+        "CL1*",
+        "CL2*",
+        "CL3*",
+        "CL4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "excludedDegrees": [
+    "chinese-language"
+  ]
+}

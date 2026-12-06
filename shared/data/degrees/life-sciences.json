@@ -1,0 +1,116 @@
+{
+  "id": "life-sciences",
+  "label": "Life Sciences",
+  "degree": "BSc (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Science",
+  "sourceUrl": "https://www.dbs.nus.edu.sg/wp-content/uploads/sites/7/2024/07/lifesciencesAY2122.pdf",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {
+    "writing": {
+      "name": "Writing (SP1541)",
+      "fulfilledBy": [
+        "SP1541",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (CS1010S)",
+      "fulfilledBy": [
+        "CS1010S",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "life-sciences-major",
+      "label": "Life Sciences Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Biological Challenges and Opportunities for Humankind (LSM1111)",
+      "fulfilledBy": [
+        "LSM1111"
+      ],
+      "categoryId": "life-sciences-major"
+    },
+    {
+      "name": "Fundamental Biochemistry (LSM2106)",
+      "fulfilledBy": [
+        "LSM2106"
+      ],
+      "categoryId": "life-sciences-major"
+    },
+    {
+      "name": "Cell Biology (LSM2233)",
+      "fulfilledBy": [
+        "LSM2233"
+      ],
+      "categoryId": "life-sciences-major"
+    },
+    {
+      "name": "Laboratory Techniques in Life Sciences (LSM2191A / LSM2191B)",
+      "fulfilledBy": [
+        "LSM2191A",
+        "LSM2191B"
+      ],
+      "categoryId": "life-sciences-major"
+    },
+    {
+      "name": "One of Molecular Genetics, Evolutionary Biology, Ecology or Biodiversity",
+      "fulfilledBy": [
+        "LSM2105",
+        "LSM2107",
+        "LSM2251",
+        "LSM2252"
+      ],
+      "categoryId": "life-sciences-major"
+    },
+    {
+      "name": "Level-4000 LSM courses (12 units)",
+      "fulfilledBy": [
+        "LSM4*"
+      ],
+      "minUnits": 12,
+      "categoryId": "life-sciences-major"
+    },
+    {
+      "name": "Level-3000 LSM courses (16 units)",
+      "fulfilledBy": [
+        "LSM3*"
+      ],
+      "minUnits": 16,
+      "categoryId": "life-sciences-major"
+    },
+    {
+      "name": "Life Sciences major (60 units of LSM or LSM-recognised courses)",
+      "fulfilledBy": [
+        "LSM1*",
+        "LSM2*",
+        "LSM3*",
+        "LSM4*",
+        "LSM1111",
+        "LSM2106",
+        "LSM2233",
+        "LSM2191A",
+        "LSM2191B",
+        "LSM2105",
+        "LSM2107",
+        "LSM2251",
+        "LSM2252"
+      ],
+      "minUnits": 60,
+      "categoryId": "life-sciences-major"
+    }
+  ],
+  "defaultPlan": []
+}

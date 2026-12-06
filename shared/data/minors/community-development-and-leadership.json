@@ -1,0 +1,36 @@
+{
+  "id": "community-development-and-leadership",
+  "label": "Community Development and Leadership",
+  "kind": "minor",
+  "school": "Chua Thian Poh Community Leadership Centre",
+  "admission": "open",
+  "sourceUrl": "https://ctplc.nus.edu.sg/minor/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Community Development and Leadership",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Engaging and Building Communities (CLC1101)",
+      "fulfilledBy": [
+        "CLC1101"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Community Development and Leadership courses",
+      "fulfilledBy": [
+        "CLC2*",
+        "CLC3*",
+        "CLC1101"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ]
+}
