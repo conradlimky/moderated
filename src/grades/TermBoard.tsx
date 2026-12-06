@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ayShort } from '@shared/common';
 import { Found } from '../lib/found';
 import { GRADES, PASS } from '../lib/grades/curve';
@@ -14,7 +14,7 @@ import { AddPanel, loadModList, type AddUI } from './AddPanel';
 import { Field } from './Field';
 import { SvgBox } from './SvgBox';
 import type { Grades } from './useGrades';
-import { useTermDrag } from './useTermDrag';
+import { TermDrag, useDragRow, useDropTarget } from './useTermDrag';
 
 /** The cGPA in cut-paper letters, or a faint -.-- before there is one. */
 export const CgText = ({ v }: { v: number | null }) => v == null
@@ -58,8 +58,8 @@ const SuCard = ({ g }: { g: Grades }) => {
   );
 };
 
-const ModRow = ({ m, g, go, onEdit, drag }: { m: GradeMod; g: Grades; go: (v: string) => void; onEdit: () => void; drag: ReturnType<typeof useTermDrag> }) => {
-  const { update, S } = g, gr = modGrade(m, S.rho);
+const ModRow = ({ m, g, go, onEdit }: { m: GradeMod; g: Grades; go: (v: string) => void; onEdit: () => void }) => {
+  const { update, S } = g, gr = modGrade(m, S.rho), drag = useDragRow(m.id);
   let gcell;
   if (gr.kind === 'cscu') {
     const st = stats(m, S.rho);
@@ -74,8 +74,7 @@ const ModRow = ({ m, g, go, onEdit, drag }: { m: GradeMod; g: Grades; go: (v: st
   }
   const suTxt = isSU(m, g.ctx) && !gr.kind && gr.g ? ` · ${suLetter(gr.g)}` : '';
   return (
-    <div className={`mod ${drag.dragId === m.id ? 'dragging' : ''} ${drag.hotClass({ kind: 'row', v: m.id })}`} data-id={m.id}
-      onPointerDown={(e) => drag.onRowPointerDown(e, m.id)}
+    <div className={`mod ${drag.cls}`} data-id={m.id} ref={drag.ref} {...drag.attributes} {...drag.listeners} role={undefined} tabIndex={undefined}
       onClick={(e) => { if (!(e.target as Element).closest('[data-stop],button')) go(m.id); }}>
       <span className="code">{m.code}</span>
       <span className="tt">{m.title || '—'}<small>{m.units} units{m.mode === 'cscu' ? ' · CS/CU' : ''}{suTxt}</small></span>
@@ -122,12 +121,19 @@ const EditRow = ({ m, g, err, setErr, done }: { m: GradeMod; g: Grades; err: str
   );
 };
 
+const DropButton = ({ kind, v, className, onClick, children }: { kind: 'ay' | 'sem'; v: string | number; className: string; onClick: () => void; children: ReactNode }) => {
+  const t = useDropTarget(kind, v);
+  return <button ref={t.ref} data-v={v} className={`${className} ${t.hot}`} onClick={onClick}>{children}</button>;
+};
+const ModList = ({ children }: { children: ReactNode }) => {
+  const t = useDropTarget('list');
+  return <div ref={t.ref} className={`mods ${t.hot}`}>{children}</div>;
+};
+
 /** The term board: the cGPA ruler, the term's mods with add, edit and drag between terms, and the
  * S/U allowance. */
 export const TermBoard = ({ g, go, ui, setUi }: { g: Grades; go: (v: string) => void; ui: AddUI & { edit: string | null }; setUi: (u: AddUI & { edit: string | null }) => void }) => {
   const { S, update, ctx } = g, T = S.term;
-  const root = useRef<HTMLDivElement>(null);
-  const drag = useTermDrag(root, update, () => g.S.mods);
   const c = cgpaThrough(S.mods, T.ay, T.sem, S.preSU, ctx), sg = gpaOf(termMods(S.mods, T.ay, T.sem), S.preSU, ctx), A = auThrough(S.mods, T.ay, T.sem, ctx);
   const mods = termMods(S.mods, T.ay, T.sem);
   const ruler = (W: number) => {
@@ -139,7 +145,7 @@ export const TermBoard = ({ g, go, ui, setUi }: { g: Grades; go: (v: string) => 
   const matrics = Array.from({ length: 7 }, (_, i) => `${ay0 - 5 + i}-${ay0 - 4 + i}`);
   const setAdd = (u: AddUI) => setUi({ ...u, edit: ui.edit });
   return (
-    <div ref={root}>
+    <TermDrag update={update} label={(id) => { const m = S.mods.find((x) => x.id === id); return m ? `${m.code}${m.title ? ' · ' + m.title : ''}` : ''; }}>
       <section className="board">
         <div className="hero">
           <div>
@@ -164,21 +170,20 @@ export const TermBoard = ({ g, go, ui, setUi }: { g: Grades; go: (v: string) => 
         </div>
         <div className="termbar">
           <div className="aytabs">{ayList(S).map((a) => (
-            <button key={a} data-v={a} className={`${a === T.ay ? 'on' : ''} ${S.mods.some((m) => m.ay === a) ? 'has' : ''} ${drag.hotClass({ kind: 'ay', v: a })}`}
+            <DropButton key={a} kind="ay" v={a} className={`${a === T.ay ? 'on' : ''} ${S.mods.some((m) => m.ay === a) ? 'has' : ''}`}
               onClick={() => { update((S2) => { S2.term.ay = a; }); setUi({ ...ui, edit: null }); if (ui.add) void loadModList(a); }}>
-              <small>Y{yearOf(a, S.matric)}</small> {ayShort(a)}</button>))}</div>
+              <small>Y{yearOf(a, S.matric)}</small> {ayShort(a)}</DropButton>))}</div>
           <div className="seg">{SEMS.map(([s, l]) => (
-            <button key={s} data-v={s} className={`${s === T.sem ? 'on' : ''} ${termMods(S.mods, T.ay, s).length ? 'has' : ''} ${drag.hotClass({ kind: 'sem', v: s })}`}
-              onClick={() => { update((S2) => { S2.term.sem = s; }); setUi({ ...ui, edit: null }); }}>{l}</button>))}</div>
+            <DropButton key={s} kind="sem" v={s} className={`${s === T.sem ? 'on' : ''} ${termMods(S.mods, T.ay, s).length ? 'has' : ''}`}
+              onClick={() => { update((S2) => { S2.term.sem = s; }); setUi({ ...ui, edit: null }); }}>{l}</DropButton>))}</div>
         </div>
         <div id="addbox"><AddPanel S={S} ui={ui} setUi={setAdd} update={update} /></div>
-        <div className={`mods ${drag.hotClass({ kind: 'list' })}`}>{mods.length ? mods.map((m) => ui.edit === m.id
+        <ModList>{mods.length ? mods.map((m) => ui.edit === m.id
           ? <EditRow key={m.id} m={m} g={g} err={ui.err} setErr={(err) => setUi({ ...ui, err })} done={() => setUi({ ...ui, edit: null, err: '' })} />
-          : <ModRow key={m.id} m={m} g={g} go={go} drag={drag} onEdit={() => setUi({ ...ui, edit: m.id, err: '' })} />)
-          : <div className="empty">No modules in {termLabel(T.ay, T.sem)}</div>}</div>
+          : <ModRow key={m.id} m={m} g={g} go={go} onEdit={() => setUi({ ...ui, edit: m.id, err: '' })} />)
+          : <div className="empty">No modules in {termLabel(T.ay, T.sem)}</div>}</ModList>
       </div>
       <SuCard g={g} />
-      {drag.dragId && <div className="drag-ghost" ref={drag.ghost}>{drag.label}</div>}
-    </div>
+    </TermDrag>
   );
 };
