@@ -1,0 +1,87 @@
+{
+  "id": "artificial-intelligence",
+  "label": "Artificial Intelligence",
+  "kind": "second-major",
+  "school": "School of Computing",
+  "admission": "restricted",
+  "sourceUrl": "https://www.comp.nus.edu.sg/programmes/ug/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Artificial Intelligence",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Discrete Structures (CS1231)",
+      "fulfilledBy": [
+        "CS1231"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Data Structures and Algorithms (CS2040)",
+      "fulfilledBy": [
+        "CS2040"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Introduction to AI and Machine Learning (CS2109S)",
+      "fulfilledBy": [
+        "CS2109S"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Introduction to Artificial Intelligence (CS3243)",
+      "fulfilledBy": [
+        "CS3243"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Machine Learning (CS3244)",
+      "fulfilledBy": [
+        "CS3244"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Level-3000+ courses (12 units)",
+      "fulfilledBy": [
+        "CS3*",
+        "CS4*"
+      ],
+      "minUnits": 12,
+      "categoryId": "major"
+    },
+    {
+      "name": "40 units of Artificial Intelligence courses",
+      "fulfilledBy": [
+        "CS3*",
+        "CS4*",
+        "CS2*",
+        "BT2*",
+        "IS2*",
+        "CS1231",
+        "CS2040",
+        "CS2109S",
+        "CS3243",
+        "CS3244"
+      ],
+      "minUnits": 40,
+      "categoryId": "major"
+    }
+  ],
+  "excludedDegrees": [
+    "computer-science",
+    "artificial-intelligence",
+    "information-security",
+    "business-analytics",
+    "business-ai-systems"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "business-analytics",
+  "label": "Business Analytics",
+  "kind": "minor",
+  "school": "School of Computing",
+  "admission": "open",
+  "sourceUrl": "https://www.comp.nus.edu.sg/programmes/ug/minors/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Business Analytics",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Business Analytics (BT1101)",
+      "fulfilledBy": [
+        "BT1101"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "Econometrics Modeling for Business Analytics (BT2101)",
+      "fulfilledBy": [
+        "BT2101"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "Data Management and Visualisation (BT2102)",
+      "fulfilledBy": [
+        "BT2102"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Business Analytics courses",
+      "fulfilledBy": [
+        "BT2*",
+        "BT3*",
+        "BT1101",
+        "BT2101",
+        "BT2102"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "excludedDegrees": [
+    "business-analytics"
+  ]
+}

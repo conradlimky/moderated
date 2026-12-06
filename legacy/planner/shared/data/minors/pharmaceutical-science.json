@@ -1,0 +1,40 @@
+{
+  "id": "pharmaceutical-science",
+  "label": "Pharmaceutical Science",
+  "kind": "minor",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "sourceUrl": "https://pharmacy.nus.edu.sg/undergraduate/pharmaceutical-science/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Pharmaceutical Science",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "The Billion-Dollar Pill - Bench to Bedside Drug Development (PHS1101)",
+      "fulfilledBy": [
+        "PHS1101"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of PHS or PHS-recognised courses",
+      "fulfilledBy": [
+        "PHS1*",
+        "PHS2*",
+        "PHS3*",
+        "PHS4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "excludedDegrees": [
+    "pharmaceutical-science"
+  ]
+}

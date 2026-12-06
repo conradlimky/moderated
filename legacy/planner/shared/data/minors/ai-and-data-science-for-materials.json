@@ -1,0 +1,19 @@
+{
+  "id": "ai-and-data-science-for-materials",
+  "label": "AI and Data Science for Materials",
+  "kind": "minor",
+  "school": "College of Design and Engineering",
+  "admission": "open",
+  "notes": "(wef AY2026/27)",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/minor-programmes",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "review-needed",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "AI and Data Science for Materials",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": []
+}

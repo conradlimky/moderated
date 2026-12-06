@@ -1,0 +1,47 @@
+{
+  "id": "information-security",
+  "label": "Information Security",
+  "kind": "minor",
+  "school": "School of Computing",
+  "admission": "open",
+  "sourceUrl": "https://www.comp.nus.edu.sg/programmes/ug/minors/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Information Security",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Information Security (CS2107)",
+      "fulfilledBy": [
+        "CS2107"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "Computer Security (CS3235)",
+      "fulfilledBy": [
+        "CS3235"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Information Security courses",
+      "fulfilledBy": [
+        "CS3*",
+        "IFS*",
+        "CS2107",
+        "CS3235"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "excludedDegrees": [
+    "information-security"
+  ]
+}

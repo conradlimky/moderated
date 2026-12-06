@@ -1,0 +1,78 @@
+{
+  "id": "south-asian-studies",
+  "label": "South Asian Studies",
+  "degree": "BA (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Arts & Social Sciences",
+  "sourceUrl": "https://fass.nus.edu.sg/sas/honours-programme/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {
+    "writing": {
+      "name": "Writing (FAS1101)",
+      "fulfilledBy": [
+        "FAS1101",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (GEI1000 / GEI1001 / GEI1002)",
+      "fulfilledBy": [
+        "GEI1000",
+        "GEI1001",
+        "GEI1002",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "south-asian-studies-major",
+      "label": "South Asian Studies Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Discover South Asia: People, Culture, Development (SN1101E)",
+      "fulfilledBy": [
+        "SN1101E"
+      ],
+      "categoryId": "south-asian-studies-major"
+    },
+    {
+      "name": "Level-4000 SN courses (20 units)",
+      "fulfilledBy": [
+        "SN4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "south-asian-studies-major"
+    },
+    {
+      "name": "Level-3000 SN courses (16 units)",
+      "fulfilledBy": [
+        "SN3*"
+      ],
+      "minUnits": 16,
+      "categoryId": "south-asian-studies-major"
+    },
+    {
+      "name": "South Asian Studies major (60 units of SN or SN-recognised courses)",
+      "fulfilledBy": [
+        "SN1*",
+        "SN2*",
+        "SN3*",
+        "SN4*",
+        "SN1101E"
+      ],
+      "minUnits": 60,
+      "categoryId": "south-asian-studies-major"
+    }
+  ],
+  "defaultPlan": []
+}

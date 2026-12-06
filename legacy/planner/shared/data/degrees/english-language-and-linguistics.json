@@ -1,0 +1,78 @@
+{
+  "id": "english-language-and-linguistics",
+  "label": "English Language and Linguistics",
+  "degree": "BA (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Arts & Social Sciences",
+  "sourceUrl": "https://fass.nus.edu.sg/ell/ug_el/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {
+    "writing": {
+      "name": "Writing (FAS1101)",
+      "fulfilledBy": [
+        "FAS1101",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (GEI1000 / GEI1001 / GEI1002)",
+      "fulfilledBy": [
+        "GEI1000",
+        "GEI1001",
+        "GEI1002",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "english-language-and-linguistics-major",
+      "label": "English Language and Linguistics Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "The Nature of Language (EL1101E)",
+      "fulfilledBy": [
+        "EL1101E"
+      ],
+      "categoryId": "english-language-and-linguistics-major"
+    },
+    {
+      "name": "Level-4000 EL courses (20 units)",
+      "fulfilledBy": [
+        "EL4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "english-language-and-linguistics-major"
+    },
+    {
+      "name": "Level-3000 EL courses (16 units)",
+      "fulfilledBy": [
+        "EL3*"
+      ],
+      "minUnits": 16,
+      "categoryId": "english-language-and-linguistics-major"
+    },
+    {
+      "name": "English Language and Linguistics major (60 units of EL or EL-recognised courses)",
+      "fulfilledBy": [
+        "EL1*",
+        "EL2*",
+        "EL3*",
+        "EL4*",
+        "EL1101E"
+      ],
+      "minUnits": 60,
+      "categoryId": "english-language-and-linguistics-major"
+    }
+  ],
+  "defaultPlan": []
+}

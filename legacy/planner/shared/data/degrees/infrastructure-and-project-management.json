@@ -1,0 +1,178 @@
+{
+  "id": "infrastructure-and-project-management",
+  "label": "Infrastructure and Project Management",
+  "degree": "BEng (Hons)",
+  "faculty": "cde",
+  "school": "College of Design and Engineering",
+  "sourceUrl": "https://cde.nus.edu.sg/bdg/undergraduate/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "engineering-core",
+      "label": "Engineering Core",
+      "mcTarget": 20,
+      "color": "#c8d2f6"
+    },
+    {
+      "id": "ipm-major",
+      "label": "Infrastructure and Project Management Major",
+      "mcTarget": 60,
+      "color": "#cfe3d2"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Engineering Calculus (MA1511)",
+      "fulfilledBy": [
+        "MA1511"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Differential Equations for Engineering (MA1512)",
+      "fulfilledBy": [
+        "MA1512"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Linear Algebra for Engineering (MA1508E)",
+      "fulfilledBy": [
+        "MA1508E"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Infrastructure and Project Management Law (IPM1102)",
+      "fulfilledBy": [
+        "IPM1102"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Digitalisation in the Built Environment (IPM1103I)",
+      "fulfilledBy": [
+        "IPM1103I"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Built Environment Engineering Principles and Practice (IPM1104)",
+      "fulfilledBy": [
+        "IPM1104"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Introduction to Building Performance (IPM2101)",
+      "fulfilledBy": [
+        "IPM2101"
+      ],
+      "categoryId": "ipm-major"
+    },
+    {
+      "name": "Construction Technology (IPM2102)",
+      "fulfilledBy": [
+        "IPM2102"
+      ],
+      "categoryId": "ipm-major"
+    },
+    {
+      "name": "Measurement (Building Works) (IPM2103)",
+      "fulfilledBy": [
+        "IPM2103"
+      ],
+      "categoryId": "ipm-major"
+    },
+    {
+      "name": "Project Cost Management (IPM2104)",
+      "fulfilledBy": [
+        "IPM2104"
+      ],
+      "categoryId": "ipm-major"
+    },
+    {
+      "name": "Structural Systems (IPM2105)",
+      "fulfilledBy": [
+        "IPM2105"
+      ],
+      "categoryId": "ipm-major"
+    },
+    {
+      "name": "Mechanical and Electrical Systems (IPM2106)",
+      "fulfilledBy": [
+        "IPM2106"
+      ],
+      "categoryId": "ipm-major"
+    },
+    {
+      "name": "Project Feasibility (IPM3101)",
+      "fulfilledBy": [
+        "IPM3101"
+      ],
+      "categoryId": "ipm-major"
+    },
+    {
+      "name": "Infrastructure and Facilities Management (IPM3102)",
+      "fulfilledBy": [
+        "IPM3102"
+      ],
+      "categoryId": "ipm-major"
+    },
+    {
+      "name": "Project Finance (IPM3103)",
+      "fulfilledBy": [
+        "IPM3103"
+      ],
+      "categoryId": "ipm-major"
+    },
+    {
+      "name": "Project Execution (IPM4102)",
+      "fulfilledBy": [
+        "IPM4102"
+      ],
+      "categoryId": "ipm-major"
+    },
+    {
+      "name": "Dissertation (IPM4101)",
+      "fulfilledBy": [
+        "IPM4101",
+        "IPM4101T"
+      ],
+      "categoryId": "ipm-major"
+    },
+    {
+      "name": "IPM technical electives (12 units)",
+      "fulfilledBy": [
+        "IPM3*",
+        "IPM4*"
+      ],
+      "minUnits": 12,
+      "categoryId": "ipm-major",
+      "excludedCodes": [
+        "IPM4101",
+        "IPM4101T",
+        "IPM2101",
+        "IPM2102",
+        "IPM2103",
+        "IPM2104",
+        "IPM2105",
+        "IPM2106",
+        "IPM3101",
+        "IPM3102",
+        "IPM3103",
+        "IPM4102",
+        "IPM1102",
+        "IPM1103I",
+        "IPM1104"
+      ]
+    }
+  ],
+  "defaultPlan": []
+}

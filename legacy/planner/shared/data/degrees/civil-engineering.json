@@ -1,0 +1,180 @@
+{
+  "id": "civil-engineering",
+  "label": "Civil Engineering",
+  "degree": "BEng (Hons)",
+  "faculty": "cde",
+  "school": "College of Design and Engineering",
+  "sourceUrl": "https://cde.nus.edu.sg/cee/undergraduate/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "engineering-core",
+      "label": "Engineering Core",
+      "mcTarget": 20,
+      "color": "#c8d2f6"
+    },
+    {
+      "id": "ce-major",
+      "label": "Civil Engineering Major",
+      "mcTarget": 60,
+      "color": "#cfe3d2"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Engineering Calculus (MA1511)",
+      "fulfilledBy": [
+        "MA1511"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Differential Equations for Engineering (MA1512)",
+      "fulfilledBy": [
+        "MA1512"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Linear Algebra for Engineering (MA1508E)",
+      "fulfilledBy": [
+        "MA1508E"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Structural Engineering Principles (CE1109)",
+      "fulfilledBy": [
+        "CE1109"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Uncertainty Analysis for Engineers (CE2407A)",
+      "fulfilledBy": [
+        "CE2407A"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Introduction to Numerical Methods for Engineers (CE2407B)",
+      "fulfilledBy": [
+        "CE2407B"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Energy, Environment and Economics (CE2003)",
+      "fulfilledBy": [
+        "CE2003"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Soil Mechanics (CE2112)",
+      "fulfilledBy": [
+        "CE2112"
+      ],
+      "categoryId": "ce-major"
+    },
+    {
+      "name": "Fluid Mechanics (CE2134)",
+      "fulfilledBy": [
+        "CE2134"
+      ],
+      "categoryId": "ce-major"
+    },
+    {
+      "name": "Principles of Structural Mechanics and Materials (CE2155)",
+      "fulfilledBy": [
+        "CE2155"
+      ],
+      "categoryId": "ce-major"
+    },
+    {
+      "name": "Computer Applications in Civil Engineering (CE2409)",
+      "fulfilledBy": [
+        "CE2409"
+      ],
+      "categoryId": "ce-major"
+    },
+    {
+      "name": "Stability of Slopes and Earth Retention Systems (CE3115)",
+      "fulfilledBy": [
+        "CE3115"
+      ],
+      "categoryId": "ce-major"
+    },
+    {
+      "name": "Foundation Engineering (CE3116)",
+      "fulfilledBy": [
+        "CE3116"
+      ],
+      "categoryId": "ce-major"
+    },
+    {
+      "name": "Urban Transportation Engineering (CE3121)",
+      "fulfilledBy": [
+        "CE3121"
+      ],
+      "categoryId": "ce-major"
+    },
+    {
+      "name": "Hydrology and Free Surface Flows (CE3132)",
+      "fulfilledBy": [
+        "CE3132"
+      ],
+      "categoryId": "ce-major"
+    },
+    {
+      "name": "Concrete Design for Urban Infrastructure (CE3165)",
+      "fulfilledBy": [
+        "CE3165"
+      ],
+      "categoryId": "ce-major"
+    },
+    {
+      "name": "Design Project or B.Eng. Dissertation (CE4103R / CE4104)",
+      "fulfilledBy": [
+        "CE4103R",
+        "CE4104",
+        "CE4104N"
+      ],
+      "categoryId": "ce-major"
+    },
+    {
+      "name": "CE technical electives (16 units)",
+      "fulfilledBy": [
+        "CE3*",
+        "CE4*"
+      ],
+      "minUnits": 16,
+      "categoryId": "ce-major",
+      "excludedCodes": [
+        "CE4103R",
+        "CE4104",
+        "CE4104N",
+        "CE2112",
+        "CE2134",
+        "CE2155",
+        "CE2409",
+        "CE3115",
+        "CE3116",
+        "CE3121",
+        "CE3132",
+        "CE3165",
+        "CE1109",
+        "CE2407A",
+        "CE2407B",
+        "CE2003"
+      ]
+    }
+  ],
+  "defaultPlan": []
+}

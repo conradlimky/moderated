@@ -1,0 +1,172 @@
+{
+  "id": "music-collaboration-and-production",
+  "label": "Music, Collaboration and Production",
+  "degree": "BMus (Hons)",
+  "faculty": "music",
+  "school": "Yong Siew Toh Conservatory of Music",
+  "sourceUrl": "https://www.ystmusic.nus.edu.sg/programmes/bachelor-of-music/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "music-major",
+      "label": "Music, Collaboration and Production Major",
+      "mcTarget": 112,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Musical Concepts and Materials 1 (MUT1101)",
+      "fulfilledBy": [
+        "MUT1101"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Musical Concepts and Materials 2 (MUT1102)",
+      "fulfilledBy": [
+        "MUT1102"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Musical Concepts and Materials 3 (MUT2101)",
+      "fulfilledBy": [
+        "MUT2101"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Musical Concepts and Materials 4 (MUT2102)",
+      "fulfilledBy": [
+        "MUT2102"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Critical Approaches to Musical Discovery (MUH1101)",
+      "fulfilledBy": [
+        "MUH1101"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "The Profession of Music 1 (MUA1163)",
+      "fulfilledBy": [
+        "MUA1163"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "The Profession of Music 2 (MUA1167)",
+      "fulfilledBy": [
+        "MUA1167"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Music Initiatives and Projects 1 (MUA1188)",
+      "fulfilledBy": [
+        "MUA1188"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Music Initiatives and Projects 2 (MUA1189)",
+      "fulfilledBy": [
+        "MUA1189"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Music Initiatives and Projects 3 (MUA2188)",
+      "fulfilledBy": [
+        "MUA2188"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Music Initiatives and Projects 4 (MUA2189)",
+      "fulfilledBy": [
+        "MUA2189"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Desktop Mixing and Production (MUA1223)",
+      "fulfilledBy": [
+        "MUA1223"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Exploration in Musical Production (MUA1240)",
+      "fulfilledBy": [
+        "MUA1240"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Music Project and Design (MUA3169)",
+      "fulfilledBy": [
+        "MUA3169"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "MS / MCP 3rd Year Project (MUA3178)",
+      "fulfilledBy": [
+        "MUA3178"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "MS / MCP Capstone Project (MUA4178)",
+      "fulfilledBy": [
+        "MUA4178"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Music electives (44 units)",
+      "fulfilledBy": [
+        "MUA2*",
+        "MUA3*",
+        "MUA4*",
+        "MUH2*",
+        "MUH3*",
+        "MUT3*",
+        "CFA2*",
+        "CFA3*"
+      ],
+      "minUnits": 44,
+      "categoryId": "music-major",
+      "excludedCodes": [
+        "MUT1101",
+        "MUT1102",
+        "MUT2101",
+        "MUT2102",
+        "MUH1101",
+        "MUA1163",
+        "MUA1167",
+        "MUA1188",
+        "MUA1189",
+        "MUA2188",
+        "MUA2189",
+        "MUA1223",
+        "MUA1240",
+        "MUA3169",
+        "MUA3178",
+        "MUA4178"
+      ]
+    }
+  ],
+  "defaultPlan": [],
+  "pww": true
+}

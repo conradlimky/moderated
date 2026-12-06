@@ -1,0 +1,38 @@
+{
+  "id": "innovation-and-design",
+  "label": "Innovation and Design",
+  "kind": "minor",
+  "school": "College of Design and Engineering",
+  "admission": "open",
+  "sourceUrl": "https://cde.nus.edu.sg/undergraduate/minors/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Innovation and Design",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Product Design and Innovation (CDE2300)",
+      "fulfilledBy": [
+        "CDE2300"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Innovation and Design courses",
+      "fulfilledBy": [
+        "CDE2*",
+        "CDE3*",
+        "DTK2*",
+        "EG3301R",
+        "CDE2300"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ]
+}

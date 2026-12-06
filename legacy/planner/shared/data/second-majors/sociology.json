@@ -1,0 +1,62 @@
+{
+  "id": "sociology",
+  "label": "Sociology",
+  "kind": "second-major",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
+  "reviewedOn": "2026-11-05",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Sociology",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Making Sense of Society",
+      "fulfilledBy": [
+        "SC1101E"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Methods of Social Research",
+      "fulfilledBy": [
+        "SC2101"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Social Thought and Social Theory",
+      "fulfilledBy": [
+        "SC3101"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "At least 16 units at level 3000 or above",
+      "fulfilledBy": [
+        "SC3*",
+        "SC4*",
+        "SC5*",
+        "SC6*"
+      ],
+      "minUnits": 16,
+      "categoryId": "major"
+    },
+    {
+      "name": "At least 40 programme units",
+      "fulfilledBy": [
+        "SC*",
+        "SC1101E",
+        "SC2101",
+        "SC3101"
+      ],
+      "minUnits": 40,
+      "categoryId": "major"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "botany",
+  "label": "Botany",
+  "kind": "minor",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "notes": "(With effect from Semester 1, AY2023/24 for Cohort AY2020/21 onwards)",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/minor-programmes",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "review-needed",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Botany",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": []
+}

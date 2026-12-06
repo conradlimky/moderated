@@ -1,0 +1,127 @@
+{
+  "id": "statistics",
+  "label": "Statistics",
+  "degree": "BSc (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Science",
+  "sourceUrl": "https://www.stat.nus.edu.sg/prospective-students/undergraduate-programme/statistics/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {
+    "writing": {
+      "name": "Writing (SP1541)",
+      "fulfilledBy": [
+        "SP1541",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (CS1010S)",
+      "fulfilledBy": [
+        "CS1010S",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "statistics-major",
+      "label": "Statistics Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Statistics and Statistical Computing (ST1131)",
+      "fulfilledBy": [
+        "ST1131"
+      ],
+      "categoryId": "statistics-major"
+    },
+    {
+      "name": "Probability (ST2131)",
+      "fulfilledBy": [
+        "ST2131"
+      ],
+      "categoryId": "statistics-major"
+    },
+    {
+      "name": "Mathematical Statistics (ST2132)",
+      "fulfilledBy": [
+        "ST2132"
+      ],
+      "categoryId": "statistics-major"
+    },
+    {
+      "name": "Statistical Computing and Programming (ST2137)",
+      "fulfilledBy": [
+        "ST2137"
+      ],
+      "categoryId": "statistics-major"
+    },
+    {
+      "name": "Linear Algebra I (MA2001)",
+      "fulfilledBy": [
+        "MA2001"
+      ],
+      "categoryId": "statistics-major"
+    },
+    {
+      "name": "Calculus (MA2002)",
+      "fulfilledBy": [
+        "MA2002"
+      ],
+      "categoryId": "statistics-major"
+    },
+    {
+      "name": "Regression Analysis (ST3131)",
+      "fulfilledBy": [
+        "ST3131"
+      ],
+      "categoryId": "statistics-major"
+    },
+    {
+      "name": "Level-4000 ST courses (12 units)",
+      "fulfilledBy": [
+        "ST4*"
+      ],
+      "minUnits": 12,
+      "categoryId": "statistics-major"
+    },
+    {
+      "name": "Level-3000 ST courses (12 units)",
+      "fulfilledBy": [
+        "ST3*"
+      ],
+      "minUnits": 12,
+      "categoryId": "statistics-major"
+    },
+    {
+      "name": "Statistics major (60 units of ST or ST-recognised courses)",
+      "fulfilledBy": [
+        "ST1*",
+        "ST2*",
+        "ST3*",
+        "ST4*",
+        "MA2104",
+        "MA2108",
+        "DSA*",
+        "ST1131",
+        "ST2131",
+        "ST2132",
+        "ST2137",
+        "MA2001",
+        "MA2002",
+        "ST3131"
+      ],
+      "minUnits": 60,
+      "categoryId": "statistics-major"
+    }
+  ],
+  "defaultPlan": []
+}

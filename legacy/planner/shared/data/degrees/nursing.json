@@ -1,0 +1,223 @@
+{
+  "id": "nursing",
+  "label": "Nursing",
+  "degree": "BSc (Nursing) (Hons)",
+  "faculty": "nursing",
+  "school": "Yong Loo Lin School of Medicine",
+  "sourceUrl": "https://medicine.nus.edu.sg/nursing/education/undergraduate/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "nursing-major",
+      "label": "Nursing Major",
+      "mcTarget": 136,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Clinical Practice: Community Care I (NUR1107B)",
+      "fulfilledBy": [
+        "NUR1107B"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Clinical Practice: Medical/Surgical I (NUR1108C)",
+      "fulfilledBy": [
+        "NUR1108C"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Healthy Ageing and Well-being (NUR1113A)",
+      "fulfilledBy": [
+        "NUR1113A"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Fundamentals of Care (NUR1114A)",
+      "fulfilledBy": [
+        "NUR1114A"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Anatomy, Physiology and Physical Assessment I (NUR1123)",
+      "fulfilledBy": [
+        "NUR1123"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Anatomy, Physiology and Physical Assessment II (NUR1124)",
+      "fulfilledBy": [
+        "NUR1124"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Pathophysiology, Pharmacology and Nursing Practice I (NUR1125)",
+      "fulfilledBy": [
+        "NUR1125"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Clinical Experience I (NUR1202C)",
+      "fulfilledBy": [
+        "NUR1202C"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Clinical Practice: Medical/Surgical II (NUR2106B)",
+      "fulfilledBy": [
+        "NUR2106B"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Clinical Practice: Specialty Care (NUR2107B)",
+      "fulfilledBy": [
+        "NUR2107B"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Mental Health Nursing (NUR2113)",
+      "fulfilledBy": [
+        "NUR2113"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Health Promotion in the Community (NUR2124)",
+      "fulfilledBy": [
+        "NUR2124"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Pathophysiology, Pharmacology and Nursing Practice II (NUR2125)",
+      "fulfilledBy": [
+        "NUR2125"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Clinical Experience II (NUR2203C)",
+      "fulfilledBy": [
+        "NUR2203C"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Women and Children Health (NUR2204C)",
+      "fulfilledBy": [
+        "NUR2204C"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Clinical Practice: Community Care II (NUR3105B)",
+      "fulfilledBy": [
+        "NUR3105B"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Clinical Practice: Medical/Surgical II (NUR3106B)",
+      "fulfilledBy": [
+        "NUR3106B"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Leadership and Management (NUR3114)",
+      "fulfilledBy": [
+        "NUR3114"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Transition to Professional Practice Experience (NUR3116B)",
+      "fulfilledBy": [
+        "NUR3116B"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Public and Community Health (NUR3117A)",
+      "fulfilledBy": [
+        "NUR3117A"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Palliative and End-of-Life Care (NUR3119)",
+      "fulfilledBy": [
+        "NUR3119"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Pathophysiology, Pharmacology and Nursing Practice III (NUR3120)",
+      "fulfilledBy": [
+        "NUR3120"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Research and Evidence-based Healthcare (NUR3202C)",
+      "fulfilledBy": [
+        "NUR3202C"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Clinical Experience III (NUR3204C)",
+      "fulfilledBy": [
+        "NUR3204C"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Clinical Experience IV (NUR3205D)",
+      "fulfilledBy": [
+        "NUR3205D"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Evidence-based Health Care Practice (NUR4101B)",
+      "fulfilledBy": [
+        "NUR4101B"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Consolidated Clinical Practice (NUR4102B)",
+      "fulfilledBy": [
+        "NUR4102B"
+      ],
+      "categoryId": "nursing-major"
+    },
+    {
+      "name": "Applied Research Methods (NUR4103B)",
+      "fulfilledBy": [
+        "NUR4103B"
+      ],
+      "categoryId": "nursing-major"
+    }
+  ],
+  "defaultPlan": [],
+  "pww": true
+}

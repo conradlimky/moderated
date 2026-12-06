@@ -1,0 +1,94 @@
+{
+  "id": "global-studies",
+  "label": "Global Studies",
+  "degree": "BA (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Arts & Social Sciences",
+  "sourceUrl": "https://fass.nus.edu.sg/globalstudies/graduation-requirements/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {
+    "writing": {
+      "name": "Writing (FAS1101)",
+      "fulfilledBy": [
+        "FAS1101",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (GEI1000 / GEI1001 / GEI1002)",
+      "fulfilledBy": [
+        "GEI1000",
+        "GEI1001",
+        "GEI1002",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "global-studies-major",
+      "label": "Global Studies Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Global Issues (GL1101E)",
+      "fulfilledBy": [
+        "GL1101E"
+      ],
+      "categoryId": "global-studies-major"
+    },
+    {
+      "name": "Inquiry and Method (GL2104)",
+      "fulfilledBy": [
+        "GL2104"
+      ],
+      "categoryId": "global-studies-major"
+    },
+    {
+      "name": "Research in Global Issues (GL4101)",
+      "fulfilledBy": [
+        "GL4101"
+      ],
+      "categoryId": "global-studies-major"
+    },
+    {
+      "name": "Level-4000 GL courses (20 units)",
+      "fulfilledBy": [
+        "GL4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "global-studies-major"
+    },
+    {
+      "name": "Level-3000 GL courses (16 units)",
+      "fulfilledBy": [
+        "GL3*"
+      ],
+      "minUnits": 16,
+      "categoryId": "global-studies-major"
+    },
+    {
+      "name": "Global Studies major (60 units of GL or GL-recognised courses)",
+      "fulfilledBy": [
+        "GL1*",
+        "GL2*",
+        "GL3*",
+        "GL4*",
+        "GL1101E",
+        "GL2104",
+        "GL4101"
+      ],
+      "minUnits": 60,
+      "categoryId": "global-studies-major"
+    }
+  ],
+  "defaultPlan": []
+}

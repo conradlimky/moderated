@@ -1,0 +1,37 @@
+{
+  "id": "engineering-materials",
+  "label": "Engineering Materials",
+  "kind": "minor",
+  "school": "College of Design and Engineering",
+  "admission": "open",
+  "sourceUrl": "https://cde.nus.edu.sg/undergraduate/minors/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Engineering Materials",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Materials Science & Engineering Principles & Practice II (MLE2001A)",
+      "fulfilledBy": [
+        "MLE2001A"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Engineering Materials courses",
+      "fulfilledBy": [
+        "MLE2*",
+        "MLE3*",
+        "MLE4*",
+        "MLE2001A"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "id": "business-ai-systems",
+  "label": "Business Artificial Intelligence Systems",
+  "degree": "BComp (Hons)",
+  "faculty": "soc",
+  "school": "School of Computing",
+  "sourceUrl": "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-25-26",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2026/2027"
+  ],
+  "pillars": {
+    "digital-literacy": {
+      "name": "Programming Methodology (CS1010A)",
+      "fulfilledBy": [
+        "CS1010A",
+        "UTC2851"
+      ],
+      "degreeCourse": true
+    },
+    "data-literacy": {
+      "name": "Introduction to Business Analytics (BT1101)",
+      "fulfilledBy": [
+        "BT1101"
+      ],
+      "degreeCourse": true
+    }
+  },
+  "categories": [
+    {
+      "id": "bais-foundation",
+      "label": "BAIS Foundation",
+      "mcTarget": 48,
+      "color": "#c8d2f6"
+    },
+    {
+      "id": "math-sciences",
+      "label": "Math & Sciences",
+      "mcTarget": 12,
+      "color": "#d9deeb"
+    },
+    {
+      "id": "bais-electives",
+      "label": "Programme Electives",
+      "mcTarget": 20,
+      "color": "#ffd6c4"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Programming Methodology II (CS2030)",
+      "fulfilledBy": [
+        "CS2030"
+      ],
+      "categoryId": "bais-foundation"
+    },
+    {
+      "name": "Data Structures and Algorithms (CS2040)",
+      "fulfilledBy": [
+        "CS2040"
+      ],
+      "categoryId": "bais-foundation"
+    },
+    {
+      "name": "Business and Technical Communication (IS2101)",
+      "fulfilledBy": [
+        "IS2101"
+      ],
+      "categoryId": "bais-foundation"
+    },
+    {
+      "name": "Digital Transformation and Leadership Communication (IS3103)",
+      "fulfilledBy": [
+        "IS3103"
+      ],
+      "categoryId": "bais-foundation"
+    },
+    {
+      "name": "Data Management and Visualisation (BT2102)",
+      "fulfilledBy": [
+        "BT2102"
+      ],
+      "categoryId": "bais-foundation"
+    },
+    {
+      "name": "Full-stack Software Engineering for AI Solutions I (IS2108)",
+      "fulfilledBy": [
+        "IS2108"
+      ],
+      "categoryId": "bais-foundation"
+    },
+    {
+      "name": "AI and Machine Learning Techniques I (IS2109)",
+      "fulfilledBy": [
+        "IS2109"
+      ],
+      "categoryId": "bais-foundation"
+    },
+    {
+      "name": "AI Solutioning Capstone Project (IS4108)",
+      "fulfilledBy": [
+        "IS4108"
+      ],
+      "categoryId": "bais-foundation"
+    },
+    {
+      "name": "Industry Experience Requirement (12 AU, or CP4101 dissertation)",
+      "fulfilledBy": [
+        "CP3880",
+        "IS4010",
+        "ETP3201L",
+        "ETP3205",
+        "ETP3206L",
+        "CP3200",
+        "CP3202",
+        "CP3107",
+        "CP3110",
+        "CP4101"
+      ],
+      "count": 1,
+      "altGroups": [
+        [
+          "CP3200",
+          "CP3202"
+        ],
+        [
+          "CP3200",
+          "IS4236",
+          "CP3201"
+        ],
+        [
+          "CP3200",
+          "IS4236",
+          "CS4352"
+        ],
+        [
+          "CP3200",
+          "IS4243",
+          "CP3201"
+        ],
+        [
+          "CP3200",
+          "IS4243",
+          "CS4352"
+        ],
+        [
+          "CP3200",
+          "IS4301",
+          "CP3201"
+        ],
+        [
+          "CP3200",
+          "IS4301",
+          "CS4352"
+        ],
+        [
+          "CP3200",
+          "BT4301",
+          "CP3201"
+        ],
+        [
+          "CP3200",
+          "BT4301",
+          "CS4352"
+        ],
+        [
+          "CP3200",
+          "IS4236",
+          "IS4243"
+        ],
+        [
+          "CP3200",
+          "IS4236",
+          "IS4301"
+        ],
+        [
+          "CP3200",
+          "IS4236",
+          "BT4301"
+        ],
+        [
+          "CP3200",
+          "IS4243",
+          "IS4301"
+        ],
+        [
+          "CP3200",
+          "IS4243",
+          "BT4301"
+        ],
+        [
+          "CP3200",
+          "IS4301",
+          "BT4301"
+        ],
+        [
+          "ETP3202L",
+          "ETP3203L"
+        ]
+      ],
+      "categoryId": "bais-foundation"
+    },
+    {
+      "name": "Calculus for Computing (MA1521)",
+      "fulfilledBy": [
+        "MA1521"
+      ],
+      "categoryId": "math-sciences"
+    },
+    {
+      "name": "Linear Algebra for Computing (MA1522)",
+      "fulfilledBy": [
+        "MA1522"
+      ],
+      "categoryId": "math-sciences"
+    },
+    {
+      "name": "Probability and Statistics (ST2334)",
+      "fulfilledBy": [
+        "ST2334"
+      ],
+      "categoryId": "math-sciences"
+    }
+  ],
+  "programmeElectives": {
+    "categoryId": "bais-electives",
+    "totalUnits": 20,
+    "minCourses": 5,
+    "minLevel4000Courses": 3,
+    "categories": [
+      {
+        "id": "digital-business",
+        "label": "Digital Business",
+        "courses": [
+          "IS3150",
+          "IS3240",
+          "IS4262"
+        ]
+      },
+      {
+        "id": "financial-technology",
+        "label": "Financial Technology",
+        "courses": [
+          "IS4226",
+          "IS4228",
+          "IS4302",
+          "IS4303"
+        ]
+      },
+      {
+        "id": "it-solutioning",
+        "label": "IT Solutioning",
+        "courses": [
+          "CS2105",
+          "IS2102",
+          "IS3108",
+          "IS3221",
+          "IS4100",
+          "IS4234",
+          "IS4236",
+          "IS4243",
+          "IS4248",
+          "IS4250",
+          "IS4301"
+        ]
+      },
+      {
+        "id": "ai-solutioning",
+        "label": "AI Solutioning",
+        "courses": [
+          "BT3017",
+          "BT4014",
+          "BT4221",
+          "BT4301",
+          "IS3107",
+          "IS3109",
+          "IS4151",
+          "IS4246",
+          "IS4400",
+          "IS4401",
+          "IS4402",
+          "IS4403"
+        ]
+      },
+      {
+        "id": "it-business-innovation",
+        "label": "IT Business Innovation & Entrepreneurship",
+        "courses": [
+          "CP3100",
+          "IS3251",
+          "IS4152",
+          "IS4241",
+          "IS4261"
+        ]
+      },
+      {
+        "id": "it-security-legal",
+        "label": "IT Security & Legal Aspects",
+        "courses": [
+          "CS2107",
+          "IFS4101",
+          "IS4231",
+          "IS4233",
+          "IS4238"
+        ]
+      }
+    ],
+    "specialisations": [
+      {
+        "id": "ai-governance",
+        "label": "AI Governance & Management",
+        "courses": [
+          "IS4233",
+          "IS4234",
+          "IS4236",
+          "IS4238",
+          "IS4243",
+          "IS4246",
+          "IS4400"
+        ],
+        "minCourses": 5
+      },
+      {
+        "id": "digital-product-platform",
+        "label": "Digital Product & Platform Management",
+        "courses": [
+          "IS3150",
+          "IS3240",
+          "IS4233",
+          "IS4236",
+          "IS4241",
+          "IS4243",
+          "IS4250",
+          "IS4261",
+          "IS4262"
+        ],
+        "minCourses": 5
+      },
+      {
+        "id": "fintech",
+        "label": "Financial Technology",
+        "courses": [
+          "BT4014",
+          "IS3107",
+          "IS4226",
+          "IS4228",
+          "IS4234",
+          "IS4246",
+          "IS4302",
+          "IS4303"
+        ],
+        "minCourses": 5
+      }
+    ]
+  },
+  "defaultWaivedModules": [
+    {
+      "code": "MA1301",
+      "name": "Introductory Mathematics",
+      "mcs": 4,
+      "categoryId": "math-sciences"
+    }
+  ],
+  "recommended": [
+    "CS1010A",
+    "MA1521",
+    "GES1003",
+    "IS1108",
+    "CS2030",
+    "CS2040",
+    "MA1522",
+    "GEX1005",
+    "BT1101",
+    "GEN2004",
+    "BT2102",
+    "IS2101",
+    "ST2334",
+    "HS2906",
+    "GEC1014",
+    "IS2108",
+    "IS2109",
+    "HS2904",
+    "HS2907",
+    "IS3103",
+    "IS4241",
+    "IS4246",
+    "CP3880",
+    "IS4108",
+    "IS4248",
+    "IS4250",
+    "BT4221",
+    "NSW2001A",
+    "NTW2035",
+    "NEP2001A",
+    "NGN2001A",
+    "NHS2053",
+    "NST2001",
+    "NSS2001A",
+    "NHS2026",
+    "NST2008",
+    "NHS2030",
+    "NST2015"
+  ],
+  "terms": {
+    "CS1010A": [
+      1,
+      1
+    ],
+    "MA1521": [
+      1,
+      1
+    ],
+    "IS1108": [
+      1,
+      1
+    ],
+    "CS2030": [
+      1,
+      2
+    ],
+    "CS2040": [
+      1,
+      2
+    ],
+    "MA1522": [
+      1,
+      2
+    ],
+    "BT1101": [
+      1,
+      2
+    ],
+    "BT2102": [
+      2,
+      1
+    ],
+    "IS2101": [
+      2,
+      1
+    ],
+    "ST2334": [
+      2,
+      1
+    ],
+    "IS2108": [
+      2,
+      2
+    ],
+    "IS2109": [
+      2,
+      2
+    ],
+    "IS3103": [
+      3,
+      1
+    ],
+    "IS4241": [
+      3,
+      1
+    ],
+    "IS4246": [
+      3,
+      1
+    ],
+    "CP3880": [
+      3,
+      2
+    ],
+    "IS4108": [
+      4,
+      1
+    ],
+    "IS4248": [
+      4,
+      1
+    ],
+    "IS4250": [
+      4,
+      1
+    ],
+    "BT4221": [
+      4,
+      2
+    ]
+  }
+}

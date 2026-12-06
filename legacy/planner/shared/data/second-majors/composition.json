@@ -1,0 +1,76 @@
+{
+  "id": "composition",
+  "label": "Composition",
+  "kind": "second-major",
+  "school": "Yong Siew Toh Conservatory of Music",
+  "admission": "restricted",
+  "sourceUrl": "https://www.ystmusic.nus.edu.sg/programmes/second-major/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Composition",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Composition Major Study 1A (MUA1101)",
+      "fulfilledBy": [
+        "MUA1101"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Composition Major Study 1B (MUA1102)",
+      "fulfilledBy": [
+        "MUA1102"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Composition Major Study 2A (MUA2101)",
+      "fulfilledBy": [
+        "MUA2101"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Composition Major Study 2B (MUA2102)",
+      "fulfilledBy": [
+        "MUA2102"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Musical Concepts and Materials 1 (MUT1101)",
+      "fulfilledBy": [
+        "MUT1101"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Musical Concepts and Materials 2 (MUT1102)",
+      "fulfilledBy": [
+        "MUT1102"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Music courses",
+      "fulfilledBy": [
+        "MUA*",
+        "MUT*",
+        "MUH*",
+        "CFA*"
+      ],
+      "minUnits": 40,
+      "categoryId": "major"
+    }
+  ],
+  "notes": "By audition or portfolio.",
+  "excludedDegrees": [
+    "composition"
+  ]
+}

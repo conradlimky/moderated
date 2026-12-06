@@ -1,0 +1,18 @@
+{
+  "id": "biophysics",
+  "label": "Biophysics",
+  "kind": "minor",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/minor-programmes",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "review-needed",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Biophysics",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": []
+}

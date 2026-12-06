@@ -1,0 +1,100 @@
+{
+  "id": "political-science",
+  "label": "Political Science",
+  "degree": "BSocSci (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Arts & Social Sciences",
+  "sourceUrl": "https://fass.nus.edu.sg/pol/graduation-requirements-cohort-2021-onwards/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "verified",
+  "pillars": {
+    "writing": {
+      "name": "Writing (FAS1101)",
+      "fulfilledBy": [
+        "FAS1101",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (GEI1000 / GEI1001 / GEI1002)",
+      "fulfilledBy": [
+        "GEI1000",
+        "GEI1001",
+        "GEI1002",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "political-science-major",
+      "label": "Political Science Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Politics (PS1101E)",
+      "fulfilledBy": [
+        "PS1101E"
+      ],
+      "categoryId": "political-science-major"
+    },
+    {
+      "name": "Political Inquiry (PS3257)",
+      "fulfilledBy": [
+        "PS3257"
+      ],
+      "categoryId": "political-science-major"
+    },
+    {
+      "name": "Singapore Politics (PS2249 / PS2244 / PS3249 / PS3273)",
+      "fulfilledBy": [
+        "PS2249",
+        "PS2244",
+        "PS3249",
+        "PS3273"
+      ],
+      "categoryId": "political-science-major"
+    },
+    {
+      "name": "Level-4000 PS courses (20 units)",
+      "fulfilledBy": [
+        "PS4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "political-science-major"
+    },
+    {
+      "name": "Level-3000 PS courses (16 units)",
+      "fulfilledBy": [
+        "PS3*"
+      ],
+      "minUnits": 16,
+      "categoryId": "political-science-major"
+    },
+    {
+      "name": "Political Science major (60 units of PS or PS-recognised courses)",
+      "fulfilledBy": [
+        "PS1*",
+        "PS2*",
+        "PS3*",
+        "PS4*",
+        "PS1101E",
+        "PS3257",
+        "PS2249",
+        "PS2244",
+        "PS3249",
+        "PS3273"
+      ],
+      "minUnits": 60,
+      "categoryId": "political-science-major"
+    }
+  ],
+  "defaultPlan": []
+}

@@ -1,0 +1,40 @@
+{
+  "id": "life-sciences",
+  "label": "Life Sciences",
+  "kind": "minor",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "sourceUrl": "https://www.dbs.nus.edu.sg/wp-content/uploads/sites/7/2024/07/lifesciencesAY2122.pdf",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Life Sciences",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Biological Challenges and Opportunities for Humankind (LSM1111)",
+      "fulfilledBy": [
+        "LSM1111"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of LSM or LSM-recognised courses",
+      "fulfilledBy": [
+        "LSM1*",
+        "LSM2*",
+        "LSM3*",
+        "LSM4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "excludedDegrees": [
+    "life-sciences"
+  ]
+}

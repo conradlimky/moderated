@@ -1,0 +1,19 @@
+{
+  "id": "environmental-sustainability",
+  "label": "Environmental Sustainability",
+  "kind": "minor",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "notes": "(with effect from Semester 1, AY2024/25 for Cohort AY2021/22 onwards)",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/minor-programmes",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "review-needed",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Environmental Sustainability",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": []
+}

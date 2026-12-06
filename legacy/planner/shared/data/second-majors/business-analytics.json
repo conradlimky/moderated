@@ -1,0 +1,87 @@
+{
+  "id": "business-analytics",
+  "label": "Business Analytics",
+  "kind": "second-major",
+  "school": "School of Computing",
+  "admission": "restricted",
+  "sourceUrl": "https://www.comp.nus.edu.sg/programmes/ug/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Business Analytics",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Business Analytics (BT1101)",
+      "fulfilledBy": [
+        "BT1101"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Econometrics Modeling for Business Analytics (BT2101)",
+      "fulfilledBy": [
+        "BT2101"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Data Management and Visualisation (BT2102)",
+      "fulfilledBy": [
+        "BT2102"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Artificial Intelligence: Technology and Impact (IT1244)",
+      "fulfilledBy": [
+        "IT1244"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Application Systems Development for Business Analytics (BT3103)",
+      "fulfilledBy": [
+        "BT3103"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Level-3000+ courses (12 units)",
+      "fulfilledBy": [
+        "BT3*",
+        "BT4*"
+      ],
+      "minUnits": 12,
+      "categoryId": "major"
+    },
+    {
+      "name": "40 units of Business Analytics courses",
+      "fulfilledBy": [
+        "BT3*",
+        "BT4*",
+        "CS2*",
+        "BT2*",
+        "IS2*",
+        "BT1101",
+        "BT2101",
+        "BT2102",
+        "IT1244",
+        "BT3103"
+      ],
+      "minUnits": 40,
+      "categoryId": "major"
+    }
+  ],
+  "excludedDegrees": [
+    "computer-science",
+    "artificial-intelligence",
+    "information-security",
+    "business-analytics",
+    "business-ai-systems"
+  ]
+}

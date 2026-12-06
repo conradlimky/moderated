@@ -1,0 +1,78 @@
+{
+  "id": "english-literature",
+  "label": "English Literature",
+  "degree": "BA (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Arts & Social Sciences",
+  "sourceUrl": "https://fass.nus.edu.sg/elts/undergraduate-degrees-in-english-literature/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {
+    "writing": {
+      "name": "Writing (FAS1101)",
+      "fulfilledBy": [
+        "FAS1101",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (GEI1000 / GEI1001 / GEI1002)",
+      "fulfilledBy": [
+        "GEI1000",
+        "GEI1001",
+        "GEI1002",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "english-literature-major",
+      "label": "English Literature Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "An Introduction to Literary Studies (EN1101E)",
+      "fulfilledBy": [
+        "EN1101E"
+      ],
+      "categoryId": "english-literature-major"
+    },
+    {
+      "name": "Level-4000 EN courses (20 units)",
+      "fulfilledBy": [
+        "EN4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "english-literature-major"
+    },
+    {
+      "name": "Level-3000 EN courses (16 units)",
+      "fulfilledBy": [
+        "EN3*"
+      ],
+      "minUnits": 16,
+      "categoryId": "english-literature-major"
+    },
+    {
+      "name": "English Literature major (60 units of EN or EN-recognised courses)",
+      "fulfilledBy": [
+        "EN1*",
+        "EN2*",
+        "EN3*",
+        "EN4*",
+        "EN1101E"
+      ],
+      "minUnits": 60,
+      "categoryId": "english-literature-major"
+    }
+  ],
+  "defaultPlan": []
+}

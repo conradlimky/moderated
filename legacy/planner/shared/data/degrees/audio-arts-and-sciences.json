@@ -1,0 +1,230 @@
+{
+  "id": "audio-arts-and-sciences",
+  "label": "Audio Arts and Sciences",
+  "degree": "BMus (Hons)",
+  "faculty": "music",
+  "school": "Yong Siew Toh Conservatory of Music",
+  "sourceUrl": "https://www.ystmusic.nus.edu.sg/programmes/bachelor-of-music/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "music-major",
+      "label": "Audio Arts and Sciences Major",
+      "mcTarget": 112,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Musical Concepts and Materials 1 (MUT1101)",
+      "fulfilledBy": [
+        "MUT1101"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Musical Concepts and Materials 2 (MUT1102)",
+      "fulfilledBy": [
+        "MUT1102"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Musical Concepts and Materials 3 (MUT2101)",
+      "fulfilledBy": [
+        "MUT2101"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Musical Concepts and Materials 4 (MUT2102)",
+      "fulfilledBy": [
+        "MUT2102"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Critical Approaches to Musical Discovery (MUH1101)",
+      "fulfilledBy": [
+        "MUH1101"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "The Profession of Music 1 (MUA1163)",
+      "fulfilledBy": [
+        "MUA1163"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "The Profession of Music 2 (MUA1167)",
+      "fulfilledBy": [
+        "MUA1167"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Classical Music Recording Production (MUA1170)",
+      "fulfilledBy": [
+        "MUA1170"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Classical Music Recording Production Project (MUA1171)",
+      "fulfilledBy": [
+        "MUA1171"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Critical Listening (MUA1172)",
+      "fulfilledBy": [
+        "MUA1172"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Multitrack Recording Techniques (MUA2170)",
+      "fulfilledBy": [
+        "MUA2170"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Multitrack Recording Project (MUA2171)",
+      "fulfilledBy": [
+        "MUA2171"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Acoustics for Sound Engineer (MUA2172)",
+      "fulfilledBy": [
+        "MUA2172"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Audio Networks (MUA2177)",
+      "fulfilledBy": [
+        "MUA2177"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Computer Systems for Audio (MUA2178)",
+      "fulfilledBy": [
+        "MUA2178"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Audio Postproduction Techniques (MUA3170)",
+      "fulfilledBy": [
+        "MUA3170"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Audio Postproduction Project (MUA3172)",
+      "fulfilledBy": [
+        "MUA3172"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Live Sound Reinforcement (MUA3188)",
+      "fulfilledBy": [
+        "MUA3188"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Live Sound Reinforcement Project (MUA3189)",
+      "fulfilledBy": [
+        "MUA3189"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Sound for Film and Television 1 (MUA4173)",
+      "fulfilledBy": [
+        "MUA4173"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Sound for Film and Television 2 (MUA4174)",
+      "fulfilledBy": [
+        "MUA4174"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Internship in Audio Arts and Sciences (MUA4172 / MUA4180)",
+      "fulfilledBy": [
+        "MUA4172",
+        "MUA4180"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Final Project (MUA4179)",
+      "fulfilledBy": [
+        "MUA4179"
+      ],
+      "categoryId": "music-major"
+    },
+    {
+      "name": "Music electives (28 units)",
+      "fulfilledBy": [
+        "MUA2*",
+        "MUA3*",
+        "MUA4*",
+        "MUH2*",
+        "MUH3*",
+        "MUT3*",
+        "CFA2*",
+        "CFA3*"
+      ],
+      "minUnits": 28,
+      "categoryId": "music-major",
+      "excludedCodes": [
+        "MUT1101",
+        "MUT1102",
+        "MUT2101",
+        "MUT2102",
+        "MUH1101",
+        "MUA1163",
+        "MUA1167",
+        "MUA1170",
+        "MUA1171",
+        "MUA1172",
+        "MUA2170",
+        "MUA2171",
+        "MUA2172",
+        "MUA2177",
+        "MUA2178",
+        "MUA3170",
+        "MUA3172",
+        "MUA3188",
+        "MUA3189",
+        "MUA4173",
+        "MUA4174",
+        "MUA4172",
+        "MUA4180",
+        "MUA4179"
+      ]
+    }
+  ],
+  "defaultPlan": [],
+  "pww": true
+}

@@ -1,0 +1,19 @@
+{
+  "id": "criminal-justice",
+  "label": "Criminal Justice",
+  "kind": "minor",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "notes": "(with effect from Semester 2 AY2026/27)",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/minor-programmes",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "review-needed",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Criminal Justice",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": []
+}

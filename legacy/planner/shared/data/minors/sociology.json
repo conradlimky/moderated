@@ -1,0 +1,40 @@
+{
+  "id": "sociology",
+  "label": "Sociology",
+  "kind": "minor",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "sourceUrl": "https://fass.nus.edu.sg/socanth/b-soc-sci-hons-sociology/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Sociology",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Making Sense of Society (SC1101E)",
+      "fulfilledBy": [
+        "SC1101E"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of SC or SC-recognised courses",
+      "fulfilledBy": [
+        "SC1*",
+        "SC2*",
+        "SC3*",
+        "SC4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "excludedDegrees": [
+    "sociology"
+  ]
+}

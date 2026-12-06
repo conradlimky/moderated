@@ -1,0 +1,42 @@
+{
+  "id": "ai-mathematics",
+  "degrees": [
+    "artificial-intelligence",
+    "mathematics"
+  ],
+  "sourceUrl": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/02/MA-AI-DDP-Cohorts-AY2526.pdf",
+  "reviewedOn": "2026-12-01",
+  "doubleCountCap": 16,
+  "doubleCountCodes": [
+    "MA1100",
+    "MA1100T",
+    "MA2001",
+    "MA2002",
+    "ST2131",
+    "MA2116",
+    "MA2116T",
+    "MA2216"
+  ],
+  "primarySubstitutes": {
+    "CS1231S": [
+      "MA1100",
+      "MA1100T"
+    ],
+    "MA1521": [
+      "MA2002"
+    ],
+    "MA1522": [
+      "MA2001"
+    ],
+    "ST2334": [
+      "ST2131",
+      "MA2116",
+      "MA2116T",
+      "MA2216"
+    ]
+  },
+  "secondParts": [
+    "math-major"
+  ],
+  "notes": "Mathematics side of the double degree (Math Level 1000 to 4000). MA1100, MA2001, MA2002 and Probability (MA2116 / ST2131) count towards both degrees; in the computing degree they replace CS1231S, MA1522, MA1521 and ST2334. AI students also take ST2132."
+}

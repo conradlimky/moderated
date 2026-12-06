@@ -1,0 +1,160 @@
+{
+  "id": "industrial-and-systems-engineering",
+  "label": "Industrial and Systems Engineering",
+  "degree": "BEng (Hons)",
+  "faculty": "cde",
+  "school": "College of Design and Engineering",
+  "sourceUrl": "https://cde.nus.edu.sg/isem/undergraduate/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "engineering-core",
+      "label": "Engineering Core",
+      "mcTarget": 20,
+      "color": "#c8d2f6"
+    },
+    {
+      "id": "ie-major",
+      "label": "Industrial and Systems Engineering Major",
+      "mcTarget": 60,
+      "color": "#cfe3d2"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Engineering Calculus (MA1511)",
+      "fulfilledBy": [
+        "MA1511"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Differential Equations for Engineering (MA1512)",
+      "fulfilledBy": [
+        "MA1512"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Linear Algebra for Engineering (MA1508E)",
+      "fulfilledBy": [
+        "MA1508E"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Industrial & Systems Engrg Principles & Practice I (IE1111R)",
+      "fulfilledBy": [
+        "IE1111R"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Industrial & Systems Engrg Principles & Practice II (IE2111)",
+      "fulfilledBy": [
+        "IE2111"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Systems Thinking and Dynamics (IE2141)",
+      "fulfilledBy": [
+        "IE2141"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Probability Models With Applications (IE2100)",
+      "fulfilledBy": [
+        "IE2100"
+      ],
+      "categoryId": "ie-major"
+    },
+    {
+      "name": "Operations Research I (IE2110)",
+      "fulfilledBy": [
+        "IE2110"
+      ],
+      "categoryId": "ie-major"
+    },
+    {
+      "name": "Statistics For Engineering Applications (IE3101)",
+      "fulfilledBy": [
+        "IE3101"
+      ],
+      "categoryId": "ie-major"
+    },
+    {
+      "name": "Systems Engineering Project (IE3102)",
+      "fulfilledBy": [
+        "IE3102"
+      ],
+      "categoryId": "ie-major"
+    },
+    {
+      "name": "Foundations of Analytics and Decision Intelligence (IE3103)",
+      "fulfilledBy": [
+        "IE3103"
+      ],
+      "categoryId": "ie-major"
+    },
+    {
+      "name": "Fundamentals of Systems Engineering and Architecture (IE3105)",
+      "fulfilledBy": [
+        "IE3105"
+      ],
+      "categoryId": "ie-major"
+    },
+    {
+      "name": "Simulation (IE3110R)",
+      "fulfilledBy": [
+        "IE3110R"
+      ],
+      "categoryId": "ie-major"
+    },
+    {
+      "name": "Systems Design Project (IE3100R)",
+      "fulfilledBy": [
+        "IE3100R"
+      ],
+      "categoryId": "ie-major"
+    },
+    {
+      "name": "B.Eng. Dissertation (IE4100R)",
+      "fulfilledBy": [
+        "IE4100R"
+      ],
+      "categoryId": "ie-major"
+    },
+    {
+      "name": "IE technical electives (12 units)",
+      "fulfilledBy": [
+        "IE3*",
+        "IE4*"
+      ],
+      "minUnits": 12,
+      "categoryId": "ie-major",
+      "excludedCodes": [
+        "IE4100R",
+        "IE2100",
+        "IE2110",
+        "IE3101",
+        "IE3102",
+        "IE3103",
+        "IE3105",
+        "IE3110R",
+        "IE3100R",
+        "IE1111R",
+        "IE2111",
+        "IE2141"
+      ]
+    }
+  ],
+  "defaultPlan": []
+}

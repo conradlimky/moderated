@@ -1,0 +1,159 @@
+{
+  "id": "statistics",
+  "label": "Statistics",
+  "kind": "second-major",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
+  "reviewedOn": "2026-11-05",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Statistics",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Statistics (ST1131)",
+      "fulfilledBy": [
+        "ST1131"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Linear algebra (MA1508E / MA1513 / MA1522 / MA2001)",
+      "fulfilledBy": [
+        "MA1508E",
+        "MA1522",
+        "MA2001",
+        "MA1513"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Calculus (MA1312 / MA1505 / MA1521 / MA2002, or MA1511 + MA1512)",
+      "fulfilledBy": [
+        "MA1312",
+        "MA1521",
+        "MA2002",
+        "MA1505"
+      ],
+      "count": 1,
+      "altGroups": [
+        [
+          "MA1511",
+          "MA1512"
+        ]
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Multivariable Calculus (MA2104 or MA2311)",
+      "fulfilledBy": [
+        "MA2104",
+        "MA2311"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Probability (ST2131, MA2116, MA2116T, or ST2334)",
+      "fulfilledBy": [
+        "ST2131",
+        "MA2116",
+        "MA2116T",
+        "ST2334"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Mathematical Statistics (ST2132)",
+      "fulfilledBy": [
+        "ST2132"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Statistical Computing (ST2137, or an ST32xx/ST42xx elective)",
+      "fulfilledBy": [
+        "ST2137",
+        "ST32*",
+        "ST42*"
+      ],
+      "count": 1,
+      "excludedCodes": [
+        "ST328*",
+        "ST4288"
+      ],
+      "allocationGroup": "statistics-electives",
+      "categoryId": "major"
+    },
+    {
+      "name": "At least 12 units of distinct Statistics electives",
+      "fulfilledBy": [
+        "ST3131",
+        "ST32*",
+        "ST42*"
+      ],
+      "count": 3,
+      "excludedCodes": [
+        "ST328*",
+        "ST4288"
+      ],
+      "allocationGroup": "statistics-electives",
+      "minUnits": 12,
+      "categoryId": "major"
+    },
+    {
+      "name": "Additional advanced elective when using 2-unit MA1513",
+      "fulfilledBy": [
+        "ST32*",
+        "ST42*"
+      ],
+      "excludedCodes": [
+        "ST328*",
+        "ST4288"
+      ],
+      "allocationGroup": "statistics-electives",
+      "whenCourse": "MA1513",
+      "categoryId": "major"
+    },
+    {
+      "name": "At least 40 units of programme courses",
+      "fulfilledBy": [
+        "MA1312",
+        "MA1505",
+        "MA1508E",
+        "MA1513",
+        "MA1521",
+        "MA1522",
+        "MA2001",
+        "MA2002",
+        "MA2104",
+        "MA2116",
+        "MA2116T",
+        "MA2311",
+        "ST1131",
+        "ST2131",
+        "ST2132",
+        "ST2137",
+        "ST2334",
+        "ST3131",
+        "ST32*",
+        "ST42*"
+      ],
+      "excludedCodes": [
+        "ST328*",
+        "ST4288"
+      ],
+      "minUnits": 40,
+      "categoryId": "major"
+    }
+  ]
+}

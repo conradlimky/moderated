@@ -1,0 +1,170 @@
+{
+  "id": "mechanical-engineering",
+  "label": "Mechanical Engineering",
+  "degree": "BEng (Hons)",
+  "faculty": "cde",
+  "school": "College of Design and Engineering",
+  "sourceUrl": "https://cde.nus.edu.sg/me/undergraduate/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "engineering-core",
+      "label": "Engineering Core",
+      "mcTarget": 20,
+      "color": "#c8d2f6"
+    },
+    {
+      "id": "me-major",
+      "label": "Mechanical Engineering Major",
+      "mcTarget": 60,
+      "color": "#cfe3d2"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Engineering Calculus (MA1511)",
+      "fulfilledBy": [
+        "MA1511"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Differential Equations for Engineering (MA1512)",
+      "fulfilledBy": [
+        "MA1512"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Linear Algebra for Engineering (MA1508E)",
+      "fulfilledBy": [
+        "MA1508E"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Engineering Innovation and Modelling (ME2102)",
+      "fulfilledBy": [
+        "ME2102"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Principles of Mechatronics and Automation (ME2105)",
+      "fulfilledBy": [
+        "ME2105"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Manufacturing Processes (ME2162)",
+      "fulfilledBy": [
+        "ME2162"
+      ],
+      "categoryId": "engineering-core"
+    },
+    {
+      "name": "Mechanics of Materials (ME2114)",
+      "fulfilledBy": [
+        "ME2114"
+      ],
+      "categoryId": "me-major"
+    },
+    {
+      "name": "Engineering Thermodynamics and Heat Transfer (ME2121)",
+      "fulfilledBy": [
+        "ME2121"
+      ],
+      "categoryId": "me-major"
+    },
+    {
+      "name": "Fluid Mechanics I (ME2134)",
+      "fulfilledBy": [
+        "ME2134"
+      ],
+      "categoryId": "me-major"
+    },
+    {
+      "name": "Sensors and Actuators (ME2143)",
+      "fulfilledBy": [
+        "ME2143"
+      ],
+      "categoryId": "me-major"
+    },
+    {
+      "name": "Mechanical Systems Design I (ME3101)",
+      "fulfilledBy": [
+        "ME3101"
+      ],
+      "categoryId": "me-major"
+    },
+    {
+      "name": "Mechanics of Machines (ME3115)",
+      "fulfilledBy": [
+        "ME3115"
+      ],
+      "categoryId": "me-major"
+    },
+    {
+      "name": "Applied Thermofluids (ME3123)",
+      "fulfilledBy": [
+        "ME3123"
+      ],
+      "categoryId": "me-major"
+    },
+    {
+      "name": "Feedback Control Systems (ME3142)",
+      "fulfilledBy": [
+        "ME3142"
+      ],
+      "categoryId": "me-major"
+    },
+    {
+      "name": "Computer-Aided Design And Manufacturing (ME3261)",
+      "fulfilledBy": [
+        "ME3261"
+      ],
+      "categoryId": "me-major"
+    },
+    {
+      "name": "B.Eng. Dissertation (ME4101A)",
+      "fulfilledBy": [
+        "ME4101A",
+        "ME4101"
+      ],
+      "categoryId": "me-major"
+    },
+    {
+      "name": "ME technical electives (16 units)",
+      "fulfilledBy": [
+        "ME3*",
+        "ME4*"
+      ],
+      "minUnits": 16,
+      "categoryId": "me-major",
+      "excludedCodes": [
+        "ME4101A",
+        "ME4101",
+        "ME2114",
+        "ME2121",
+        "ME2134",
+        "ME2143",
+        "ME3101",
+        "ME3115",
+        "ME3123",
+        "ME3142",
+        "ME3261",
+        "ME2102",
+        "ME2105",
+        "ME2162"
+      ]
+    }
+  ],
+  "defaultPlan": []
+}

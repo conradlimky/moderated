@@ -1,0 +1,53 @@
+{
+  "id": "information-systems",
+  "label": "Information Systems",
+  "kind": "minor",
+  "school": "School of Computing",
+  "admission": "open",
+  "sourceUrl": "https://www.comp.nus.edu.sg/programmes/ug/minors/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Information Systems",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Digital and AI Ethics (IS1108)",
+      "fulfilledBy": [
+        "IS1108"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "Business and Technical Communication (IS2101)",
+      "fulfilledBy": [
+        "IS2101"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "Digital Transformation and Leadership Communication (IS3103)",
+      "fulfilledBy": [
+        "IS3103"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Information Systems courses",
+      "fulfilledBy": [
+        "IS2*",
+        "IS3*",
+        "IS4*",
+        "IS1108",
+        "IS2101",
+        "IS3103"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ]
+}

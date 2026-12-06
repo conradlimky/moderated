@@ -1,0 +1,31 @@
+{
+  "id": "pharmacy",
+  "label": "Department of Pharmacy and Pharmaceutical Sciences",
+  "sourceUrl": "https://pharmacy.nus.edu.sg/undergraduate/bachelor-of-pharmacy/",
+  "reviewedOn": "2026-12-02",
+  "common": {
+    "id": "pharmacy-common",
+    "label": "Pharmacy Common Curriculum",
+    "color": "#b4c2f2"
+  },
+  "rows": [
+    {
+      "slot": "digital-literacy"
+    },
+    {
+      "slot": "critique-expression"
+    },
+    {
+      "slot": "cultures-connections"
+    },
+    {
+      "slot": "data-literacy"
+    },
+    {
+      "slot": "singapore-studies"
+    },
+    {
+      "slot": "communities-engagement"
+    }
+  ]
+}

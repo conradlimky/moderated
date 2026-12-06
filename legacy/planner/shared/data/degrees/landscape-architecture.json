@@ -1,0 +1,143 @@
+{
+  "id": "landscape-architecture",
+  "label": "Landscape Architecture",
+  "degree": "Bachelor of Landscape Architecture",
+  "faculty": "cde",
+  "school": "College of Design and Engineering",
+  "sourceUrl": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "partial",
+  "pillars": {},
+  "categories": [
+    {
+      "id": "landscape-architecture-major",
+      "label": "Landscape Architecture Major",
+      "mcTarget": 100,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Design 1 (LAD1001A)",
+      "fulfilledBy": [
+        "LAD1001A"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "Introduction to Landscape Architecture (LAD1003)",
+      "fulfilledBy": [
+        "LAD1003"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "History and Theory of Landscape Architecture (LAD1004)",
+      "fulfilledBy": [
+        "LAD1004"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "Design 2 (LAD1005)",
+      "fulfilledBy": [
+        "LAD1005"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "Landscape Construction I (LAD2003)",
+      "fulfilledBy": [
+        "LAD2003"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "Planting Design and Horticulture (LAD2004)",
+      "fulfilledBy": [
+        "LAD2004"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "Introductory GIS for Landscape Architecture (LAD2005)",
+      "fulfilledBy": [
+        "LAD2005"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "Design 3 (LAD2006)",
+      "fulfilledBy": [
+        "LAD2006"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "Design 4 (LAD2007)",
+      "fulfilledBy": [
+        "LAD2007"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "Landscape Representation (LAD2008)",
+      "fulfilledBy": [
+        "LAD2008"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "History and Theory of Landscape Architecture (LAD2009)",
+      "fulfilledBy": [
+        "LAD2009"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "Design 5 (LAD3001)",
+      "fulfilledBy": [
+        "LAD3001"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "Design 6 (LAD3002)",
+      "fulfilledBy": [
+        "LAD3002"
+      ],
+      "categoryId": "landscape-architecture-major"
+    },
+    {
+      "name": "Landscape Architecture electives (24 units)",
+      "fulfilledBy": [
+        "LAD2*",
+        "LAD3*",
+        "LAD4*"
+      ],
+      "minUnits": 24,
+      "categoryId": "landscape-architecture-major",
+      "excludedCodes": [
+        "LAD1001A",
+        "LAD1003",
+        "LAD1004",
+        "LAD1005",
+        "LAD2003",
+        "LAD2004",
+        "LAD2005",
+        "LAD2006",
+        "LAD2007",
+        "LAD2008",
+        "LAD2009",
+        "LAD3001",
+        "LAD3002"
+      ]
+    }
+  ],
+  "defaultPlan": [],
+  "pww": true
+}

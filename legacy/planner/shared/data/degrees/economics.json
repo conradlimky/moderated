@@ -1,0 +1,140 @@
+{
+  "id": "economics",
+  "label": "Economics",
+  "degree": "BSocSci (Hons)",
+  "faculty": "chs",
+  "school": "Faculty of Arts & Social Sciences",
+  "sourceUrl": "https://fass.nus.edu.sg/ecs/requirements-for-economics-major/",
+  "reviewedOn": "2026-12-02",
+  "batches": [
+    "AY2025/2026",
+    "AY2026/2027"
+  ],
+  "requirementStatus": "verified",
+  "pillars": {
+    "writing": {
+      "name": "Writing (FAS1101)",
+      "fulfilledBy": [
+        "FAS1101",
+        "UTW*"
+      ]
+    },
+    "digital-literacy": {
+      "name": "Digital Literacy (GEI1000 / GEI1001 / GEI1002)",
+      "fulfilledBy": [
+        "GEI1000",
+        "GEI1001",
+        "GEI1002",
+        "CS1010*"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "economics-major",
+      "label": "Economics Major",
+      "mcTarget": 60,
+      "color": "#c8d2f6"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Economic Analysis (EC1101E)",
+      "fulfilledBy": [
+        "EC1101E"
+      ],
+      "categoryId": "economics-major"
+    },
+    {
+      "name": "Microeconomic Analysis I (EC2101)",
+      "fulfilledBy": [
+        "EC2101"
+      ],
+      "categoryId": "economics-major"
+    },
+    {
+      "name": "Macroeconomic Analysis I (EC2102)",
+      "fulfilledBy": [
+        "EC2102"
+      ],
+      "categoryId": "economics-major"
+    },
+    {
+      "name": "Quantitative Methods for Economic Analysis (EC2104)",
+      "fulfilledBy": [
+        "EC2104"
+      ],
+      "categoryId": "economics-major"
+    },
+    {
+      "name": "Foundations for Econometrics (EC2303)",
+      "fulfilledBy": [
+        "EC2303"
+      ],
+      "categoryId": "economics-major"
+    },
+    {
+      "name": "Microeconomic Analysis II (EC3101)",
+      "fulfilledBy": [
+        "EC3101"
+      ],
+      "categoryId": "economics-major"
+    },
+    {
+      "name": "Macroeconomic Analysis II (EC3102)",
+      "fulfilledBy": [
+        "EC3102"
+      ],
+      "categoryId": "economics-major"
+    },
+    {
+      "name": "Econometrics I (EC3303)",
+      "fulfilledBy": [
+        "EC3303"
+      ],
+      "categoryId": "economics-major"
+    },
+    {
+      "name": "Level-4000 EC courses (20 units)",
+      "fulfilledBy": [
+        "EC4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "economics-major"
+    },
+    {
+      "name": "Level-3000 EC courses (16 units)",
+      "fulfilledBy": [
+        "EC3*"
+      ],
+      "minUnits": 16,
+      "categoryId": "economics-major"
+    },
+    {
+      "name": "Economics major (60 units of EC or EC-recognised courses)",
+      "fulfilledBy": [
+        "EC1*",
+        "EC2*",
+        "EC3*",
+        "EC4*",
+        "ST1131",
+        "ST2131",
+        "ST3131",
+        "MA2001",
+        "MA2002",
+        "BSP1703",
+        "EC1101E",
+        "EC2101",
+        "EC2102",
+        "EC2104",
+        "EC2303",
+        "EC3101",
+        "EC3102",
+        "EC3303"
+      ],
+      "minUnits": 60,
+      "categoryId": "economics-major"
+    }
+  ],
+  "defaultPlan": []
+}

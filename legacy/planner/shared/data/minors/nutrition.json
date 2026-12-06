@@ -1,0 +1,40 @@
+{
+  "id": "nutrition",
+  "label": "Nutrition",
+  "kind": "minor",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "sourceUrl": "https://www.chemistry.nus.edu.sg/undergraduates/food-science-technology/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Nutrition",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Human Nutrition (FST2201)",
+      "fulfilledBy": [
+        "FST2201"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Nutrition courses",
+      "fulfilledBy": [
+        "FST2*",
+        "FST3*",
+        "FST4*",
+        "FST2201"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "excludedDegrees": [
+    "food-science-and-technology"
+  ]
+}

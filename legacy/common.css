@@ -1,0 +1,6 @@
+/* cut-paper letters (common.js found()); the Module Planner's index.css has the same rules */
+.fl{display:inline-block;padding:.03em .09em .05em;margin:0 .015em;line-height:1;vertical-align:baseline}
+.fl.w{background:#fff;color:#10131d} .fl.o{background:#ff5b1a;color:#fff} .fl.k{background:#0d0f16;color:#fff}
+.fl.n{color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.fl.w,.fl.o,.fl.k{box-shadow:0 3px 0 rgba(0,0,0,.28)}
+.fl.dot{font-family:'Archivo Black',sans-serif;font-size:.55em;padding:0 .04em;color:#fff}

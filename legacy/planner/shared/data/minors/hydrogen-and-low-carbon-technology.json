@@ -1,0 +1,18 @@
+{
+  "id": "hydrogen-and-low-carbon-technology",
+  "label": "Hydrogen and Low Carbon Technology",
+  "kind": "minor",
+  "school": "College of Design and Engineering",
+  "admission": "open",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/minor-programmes",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "review-needed",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Hydrogen and Low Carbon Technology",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": []
+}

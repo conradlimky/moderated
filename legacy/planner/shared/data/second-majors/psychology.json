@@ -1,0 +1,92 @@
+{
+  "id": "psychology",
+  "label": "Psychology",
+  "kind": "second-major",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
+  "reviewedOn": "2026-11-05",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Psychology",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Psychology (PL1101E)",
+      "fulfilledBy": [
+        "PL1101E"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Research and Statistical Methods I (PL2131)",
+      "fulfilledBy": [
+        "PL2131"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Research and Statistical Methods II (PL2132)",
+      "fulfilledBy": [
+        "PL2132"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Biological Psychology (PL3102)",
+      "fulfilledBy": [
+        "PL3102"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Cognitive Psychology (PL3103)",
+      "fulfilledBy": [
+        "PL3103"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Developmental Psychology (PL3104)",
+      "fulfilledBy": [
+        "PL3104"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Social Psychology (PL3105)",
+      "fulfilledBy": [
+        "PL3105"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Mental Health and Distress (PL3106)",
+      "fulfilledBy": [
+        "PL3106"
+      ],
+      "count": 1,
+      "categoryId": "major"
+    },
+    {
+      "name": "Level-2000/3000 Psychology, 8 AU beyond cores (9 courses incl. cores)",
+      "fulfilledBy": [
+        "PL2*",
+        "PL3*"
+      ],
+      "count": 9,
+      "categoryId": "major"
+    }
+  ]
+}

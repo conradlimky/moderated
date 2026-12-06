@@ -1,0 +1,54 @@
+{
+  "id": "computing-design-and-engineering",
+  "label": "Computing (Design and Engineering)",
+  "kind": "minor",
+  "school": "College of Design and Engineering",
+  "admission": "open",
+  "sourceUrl": "https://www.comp.nus.edu.sg/programmes/ug/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Computing (Design and Engineering)",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Programming Methodology (CS1010E / CS1010)",
+      "fulfilledBy": [
+        "CS1010E",
+        "CS1010"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "Data Structures and Algorithms (CS2040C)",
+      "fulfilledBy": [
+        "CS2040C"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Computing (Design and Engineering) courses",
+      "fulfilledBy": [
+        "CS2*",
+        "CS3*",
+        "CS4*",
+        "CS2040C"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "notes": "Offered through the home faculty.",
+  "excludedDegrees": [
+    "computer-science",
+    "artificial-intelligence",
+    "information-security",
+    "business-analytics",
+    "business-ai-systems",
+    "computer-engineering"
+  ]
+}

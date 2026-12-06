@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moderated — NUS grade board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bowlby+One&family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --felt:#2143c0; --felt-d:#17308f; --felt-l:#4a68e6;
+  --pin:#ff5b1a; --pin-d:#c93d06; --pin-l:#ffb08a;
+  --card:#fff; --ink:#10131d; --mute:#5d6477; --line:#dfe3ec; --soft:#f3f5fa;
+  --ok:#0c7a47; --bad:#c0261a;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --sans:'IBM Plex Sans Condensed',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--sans); font-size:15px; color:var(--ink); line-height:1.4;
+  background-color:var(--felt);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.08  0 0 0 0 0.3  0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.38'/></svg>");
+  min-height:100vh;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+
+.top{display:flex;align-items:center;gap:16px}
+.dymo{display:inline-block;background:#0d0f16;color:#f1f1f1;font-family:var(--mono);font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  padding:5px 10px 4px;border-radius:2px;box-shadow:0 2px 0 rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(255,255,255,.18);font-size:13px}
+.wordmark{cursor:pointer;transform:rotate(-1.2deg)}
+.wordmark small{opacity:.55;letter-spacing:.08em}
+
+/* board */
+.board{color:#fff;margin:22px 0 26px;position:relative}
+.hero{display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap;margin-bottom:6px}
+.hero .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#cdd7ff}
+.hero .big{font-size:clamp(64px,12vw,150px);line-height:.95;white-space:nowrap;margin-top:14px}
+.hero .side{padding-bottom:12px;max-width:520px}
+.hero .side .t{font-size:20px;font-weight:600;line-height:1.2}
+.hero .side .m{font-family:var(--mono);font-size:12px;color:#d6defd;margin-top:6px}
+.svgbox{width:100%;overflow:hidden}
+.svgbox svg{display:block}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:var(--mono);font-size:12px;color:#fff;user-select:none}
+.switch input{appearance:none;width:34px;height:18px;border-radius:9px;background:rgba(255,255,255,.28);position:relative;margin:0;cursor:pointer;transition:background .15s;flex:none}
+.switch input::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--pin)}
+.switch input:checked::after{left:18px}
+.switch.dark{color:var(--ink)}
+.switch.dark input{background:#c9cfdd}
+.switch.dark input:checked{background:var(--pin)}
+
+/* cards */
+.work{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:24px;align-items:start}
+.col{display:grid;gap:24px}
+.card{background:var(--card);border-radius:3px;padding:20px 20px 18px;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.18),0 16px 30px -18px rgba(0,0,0,.6)}
+.card h2{margin:0 0 4px;font-size:13px;font-family:var(--mono);font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.note{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:3px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;background:#fff;padding:6px 11px;font-size:13px;font-weight:600;position:relative}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.btn{border:1px solid var(--ink);background:#fff;border-radius:3px;padding:6px 11px;font-size:13px;font-weight:600}
+.btn:hover{background:var(--soft)}
+.btn.pin{background:var(--pin);border-color:var(--pin);color:#fff}
+.btn.pin:hover{background:var(--pin-d)}
+.btn.ghost{border-color:transparent;color:var(--mute)}
+.x,.ed{border:0;background:none;color:#9aa1b3;font-size:18px;line-height:1;padding:4px 6px;border-radius:2px}
+.x:hover{color:var(--bad);background:#fdeceb}
+.ed{font-size:15px}
+.ed:hover{color:var(--ink);background:var(--soft)}
+input.f,select.f{border:1px solid var(--line);border-radius:3px;padding:7px 8px;background:#fff;width:100%;min-width:0}
+input.f:focus,select.f:focus{outline:2px solid var(--pin);outline-offset:-1px;border-color:transparent}
+input.num{font-family:var(--mono);text-align:right}
+input.f::placeholder{color:#a8aec0}
+.lab{display:block;font-family:var(--mono);font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+
+/* term picker */
+.termbar{display:flex;flex-direction:column;gap:8px;margin:12px 0 14px}
+.aytabs{display:flex;gap:4px;flex-wrap:wrap}
+.aytabs button{border:1px solid var(--line);background:#fff;border-radius:3px;padding:5px 9px;font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--mute);position:relative}
+.aytabs button.on{border-color:var(--ink);color:var(--ink);box-shadow:inset 0 -3px 0 var(--pin)}
+.semgpa{font-family:var(--mono);font-size:13px;margin-left:auto}
+.semgpa b{font-size:16px}
+
+/* add panel */
+.addp{border:1.5px solid var(--ink);border-radius:3px;padding:12px;margin-bottom:12px;background:var(--soft)}
+.search{position:relative}
+.search input{padding-left:32px}
+.search .glass{position:absolute;left:10px;top:50%;width:14px;height:14px;transform:translateY(-50%);pointer-events:none}
+.ac{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border-radius:3px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);border:1px solid var(--line);z-index:30;list-style:none;margin:0;padding:4px;max-height:320px;overflow:auto}
+.ac li{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:baseline;padding:8px 10px;border-radius:2px;cursor:pointer}
+.ac li.on,.ac li:hover{background:var(--soft)}
+.ac li b{font-family:var(--mono);font-weight:600}
+.ac li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac li.add{grid-template-columns:1fr}
+.cform{display:grid;grid-template-columns:120px minmax(0,1fr) 74px;gap:8px;align-items:end}
+.err{color:var(--bad);font-size:13px;margin-top:6px}
+
+/* modules list */
+.mods{display:grid;gap:10px}
+.mod{display:grid;grid-template-columns:100px minmax(0,1fr) auto auto 30px 30px;gap:10px;align-items:center;padding:10px 10px 10px 12px;border:1px solid var(--line);border-radius:3px;cursor:pointer;background:#fff}
+.drag-ghost{position:fixed;z-index:9999;pointer-events:none;background:var(--ink);color:#fff;font-family:var(--mono);font-size:12px;font-weight:600;padding:7px 10px;border-radius:3px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod.dragging{opacity:.35}
+.mod{touch-action:pan-y}
+body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
+.aytabs button.drop-hot,.seg button.drop-hot{background:var(--pin);color:#fff;border-color:var(--pin)}
+.mods.drop-hot{outline:2px dashed var(--pin);outline-offset:3px}
+.mod.drop-before{box-shadow:0 -3px 0 var(--pin)}
+.mod:hover{border-color:var(--ink)}
+.mod .code{font-family:var(--mono);font-weight:600}
+.mod .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mod .tt small{display:block;white-space:normal;color:var(--mute);font-family:var(--mono);font-size:11.5px}
+.gsel{appearance:none;-webkit-appearance:none;font-family:'Archivo Black',var(--sans);font-size:18px;width:62px;text-align:center;text-align-last:center;padding:3px 4px;border-radius:2px;cursor:pointer;border:1.5px dashed var(--felt);background:#fff;color:var(--ink)}
+.gsel.act{background:var(--ink);color:#fff;border:1.5px solid var(--ink)}
+.gsel.none{color:#a8aec0;border-color:#c9cfdd}
+.gsel option{color:var(--ink);background:#fff}
+.gchip{display:inline-block;font-family:'Archivo Black',var(--sans);font-size:15px;width:62px;text-align:center;padding:4px 2px;border-radius:2px;border:1.5px solid var(--mute);color:var(--mute)}
+.medit{border:1.5px solid var(--ink);border-radius:3px;padding:12px;background:var(--soft);display:grid;grid-template-columns:120px minmax(0,1fr) 96px;gap:8px;align-items:end}
+.medit .full{grid-column:1/-1}
+.medit .two{grid-column:1/3}
+.empty{border:1.5px dashed var(--line);border-radius:3px;padding:22px;text-align:center;color:var(--mute)}
+
+/* assessments grid */
+.ahead,.arow,.afoot{display:grid;grid-template-columns:minmax(0,1.5fr) 74px minmax(0,1.25fr) minmax(0,1.25fr) var(--sdcol,0px) 30px;gap:8px;align-items:center}
+.ahead{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);padding:0 0 6px;border-bottom:1px solid var(--line)}
+.arow{padding:7px 0;border-bottom:1px dashed var(--line)}
+.pair{display:grid;grid-template-columns:1fr 14px 1fr;align-items:center;gap:3px}
+.pair .sl{text-align:center;color:var(--mute);font-family:var(--mono)}
+.pair .of{font-family:var(--mono);font-size:12.5px;color:var(--mute);white-space:nowrap}
+.afoot{padding:12px 0 2px;font-family:var(--mono);font-size:13.5px;font-weight:600;border-top:2px solid var(--ink);margin-top:-1px}
+.afoot .warn{color:var(--bad)}
+.afoot .lbl{font-family:var(--sans);font-weight:700;font-size:15px}
+.hide-sd .sdc{display:none}
+.embed .top{display:none}
+.embed .wrap{padding-top:6px}
+.subox{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px 36px;align-items:center}
+@media (max-width:620px){.subox{grid-template-columns:1fr;justify-items:center}}
+.ring{position:relative;width:200px;height:200px;margin:0 auto}
+.ring svg{display:block}
+.rnum{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:baseline;justify-content:center;gap:5px}
+.rnum b{font-family:'Archivo Black',var(--sans);font-size:50px;line-height:1;font-weight:400;color:var(--ink);letter-spacing:-.01em}
+.rnum .of32{font-family:var(--sans);font-size:19px;font-weight:600;color:var(--mute)}
+.rnum.over .of32{color:var(--bad)}
+.sucell{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.suw{font-family:var(--mono);font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:2px;white-space:nowrap}
+.suw.bad{background:#fdeceb;color:var(--bad)}
+.suw.warn{background:#fff3e8;color:#a5410b}
+@media (max-width:620px){.sucell{justify-content:flex-start}}
+.suplan{border-collapse:collapse;font-family:var(--mono);font-size:13.5px;width:100%;max-width:300px}
+.suplan th,.suplan td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}
+.suplan thead th{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.suplan tbody th{text-align:left;font-weight:600}
+.suplan tr.now th{color:var(--pin-d)}
+.suplan td small{color:var(--mute);font-size:11px}
+.suplan input.f{width:64px;padding:4px 6px}
+/* stationery tabs: the title object rests on the card's top edge */
+.card.tab{margin-top:48px;padding-top:40px}
+.card.sutab{max-width:620px;margin-left:auto;margin-right:auto}
+.pencil{position:absolute;top:-26px;left:18px;display:flex;align-items:center;height:52px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));z-index:2}
+.pencil .pend{width:8px;height:52px;background:var(--pin);border-radius:2px 0 0 2px}
+.pencil .barrel{height:52px;display:flex;align-items:center;padding:0 20px 0 14px;font-size:32px;white-space:nowrap;background:#1a1c23}
+.pencil .ptip{width:60px;height:52px;display:block}
+.eraser{position:absolute;top:-27px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;height:54px;z-index:2}
+.eraser .rub,.eraser .sleeve{box-shadow:0 2px 4px rgba(0,0,0,.14)}
+.eraser .rub{background:#fbfbfd}
+.eraser .rub.l{width:12px;border-radius:5px 2px 2px 5px}
+.eraser .rub.r{border-radius:2px 10px 12px 2px}
+.eraser .sleeve{display:flex;align-items:center;padding:0 18px;font-size:32px;background:var(--pin)}
+.eraser .shav{position:absolute;bottom:-2px;overflow:visible;z-index:3}
+@media (max-width:620px){.pencil{height:42px;top:-21px}.pencil .pend{height:42px}.pencil .barrel{height:42px;font-size:25px;padding:0 12px 0 10px}.pencil .ptip{width:48px;height:42px}
+  .eraser{height:44px;top:-22px}.eraser .sleeve{font-size:25px;padding:0 14px}.card.tab{padding-top:34px;margin-top:42px}}
+.aytabs button small{font-size:10.5px;color:var(--pin-d);margin-right:2px}
+
+.fgrade{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fgrade .lbl{font-weight:700;font-size:15px}
+.fgrade select{width:auto;min-width:140px}
+.mlabel{display:none}
+
+/* prediction */
+.probs{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;align-items:end;height:116px;margin:28px 0 2px}
+.pb{position:relative;background:var(--felt);min-height:2px;border-radius:1px 1px 0 0}
+.pb.top{background:var(--pin)}
+.pb span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;color:var(--mute);padding-bottom:2px;white-space:nowrap}
+.plab{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;font-family:var(--mono);font-size:12px;font-weight:600;text-align:center;border-top:2px solid var(--ink);padding-top:4px}
+.bigg{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.bigg .g{font-size:64px;line-height:1}
+.facts{display:grid;gap:7px;margin-top:16px;font-size:14px}
+.facts div{display:grid;grid-template-columns:118px 1fr;gap:10px}
+.facts .k{font-family:var(--mono);font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.need{font-size:15px;margin:12px 0 6px}
+.need .v{font-family:'Archivo Black',var(--sans);font-size:30px}
+.ok{color:var(--ok)} .bad{color:var(--bad)}
+.cuts{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:12px}
+.cuts div{background:var(--soft);padding:5px 4px;text-align:center;border-radius:2px;font-family:var(--mono);font-size:12px}
+.cuts div b{display:block;font-size:13px}
+.cuts div.tg{background:var(--ink);color:#fff}
+.needlist{margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+.needlist li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.needlist li b{font-family:var(--mono)}
+.kv{display:grid;grid-template-columns:1fr 160px;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.back{background:none;border:0;color:#fff;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;padding:0;margin-bottom:10px;opacity:.85}
+.back:hover{opacity:1;text-decoration:underline}
+
+@media (max-width:880px){
+  .work{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .wrap{padding:14px 12px 50px}
+  .mod{grid-template-columns:minmax(0,1fr) auto 28px 28px;row-gap:6px}
+  .mod .tt{grid-column:1/-1;grid-row:2}
+  .mod .sucell{grid-column:1/-1;grid-row:3}
+  .mod .sucell:empty{display:none}
+  .cform,.medit{grid-template-columns:1fr 96px}
+  .cform .nm,.medit .nm,.medit .two{grid-column:1/-1}
+  .ahead{display:none}
+  .arow{grid-template-columns:62px minmax(0,1fr) minmax(0,1fr) 26px;row-gap:4px;column-gap:6px;padding:12px 0}
+  .arow .namec{grid-column:1/4;grid-row:1}
+  .arow .xc{grid-column:4;grid-row:1;align-self:end}
+  .arow .wc{grid-column:1;grid-row:2}
+  .arow .sc{grid-column:2;grid-row:2}
+  .arow .mc{grid-column:3/5;grid-row:2}
+  .arow .sdc{grid-column:1/5;grid-row:3}
+  .pair .of{font-size:11px}
+  .mlabel{display:block;font-family:var(--mono);font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+  .arow .namec .mlabel{display:none}
+  .afoot{grid-template-columns:1fr 1fr;row-gap:4px}
+  .afoot .e{display:none}
+  .facts div{grid-template-columns:96px 1fr}
+  .bigg .g{font-size:52px}
+  .semgpa{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="dymo wordmark" data-act="home">Moderated <small>· nus</small></span></div>
+  <div id="view"></div>
+</div>
+
+<script>
+/* ================= curve constants ================= */
+const GRADES=[
+  {g:'A+',gp:5,p:8.33},{g:'A',gp:5,p:8.33},{g:'A-',gp:4.5,p:8.33},
+  {g:'B+',gp:4,p:13.33},{g:'B',gp:3.5,p:13.33},{g:'B-',gp:3,p:13.33},
+  {g:'C+',gp:2.5,p:15},{g:'C',gp:2,p:15},{g:'D+',gp:1.5,p:1.33},{g:'D',gp:1,p:1.33},{g:'F',gp:0,p:1.33}];
+const NG=GRADES.length,LAST=NG-1,PASS=NG-2;   // PASS = index of D, the lowest passing grade
+const PTOT=GRADES.reduce((a,b)=>a+b.p,0);
+let acc=0; GRADES.forEach(g=>{acc+=g.p/PTOT; g.cum=acc;});
+const CURVE_MEAN=GRADES.reduce((a,b)=>a+b.gp*b.p/PTOT,0);
+const GP=Object.fromEntries(GRADES.map(g=>[g.g,g.gp]));
+const S_OK=new Set(['A+','A','A-','B+','B','B-','C+','C','D+','D']);
+
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);
+  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+const phi=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+function PhiInv(p){
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+  b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+  c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+  d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416],pl=0.02425;
+  if(p<=0)return -Infinity; if(p>=1)return Infinity;
+  if(p<pl){const q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  if(p<=1-pl){const q=p-.5,r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
+  const q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+}
+const ZC=GRADES.slice(0,LAST).map(g=>PhiInv(1-g.cum));
+
+/* ================= utils ================= */
+const isNum=v=>v!==''&&v!==null&&v!==undefined&&!isNaN(+v);
+const r1=x=>Math.round(x*10)/10, r2=x=>Math.round(x*100)/100;
+const fmt=(x,d=1)=>isFinite(x)?(+x).toFixed(d):'—';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const cgText=v=>v==null?`<span style="font-family:'IBM Plex Mono';font-weight:600;opacity:.35">-.--</span>`:found(v.toFixed(2),'cgpa');
+
+
+/* ================= terms ================= */
+// tab order inside a year: Sem 1, Special Term 1, Sem 2, Special Term 2
+const SEMS=[[1,'Sem 1'],[3,'ST1'],[2,'Sem 2'],[4,'ST2']];
+const SEM_RANK={1:0,3:1,2:2,4:3};
+const semName=s=>(SEMS.find(x=>x[0]==s)||[0,'Sem '+s])[1];
+/* the term whose results a student is most likely entering: Sem 1 until January (its results come
+   out then), Sem 2 to May, the special terms over the summer */
+function nowTerm(){const m=new Date().getMonth()+1,s=ayStart();
+  return {ay:`${s}-${s+1}`,sem:(m>=8||m===1)?1:(m<=5?2:3)};}
+const termKey=(ay,sem)=>(+ay.slice(0,4))*10+(SEM_RANK[+sem]??+sem);
+const termLabel=(ay,sem)=>`${ayShort(ay)} ${semName(sem)}`;
+const NOW=nowTerm();
+const AY0=+NOW.ay.slice(0,4);
+function ayList(){            // four years from matriculation, plus any AY already holding modules
+  const m0=S&&S.matric?+S.matric.slice(0,4):AY0;
+  const set=new Set();for(let y=m0;y<=m0+3;y++)set.add(`${y}-${y+1}`);
+  ((S&&S.mods)||[]).forEach(m=>set.add(m.ay));
+  return [...set].sort();
+}
+
+/* ================= state ================= */
+const LS='moderated.v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(LS)||'null');}catch(e){S=null;}
+if(!S||!Array.isArray(S.mods))S={prior:{gpa:'',units:''},mods:[],view:'home',disp:'raw',preSU:false,rho:0.5};
+S.term=S.term||{ay:S.ay||NOW.ay,sem:S.sem||NOW.sem};
+S.mods.forEach(m=>{m.id=m.id||uid();m.ay=m.ay||S.term.ay;m.sem=+(m.sem||S.term.sem);if(m.suEligible===undefined)m.suEligible=null;});
+if(S.view!=='home'&&!S.mods.find(m=>m.id===S.view)){const f=S.mods.find(m=>m.code===S.view);S.view=f?f.id:'home';}
+delete S.ay;delete S.sem;
+S.matric=S.matric||NOW.ay;
+/* inside the Moderated site, the matriculation year comes from the Home tab */
+const EMBED=window.parent!==window;
+if(EMBED)document.documentElement.classList.add('embed');
+function homeProfile(){try{return JSON.parse(localStorage.getItem('moderated.profile')||'null');}catch(e){return null;}}
+function syncHome(){const hp=homeProfile();
+  if(hp&&hp.matric&&hp.matric!==S.matric){S.matric=hp.matric;if(!ayList().includes(S.term.ay))S.term={ay:S.matric,sem:1};save();}
+  return hp;}
+window.addEventListener('storage',e=>{
+  /* another tab saved grades: take its copy so this one can't write back removed courses */
+  if(e.key===LS&&e.newValue){try{const n=JSON.parse(e.newValue);if(n&&Array.isArray(n.mods)){const view=S.view;Object.assign(S,n);S.view=S.mods.some(m=>m.id===view)?view:'home';}}catch(x){}render();return;}
+  if(e.key==='moderated.profile'||e.key==='moderated.modules'||e.key===null)render();});
+window.addEventListener('message',e=>{if(e.data&&e.data.moderated==='refresh')render();});
+
+/* Module Planner ⇄ Grade Predictor: both apps reconcile with one shared ledger keyed by module code,
+   using a three-way merge against the ledger as this app last saw it (same algorithm as the planner). */
+const LEDGER='moderated.modules',SNAP='moderated.sync.grades';
+const rdj=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
+const wrj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const ayOfYear=y=>{const a=+S.matric.slice(0,4)+y-1;return `${a}-${a+1}`;};
+function syncModules(){
+  const cur={};
+  for(const m of S.mods){const y=yearOf(m.ay);if(y>=1)cur[m.code]={code:m.code,title:m.title||'',units:isNum(m.units)?+m.units:4,year:y,sem:+m.sem};}
+  const before=rdj(LEDGER)||{},L={...before},seen=rdj(SNAP)||{},add=[],remove=[],move=[];
+  const same=(a,b)=>a.year===b.year&&a.sem===b.sem;
+  for(const code of new Set([...Object.keys(cur),...Object.keys(seen),...Object.keys(L)])){
+    const a=cur[code],sn=seen[code],l=L[code];
+    if(a&&!sn)L[code]=a;
+    else if(!a&&sn)delete L[code];
+    else if(a&&sn){if(!same(a,sn))L[code]=a;else if(!l)remove.push(code);else if(!same(l,sn))move.push(l);}
+    else if(l)add.push(l);
+  }
+  if(JSON.stringify(L)!==JSON.stringify(before))wrj(LEDGER,L);
+  wrj(SNAP,L);
+  if(!add.length&&!remove.length&&!move.length)return false;
+  if(remove.length)S.mods=S.mods.filter(m=>!remove.includes(m.code));
+  for(const e of move)S.mods.filter(m=>m.code===e.code).forEach(m=>{m.ay=ayOfYear(e.year);m.sem=e.sem;});
+  for(const e of add){
+    if(S.mods.some(m=>m.code===e.code))continue;
+    const m=buildModule(e.code,null,{ay:ayOfYear(e.year),sem:e.sem},{title:e.title,units:e.units});
+    m.pending=true;S.mods.push(m);
+  }
+  save();enrich();return true;
+}
+/* modules that arrived from the planner get their NUSMods details (scheme, S/U, class sizes) in the background */
+let ENRICHING=0;
+function enrich(){
+  const todo=S.mods.filter(m=>m.pending&&!m._busy);
+  while(ENRICHING<3&&todo.length){
+    const m=todo.shift();m._busy=true;ENRICHING++;
+    fetchModule(m.code,m.ay).then(d=>{
+      ENRICHING--;delete m._busy;m.pending=false;
+      if(d){
+        const info=semInfo(d),pick=info.find(x=>x.sem==m.sem)||info[0]||null,gb=(d.gradingBasisDescription||'').toLowerCase();
+        m.semInfo=info;m.faculty=d.faculty||'';m.title=m.title||d.title;
+        m.suEligible=!!(d.attributes&&d.attributes.su);
+        if(/satisfactory|completed/.test(gb))m.mode='cscu';
+        const untouched=m.assess.every(a=>!isNum(a.s)&&!isNum(a.mean));
+        if(untouched)m.assess=mkAssess(guessScheme(d,m.code,pick?pick.exam:true));
+      }
+      save();clearTimeout(enrich._t);enrich._t=setTimeout(render,250);enrich();
+    });
+  }
+}
+window.addEventListener('message',e=>{if(e.data&&e.data.moderated==='profile')render();});
+S.suPlan=S.suPlan||{};
+S.mods.forEach(m=>{delete m._busy;});
+const UI={add:false,custom:false,edit:null,err:'',pre:null};
+
+/* ================= S/U rules: 32 units in Year 1, up to 12 carry over ================= */
+const SU_Y1=32,SU_CARRY=12;
+const yearOf=ay=>+ay.slice(0,4)-(+S.matric.slice(0,4))+1;
+const levelOf=m=>+((m.code.match(/\d/)||['0'])[0]);
+function suBlock(m){            // why a module can't be S/U'd, or ''
+  if(m.mode!=='letter')return 'CS/CU modules can’t be S/U’d';
+  if(m.suEligible===true)return '';
+  if(m.suEligible===false)return 'not S/U-eligible';
+  if(levelOf(m)>=3)return `Level ${levelOf(m)}000 can’t be S/U’d`;
+  return '';
+}
+function suCheck(){
+  const sus=S.mods.filter(m=>m.su).sort((a,b)=>termKey(a.ay,a.sem)-termKey(b.ay,b.sem));
+  const valid=new Set(),flags={},notes={};
+  let y1All=0;
+  sus.forEach(m=>{if(!suBlock(m)&&yearOf(m.ay)===1)y1All+=+m.units;});
+  const carry=Math.min(SU_CARRY,Math.max(0,SU_Y1-y1All));
+  let y1=0,later=0;
+  for(const m of sus){
+    const b=suBlock(m),y=yearOf(m.ay),u=+m.units;
+    if(b){flags[m.id]=b;continue;}
+    if(y<1){flags[m.id]='before your matriculation year';continue;}
+    if(y===1){if(y1+u>SU_Y1){flags[m.id]=`over the ${SU_Y1}-unit limit`;continue;}y1+=u;}
+    else{if(later+u>carry){flags[m.id]=carry?`only ${carry} units carry over past Y1`:'no S/U units left after Y1';continue;}later+=u;}
+    valid.add(m.id);
+    if(levelOf(m)===2&&m.suEligible==null)notes[m.id]='Level 2000: only if it has no NUS prerequisites';
+  }
+  // planner: units S/U'd on modules per year, plus units the student plans to S/U later
+  const byYear={1:0,2:0,3:0,4:0};
+  sus.forEach(m=>{if(valid.has(m.id)){const y=Math.min(4,Math.max(1,yearOf(m.ay)));byYear[y]+=+m.units;}});
+  const plan=y=>isNum(S.suPlan[y])?Math.max(0,+S.suPlan[y]):0;
+  const y1Total=byYear[1]+plan(1);
+  const pCarry=Math.min(SU_CARRY,Math.max(0,SU_Y1-y1Total));
+  const rows=[];let pool=pCarry;
+  for(let y=1;y<=4;y++){
+    if(y===1)rows.push({y,mods:byYear[1],plan:plan(1),left:SU_Y1-y1Total,carry:pCarry});
+    else{pool-=byYear[y]+plan(y);rows.push({y,mods:byYear[y],plan:plan(y),left:pool});}
+  }
+  const planned=[1,2,3,4].reduce((a,y)=>a+plan(y),0);
+  return {valid,flags,notes,y1,later,carry:pCarry,rows,planned,now:Math.max(1,yearOf(NOW.ay))};
+}
+let SUV=new Set();
+const isSU=m=>!!m.su&&SUV.has(m.id);
+let SUR={flags:{},notes:{}};
+function refreshSU(){SUR=suCheck();SUV=SUR.valid;SUR.base=gpaOf(S.mods,true).v;}
+function suWarn(m){              // short warnings shown beside a module's S/U switch
+  if(!m.su||m.mode!=='letter')return '';
+  const f=SUR.flags[m.id],w=[];
+  if(f){
+    if(m.suEligible===false)w.push(['bad','Ineligible']);
+    else if(/^Level/.test(f))w.push(['bad','Ineligible (Level 3000+)']);
+    else if(/limit/.test(f))w.push(['bad','Over S/U limit']);
+    else if(/carry|left after/.test(f))w.push(['bad','Over carry-over']);
+    else if(/matric/.test(f))w.push(['bad','Before matriculation']);
+    else w.push(['bad','Not allowed']);
+  }else{
+    if(SUR.notes[m.id])w.push(['warn','Check prerequisites']);
+    const g=modGrade(m);
+    if(g.g&&SUR.base!=null&&g.gp>SUR.base+1e-9)w.push(['warn','Lowers cGPA']);
+    if(g.g==='F')w.push(['warn','U: no units']);
+  }
+  return w.map(([c,t])=>`<span class="suw ${c}" title="${esc(f||SUR.notes[m.id]||t)}">⚠ ${t}</span>`).join('');
+}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+const cur=()=>S.mods.find(m=>m.id===S.view);
+const termMods=(ay,sem)=>S.mods.filter(m=>m.ay===ay&&+m.sem===+sem);
+
+/* ================= NUSMods data ================= */
+const API='https://api.nusmods.com/v2/';
+let MODLIST=[],LISTSTATE='idle',LISTAY=null,LISTP=null;
+// never ask NUSMods for a year that isn't published yet; newest published year first
+function ayFallbacks(ay){const out=[];for(let y=Math.min(+ay.slice(0,4),AY0);y>=2022;y--)out.push(`${y}-${y+1}`);return out;}
+const LISTS={};          // academic year -> Promise of its module list (null when that year can't be loaded)
+function yearList(a){
+  if(!LISTS[a])LISTS[a]=(async()=>{
+    const key='moderated.list.'+a;
+    try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<5*864e5&&c.d.length)return c.d;}catch(e){}
+    try{
+      const r=await fetch(API+a+'/moduleList.json');if(!r.ok)return null;
+      const d=(await r.json()).map(m=>({c:m.moduleCode,t:m.title}));
+      try{localStorage.setItem(key,JSON.stringify({t:Date.now(),d}));}catch(e){}
+      return d;
+    }catch(e){return null;}
+  })();
+  return LISTS[a];
+}
+function loadList(ay){
+  if(LISTAY===ay&&(LISTSTATE==='ok'||LISTSTATE==='loading'))return LISTP;
+  LISTSTATE='loading';LISTAY=ay;
+  LISTP=(async()=>{
+    for(const a of ayFallbacks(ay).slice(0,3)){const d=await yearList(a);if(d&&d.length){MODLIST=d;LISTSTATE='ok';refreshAdd();return;}}
+    MODLIST=[];LISTSTATE='fail';refreshAdd();
+  })();
+  return LISTP;
+}
+async function fetchModule(code,ay){
+  for(const a of ayFallbacks(ay).slice(0,3)){
+    const list=await yearList(a);if(!list)continue;
+    if(!list.some(m=>m.c===code))continue;        // only request detail pages that exist
+    try{const r=await fetch(API+a+'/modules/'+encodeURIComponent(code)+'.json');if(r.ok)return await r.json();}catch(e){return null;}
+  }
+  return null;
+}
+function semInfo(d){
+  if(!d||!Array.isArray(d.semesterData))return [];
+  return d.semesterData.map(sd=>{
+    const by={};
+    (sd.timetable||[]).forEach(l=>{const t=l.lessonType||'Class';by[t]=by[t]||{};by[t][l.classNo]=Math.max(by[t][l.classNo]||0,+l.size||0);});
+    let type=null,n=null;
+    if(by.Lecture){type='Lecture';}
+    else{let best=0;for(const t in by){const s=Object.values(by[t]).reduce((a,b)=>a+b,0);if(s>best){best=s;type=t;}}}
+    if(type){n=Object.values(by[type]).reduce((a,b)=>a+b,0)||null;}
+    return {sem:sd.semester,n,exam:!!sd.examDate};
+  });
+}
+
+/* ---------- assessment scheme guess ---------- */
+function defs(name){
+  const n=(name||'').toLowerCase();
+  if(/final|exam/.test(n)&&!/project|essay|paper|report/.test(n))return {mean:58};
+  if(/mid/.test(n))return {mean:63};
+  if(/particip|attend|tutorial|forum/.test(n))return {mean:85};
+  if(/lab/.test(n))return {mean:82};
+  if(/project|essay|paper|report|present/.test(n))return {mean:75};
+  return {mean:74};
+}
+function norm(items){
+  const t=items.reduce((a,b)=>a+b.w,0)||1;
+  items.forEach(i=>i.w=Math.max(5,Math.round(i.w/t*100/5)*5));
+  const s=items.reduce((a,b)=>a+b.w,0);
+  items.reduce((a,b)=>b.w>a.w?b:a).w+=100-s;
+  return items;
+}
+function guessScheme(d,code,exam){
+  const desc=((d&&d.description)||'').replace(/\s+/g,' ');
+  const got=[];const re=/([A-Za-z][A-Za-z&\/\- ]{2,44}?)\s*(?:\(|:|-|–)?\s*(\d{1,2}(?:\.\d)?)\s*%/g;let mm;
+  while((mm=re.exec(desc))){const nm=mm[1].trim().split(' ').slice(-3).join(' ');got.push({name:cap(nm),w:+mm[2]});}
+  const tot=got.reduce((a,b)=>a+b.w,0);
+  if(got.length>=2&&Math.abs(tot-100)<=2)return got;
+  const wl=Array.isArray(d&&d.workload)?d.workload.map(Number):[2,1,0,3,4];
+  const [,tut,lab,proj]=wl;
+  const p=(code.match(/^[A-Z]+/)||[''])[0];
+  const low=desc.toLowerCase(),has=w=>low.includes(w);
+  const BIZ=/^(ACC|BMA|BMS|BSP|BSN|BSE|DAO|FIN|MKT|MNO|IE|RE|BHD)$/;
+  const HASS=/^(GE|GEA|GEC|GEH|GEN|GES|GESS|GEX|GEI|GET|EN|EL|HY|PH|PS|SC|SW|GL|JS|SE|TS|NM|CH|CL|EU|LA|PL|SN|SSA|SSB|SSU|ES|UT|UTC|UTW|UTS|UQF|UQR|AR|AH|AS|LL|LC|HS|IF|IS|MUA|TH)$/;
+  const kind=BIZ.test(p)?'biz':(HASS.test(p)||/^(GE|UT)/.test(p))?'hass':'stem';
+  const it=[];const add=(name,w)=>it.push({name,w});
+  if(kind==='stem'){
+    add(has('problem set')?'Problem sets':'Assignments',proj>=3?12:20);
+    if(lab>0)add('Labs',lab>=2?20:12);
+    if(proj>=2||has('project'))add('Project',proj>=4?30:20);
+    if(has('quiz'))add('Quizzes',10);
+    if(tut>0)add('Tutorial participation',5);
+    if(exam){add('Midterm',20);add('Final exam',lab>=2||proj>=4?30:40);}
+    else{add('Midterm test',25);if(!(proj>=2||has('project')))add('Final assessment',35);}
+  }else if(kind==='biz'){
+    add('Class participation',15);add('Group project',25);add('Individual assignment',15);
+    if(exam){add('Midterm',15);add('Final exam',35);}else add('Final paper',30);
+  }else{
+    add('Tutorial participation',15);add(has('essay')?'Short essays':'Response papers',20);
+    if(has('presentation'))add('Presentation',10);
+    if(proj>=2||has('project')||has('group'))add('Group project',20);
+    if(has('midterm')||has('mid-term'))add('Midterm',15);
+    add(exam?'Final exam':'Final essay',35);
+  }
+  return norm(it);
+}
+function mkAssess(items){return items.map(i=>({id:uid(),name:i.name,w:i.w,s:'',max:100,mean:'',sd:'',_m:defs(i.name).mean}));}
+
+function buildModule(code,d,term,custom){
+  const info=semInfo(d);
+  const pick=info.find(x=>x.sem==term.sem)||info[0]||null;
+  const gb=((d&&d.gradingBasisDescription)||'').toLowerCase();
+  return {
+    id:uid(),code,
+    title:(custom&&custom.title)||(d?d.title:''),
+    units:custom&&isNum(custom.units)?+custom.units:(d?(x=>isFinite(x)&&x>=0?x:4)(parseFloat(d.moduleCredit)):4),
+    faculty:d?d.faculty:'',ay:term.ay,sem:+term.sem,semInfo:info,
+    mode:/satisfactory|completed/.test(gb)?'cscu':'letter',
+    suEligible:d?!!(d.attributes&&d.attributes.su):null,su:false,
+    cohort:'',sd:15,target:'A-',actual:'',showSD:false,
+    assess:mkAssess(guessScheme(d,code,pick?pick.exam:true))
+  };
+}
+function cohortOf(m){
+  if(isNum(m.cohort)&&+m.cohort>1)return +m.cohort;
+  const i=(m.semInfo||[]).find(x=>x.sem==m.sem);
+  if(i&&i.n)return i.n;
+  const any=(m.semInfo||[]).find(x=>x.n);
+  return any?any.n:null;
+}
+
+/* ================= the model ================= */
+const maxOf=a=>isNum(a.max)&&+a.max>0?+a.max:100;
+function meanOf(a){return isNum(a.mean)?+a.mean:r1((a._m??defs(a.name).mean)*maxOf(a)/100);}
+function stats(m){
+  const rho=S.rho;
+  const A=m.assess.filter(a=>isNum(a.w)&&+a.w>0);
+  if(!A.length)return null;
+  let W=0,WC=0,WR=0,E=0,MC=0,MR=0,sC=0,sC2=0,sR=0,sR2=0;const rem=[];
+  for(const a of A){
+    const w=+a.w,mx=maxOf(a);
+    const mean=meanOf(a)/mx, sd=(isNum(a.sd)?+a.sd:(m.sd*mx/100))/mx, sig=w*sd;
+    W+=w;
+    if(isNum(a.s)){WC+=w;E+=w*(+a.s)/mx;MC+=w*mean;sC+=sig;sC2+=sig*sig;}
+    else{WR+=w;MR+=w*mean;sR+=sig;sR2+=sig*sig;rem.push({a,mx,w,mean});}
+  }
+  // equal-correlation model: Var = (1-ρ)Σσ² + ρ(Σσ)²
+  const v=(s,s2)=>(1-rho)*s2+rho*s*s;
+  const VC=v(sC,sC2),VR=v(sR,sR2),cov=rho*sC*sR;
+  const M=MC+MR, sigT=Math.max(1e-9,Math.sqrt(v(sC+sR,sC2+sR2)));
+  let muT=E+MR, varT=VR;
+  if(WC>0&&VC>0){muT+=cov/VC*(E-MC);varT=Math.max(0,VR-cov*cov/VC);}
+  const k=100/W;
+  const n=cohortOf(m);
+  const sM=M*k,sS=sigT*k,sMu=muT*k,sSd=Math.sqrt(varT)*k,sE=E*k,sWR=WR*k,sWC=WC*k;
+  const cut=ZC.map(z=>sM+z*sS);
+  const se=ZC.map((z,i)=>{if(!n)return 0;const q=GRADES[i].cum;return Math.sqrt(q*(1-q)/n)/phi(z)*sS;});
+  const pGE=cut.map((ct,i)=>{const sd=Math.sqrt(sSd*sSd+se[i]*se[i]);return sd>1e-9?Phi((sMu-ct)/sd):(sMu>=ct?1:0);});
+  const probs=GRADES.map((g,i)=>Math.max(0,i===0?pGE[0]:i===LAST?1-pGE[PASS]:pGE[i]-pGE[i-1]));
+  const z=(sMu-sM)/sS;
+  let gi=ZC.findIndex(zc=>z>=zc); if(gi<0)gi=LAST;
+  const top=1-Phi(z);
+  return {
+    W,k,anyDone:WC>0,allDone:WR===0,M:sM,sig:sS,mu:sMu,sd:sSd,E:sE,WC:sWC,WR:sWR,
+    soFar:WC>0?E/WC*100:null,classSoFar:WC>0?MC/WC*100:null,
+    zSoFar:WC>0&&VC>0?(E-MC)/Math.sqrt(VC):null,
+    cut,se,probs,z,gi,g:GRADES[gi].g,top,n,
+    rank:n?Math.min(n,Math.max(1,Math.ceil(top*n))):null,
+    dkw:n?Math.sqrt(Math.log(40)/(2*n)):null,
+    zLo:(sMu-sSd-sM)/sS,zHi:(sMu+sSd-sM)/sS,
+    rem,need:i=>sWR>0?(cut[i]-sE)/sWR*100:null
+  };
+}
+function modGrade(m){
+  if(m.mode==='cscu')return {kind:'cscu'};
+  if(m.actual)return {g:m.actual,gp:GP[m.actual],src:'set'};
+  const st=stats(m);
+  if(!st||!st.anyDone)return {g:null,src:'none'};
+  return {g:st.g,gp:GP[st.g],src:'predicted'};
+}
+function gpaOf(mods,preSU){
+  let pts=0,u=0,su=0;
+  for(const m of mods){
+    const g=modGrade(m);
+    if(g.kind==='cscu'||!g.g)continue;
+    if(isSU(m)&&!preSU){su+=+m.units;continue;}
+    pts+=g.gp*m.units;u+=+m.units;
+  }
+  return {v:u?pts/u:null,u,su};
+}
+function auThrough(ay,sem){     // units taken, S/U'd included; F, U and CU earn none
+  let au=0,su=0;
+  for(const m of S.mods){
+    if(termKey(m.ay,m.sem)>termKey(ay,sem))continue;
+    const g=modGrade(m);
+    if(m.actual==='F'||m.actual==='CU'||(g.g==='F'))continue;
+    au+=+m.units;if(isSU(m))su+=+m.units;
+  }
+  return {au,su};
+}
+const cgpaThrough=(ay,sem,preSU)=>gpaOf(S.mods.filter(m=>termKey(m.ay,m.sem)<=termKey(ay,sem)),preSU);
+
+/* ================= rendering ================= */
+function go(v){S.view=v;UI.edit=null;UI.add=false;save();render();window.scrollTo({top:0});}
+function render(){
+  syncHome();
+  syncModules();
+  refreshSU();
+  if(S.view!=='home'&&!cur())S.view='home';
+  S.view==='home'?renderHome():renderModule(cur());
+}
+
+/* ---------- home ---------- */
+function matricOpts(){
+  const out=[];for(let y=AY0-5;y<=AY0+1;y++){const a=`${y}-${y+1}`;out.push(`<option value="${a}" ${a===S.matric?'selected':''}>${ayShort(a)}</option>`);}
+  return out.join('');
+}
+function pencilTitle(){
+  return `<div class="pencil" aria-label="Grades"><span class="pend"></span><span class="barrel">${found('Grades','pencil',['w','o','w'])}</span>
+    <svg class="ptip" viewBox="0 0 60 52" preserveAspectRatio="none"><path d="M0 0 L60 26 L0 52Z" fill="var(--pin)"/><path d="M42 18.2 L60 26 L42 33.8Z" fill="#10131d"/></svg></div>`;
+}
+function eraserTitle(used){
+  const worn=Math.round(6+26*(1-Math.min(1,used/SU_Y1)));   // the exposed rubber wears down as S/U units are used
+  const n=Math.min(30,used);                                     // one shaving per unit S/U'd
+  // each end gets a triangular heap: rows fill from the bottom, each row one shorter, centred on the row below,
+  // with spacing, slope and jitter drawn from the count so the heap changes shape as it grows
+  const pile=(side,count)=>{if(!count)return '';
+    const seed=hash('heap'+side+count),sp=6+((seed>>>3)%12)/10,rh=4.6+((seed>>>7)%14)/10,lean=((seed>>>11)%7-3)*.35;
+    let b=1;while(b*(b+1)/2<count)b++;
+    const Wd=Math.ceil(b*sp+10),Hd=Math.ceil(b*rh+10);let sh='',i=0;
+    for(let row=0;row<b&&i<count;row++){const k=b-row,x0=Wd/2-(k-1)*sp/2+row*lean;
+      for(let col=0;col<k&&i<count;col++,i++){
+        const h=hash('shav'+side+count+'.'+i),cx=x0+col*sp+((h>>>5)%5-2)*.35,cy=Hd-3.5-row*rh+((h>>>8)%5-2)*.3;
+        const a0=((h>>>11)%360)*Math.PI/180,a1=a0+Math.PI*(1.1+((h>>>20)%5)/10),r=2.9;
+        const p=a=>`${(cx+r*Math.cos(a)).toFixed(1)} ${(cy+r*Math.sin(a)).toFixed(1)}`;
+        sh+=`<path d="M${p(a0)} A${r} ${r} 0 1 1 ${p(a1)}" fill="none" stroke="${i%3?'var(--pin)':'#ffb08a'}" stroke-width="2.4" stroke-linecap="round"/>`;}}
+    const ov=Math.round(Wd*.38);                                 // the heap overlaps the rubber end
+    return `<svg class="shav ${side}" style="${side==='l'?'right':'left'}:calc(100% - ${ov}px)" viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" height="${Hd}">${sh}</svg>`;};
+  return `<div class="eraser" aria-label="S/U"><span class="rub l"></span><span class="sleeve">${found('S/U','eraser',['w','k','w'])}</span><span class="rub r" style="width:${worn}px"></span>${pile('r',n)}</div>`;
+}
+function suCard(){
+  const R=SUR,used=R.y1+R.later,over=Object.values(R.flags).some(f=>/limit|carry|left after/.test(f))||R.rows.some(r=>r.left<0);   // red only when the allowance itself is exceeded
+  // ring: one mark per S/U unit; S/U'd units solid orange, planned units pale orange
+  const N=SU_Y1,c=100,rad=80,k=Math.min(used,N),kp=Math.min(N,used+R.planned),step=2*Math.PI/N,half=step*0.3;
+  const pt=a=>`${(c+rad*Math.cos(a)).toFixed(2)} ${(c+rad*Math.sin(a)).toFixed(2)}`;
+  let g='';
+  for(let i=0;i<N;i++){
+    const a0=-Math.PI/2+i*step+half,a1=-Math.PI/2+(i+1)*step-half,am=-Math.PI/2+(i+.5)*step;
+    g+=i<kp?`<path d="M${pt(a0)} A${rad} ${rad} 0 0 1 ${pt(a1)}" fill="none" stroke="${i<k?'var(--pin)':'#ffc4a8'}" stroke-width="6" stroke-linecap="round"/>`
+           :`<circle cx="${(c+rad*Math.cos(am)).toFixed(2)}" cy="${(c+rad*Math.sin(am)).toFixed(2)}" r="2" fill="#c3c9d8"/>`;
+  }
+  const rows=R.rows.map(r=>`<tr class="${r.y===R.now?'now':''}"><th>Y${r.y}</th><td>${r.mods}</td>
+      <td><input class="f num" data-g="suplan.${r.y}" inputmode="numeric" placeholder="0" value="${esc(S.suPlan[r.y]??'')}"></td>
+      <td class="${r.left<0?'bad':''}">${r.left}</td></tr>`).join('');
+  return `${eraserTitle(used)}<div class="subox">
+    <div class="sul"><div class="ring"><svg viewBox="0 0 200 200" width="200" height="200">${g}</svg>
+      <div class="rnum ${over?'over':''}"><b>${used+R.planned}</b><span class="of32">/ ${SU_Y1}</span></div></div></div>
+    <table class="suplan"><thead><tr><th></th><th>S/U’d</th><th>Plan</th><th>Left</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>
+`;
+}
+function renderHome(){
+  const T=S.term,c=cgpaThrough(T.ay,T.sem,S.preSU),sg=gpaOf(termMods(T.ay,T.sem),S.preSU),A=auThrough(T.ay,T.sem);
+  const mods=termMods(T.ay,T.sem);
+  $('#view').innerHTML=`
+  <section class="board">
+    <div class="hero">
+      <div>
+        <div class="lbl">${S.preSU?'cGPA before S/U':'cGPA'} · ${termLabel(T.ay,T.sem)}</div>
+        <div class="big" id="cg">${cgText(c.v)}</div>
+      </div>
+      <div class="side">
+        <div class="t" id="cgu">${A.au?`${A.au} Academic Units`:''}</div>
+        <div style="margin-top:12px"><label class="switch"><input type="checkbox" data-act="presu" ${S.preSU?'checked':''}> pre-S/U</label></div>
+      </div>
+    </div>
+    <div class="svgbox" id="homesvg"></div>
+  </section>
+  <div class="card tab">
+        ${pencilTitle()}
+        <div class="row" style="justify-content:space-between">
+          ${homeProfile()&&homeProfile().matric?'<span></span>'
+            :`<label class="row" style="gap:8px"><h2 style="margin:0">Matriculated</h2><select class="f" style="width:auto" data-g="matric">${matricOpts()}</select></label>`}
+          <span class="semgpa">${sg.v!=null?`sem GPA <b>${sg.v.toFixed(2)}</b>`:''}</span>
+        </div>
+        <div class="termbar">
+          <div class="aytabs">${ayList().map(a=>`<button data-act="ay" data-v="${a}" class="${a===T.ay?'on':''} ${S.mods.some(m=>m.ay===a)?'has':''}"><small>Y${yearOf(a)}</small> ${ayShort(a)}</button>`).join('')}</div>
+          <div class="seg">${SEMS.map(([s,l])=>`<button data-act="sem" data-v="${s}" class="${s==T.sem?'on':''} ${termMods(T.ay,s).length?'has':''}">${l}</button>`).join('')}</div>
+        </div>
+        <div id="addbox">${addPanel()}</div>
+        <div class="mods">${mods.length?mods.map(modRow).join(''):`<div class="empty">No modules in ${termLabel(T.ay,T.sem)}</div>`}</div>
+  </div>
+  <section class="card tab sutab" id="sumeter">${suCard()}</section>`;
+  drawHome();
+  if(UI.add&&!UI.custom&&LISTSTATE!=='fail'){const q=$('#q');q&&q.focus();}
+}
+function addPanel(){
+  if(!UI.add)return `<div style="margin-bottom:12px"><button class="btn pin" data-act="openadd">+ Add module</button></div>`;
+  const custom=UI.custom||LISTSTATE==='fail';
+  if(!custom)return `<div class="addp">
+    <div class="row" style="flex-wrap:nowrap;align-items:stretch;gap:6px">
+      <div class="search" style="flex:1">
+        <svg class="glass" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="#10131d" stroke-width="2"/><path d="M10.4 10.4 15 15" stroke="#10131d" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input class="f" id="q" type="text" autocomplete="off" spellcheck="false" placeholder="${LISTSTATE==='ok'?'Module code or title':'Loading NUSMods…'}">
+        <ul class="ac" id="ac" hidden></ul>
+      </div>
+      <button class="btn" data-act="custom">Custom</button>
+      <button class="x" data-act="closeadd" title="Close">×</button>
+    </div></div>`;
+  const pre=UI.pre||{};
+  return `<div class="addp">
+    <div class="cform">
+      <div><span class="lab">Code</span><input class="f" id="c_code" value="${esc(pre.code||'')}" placeholder="CS1010"></div>
+      <div class="nm"><span class="lab">Name</span><input class="f" id="c_title" value="${esc(pre.title||'')}" placeholder="Programming Methodology"></div>
+      <div><span class="lab">Units</span><input class="f num" id="c_units" inputmode="numeric" value="${esc(pre.units??4)}"></div>
+    </div>
+    ${UI.err?`<div class="err">${esc(UI.err)}</div>`:''}
+    <div class="row" style="margin-top:10px">
+      <button class="btn pin" data-act="addcustom">Add</button>
+      ${LISTSTATE==='fail'?'<span class="note">NUSMods unreachable</span>':'<button class="btn ghost" data-act="search">Search NUSMods</button>'}
+      <button class="btn ghost" data-act="closeadd">Cancel</button>
+    </div></div>`;
+}
+function refreshAdd(){
+  const b=$('#addbox');if(!b||!UI.add||UI.custom)return;
+  const q=$('#q'),had=q&&document.activeElement===q,v=q?q.value:'';
+  b.innerHTML=addPanel();
+  const q2=$('#q');if(q2){q2.value=v;if(had){q2.focus();if(v)drawAC();}}
+}
+function modRow(m){
+  if(UI.edit===m.id)return editRow(m);
+  const g=modGrade(m);let gcell;
+  if(g.kind==='cscu'){const st=stats(m);gcell=`<span class="gchip">${m.actual||(st&&st.anyDone?(st.gi<=PASS?'CS':'CU'):'CS/CU')}</span>`;}
+  else{
+    const st=stats(m),pred=st&&st.anyDone?st.g:null;
+    gcell=`<select class="gsel ${m.actual?'act':pred?'':'none'}" data-gr="${m.id}" title="Grade">
+      <option value="">${pred||'—'}</option>${GRADES.map(x=>`<option value="${x.g}" ${m.actual===x.g?'selected':''}>${x.g}</option>`).join('')}</select>`;
+  }
+  const suTxt=isSU(m)&&g.g?` · ${S_OK.has(g.g)?'S':'U'}`:'';
+  return `<div class="mod" data-act="open" data-id="${m.id}">
+    <span class="code">${esc(m.code)}</span>
+    <span class="tt">${esc(m.title||'—')}<small>${m.units} units${m.mode==='cscu'?' · CS/CU':''}${suTxt}</small></span>
+    <span class="sucell" data-stop="1">${m.mode==='letter'?`${suWarn(m)}<label class="switch dark"><input type="checkbox" data-act="su" data-id="${m.id}" ${m.su?'checked':''}> S/U</label>`:''}</span>
+    <span class="gcell" data-stop="1">${gcell}</span>
+    <button class="ed" data-act="edit" data-id="${m.id}" title="Edit module">✎</button>
+    <button class="x" data-act="delmod" data-id="${m.id}" title="Remove">×</button>
+  </div>`;
+}
+function termOptions(ay,sem){
+  return ayList().map(a=>SEMS.map(([s])=>`<option value="${a}|${s}" ${a===ay&&s==sem?'selected':''}>${termLabel(a,s)}</option>`).join('')).join('');
+}
+function editRow(m){
+  return `<div class="medit" data-id="${m.id}">
+    <div><span class="lab">Code</span><input class="f" id="e_code" value="${esc(m.code)}"></div>
+    <div class="nm"><span class="lab">Name</span><input class="f" id="e_title" value="${esc(m.title)}"></div>
+    <div><span class="lab">Units</span><input class="f num" id="e_units" inputmode="numeric" value="${esc(m.units)}"></div>
+    <div class="two"><span class="lab">Semester</span><select class="f" id="e_term">${termOptions(m.ay,m.sem)}</select></div>
+    <div><span class="lab">Grading</span><select class="f" id="e_mode"><option value="letter" ${m.mode==='letter'?'selected':''}>A-F</option><option value="cscu" ${m.mode==='cscu'?'selected':''}>CS/CU</option></select></div>
+    <label class="switch dark full"><input type="checkbox" id="e_su" ${m.suEligible!==false?'checked':''}> S/U allowed</label>
+    ${UI.err?`<div class="err full">${esc(UI.err)}</div>`:''}
+    <div class="row full"><button class="btn pin" data-act="saveedit" data-id="${m.id}">Save</button><button class="btn ghost" data-act="canceledit">Cancel</button></div>
+  </div>`;
+}
+function drawHome(){
+  const box=$('#homesvg');if(!box)return;
+  const W=Math.max(300,box.clientWidth),pad=W<600?22:52,rTop=20,rH=W<600?48:58,lineY=rTop+rH;   // lineY = the ruler's measuring edge
+  const X=gp=>pad+gp/5*(W-2*pad);
+  const items=[];
+  for(const m of termMods(S.term.ay,S.term.sem)){const g=modGrade(m);if(g.kind==='cscu'||!g.g)continue;items.push({m,g,x:X(g.gp)});}
+  items.sort((a,b)=>a.x-b.x);
+  const tagW=W<600?78:96,gap=7,rowH=30,lanes=[],threads=[];
+  // each tag hangs to the side of its own vertical thread; pick the highest row where the tag
+  // hits no other tag and no other thread, and its thread crosses no tag above it
+  items.forEach(it=>{
+    const side=it.x+gap+tagW<=W-2?1:-1;
+    it.left=side>0?it.x+gap:it.x-gap-tagW;it.side=side;
+    const hitsBox=(x,b)=>x>b.l-3&&x<b.r+3;
+    const boxOK=l=>(lanes[l]||[]).every(b=>it.left+tagW+4<b.l||it.left>b.r+4);
+    let l=-1;
+    for(let k=0;k<=lanes.length&&l<0;k++){
+      const above=lanes.slice(0,k).every(r=>r.every(b=>!hitsBox(it.x,b)));
+      const noThread=threads.every(t=>t.l<=k||!hitsBox(t.x,{l:it.left,r:it.left+tagW}));
+      if(boxOK(k)&&above&&noThread)l=k;
+    }
+    if(l<0){l=0;while(!boxOK(l))l++;}   // no clean row: take the first free one; its thread runs behind the tags
+    (lanes[l]=lanes[l]||[]).push({l:it.left,r:it.left+tagW});
+    threads.push({x:it.x,l});it.l=l;
+  });
+  const H=Math.max(lineY+56,lineY+44+lanes.length*rowH);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="IBM Plex Mono, monospace">`;
+  // a clear plastic ruler: the board shows through it, the scale is printed in white along the bottom edge
+  s+=`<rect x="4" y="${rTop}" width="${W-8}" height="${rH}" rx="2" fill="rgba(255,255,255,.13)" stroke="rgba(255,255,255,.62)" stroke-width="1"/>`;
+  for(let t=0;t<=50;t++){const gp=t/10,x=X(gp),len=t%10===0?18:t%5===0?12:6;
+    s+=`<line x1="${x.toFixed(1)}" y1="${lineY}" x2="${x.toFixed(1)}" y2="${lineY-len}" stroke="#fff" stroke-opacity="${t%5===0?.95:.6}" stroke-width="${t%10===0?1.4:1}"/>`;}
+  const ticks=[[0,'F'],[1,'D'],[1.5,'D+'],[2,'C'],[2.5,'C+'],[3,'B-'],[3.5,'B'],[4,'B+'],[4.5,'A-'],[5,'A/A+']];
+  ticks.forEach(([gp,l])=>{const x=X(gp);
+    s+=`<text x="${x}" y="${rTop+17}" fill="#fff" font-size="${W<600?10:12.5}" text-anchor="middle" font-weight="600">${l}</text>`;
+    if(W>=600)s+=`<text x="${x}" y="${rTop+30}" fill="#d3dcff" font-size="9.5" text-anchor="middle">${gp.toFixed(1)}</text>`;});
+  const xm=X(CURVE_MEAN);
+  s+=`<line x1="${xm}" y1="${rTop+2}" x2="${xm}" y2="${lineY-2}" stroke="var(--pin)" stroke-width="2.6" stroke-dasharray="1 4" stroke-linecap="round"/>`;
+  const cg=cgpaThrough(S.term.ay,S.term.sem,S.preSU).v,near=cg!=null&&Math.abs(X(cg)-xm)<44;
+  s+=`<text x="${xm}" y="${near?lineY+13:rTop-4}" fill="#fff" font-size="10" text-anchor="middle">mean ${CURVE_MEAN.toFixed(2)}</text>`;
+  items.forEach(it=>{const ty=lineY+30+it.l*rowH;   // threads first, so tags sit on top
+    s+=`<path d="M${it.x} ${lineY} L${it.x} ${ty} L${it.side>0?it.left:it.left+tagW} ${ty}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1"/>`;});
+  items.forEach(it=>{s+=`<circle cx="${it.x}" cy="${lineY}" r="3.4" fill="#fff" stroke="#10131d" stroke-width="1"/>`;});
+  items.forEach(it=>{
+    const ty=lineY+30+it.l*rowH, ex=isSU(it.m)&&!S.preSU, lab=`${it.m.code} ${ex?(S_OK.has(it.g.g)?'S':'U'):it.g.g}`;
+    const fill=ex?'var(--felt)':it.g.src==='set'?'#0d0f16':'#fff';
+    const tc=ex||it.g.src==='set'?'#fff':'#10131d';
+    s+=`<g data-act="open" data-id="${it.m.id}" style="cursor:pointer"><rect x="${it.left}" y="${ty-11}" width="${tagW}" height="22" rx="2" fill="${fill}" stroke="${ex?'rgba(255,255,255,.7)':it.g.src==='set'?'none':'#10131d'}" ${it.g.src==='predicted'&&!ex?'stroke-dasharray="3 2"':''}/>`;
+    s+=`<text x="${it.left+tagW/2}" y="${ty+4}" fill="${tc}" font-size="${W<600?10:11.5}" text-anchor="middle" font-weight="600">${esc(lab)}</text></g>`;
+  });
+  const c=cgpaThrough(S.term.ay,S.term.sem,S.preSU);
+  if(c.v!=null){const x=X(c.v);   // cursor: an orange hairline across the ruler
+    s+=`<line x1="${x}" y1="${rTop-5}" x2="${x}" y2="${lineY+4}" stroke="var(--pin)" stroke-width="2.4"/>`;
+    s+=`<polygon points="${x-6},${rTop-10} ${x+6},${rTop-10} ${x},${rTop-1}" fill="var(--pin)"/>`;}
+  s+='</svg>';
+  box.innerHTML=s;
+}
+function pinSVG(x,y,r){
+  return `<g><ellipse cx="${x+r*.5}" cy="${y+r*.9}" rx="${r*.9}" ry="${r*.45}" fill="rgba(0,0,0,.3)"/>
+  <circle cx="${x}" cy="${y}" r="${r}" fill="var(--pin)" stroke="#9e2f03" stroke-width="1"/>
+  <circle cx="${x-r*.32}" cy="${y-r*.34}" r="${r*.32}" fill="#ffc6a8"/></g>`;
+}
+
+/* ---------- module page ---------- */
+function renderModule(m){
+  const n=cohortOf(m);
+  $('#view').innerHTML=`
+  <section class="board">
+    <button class="back" data-act="home">← ${termLabel(m.ay,m.sem)}</button>
+    <div class="hero">
+      <div class="big" style="font-size:clamp(44px,8.5vw,104px)">${found(m.code,'m')}</div>
+      <div class="side">
+        <div class="t">${esc(m.title||'')}</div>
+        <div class="m">${m.units} units${m.faculty?' · '+esc(m.faculty):''} · ${termLabel(m.ay,m.sem)}</div>
+      </div>
+    </div>
+    <div class="svgbox" id="modsvg"></div>
+  </section>
+  <div class="work">
+    <div class="col">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <h2>Assessments</h2>
+          <div class="seg">
+            <button data-act="disp" data-v="raw" class="${S.disp==='raw'?'on':''}">Raw score</button>
+            <button data-act="disp" data-v="weighted" class="${S.disp==='weighted'?'on':''}">%</button>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:14px;gap:14px">
+          <div class="seg">
+            <button data-act="mode" data-v="letter" class="${m.mode==='letter'?'on':''}">A-F</button>
+            <button data-act="mode" data-v="cscu" class="${m.mode==='cscu'?'on':''}">CS/CU</button>
+          </div>
+          ${m.mode==='letter'?`<label class="switch dark"><input type="checkbox" data-act="su" data-id="${m.id}" ${m.su?'checked':''}> S/U</label>${suWarn(m)}`:''}
+        </div>
+        <div id="atable" class="${m.showSD?'':'hide-sd'}" style="--sdcol:${m.showSD?'78px':'0px'}"></div>
+        <div class="fgrade"><span class="lbl">Final grade</span><select class="f" data-g="m.actual"><option value="">Unreleased</option>${(m.mode==='cscu'?['CS','CU']:GRADES.map(g=>g.g)).map(g=>`<option ${m.actual===g?'selected':''}>${g}</option>`).join('')}</select></div>
+        <div class="row" style="margin-top:12px;justify-content:space-between">
+          <div class="row"><button class="btn pin" data-act="adda">+ Add assessment</button>
+          <button class="btn ghost" data-act="showsd">${m.showSD?'Hide SD':'Add SD'}</button></div>
+          <button class="btn ghost" data-act="reguess">Reset scheme</button>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" id="pred"></div>
+      <div class="card" id="target"></div>
+      <div class="card">
+        <h2>Variables</h2>
+        <div class="kv"><span>Semester</span><select class="f" data-g="m.term">${termOptions(m.ay,m.sem)}</select></div>
+        <div class="kv"><span>Cohort size</span><input class="f num" data-g="m.cohort" inputmode="numeric" placeholder="${n||'?'}" value="${esc(m.cohort)}"></div>
+        <div class="kv"><span>Default SD, % of max</span><input class="f num" data-g="m.sd" inputmode="decimal" value="${esc(m.sd)}"></div>
+        <div class="kv"><span>Correlation between assessments</span><input class="f num" data-g="rho" inputmode="decimal" value="${esc(S.rho)}"></div>
+      </div>
+    </div>
+  </div>`;
+  renderTable(m);live();
+}
+function rowHTML(m,a,i){
+  const mx=maxOf(a),w=+a.w||0,wt=S.disp==='weighted';
+  const show=v=>isNum(v)?(wt?r2(w*(+v)/mx):v):'';
+  const ph=wt?r2(w*meanOf(a)/mx):meanOf(a);
+  return `<div class="arow" data-i="${i}">
+    <div class="namec"><span class="mlabel">Name</span><input class="f" data-f="name" data-i="${i}" value="${esc(a.name)}"></div>
+    <div class="wc"><span class="mlabel">Weight %</span><input class="f num" data-f="w" data-i="${i}" inputmode="decimal" value="${esc(a.w)}"></div>
+    <div class="sc"><span class="mlabel">Score</span>${wt
+      ?`<div class="pair" style="grid-template-columns:1fr auto"><input class="f num" data-f="s" data-i="${i}" inputmode="decimal" placeholder="—" value="${show(a.s)}"><span class="of">&nbsp;/ ${w}</span></div>`
+      :`<div class="pair"><input class="f num" data-f="s" data-i="${i}" inputmode="decimal" placeholder="—" value="${show(a.s)}"><span class="sl">/</span><input class="f num" data-f="max" data-i="${i}" inputmode="decimal" value="${esc(a.max)}"></div>`}</div>
+    <div class="mc"><span class="mlabel">Mean</span><div class="pair" style="grid-template-columns:1fr auto"><input class="f num" data-f="mean" data-i="${i}" inputmode="decimal" placeholder="${ph}" value="${show(a.mean)}"><span class="of">&nbsp;/ ${wt?w:mx}</span></div></div>
+    <div class="sdc"><span class="mlabel">SD</span><input class="f num" data-f="sd" data-i="${i}" inputmode="decimal" placeholder="${r1(m.sd*mx/100)}" value="${esc(a.sd)}"></div>
+    <div class="xc"><button class="x" data-act="dela" data-i="${i}" title="Remove">×</button></div>
+  </div>`;
+}
+function renderTable(m){
+  const wt=S.disp==='weighted';
+  $('#atable').innerHTML=`
+  <div class="ahead"><span>Name</span><span style="text-align:right">Weight</span><span>${wt?'Score, %':'Raw score'}</span><span>${wt?'Mean, %':'Mean score'}</span><span class="sdc">SD</span><span></span></div>
+  ${m.assess.map((a,i)=>rowHTML(m,a,i)).join('')}
+  <div class="afoot" id="overall"></div>`;
+}
+function updateRow(m,i,except){
+  const a=m.assess[i],mx=maxOf(a),w=+a.w||0,wt=S.disp==='weighted';
+  const row=document.querySelector(`.arow[data-i="${i}"]`);if(!row)return;
+  row.querySelectorAll('input').forEach(inp=>{
+    if(inp===except)return;const f=inp.dataset.f;
+    if(wt&&(f==='s'||f==='mean'))inp.value=isNum(a[f])?r2(w*(+a[f])/mx):'';
+    if(f==='mean')inp.placeholder=wt?r2(w*meanOf(a)/mx):meanOf(a);
+    if(f==='sd')inp.placeholder=r1(m.sd*mx/100);
+  });
+  row.querySelectorAll('.of').forEach(o=>{o.innerHTML='&nbsp;/ '+(wt?w:mx);});
+}
+
+function live(){
+  const m=cur();if(!m)return;const st=stats(m);
+  const ov=$('#overall');
+  if(ov){
+    const W=m.assess.reduce((a,b)=>a+(isNum(b.w)?+b.w:0),0);
+    const wt=S.disp==='weighted';
+    const n2=x=>isFinite(x)?String(+(+x).toFixed(2)):'—';   // same 2-decimal, no-trailing-zero style as the rows
+    const sc=st&&st.anyDone?(wt?`${n2(st.E/st.k)} / ${n2(st.WC/st.k)}`:`${fmt(st.soFar)}%`):'—';
+    const mn=st?(wt?`${n2(st.M/st.k)} / ${n2(W)}`:`${fmt(st.M)}%`):'—';
+    ov.innerHTML=`<span class="lbl">Overall</span><span style="text-align:right" class="${Math.abs(W-100)>0.01?'warn':''}">${fmt(W,0)}%</span>
+      <span>${sc}</span><span>${mn}</span><span class="sdc e"></span><span class="e"></span>`;
+  }
+  drawModBoard(m,st);renderPred(m,st);renderTarget(m,st);
+}
+function drawModBoard(m,st){
+  const box=$('#modsvg');if(!box)return;
+  const W=Math.max(300,box.clientWidth),narrow=W<640;
+  const H=narrow?260:330,pad=narrow?10:30,base=H-58,amp=base-(narrow?58:66);
+  const z0=-3.2,z1=3.2,X=z=>pad+(z-z0)/(z1-z0)*(W-2*pad),Y=z=>base-phi(z)/phi(0)*amp;
+  const n=(st&&st.n)||cohortOf(m)||200;
+  const per=n>360?Math.ceil(n/360):1,dots=Math.round(n/per);
+  const area=Math.sqrt(2*Math.PI)*(W-2*pad)/(z1-z0)*amp;
+  const colW=Math.max(4,Math.min(22,Math.sqrt(area*.74/dots))),cols=Math.floor((W-2*pad)/colW),cw=(W-2*pad)/cols;
+  const counts=[];for(let c=0;c<cols;c++){const za=z0+c*(z1-z0)/cols,zb=z0+(c+1)*(z1-z0)/cols;counts.push(Math.round(dots*Phi(zb))-Math.round(dots*Phi(za)));}
+  const maxC=Math.max(1,...counts),step=Math.min(colW,(amp*.95)/maxC),rad=Math.max(1.1,Math.min(colW,step)/2-Math.max(.55,colW*.08));
+  const bandOf=z=>{let i=ZC.findIndex(zc=>z>=zc);return i<0?9:i;};
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="IBM Plex Mono, monospace">`;
+  ZC.forEach(zc=>{const x=X(zc);s+=`<line x1="${x}" y1="${Y(zc)}" x2="${x}" y2="${base+4}" stroke="rgba(255,255,255,.22)" stroke-dasharray="2 3"/>`;});
+  const zp=st&&st.anyDone?Math.max(z0+.02,Math.min(z1-.02,st.z)):null;
+  const myCol=zp!=null?Math.min(cols-1,Math.floor((zp-z0)/(z1-z0)*cols)):-1;
+  counts.forEach((cnt,c)=>{
+    const cx=pad+(c+.5)*cw,zc=z0+(c+.5)*(z1-z0)/cols,b=bandOf(zc);
+    const fill=b%2?'rgba(255,255,255,.42)':'rgba(255,255,255,.86)';
+    for(let j=0;j<cnt;j++){if(c===myCol&&j===cnt-1)continue;s+=`<circle cx="${r2(cx)}" cy="${r2(base-step*(j+.5))}" r="${rad}" fill="${fill}"/>`;}
+  });
+  const zs=[];for(let z=z0;z<=z1+1e-9;z+=0.4)zs.push(+z.toFixed(2));ZC.forEach(z=>zs.push(z));zs.sort((a,b)=>a-b);
+  const pts=zs.map(z=>[X(z),Y(z)-3]);
+  const d=`M0 ${pts[0][1]+2} `+pts.map(p=>`L${r2(p[0])} ${r2(p[1])}`).join(' ')+` L${W} ${pts[pts.length-1][1]+2}`;
+  s+=`<path d="${d}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="3" transform="translate(1.5 2.5)"/>`;
+  s+=`<path d="${d}" fill="none" stroke="var(--pin)" stroke-width="2.3" stroke-linejoin="round"/>`;
+  zs.forEach(z=>{if(!ZC.includes(z))s+=`<circle cx="${X(z)}" cy="${Y(z)-3}" r="2.1" fill="#d5dae6" stroke="#4d5675" stroke-width=".8"/>`;});
+  ZC.forEach(z=>{s+=`<circle cx="${X(z)}" cy="${Y(z)-3}" r="4.2" fill="#0d0f16" stroke="#fff" stroke-width="1.2"/>`;});
+  const edges=[z1,...ZC,z0];
+  for(let i=0;i<NG;i++){
+    const xa=X(edges[i+1]),xb=X(edges[i]),cx=(xa+xb)/2,wd=xb-xa;
+    const fs=wd<26?9:11.5,tw=Math.min(wd-3,GRADES[i].g.length*fs*.66+12);
+    const mine=st&&st.anyDone&&st.gi===i;
+    s+=`<rect x="${cx-tw/2}" y="${base+9}" width="${tw}" height="19" rx="1.5" fill="${mine?'var(--pin)':'#0d0f16'}"/>`;
+    s+=`<text x="${cx}" y="${base+22.5}" fill="#fff" font-size="${fs}" font-weight="600" text-anchor="middle" letter-spacing=".5">${GRADES[i].g}</text>`;
+    if(st&&i<LAST&&wd>=40)s+=`<text x="${X(ZC[i])}" y="${base+44}" fill="#c8d3ff" font-size="10.5" text-anchor="middle">${fmt(st.cut[i])}</text>`;
+  }
+  if(zp!=null){
+    const x=X(zp),y=Y(zp)-3,myY=base-step*(counts[myCol]-.5);
+    if(st.sd>0.01){const a=X(Math.max(z0,st.zLo)),b=X(Math.min(z1,st.zHi));s+=`<rect x="${a}" y="${base+1}" width="${Math.max(2,b-a)}" height="5" fill="var(--pin)" opacity=".85"/>`;}
+    s+=`<circle cx="${pad+(myCol+.5)*cw}" cy="${myY}" r="${rad+1.4}" fill="var(--pin)" stroke="#fff" stroke-width="1"/>`;
+    const tw=narrow?118:150,tx=Math.min(W-tw-4,Math.max(4,x-tw/2)),ty=6;
+    s+=`<path d="M${x} ${y} L${tx+tw/2} ${ty+40}" stroke="#fff" stroke-width="1.1"/>`;
+    const rank=st.rank?`#${String(st.rank).padStart(3,'0')} of ${st.n}`:`top ${fmt(st.top*100)}%`;
+    s+=`<g><rect x="${tx}" y="${ty}" width="${tw}" height="40" fill="#fff" rx="1"/>
+      <circle cx="${tx}" cy="${ty+20}" r="5" fill="var(--felt)"/><circle cx="${tx+tw}" cy="${ty+20}" r="5" fill="var(--felt)"/>
+      <text x="${tx+tw/2}" y="${ty+18}" fill="#10131d" font-size="${narrow?13:15}" font-weight="600" text-anchor="middle">${rank}</text>
+      <text x="${tx+tw/2}" y="${ty+32}" fill="#5d6477" font-size="10" text-anchor="middle">top ${fmt(st.top*100)}%</text></g>`;
+    s+=pinSVG(x,y,narrow?7:8.5);
+  }
+  s+='</svg>';box.innerHTML=s;
+}
+function renderPred(m,st){
+  const el=$('#pred');if(!el)return;
+  if(!st){el.innerHTML='<h2>Prediction</h2>';return;}
+  if(m.mode==='cscu'){
+    const pPass=1-st.probs[LAST];
+    el.innerHTML=`<h2>Prediction</h2>
+      <div class="bigg"><span class="g">${found(st.anyDone?(st.gi<=PASS?'CS':'CU'):'?','p'+m.code)}</span><span>${st.anyDone?`P(pass) <b>${fmt(pPass*100,0)}%</b>`:''}</span></div>
+      <div class="facts"><div><span class="k">Pass line</span><span>${fmt(st.cut[PASS])}%</span></div></div>`;
+    return;
+  }
+  const mx=Math.max(...st.probs),best=st.anyDone?st.probs.indexOf(mx):st.gi;
+  el.innerHTML=`<h2>Prediction</h2>
+    <div class="bigg"><span class="g">${found(st.g,'p'+m.code)}</span>
+      <span>${st.anyDone?`total <b>${fmt(st.mu)}%</b>${st.sd>0.01?` ± ${fmt(st.sd)}`:''}<br>`:''}<span class="note">class ${fmt(st.M)}%</span></span></div>
+    <div class="probs">${st.probs.map((p,i)=>`<div class="pb ${i===best?'top':''}" style="height:${Math.max(1.5,p/mx*100)}%">${p>=.005?`<span>${fmt(p*100,0)}%</span>`:''}</div>`).join('')}</div>
+    <div class="plab">${GRADES.map(g=>`<span>${g.g}</span>`).join('')}</div>
+    <div class="facts">
+      ${st.anyDone?`<div><span class="k">So far</span><span>${fmt(st.soFar)}% vs ${fmt(st.classSoFar)}% (${fmt(st.WC,0)}% done)${st.zSoFar!=null?`, z ${st.zSoFar>=0?'+':''}${fmt(st.zSoFar,2)}`:''}</span></div>`:''}
+      <div><span class="k">Position</span><span>top ${fmt(st.top*100)}%${st.rank?`, #${st.rank} of ${st.n}`:''}</span></div>
+      ${st.n?`<div><span class="k">Cohort error</span><span>rank ±${fmt(st.dkw*100)} pts (95%, n=${st.n}); cut-offs ±${fmt(st.se[5],1)}–${fmt(st.se[0],1)} marks</span></div>`:''}
+      <div><span class="k">Grade point</span><span>${GRADES[st.gi].gp.toFixed(1)}${isSU(m)?` → ${S_OK.has(st.g)?'S':'U'}`:''}</span></div>
+    </div>`;
+}
+function renderTarget(m,st){
+  const el=$('#target');if(!el)return;
+  if(!st){el.innerHTML='<h2>Target</h2>';return;}
+  if(m.mode==='cscu'){el.innerHTML=`<h2>Target</h2><p class="need">Pass: total ≥ <b>${fmt(st.cut[PASS])}%</b></p>`;return;}
+  const ti=Math.max(0,GRADES.findIndex(g=>g.g===m.target));
+  const tIdx=Math.min(ti,PASS),cutv=st.cut[tIdx];
+  let body='';
+  if(st.allDone){
+    body=`<p class="need">${st.mu>=cutv?`<span class="ok">Cleared</span> by ${fmt(st.mu-cutv)} marks`:`<span class="bad">Short</span> by ${fmt(cutv-st.mu)} marks`}</p>`;
+  }else{
+    const need=st.need(tIdx);
+    const remMean=st.rem.reduce((a,r)=>a+r.w*r.mean,0)/st.rem.reduce((a,r)=>a+r.w,0)*100;
+    const verdict=need<=0?`<span class="ok">Secured</span>`
+      :need>100?`<span class="bad">Out of reach</span> (${fmt(need,0)}% needed)`
+      :`<span class="v">${fmt(need,0)}%</span> on what’s left <span class="note">(class ~${fmt(remMean,0)}%)</span>`;
+    body=`<p class="need">${verdict}</p>
+    ${need>0&&need<=100?`<ul class="needlist">${st.rem.map(r=>`<li><span>${esc(r.a.name||'—')}</span><b>${fmt(need/100*r.mx,1)} / ${r.mx}</b></li>`).join('')}</ul>`:''}`;
+  }
+  el.innerHTML=`<h2>Target</h2>
+    <div class="row" style="margin:8px 0 4px">
+      <select class="f" style="width:auto" data-g="m.target">${GRADES.slice(0,LAST).map(g=>`<option ${g.g===m.target?'selected':''}>${g.g}</option>`).join('')}</select>
+      <span>total ≥ <b>${fmt(cutv)}%</b></span></div>
+    ${body}
+    <div class="cuts">${GRADES.slice(0,LAST).map((g,i)=>`<div class="${i===tIdx?'tg':''}"><b>${g.g}</b>${fmt(st.cut[i])}</div>`).join('')}<div><b>F</b>&lt; ${fmt(st.cut[PASS])}</div></div>`;
+}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+  if(DRAG.justDropped){DRAG.justDropped=false;e.preventDefault();e.stopPropagation();return;}
+  const t=e.target.closest('[data-act]');
+  if(!e.target.closest('.search')){const ac=$('#ac');if(ac)ac.hidden=true;}
+  if(!t)return;
+  if(e.target.closest('[data-stop]')&&t.dataset.act==='open')return;
+  const act=t.dataset.act,m=cur(),id=t.dataset.id;
+  switch(act){
+    case 'home':go('home');break;
+    case 'gohome':try{parent.postMessage({moderated:'tab',tab:'home'},'*');}catch(e){}break;
+    case 'open':go(id);break;
+    case 'ay':S.term.ay=t.dataset.v;UI.edit=null;save();render();if(UI.add)loadList(S.term.ay);break;
+    case 'sem':S.term.sem=+t.dataset.v;UI.edit=null;save();render();break;
+    case 'openadd':UI.add=true;UI.custom=false;UI.err='';UI.pre=null;loadList(S.term.ay);render();break;
+    case 'closeadd':UI.add=false;UI.err='';render();break;
+    case 'custom':UI.custom=true;UI.err='';UI.pre={code:(($('#q')||{}).value||'').trim().toUpperCase()};render();{const f=$('#c_code');f&&f.focus();}break;
+    case 'search':UI.custom=false;UI.err='';render();break;
+    case 'addcustom':addCustom();break;
+    case 'edit':UI.edit=id;UI.err='';render();{const f=$('#e_code');f&&f.focus();}break;
+    case 'canceledit':UI.edit=null;UI.err='';render();break;
+    case 'saveedit':saveEdit(S.mods.find(x=>x.id===id));break;
+    case 'delmod':S.mods=S.mods.filter(x=>x.id!==id);save();render();break;
+    case 'disp':S.disp=t.dataset.v;save();render();break;
+    case 'mode':if(m){if(m.mode!==t.dataset.v)m.actual='';m.mode=t.dataset.v;if(m.mode==='cscu')m.su=false;save();render();}break;
+    case 'adda':if(m){m.assess.push({id:uid(),name:'New assessment',w:0,s:'',max:100,mean:'',sd:'',_m:74});save();renderTable(m);live();
+      const last=document.querySelector(`.arow[data-i="${m.assess.length-1}"] input`);last&&last.select();}break;
+    case 'dela':if(m){m.assess.splice(+t.dataset.i,1);save();renderTable(m);live();}break;
+    case 'showsd':if(m){m.showSD=!m.showSD;save();render();}break;
+    case 'reguess':if(m)reguess(m);break;
+  }
+});
+const cleanCode=s=>(s||'').trim().toUpperCase().replace(/\s+/g,'');
+const CODE_RE=/^[A-Z0-9][A-Z0-9\-]{1,14}$/;
+function addCustom(){
+  const code=cleanCode($('#c_code').value),title=$('#c_title').value.trim(),units=$('#c_units').value.trim();
+  UI.pre={code,title,units};
+  const err=(!CODE_RE.test(code)?'Enter a module code, e.g. CS1010.':'')||
+    (termMods(S.term.ay,S.term.sem).some(x=>x.code===code)?`${code} is already in ${termLabel(S.term.ay,S.term.sem)}.`:'')||
+    (!/^\d{1,2}$/.test(units)?'Units must be a whole number, 0 or more.':'');
+  if(err){UI.err=err;render();return;}
+  S.mods.push(buildModule(code,null,S.term,{title,units}));
+  UI.add=false;UI.custom=false;UI.err='';UI.pre=null;save();render();
+}
+function saveEdit(m){
+  if(!m)return;
+  const code=cleanCode($('#e_code').value),title=$('#e_title').value.trim(),units=$('#e_units').value.trim();
+  const [ay,sem]=$('#e_term').value.split('|');
+  const err=(!CODE_RE.test(code)?'Enter a module code, e.g. CS1010.':'')||
+    (S.mods.some(x=>x.id!==m.id&&x.code===code&&x.ay===ay&&x.sem==sem)?`${code} is already in ${termLabel(ay,sem)}.`:'')||
+    (!/^\d{1,2}$/.test(units)?'Units must be a whole number, 0 or more.':'');
+  if(err){UI.err=err;render();return;}
+  if(m.mode!==$('#e_mode').value)m.actual='';
+  Object.assign(m,{code,title,units:+units,ay,sem:+sem,mode:$('#e_mode').value});
+  m.suEligible=$('#e_su').checked?(m.suEligible===false?true:m.suEligible):false;
+  if(m.mode==='cscu')m.su=false;
+  UI.edit=null;UI.err='';save();render();
+}
+async function reguess(m){
+  const d=await fetchModule(m.code,m.ay);const i=(semInfo(d).find(x=>x.sem==m.sem))||{exam:true};
+  m.assess=mkAssess(guessScheme(d,m.code,i.exam));if(d)m.semInfo=semInfo(d);save();render();
+}
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.act==='su'){const m=S.mods.find(x=>x.id===t.dataset.id);if(m){m.su=t.checked;save();render();}}
+  else if(t.dataset.act==='presu'){S.preSU=t.checked;save();render();}
+  else if(t.dataset.gr){const m=S.mods.find(x=>x.id===t.dataset.gr);if(m){m.actual=t.value;save();render();}}
+  else if(t.matches('select[data-g]'))setG(t);
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){drawAC();return;}
+  if(t.dataset.f){
+    const m=cur();if(!m)return;const i=+t.dataset.i,a=m.assess[i],f=t.dataset.f,v=t.value.trim();
+    if(f==='name')a.name=t.value;
+    else if((f==='s'||f==='mean')&&S.disp==='weighted'){
+      const mx=maxOf(a),w=+a.w||0;
+      a[f]=v===''?'':(!isNum(v)||w<=0?a[f]:Math.round(+v*mx/w*10000)/10000);
+    }else a[f]=v;
+    save();updateRow(m,i,t);live();return;
+  }
+  if(t.matches('input[data-g]'))setG(t);
+});
+function setG(t){
+  const k=t.dataset.g,v=t.value.trim(),m=cur();
+  if(k.startsWith('suplan.')){
+    S.suPlan[k.split('.')[1]]=v;save();refreshSU();
+    const pos=t.selectionStart,box=$('#sumeter');if(box){box.innerHTML=suCard();const n=box.querySelector(`[data-g="${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}}
+    return;}
+  if(k==='matric'){S.matric=v;if(!ayList().includes(S.term.ay))S.term.ay=v;save();render();return;}
+  if(k==='rho'){if(isNum(v))S.rho=Math.max(0,Math.min(.95,+v));save();live();return;}
+  if(!m)return;
+  if(k==='m.sd'){if(isNum(v)&&+v>0){m.sd=+v;m.assess.forEach((a,i)=>updateRow(m,i,null));}save();live();return;}
+  if(k==='m.cohort'){m.cohort=v;save();live();return;}
+  if(k==='m.term'){const [ay,sem]=v.split('|');m.ay=ay;m.sem=+sem;S.term={ay,sem:+sem};save();render();return;}
+  if(k==='m.target'){m.target=v;save();live();return;}
+  if(k==='m.actual'){m.actual=v;save();live();return;}
+}
+
+/* ---------- autocomplete from NUSMods ---------- */
+let acI=0;
+function search(str){
+  const s=str.trim().toUpperCase();if(!s)return [];
+  const sc=s.replace(/\s+/g,'');const out=[];
+  for(const m of MODLIST){
+    let r=-1;const T=m.t.toUpperCase();
+    if(m.c===sc)r=0;else if(m.c.startsWith(sc))r=1;else if(T.startsWith(s))r=2;else if(T.includes(s))r=3;
+    if(r>=0)out.push([r,m]);
+  }
+  out.sort((a,b)=>a[0]-b[0]||a[1].c.length-b[1].c.length||a[1].c.localeCompare(b[1].c));
+  return out.slice(0,8).map(x=>x[1]);
+}
+function drawAC(){
+  const q=$('#q'),ac=$('#ac');if(!q||!ac)return;
+  const v=q.value.trim();
+  if(!v){ac.hidden=true;return;}
+  const items=search(v);acI=0;
+  let h=items.map((m,i)=>`<li data-c="${esc(m.c)}" class="${i===acI?'on':''}"><b>${esc(m.c)}</b><span>${esc(m.t)}</span></li>`).join('');
+  const code=cleanCode(v);
+  if(!items.length)h=LISTSTATE==='loading'?`<li class="add">Loading…</li>`:`<li class="add on" data-custom="${esc(code)}">Add <b>${esc(code)}</b> as a custom module</li>`;
+  ac.innerHTML=h;ac.hidden=false;
+}
+document.addEventListener('focusin',e=>{if(e.target.id==='q'&&e.target.value)drawAC();});
+document.addEventListener('keydown',e=>{
+  const id=e.target.id;
+  if(id==='c_code'||id==='c_title'||id==='c_units'){if(e.key==='Enter'){e.preventDefault();addCustom();}return;}
+  if(id==='e_code'||id==='e_title'||id==='e_units'){if(e.key==='Enter'){e.preventDefault();saveEdit(S.mods.find(x=>x.id===UI.edit));}return;}
+  if(id!=='q')return;
+  const ac=$('#ac');const lis=[...ac.querySelectorAll('li[data-c],li[data-custom]')];
+  if(e.key==='ArrowDown'){e.preventDefault();acI=Math.min(lis.length-1,acI+1);}
+  else if(e.key==='ArrowUp'){e.preventDefault();acI=Math.max(0,acI-1);}
+  else if(e.key==='Enter'){e.preventDefault();if(lis[acI])pickLi(lis[acI]);return;}
+  else if(e.key==='Escape'){ac.hidden=true;return;}
+  else return;
+  lis.forEach((l,i)=>l.classList.toggle('on',i===acI));lis[acI]&&lis[acI].scrollIntoView({block:'nearest'});
+});
+document.addEventListener('mousedown',e=>{const li=e.target.closest('#ac li');if(li&&(li.dataset.c||li.dataset.custom!==undefined)){e.preventDefault();pickLi(li);}});
+function pickLi(li){
+  if(li.dataset.c)addModule(li.dataset.c);
+  else{UI.custom=true;UI.pre={code:li.dataset.custom};UI.err='';render();const f=$('#c_title');f&&f.focus();}
+}
+async function addModule(code){
+  const T={...S.term};
+  if(termMods(T.ay,T.sem).some(m=>m.code===code)){UI.add=false;render();return;}
+  const q=$('#q');if(q){q.value='';q.placeholder=`Fetching ${code}…`;q.disabled=true;}
+  const d=await fetchModule(code,T.ay);
+  const fromList=MODLIST.find(m=>m.c===code);
+  S.mods.push(buildModule(code,d,T,fromList&&!d?{title:fromList.t}:null));
+  UI.add=false;save();render();
+}
+
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.view==='home')drawHome();else{const m=cur();m&&drawModBoard(m,stats(m));}},120);});
+
+render();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S.view==='home')drawHome();});
+
+/* ================= drag a module to another semester ================= */
+/* Drag a module row onto a year tab or a semester button to move it there; hovering a tab
+   for a moment opens that term so the row can also be dropped among its modules (reorder).
+   Mouse drags start after a few pixels; touch drags start after a short press. */
+const DRAG={id:null,ghost:null,timer:null,hot:null,hotTimer:null,startX:0,startY:0,pressTimer:null,pointer:null,justDropped:false,active:false};
+function dragTarget(x,y){
+  const el=document.elementFromPoint(x,y);if(!el)return null;
+  const ay=el.closest('.aytabs button[data-v]');if(ay)return {kind:'ay',el:ay,v:ay.dataset.v};
+  const sem=el.closest('.seg button[data-v]');if(sem)return {kind:'sem',el:sem,v:+sem.dataset.v};
+  const row=el.closest('.mods .mod[data-id]');if(row)return {kind:'row',el:row,v:row.dataset.id};
+  const list=el.closest('.mods');if(list)return {kind:'list',el:list};
+  return null;
+}
+function clearHot(){document.querySelectorAll('.drop-hot,.drop-before').forEach(n=>n.classList.remove('drop-hot','drop-before'));clearTimeout(DRAG.hotTimer);DRAG.hot=null;}
+function startDrag(row,x,y){
+  const m=S.mods.find(q=>q.id===row.dataset.id);if(!m)return;
+  DRAG.active=true;DRAG.id=m.id;
+  const g=document.createElement('div');g.className='drag-ghost';g.textContent=`${m.code}${m.title?' · '+m.title:''}`;
+  document.body.appendChild(g);DRAG.ghost=g;moveGhost(x,y);
+  row.classList.add('dragging');document.body.classList.add('is-dragging');
+}
+function moveGhost(x,y){if(DRAG.ghost){DRAG.ghost.style.left=x+12+'px';DRAG.ghost.style.top=y+12+'px';}}
+function overDrag(x,y){
+  moveGhost(x,y);
+  const t=dragTarget(x,y),key=t?t.kind+':'+(t.v??''):null;
+  if(key===DRAG.hot)return;
+  clearHot();DRAG.hot=key;if(!t)return;
+  if(t.kind==='row'){if(t.v!==DRAG.id)t.el.classList.add('drop-before');return;}
+  t.el.classList.add('drop-hot');
+  if(t.kind==='ay'||t.kind==='sem'){
+    // linger to open that term, so the module can be dropped into its list
+    DRAG.hotTimer=setTimeout(()=>{
+      if(t.kind==='ay')S.term={ay:t.v,sem:S.term.sem};else S.term={ay:S.term.ay,sem:t.v};
+      render();document.querySelectorAll('.mod[data-id="'+DRAG.id+'"]').forEach(n=>n.classList.add('dragging'));DRAG.hot=null;
+    },550);
+  }
+}
+function dropDrag(x,y){
+  const t=dragTarget(x,y),m=S.mods.find(q=>q.id===DRAG.id);
+  endDrag();
+  if(!m||!t)return;
+  let ay=S.term.ay,sem=S.term.sem,before=null;
+  if(t.kind==='ay')ay=t.v;else if(t.kind==='sem')sem=t.v;else if(t.kind==='row'){if(t.v===m.id)return;before=t.v;}
+  if(S.mods.some(q=>q.id!==m.id&&q.code===m.code&&q.ay===ay&&+q.sem===+sem))return;
+  m.ay=ay;m.sem=+sem;
+  if(before){S.mods=S.mods.filter(q=>q.id!==m.id);const i=S.mods.findIndex(q=>q.id===before);S.mods.splice(i<0?S.mods.length:i,0,m);}
+  S.term={ay,sem:+sem};save();render();
+}
+function endDrag(){
+  clearTimeout(DRAG.pressTimer);clearHot();
+  if(DRAG.ghost)DRAG.ghost.remove();
+  document.querySelectorAll('.mod.dragging').forEach(n=>n.classList.remove('dragging'));document.body.classList.remove('is-dragging');
+  if(DRAG.active)DRAG.justDropped=true,setTimeout(()=>DRAG.justDropped=false,50);
+  Object.assign(DRAG,{id:null,ghost:null,active:false,pointer:null,hot:null});
+}
+document.addEventListener('pointerdown',e=>{
+  const row=e.target.closest('.mods .mod[data-id]');
+  if(!row||e.button>0||e.target.closest('button,select,input,label,[data-stop]'))return;
+  DRAG.pointer=e.pointerId;DRAG.startX=e.clientX;DRAG.startY=e.clientY;DRAG.row=row;
+  if(e.pointerType==='touch')DRAG.pressTimer=setTimeout(()=>{if(DRAG.pointer===e.pointerId){startDrag(row,DRAG.startX,DRAG.startY);if(navigator.vibrate)navigator.vibrate(10);}},280);
+});
+document.addEventListener('pointermove',e=>{
+  if(DRAG.pointer!==e.pointerId)return;
+  if(!DRAG.active){
+    const far=Math.hypot(e.clientX-DRAG.startX,e.clientY-DRAG.startY)>6;
+    if(e.pointerType==='touch'){if(far){clearTimeout(DRAG.pressTimer);DRAG.pointer=null;}return;}   // a swipe scrolls instead
+    if(far)startDrag(DRAG.row,e.clientX,e.clientY);else return;
+  }
+  e.preventDefault();overDrag(e.clientX,e.clientY);
+});
+document.addEventListener('touchmove',e=>{if(DRAG.active)e.preventDefault();},{passive:false});
+document.addEventListener('pointerup',e=>{
+  if(DRAG.pointer!==e.pointerId)return;
+  if(DRAG.active)dropDrag(e.clientX,e.clientY);else{clearTimeout(DRAG.pressTimer);DRAG.pointer=null;}
+});
+document.addEventListener('pointercancel',()=>{if(DRAG.active)endDrag();else{clearTimeout(DRAG.pressTimer);DRAG.pointer=null;}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DRAG.active)endDrag();});
+</script>
+</body>
+</html>

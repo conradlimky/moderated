@@ -1,0 +1,45 @@
+{
+  "id": "integrative-health",
+  "label": "Integrative Health",
+  "kind": "minor",
+  "school": "Yong Loo Lin School of Medicine",
+  "admission": "open",
+  "sourceUrl": "https://medicine.nus.edu.sg/minor-in-integrative-health/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Integrative Health",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "What Impacts Health? (MIH1101)",
+      "fulfilledBy": [
+        "MIH1101"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "Improving Health: Beyond Medicine (MIH1102)",
+      "fulfilledBy": [
+        "MIH1102"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of Integrative Health courses",
+      "fulfilledBy": [
+        "MIH1*",
+        "MIH2*",
+        "MIH3*",
+        "MIH1101",
+        "MIH1102"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ]
+}

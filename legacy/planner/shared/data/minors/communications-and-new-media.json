@@ -1,0 +1,40 @@
+{
+  "id": "communications-and-new-media",
+  "label": "Communications and New Media",
+  "kind": "minor",
+  "school": "Faculty of Arts & Social Sciences",
+  "admission": "open",
+  "sourceUrl": "https://fass.nus.edu.sg/cnm/graduation-requirements/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Communications and New Media",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Communications, New Media and Society (NM1101E)",
+      "fulfilledBy": [
+        "NM1101E"
+      ],
+      "categoryId": "minor"
+    },
+    {
+      "name": "20 units of NM or NM-recognised courses",
+      "fulfilledBy": [
+        "NM1*",
+        "NM2*",
+        "NM3*",
+        "NM4*"
+      ],
+      "minUnits": 20,
+      "categoryId": "minor"
+    }
+  ],
+  "excludedDegrees": [
+    "communications-and-new-media"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "chemistry",
+  "label": "Chemistry",
+  "kind": "second-major",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "sourceUrl": "https://www.chemistry.nus.edu.sg/undergraduates/",
+  "reviewedOn": "2026-12-02",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "major",
+      "label": "Chemistry",
+      "mcTarget": 40
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Chemistry - The Central Science (CM1102)",
+      "fulfilledBy": [
+        "CM1102"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Chemistry of Elements (CM2112)",
+      "fulfilledBy": [
+        "CM2112"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Organic Chemistry (CM2122)",
+      "fulfilledBy": [
+        "CM2122"
+      ],
+      "categoryId": "major"
+    },
+    {
+      "name": "Level-3000+ CM courses (16 units)",
+      "fulfilledBy": [
+        "CM3*",
+        "CM4*"
+      ],
+      "minUnits": 16,
+      "categoryId": "major"
+    },
+    {
+      "name": "40 units of CM or CM-recognised courses",
+      "fulfilledBy": [
+        "CM1*",
+        "CM2*",
+        "CM3*",
+        "CM4*"
+      ],
+      "minUnits": 40,
+      "categoryId": "major"
+    }
+  ],
+  "excludedDegrees": [
+    "chemistry"
+  ]
+}

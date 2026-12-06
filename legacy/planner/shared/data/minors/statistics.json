@@ -1,0 +1,67 @@
+{
+  "id": "statistics",
+  "label": "Statistics",
+  "kind": "minor",
+  "school": "Faculty of Science",
+  "admission": "open",
+  "sourceUrl": "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/minor-programmes",
+  "reviewedOn": "2026-11-05",
+  "requirementStatus": "partial",
+  "categories": [
+    {
+      "id": "minor",
+      "label": "Statistics",
+      "mcTarget": 20
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Introduction to Statistics (ST1131)",
+      "fulfilledBy": [
+        "ST1131"
+      ],
+      "count": 1,
+      "categoryId": "minor"
+    },
+    {
+      "name": "Calculus (MA1521, MA2002, MA1312, or MA1505)",
+      "fulfilledBy": [
+        "MA1521",
+        "MA2002",
+        "MA1312",
+        "MA1505"
+      ],
+      "count": 1,
+      "categoryId": "minor"
+    },
+    {
+      "name": "Probability (ST2131/MA2116/MA2116T or ST2334)",
+      "fulfilledBy": [
+        "ST2131",
+        "MA2116",
+        "MA2116T",
+        "ST2334"
+      ],
+      "count": 1,
+      "categoryId": "minor"
+    },
+    {
+      "name": "Mathematical Statistics or Statistical Computing (ST2132 or ST2137)",
+      "fulfilledBy": [
+        "ST2132",
+        "ST2137"
+      ],
+      "count": 1,
+      "categoryId": "minor"
+    },
+    {
+      "name": "Level-3000 Statistics (ST3131 or ST32xx)",
+      "fulfilledBy": [
+        "ST3131",
+        "ST32*"
+      ],
+      "count": 1,
+      "categoryId": "minor"
+    }
+  ]
+}

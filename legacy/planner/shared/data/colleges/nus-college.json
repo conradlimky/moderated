@@ -1,0 +1,310 @@
+{
+  "id": "nus-college",
+  "label": "NUS College",
+  "homeNames": [
+    "NUS College"
+  ],
+  "sourceUrl": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+  "reviewedOn": "2026-12-02",
+  "category": {
+    "id": "nus-college",
+    "label": "NUS College",
+    "color": "#e0e7ff"
+  },
+  "rows": [
+    {
+      "id": "ntw",
+      "name": "Thinking with Writing (NTW)",
+      "fulfilledBy": [
+        "NTW*"
+      ],
+      "display": {
+        "code": "NTW20XX",
+        "name": "Thinking with Writing"
+      }
+    },
+    {
+      "id": "nsw",
+      "name": "Understanding the Social World (NSW)",
+      "fulfilledBy": [
+        "NSW*"
+      ],
+      "display": {
+        "code": "NSW2001",
+        "name": "Understanding the Social World: Singapore & Beyond"
+      },
+      "noSuggest": true
+    },
+    {
+      "id": "rwd",
+      "name": "Reasoning with Data (GEA1000N)",
+      "fulfilledBy": [
+        "GEA1000N"
+      ],
+      "degreeSlot": "data-literacy",
+      "whenDegreeCourse": "accept",
+      "display": {
+        "code": "GEA1000N",
+        "name": "Quantitative Reasoning with Data"
+      },
+      "noSuggest": true
+    },
+    {
+      "id": "nps",
+      "name": "Computational Problem Solving (NPS)",
+      "fulfilledBy": [
+        "NPS*"
+      ],
+      "degreeSlot": "digital-literacy",
+      "whenDegreeCourse": "drop",
+      "display": {
+        "code": "NPS2001",
+        "name": "Computational Problem Solving"
+      },
+      "noSuggest": true
+    },
+    {
+      "id": "ngn",
+      "name": "Global Narratives (NGN)",
+      "fulfilledBy": [
+        "NGN*"
+      ],
+      "display": {
+        "code": "NGN2001",
+        "name": "Global Narratives"
+      },
+      "noSuggest": true
+    },
+    {
+      "id": "nss",
+      "name": "Science and Society (NSS)",
+      "fulfilledBy": [
+        "NSS*"
+      ],
+      "display": {
+        "code": "NSS2001",
+        "name": "Science and Society"
+      },
+      "noSuggest": true
+    },
+    {
+      "id": "mc",
+      "name": "Making Connections",
+      "fulfilledBy": [
+        "NHS*",
+        "NFB*",
+        "NST*",
+        "NFC*",
+        "NHT*",
+        "NEX*"
+      ],
+      "count": 6
+    },
+    {
+      "id": "nep",
+      "name": "Impact Experience Project (NEP)",
+      "fulfilledBy": [
+        "NEP*"
+      ],
+      "units": 8,
+      "display": {
+        "code": "NEP2001",
+        "name": "Impact Experience Project",
+        "units": 8
+      },
+      "noSuggest": true
+    },
+    {
+      "id": "global",
+      "name": "Global Pathways (NOC / SEP / GEx / Regional IEx / SIIP)",
+      "fulfilledBy": [],
+      "count": 1,
+      "units": 0,
+      "noSuggest": true
+    }
+  ],
+  "faculties": {
+    "soc": {
+      "replaces": [
+        "critique-expression",
+        "cultures-connections",
+        "singapore-studies",
+        "communities-engagement",
+        "data-literacy",
+        "interdisciplinary"
+      ],
+      "waives": [
+        "IS2101"
+      ],
+      "culturesConnections": [
+        "NHS2053",
+        "NHS2057",
+        "NHS2067",
+        "NHS2070",
+        "NHS2079",
+        "NHS2082",
+        "NHS2093",
+        "NHS2098",
+        "NHS2099",
+        "NHS2107",
+        "NHS2110"
+      ]
+    },
+    "biz": {
+      "replaces": [
+        "critique-expression",
+        "cultures-connections",
+        "singapore-studies",
+        "communities-engagement",
+        "data-literacy"
+      ],
+      "waives": [
+        "ES2002"
+      ],
+      "culturesConnections": [
+        "NHS2053",
+        "NHS2057",
+        "NHS2067",
+        "NHS2070",
+        "NHS2079",
+        "NHS2082",
+        "NHS2093",
+        "NHS2098",
+        "NHS2099",
+        "NHS2107",
+        "NHS2110"
+      ]
+    },
+    "chs": {
+      "replaces": [
+        "writing",
+        "data-literacy",
+        "digital-literacy",
+        "social-sciences",
+        "humanities",
+        "scientific-inquiry-1",
+        "scientific-inquiry-2",
+        "communities-engagement",
+        "interdisciplinary"
+      ]
+    },
+    "default": {
+      "replaces": [
+        "critique-expression",
+        "cultures-connections",
+        "singapore-studies",
+        "communities-engagement",
+        "data-literacy",
+        "digital-literacy"
+      ],
+      "culturesConnections": [
+        "NHS2053",
+        "NHS2057",
+        "NHS2067",
+        "NHS2070",
+        "NHS2079",
+        "NHS2082",
+        "NHS2093",
+        "NHS2098",
+        "NHS2099",
+        "NHS2107",
+        "NHS2110"
+      ]
+    }
+  },
+  "waivedBy": {
+    "IS2101": "Thinking with Writing (NTW)",
+    "ES2002": "Thinking with Writing (NTW)"
+  },
+  "pww": {
+    "waivers": 3,
+    "appliesTo": [
+      "double-degree",
+      "xdp"
+    ],
+    "hint": "Programme with waiver: {waived} of {total} are waived. Read at least one taught NHS (HSS) and one taught NST (ST) course; at most one can be mapped from overseas."
+  },
+  "recommended": [
+    "NSW2001A",
+    "NTW2035",
+    "GEA1000N",
+    "NPS2001A",
+    "NEP2001A",
+    "NGN2001A",
+    "NHS2053",
+    "NST2001",
+    "NSS2001A",
+    "NHS2026",
+    "NST2008",
+    "NHS2030",
+    "NST2015"
+  ],
+  "terms": {
+    "NSW2001A": [
+      1,
+      1
+    ],
+    "NTW2035": [
+      1,
+      2
+    ],
+    "GEA1000N": [
+      1,
+      2
+    ],
+    "NEP2001A": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "NGN2001A": [
+      2,
+      1
+    ],
+    "NHS2053": [
+      2,
+      1
+    ],
+    "NST2001": [
+      2,
+      2
+    ],
+    "NSS2001A": [
+      2,
+      2
+    ],
+    "NHS2026": [
+      3,
+      1
+    ],
+    "NST2008": [
+      3,
+      1
+    ],
+    "NHS2030": [
+      4,
+      2
+    ],
+    "NST2015": [
+      4,
+      2
+    ],
+    "NPS2001A": [
+      1,
+      1
+    ]
+  }
+}
