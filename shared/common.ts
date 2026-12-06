@@ -1,6 +1,6 @@
-/** Helpers every tab shares (from legacy common.js). The DOM helpers there (`$`, `esc`) have no
- * place in React, which escapes text itself; the cut-paper lettering `found()` is the `Found`
- * component in src/lib/found.tsx, built on `hash` and `FONTS` from here. */
+/** Helpers every tab shares (from legacy common.js). React escapes text itself, so `esc` is only
+ * for markup built as text (the Grade Predictor's drawings); `$` has no use in React. The
+ * cut-paper lettering `found()` is the `Found` component in src/lib/found.tsx. */
 import { academicTerm } from './host';
 
 /** FNV-1a: a stable number for a string, so the same text always gets the same look. */
@@ -18,3 +18,6 @@ export const ayStart = (d = new Date()) => academicTerm(d).year;
 
 /** "2026-2027" → "AY26/27". */
 export const ayShort = (ay: string) => `AY${ay.slice(2, 4)}/${ay.slice(7, 9)}`;
+
+/** Escapes text for HTML or SVG markup. */
+export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));

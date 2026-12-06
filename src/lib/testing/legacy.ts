@@ -9,6 +9,13 @@ export const legacyFile = (path: string) => readFileSync(resolve(__dirname, '../
 /** The text of the inline <script> blocks of an HTML file. */
 export const scriptOf = (html: string) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
 
+/** The text between two markers (the start marker included). */
+export const section = (src: string, from: string, to: string) => {
+  const a = src.indexOf(from), b = src.indexOf(to, a + from.length);
+  if (a < 0 || b < 0) throw new Error(`legacy section not found: ${from}`);
+  return src.slice(a, b);
+};
+
 /** The source of one top-level declaration (`function name(…){…}` or `const name=…;`). */
 export const declaration = (src: string, name: string): string => {
   const fn = new RegExp(`(^|\\n)\\s*(async\\s+)?function\\s+${name}\\s*\\(`).exec(src);
@@ -40,8 +47,8 @@ export const declaration = (src: string, name: string): string => {
 };
 
 /** Builds a sandbox with the given declarations and globals, and returns what `expose` names. */
-export const load = <T>(src: string, names: string[], globals: Record<string, unknown>, expose: string[]): T => {
-  const body = names.map((n) => declaration(src, n)).join('\n');
+export const load = <T>(src: string, names: string[], globals: Record<string, unknown>, expose: string[], prelude = ''): T => {
+  const body = prelude + '\n' + names.map((n) => declaration(src, n)).join('\n');
   const keys = Object.keys(globals);
   // eslint-disable-next-line @typescript-eslint/no-implied-eval
   const make = new Function(...keys, `${body}\nreturn {${expose.join(',')}};`);
