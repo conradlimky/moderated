@@ -18,7 +18,6 @@ import { Dialog } from './Dialog';
 import { PrintView } from './PrintView';
 import { CompetencyExplorer } from './competency/CompetencyExplorer';
 import { LoadSection } from './progress/LoadSection';
-import { Journal } from './progress/Journal';
 import { Found } from '../lib/found';
 import { readHomeProfile, writeHomeProfile, GENERATE_KEY } from '@shared/host';
 import * as storage from '@shared/storage';
@@ -265,7 +264,6 @@ export const StudyPlan = ({
             />
             <div className="progress-extra">
               <LoadSection semesters={semesters} />
-              <Journal semesters={semesters} />
             </div>
           </div>
         </PaneOf>

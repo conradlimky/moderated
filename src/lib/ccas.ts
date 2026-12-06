@@ -36,7 +36,6 @@ export const buildDirectory = (nus: NusFile | undefined, residences: ResidenceFi
   ...(nus?.groups ?? []).map((g) => ({ ...g, id: `nus:${slug(g.name)}` })),
 ];
 export const DIRECTORY: Cca[] = buildDirectory(NUS, RESIDENCES);
-export const DIRECTORY_REVIEWED = NUS?.reviewedOn ?? null;
 
 /** "Business clubs" is a category of its own in Explore: every group tagged business. */
 export const BUSINESS = 'Business clubs';

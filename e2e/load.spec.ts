@@ -1,5 +1,5 @@
 // Deadlines on Calculator assessments (as a week and day), shown in the Timetable's week view, its
-// "Due soon" list and Progress's week load; Progress's Load section; the private journal.
+// "Due soon" list and Progress's week load; Progress's Workload (Semester and Weekly); no journal.
 import type { Page } from '@playwright/test';
 import { DEG, expect, saved, seed, test } from './helpers';
 
@@ -37,23 +37,19 @@ test('a due date typed as a week and day shows in the Timetable week and in Due 
   await expect(T.locator('.tt-day-head', { hasText: 'Wed' }).getByText('Due: CS2030S Lab 3')).toBeVisible();
 });
 
-test('Progress shows the load and keeps a private journal', async ({ page }) => {
+test('Progress shows the workload by semester and by week, and has no journal', async ({ page }) => {
   await start(page, '#progress');
   const P = page.locator('#p-progress');
   const terms = P.getByRole('list', { name: 'Semester load' });
   await expect(terms.getByRole('listitem').first()).toHaveAccessibleName(/^Y1S1: 10 h a week \(10 h modules, 0 h commitments\)$/);
+  await expect(terms.locator('.jenga').first().locator('.jb.m')).toHaveCount(10); // a block an hour
   await P.getByLabel('Hours per AU').fill('3');
   await expect(terms.getByRole('listitem').first()).toHaveAccessibleName(/^Y1S1: 12 h a week/);
   expect(JSON.parse((await saved(page))['moderated.load'])).toEqual({ hoursPerAu: 3 });
 
-  const journal = P.getByRole('region', { name: 'Journal' });
-  await journal.getByLabel('New goal').fill('Keep tennis');
-  await journal.getByRole('button', { name: 'Add goal' }).click();
-  await journal.getByRole('button', { name: 'Mark Keep tennis done' }).click();
-  await journal.getByLabel('New entry').fill('Survived week 13');
-  await journal.getByRole('button', { name: 'Add entry' }).click();
-  await expect(journal.getByLabel(/^Entry of /)).toHaveValue('Survived week 13');
-  const j = JSON.parse((await saved(page))['moderated.journal']).terms['2026-2027:1'];
-  expect(j.goals).toMatchObject([{ text: 'Keep tennis', status: 'done' }]);
-  expect(j.entries).toMatchObject([{ date: '2026-12-07', text: 'Survived week 13' }]);
+  await P.getByRole('group', { name: 'Workload by' }).getByRole('button', { name: 'Weekly' }).click();
+  const weeks = P.getByRole('list', { name: 'Week load' });
+  await expect(weeks.getByRole('listitem').first()).toHaveAccessibleName(/^W0 /);
+  await expect(P.getByLabel('Term for week load')).toBeVisible();
+  await expect(P.getByRole('region', { name: 'Journal' })).toHaveCount(0);
 });
