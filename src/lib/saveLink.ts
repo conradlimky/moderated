@@ -57,10 +57,12 @@ export const isSnapshot = (data: unknown): data is Snapshot =>
 /** The `preset=` data in an address, or null. */
 export const presetIn = (hash: string) => hash.match(/(?:^#|&)preset=([^&]+)/)?.[1] ?? null;
 
+/** Keys the site writes on its own when it opens (that old data was brought up to date): not the student's. */
+const OWN_KEYS = new Set(['moderated.migrated']);
 /** True when this device holds nothing of its own worth asking about: no saved key but the Home
- * profile, and that without a name. Then a save link is loaded without asking. */
+ * profile (and the site's own keys), and that without a name. Then a save link is loaded without asking. */
 export const isBlank = (mine: Snapshot) => {
-  if (Object.keys(mine).some((k) => k !== 'moderated.profile')) return false;
+  if (Object.keys(mine).some((k) => k !== 'moderated.profile' && !OWN_KEYS.has(k))) return false;
   try { return !JSON.parse(mine['moderated.profile'] || '{}').name; } catch { return true; }
 };
 

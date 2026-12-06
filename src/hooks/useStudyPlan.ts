@@ -3,11 +3,11 @@ import { normalizeSpecialProgrammes, getNocDuration, toggleSpecialProgramme } fr
 import { collegeIdFromHome, composeDoubleDegree, getCollege, composeMajor, composeOutline, getDegree, listDegrees, listProgrammes, partOfRule, partsOf, planContext, withPlan } from '../lib/compose';
 import { readHomeProfile } from '@shared/host';
 import * as storage from '@shared/storage';
-import { LEGACY_COLLEGE, LEGACY_MAJOR_IDS, migrateDoubleDegreeId, migrateMajorId, migrateStorage } from '../lib/migrate';
+import { LEGACY_COLLEGE, LEGACY_MAJOR_IDS, migrateDoubleDegreeId, migrateMajorId } from '../lib/migrate';
 import yourDegree from '../../shared/data/your-degree.json';
 import { doubleCountCap, mayDoubleCount } from '../lib/requirementAllocation';
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
-import { bridgingInfo, bridgingNeeds } from '../lib/prereqs';
+import { bridgingInfo, bridgingNeeds, isBridging } from '../lib/prereqs';
 import { RULES } from '../lib/rules';
 import type {
   Major,
@@ -48,9 +48,6 @@ import {
 
 /** Major selected on first load, before the user picks one. */
 const DEFAULT_MAJOR_ID = 'computer-science';
-
-// saved plans from before plain degrees + college modifiers
-migrateStorage();
 
 /** How long a deleted module stays undoable before the toast dismisses itself. */
 const UNDO_DELETE_MS = 6000;
@@ -845,7 +842,8 @@ export const useStudyPlan = () => {
     // a removal is final: a rule that would add the course back (a college or double-degree
     // waiver, a bridging course a planned course needs) leaves it out from now on
     const w = waivedModules.find((m) => m.code === moduleCode);
-    if (w?.autoSource === 'prerequisite') storage.write(`moderated.bridgeRemoved:${rawMajor.id}:${moduleCode}`, '1');
+    // (a bridging course is held back however it was listed: by the rule, or by the degree's data)
+    if (w?.autoSource === 'prerequisite' || isBridging(moduleCode)) storage.write(`moderated.bridgeRemoved:${rawMajor.id}:${moduleCode}`, '1');
     else if (w?.autoSource) storage.write(`moderated.autoWaived:${rawMajor.id}:${moduleCode}`, '1');
     setWaivedModules((prev) => prev.filter((m) => m.code !== moduleCode));
   }, [waivedModules, rawMajor.id]);

@@ -11,7 +11,7 @@ export default defineConfig({
     environment: 'node',
     // the data-wide checks compose every degree with every college
     testTimeout: 120000,
-    include: ['src/**/*.test.ts', 'shared/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'shared/**/*.test.ts', 'scripts/**/*.test.ts'],
     // the old build is kept for reference until the final cleanup; never test it
     exclude: [...configDefaults.exclude, 'backup/**', 'legacy/**'],
     coverage: {

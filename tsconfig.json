@@ -21,6 +21,6 @@
       "@shared/*": ["./shared/*"]
     }
   },
-  "include": ["src", "shared"],
+  "include": ["src", "shared", "scripts"],
   "exclude": ["node_modules", "backup", "legacy"]
 }

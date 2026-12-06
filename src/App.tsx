@@ -6,8 +6,8 @@ import { migrateMajorId } from './lib/migrate';
 import { normalizeDoubleDegreeId } from './hooks/useStudyPlan';
 
 import { isSpecialProgramme } from '@shared/pathways';
-import type { SpecialProgramme } from '@shared/types';
-import { reconcileModules, hasChanges, LEDGER_KEY, type SyncBook } from '@shared/moduleSync';
+import type { SpecialProgramme, StudentSemester } from '@shared/types';
+import { reconcileModules, hasChanges, LEDGER_KEY, type SyncBook, type SyncChanges } from '@shared/moduleSync';
 import { useStudyPlan } from './hooks/useStudyPlan';
 import { useProfile } from './hooks/useProfile';
 import { StudyPlan } from './components/StudyPlan';
@@ -19,6 +19,9 @@ import {
   type SharePayload,
   type ShareProfile,
 } from '@shared/share';
+
+/** How long a sample-plan request waits for Home's choices to reach the plan. */
+const SETTLE_MS = 3000;
 
 const clearImportHash = () => {
   try {
@@ -47,27 +50,43 @@ const App = () => {
     if (key === LEDGER_KEY || key === null) setLedgerTick((t) => t + 1);
     if (key === HOME_KEY || key === null) setHomeTick((t) => t + 1);
   }), []);
+  const taking = useRef<{ base: StudentSemester[]; changes: SyncChanges[] } | null>(null);
   // layout effect: the shared list is up to date before the student can switch tab
   useLayoutEffect(() => {
     if (plan.isReviewMode) return;
     const book: SyncBook = {};
     // a course in several semesters (NEP2001A) is listed once, in the semester it starts
     for (const s of plan.semesters) for (const m of s.modules) if (!book[m.code]) book[m.code] = { code: m.code, title: m.name, units: m.mcs, year: s.year, sem: s.sem };
+    // changes taken in from the shared list reach the plan on the next render; a run before then
+    // (a second write, React running effects twice) reads the plan as if they had, or it would
+    // take a mod not yet placed for one the student removed here
+    const pending = taking.current?.base === plan.semesters ? taking.current.changes : [];
+    for (const c of pending) {
+      for (const code of c.remove) delete book[code];
+      for (const e of [...c.move, ...c.add]) book[e.code] = { ...e };
+    }
+    if (!pending.length) taking.current = null;
     const changes = reconcileModules('planner', book);
-    if (hasChanges(changes)) plan.applyExternalModules(changes);
+    if (!hasChanges(changes)) return;
+    taking.current = { base: plan.semesters, changes: [...pending, changes] };
+    plan.applyExternalModules(changes);
   }, [plan.semesters, ledgerTick, plan.isReviewMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const lastSeen = useRef<string | null>(null);
   // Home tab → planner: apply the degree, double degree, second major and minors the student
   // entered on Home (once per Home save), then mirror later planner changes back to Home.
   useEffect(() => {
     const home = readHomeProfile() ?? {};
     if (plan.isReviewMode) return;
     const version = String(home.v ?? 0);
+    const choices = { doubleDegreeId: plan.doubleDegreeId, secondMajorId: plan.secondMajorId, minorIds: plan.minorIds,
+      admission: plan.polytechnicApcUnits ?? 0, pathways: homePathways(plan.specialProgrammes) };
+    const seen = JSON.stringify(choices), changedHere = seen !== lastSeen.current;
+    lastSeen.current = seen;
     if (storage.read('moderated.appliedV') === version) {
-      // the degree itself is owned by Home; only programme choices made here flow back
-      writeHomeProfile({ ...home, doubleDegreeId: plan.doubleDegreeId,
-        secondMajorId: plan.secondMajorId, minorIds: plan.minorIds,
-        admission: plan.polytechnicApcUnits ?? 0, pathways: homePathways(plan.specialProgrammes) });
+      // the degree itself is owned by Home; only programme choices the student changed here flow
+      // back (a run before Home's choices have reached the plan's state changed nothing here)
+      if (changedHere) writeHomeProfile({ ...home, ...choices });
       return;
     }
     const homeMajorId = migrateMajorId(home.majorId);
@@ -102,10 +121,10 @@ const App = () => {
   useEffect(() => storage.subscribe((key) => {
     if (key === GENERATE_KEY && storage.read(GENERATE_KEY)) setGenerateTick((t) => t + 1);
   }), []);
-  // Home's degree, college and programmes reach the planner over a render or two; a choice the
-  // planner can't take as Home has it (it normalises it) would otherwise keep the request waiting
-  // and let it fire later over the student's edits, so it waits one render at most and expires.
-  const waitedFor = useRef<string | null>(null);
+  // Home's degree, college and programmes reach the planner over a few renders (a double degree
+  // takes two); the request waits until the plan has them all. A choice the planner can't take as
+  // Home has it (it normalises it) would otherwise keep it waiting and let it fire later over the
+  // student's edits, so it waits SETTLE_MS at most.
   useEffect(() => {
     const request = storage.read(GENERATE_KEY);
     if (plan.isReviewMode || !request) return;
@@ -121,7 +140,10 @@ const App = () => {
       && (wantSecond ?? null) === (plan.secondMajorId ?? null)
       && wantMinors.length === plan.minorIds.length && wantMinors.every((id) => plan.minorIds.includes(id))
       && ((home.doubleDegreeId ?? null) === plan.doubleDegreeId || normalizeDoubleDegreeId(home.doubleDegreeId) === plan.doubleDegreeId);
-    if (!settled && waitedFor.current !== request) { waitedFor.current = request; setGenerateTick((t) => t + 1); return; }
+    if (!settled && Date.now() - Number(request) < SETTLE_MS) {
+      const t = setTimeout(() => setGenerateTick((n) => n + 1), 50);
+      return () => clearTimeout(t);
+    }
     storage.remove(GENERATE_KEY);
     plan.generateSamplePlan();
   }, [generateTick, homeTick, plan.majorId, plan.collegeId, plan.doubleDegreeId, plan.secondMajorId, plan.minorIds, plan.specialProgrammes, plan.polytechnicApcUnits, plan.isReviewMode]); // eslint-disable-line react-hooks/exhaustive-deps

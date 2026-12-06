@@ -29,16 +29,21 @@ export const useGrades = () => {
   const [S, setS] = useState<GradesState>(() => settle(loadState()));
   const latest = useRef(S);
   latest.current = S;
+  // storage tells every listener of a write at once, this tab's own writes included: while this
+  // tab is saving, what it hears is itself (handled, it would merge the state from before the change)
+  const saving = useRef(false);
+  const own = <T,>(fn: () => T): T => { saving.current = true; try { return fn(); } finally { saving.current = false; } };
 
   /** Applies a change to a copy of the state, then settles and saves it. */
   const update = useCallback((fn: (S: GradesState) => void) => {
     const next = structuredClone(latest.current);
     fn(next);
-    latest.current = settle(next, true);
+    latest.current = own(() => settle(next, true));
     setS(latest.current);
   }, []);
 
   useEffect(() => storage.subscribe((key) => {
+    if (saving.current) return;
     if (key === GRADES_KEY) {
       // another browser tab saved grades: take its copy, keeping the page on show
       const raw = storage.read(GRADES_KEY);
@@ -53,7 +58,7 @@ export const useGrades = () => {
     if (key === HOME_KEY || key === LEDGER_KEY || key === null) {
       const next = structuredClone(latest.current);
       const before = JSON.stringify(next);
-      settle(next);
+      own(() => settle(next));
       if (JSON.stringify(next) !== before) { latest.current = next; setS(next); }
     }
   }), []);

@@ -12,7 +12,7 @@ A plan is saved in the browser (`localStorage`); old `#i=` share links still ope
   add and edit course forms, `SemesterGrid.tsx` the semesters, `StatsSummary.tsx` the cards.
 - `shared/`: types, the NUSMods client, the sync with the Grade Predictor, and `data/`
   (see `shared/data/README.md` for how degrees and programmes are written).
-- `scripts/courses.py`: rebuilds `shared/data/courses.json` from an NUSMods dump.
+- `scripts/update-data.ts` (`npm run update-data`): rebuilds `shared/data/courses.json` from an NUSMods dump.
 
 ```bash
 npm install

@@ -31,3 +31,5 @@ coverage
 # impeccable-ignore-end
 .claude/skills
 .github/skills
+test-results/
+playwright-report/

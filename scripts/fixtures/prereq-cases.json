@@ -1,0 +1,602 @@
+[
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts prior to 2020 inclusive AND ( must have completed 7 of any Courses (Modules) beginning with HY at a grade of at least D) AND ( the student must have achieved a GPA of 3.2 or greater OR must be Year 4))",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of TE2102, TG1401)",
+"((TE2102|TG1401))"
+],
+[
+"If undertaking an Undergraduate Degree THEN (((must be undertaking 1 of 0200ACCHON Bachelor of Business Administration (Accountancy), 0200BBAHON Bachelor of Business Administration (Hons) AND must be Year 4) OR (must be undertaking 1 of 0200ACCHON Bachelor of Business Administration (Accountancy), 0200BBAHON Bachelor of Business Administration (Hons) AND must be Year 3 AND the student must have achieved a GPA of 3.2 or greater) OR (must be undertaking 1 of 0200BREHON Bachelor of Business Administration (Real Estate) Hons, 0200BECHON Bachelor of Business Administration Hons - Business Economics, 0200ABAHON Bachelor of Business Administration Hons - Applied Business Analytics, 0200OSCHON Bachelor of Business Administration Hons - Operations & Supply Chain Management, 0200ACYHON Bachelor of Business Administration (Accountancy) Hons, 0200FINHON Bachelor of Business Administration Hons - Finance, 0200MKTHON Bachelor of Business Administration Hons - Marketing, 0200BIZHON Bachelor of Business Administration Hons - General Management, 0200LHCHON Bachelor of Business Administration Hons - Leadership & Human Capital Management, 0200INEHON Bachelor of Business Administration Hons - Innovation & Entrepreneurship AND must be Year 3 or 4)) AND must be in one of the cohorts from 2017 inclusive )",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN the student must have achieved at least 60 units prior to enrolment",
+null
+],
+[
+"If undertaking a Graduate Degree Coursework THEN must have completed any Courses beginning with LL5008A at a grade of at least D/any Courses beginning with LL5008AV at a grade of at least D",
+"(LL5008A|LL5008AV)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of BH2004/BZ2004/EC3333/FIN2004/FIN2004X/FNA2004 at a grade of at least D AND must be in one of the cohorts prior to 2016 inclusive )",
+"((BH2004|BZ2004|EC3333|FIN2004|FIN2004X|FNA2004)&U)"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed LAL1201 at a grade of at least D )",
+"(LAL1201)"
+],
+[
+"If undertaking an Undergraduate Degree THEN must be undertaking 1006STHON Bachelor of Science - Statistics (Hons) AND the student must have achieved at least 100 units prior to enrolment AND the student must have achieved a GPA of 3.2 or greater",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of CS2030/CS2030S/CS2113/CS2113T at a grade of at least D) AND ( must have completed 1 of CG2271/CS2106 at a grade of at least D) AND (( must have completed ST1131 at a grade of at least D AND must have completed 1 of MA2116/MA2116T/ST2131 at a grade of at least D) OR must have completed ST2334 at a grade of at least D)",
+"((CS2030|CS2030S|CS2113|CS2113T))&((CG2271|CS2106))&((ST1131&(MA2116|MA2116T|ST2131))|ST2334)"
+],
+[
+"If undertaking an Undergraduate Degree THEN (( must have completed 1 of EE2012/EE2012A/ST2334 at a grade of at least D) AND ( must have completed 1 of CG2023/EE2023 at a grade of at least D))",
+"(((EE2012|EE2012A|ST2334))&((CG2023|EE2023)))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed EC3304 OR must have completed ST3131",
+"EC3304|ST3131"
+],
+[
+"If undertaking a Graduate Degree Research THEN must have completed 06 MATHEMATICS at a grade of at least E",
+null
+],
+[
+"if undertaking an Undergraduate Degree then must be undertaking 1 of 0200ACCHON/0200BBAHON Bachelor of Business Admin",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN must be in one of the cohorts from 2021 inclusive AND the student must have achieved at least 80 units prior to enrolment AND ( must have completed 7 of any Courses beginning with PH1 at a grade of at least D, any Courses beginning with PH2 at a grade of at least D, any Courses beginning with PH3 at a grade of at least D, any Courses beginning with PH4 at a grade of at least D, GET1029/GEX1015 at a grade of at least D OR must have completed 7 of any Courses beginning with PS at a grade of at least D AND must have completed PH2301/PH2302 at a grade of at least D)",
+"U&((GET1029|GEX1015)|U&(PH2301|PH2302))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed MLE3101A at a grade of at least D)",
+"(MLE3101A)"
+],
+[
+"If undertaking a Graduate Degree Coursework THEN must have completed ECA5103 at a grade of at least D",
+"ECA5103"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of CM3121/CM3221 at a grade of at least D)",
+"((CM3121|CM3221))"
+],
+[
+"If undertaking an Undergraduate Degree THEN (if in one of the cohorts from 2022 inclusive THEN must have completed LC1016 at a grade of at least D, any Courses beginning with NTW at a grade of at least D AND must have completed any Courses beginning with NSW at a grade of at least D)",
+"(LC1016&U)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ((must be in one of the cohorts prior to 2020 inclusive AND must be undertaking 1004PHSHON Bachelor of Science (Pharmaceutical Science) (Hons) AND must be Year 2, 3 or 4 AND the student must have achieved at least 32 units prior to enrolment) OR (must be in one of the cohorts from 2021 inclusive AND must be undertaking 1004PHSHON Bachelor of Science (Pharmaceutical Science) (Hons) AND must be Year 2 or 3))",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of 88 CHINESE LANGUAGE & LITERATURE at a grade of at least 6, 17/21111/PHC HIGHER CHINESE at a grade of at least 4, 46 CHINESE/C Chinese as a First Language at a grade of at least 4 OR must have completed 1 of any Courses beginning with CH1, any Courses beginning with CH21, any Courses beginning with CH222, any Courses beginning with CH224, any Courses beginning with CH225, any Courses beginning with CH227, any Courses beginning with CH322, any Courses beginning with CH323, any Courses beginning with CH324, any Courses beginning with CH325, any Courses beginning with CH326, any Courses beginning with CH327, any Courses beginning with CL1, any Courses beginning with CL21, any Courses beginning with CL220, any Courses beginning with CL226, any Courses beginning with CL320, any Courses beginning with CL321)",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed all of 06 MATHEMATICS/09 CHEMISTRY/ADD. CHEMISTRY at a grade of at least E AND ( must have completed 08 PHYSICS/ADD. PHYSICS at a grade of at least E OR must have completed PC1221 at a grade of at least D))",
+"(U&(U|PC1221))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of CS1231/CS1231S/MA1100/MA1100T at a grade of at least D AND ( must have completed 1 of CS2030/CS2030DE/CS2030HS/CS2030S at a grade of at least D AND must have completed 1 of CS2040/CS2040C/CS2040DE/CS2040HS/CS2040S at a grade of at least D) OR must have completed 1 of CS2113/CS2113T at a grade of at least D)",
+"((CS1231|CS1231S|MA1100|MA1100T)&((CS2030|CS2030DE|CS2030HS|CS2030S)&(CS2040|CS2040C|CS2040DE|CS2040HS|CS2040S))|(CS2113|CS2113T))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed 1 of MA1508E/MA1513/MA1522/MA2001 at a grade of at least D AND must have completed 1 of CS1231/CS1231S/MA1100/MA1100T at a grade of at least D AND ( must have completed 1 of MA1312/MA1521/MA2002 at a grade of at least D OR must have completed all of MA1511/MA1512 at a grade of at least D) AND ( must have completed ST2334 at a grade of at least D OR ( must have completed 1 of MA2116/MA2116T/ST2131 at a grade of at least D AND must have completed ST2132 at a grade of at least D))",
+"(MA1508E|MA1513|MA1522|MA2001)&(CS1231|CS1231S|MA1100|MA1100T)&((MA1312|MA1521|MA2002)|(MA1511&MA1512))&(ST2334|((MA2116|MA2116T|ST2131)&ST2132))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ((must be undertaking 1 of 0200ACCHON Bachelor of Business Administration (Accountancy), 0200BBAHON Bachelor of Business Administration (Hons) AND must be in one of the cohorts from 2017 inclusive ) OR (must be undertaking 0200RSTHON Bachelor of Science (Real Estate) (Hons) AND must be in one of the cohorts from 2023 inclusive ) OR (must be undertaking 1 of 0200BIZMAJ Bachelor of Business Administration Hons - Undeclared Major, 0200BREHON Bachelor of Business Administration (Real Estate) Hons, 0200INEHON Bachelor of Business Administration Hons - Innovation & Entrepreneurship, 0200ACYHON Bachelor of Business Administration (Accountancy) Hons, 0200OSCHON Bachelor of Business Administration Hons - Operations & Supply Chain Management, 0200ABAHON Bachelor of Business Administration Hons - Applied Business Analytics, 0200FINHON Bachelor of Business Administration Hons - Finance, 0200LHCHON Bachelor of Business Administration Hons - Leadership & Human Capital Management, 0200MKTHON Bachelor of Business Administration Hons - Marketing, 0200BECHON Bachelor of Business Administration Hons - Business Economics, 0200BIZHON Bachelor of Business Administration Hons - General Management AND must be in one of the cohorts from 2023 inclusive ))",
+null
+],
+[
+"If undertaking a Graduate Degree Research THEN must have completed GE5225",
+"GE5225"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed LSM2233 at a grade of at least D )",
+"(LSM2233)"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed 1 of any Courses beginning with BSP1703 at a grade of at least D",
+"BSP1703"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of HSI1000/SP2274 at a grade of at least D OR must have completed 1 of any Courses beginning with NSS2001 at a grade of at least D)",
+"((HSI1000|SP2274)|NSS2001)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed PF1101A OR must have completed PF1101)",
+"(PF1101A|PF1101)"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed YSC2210 at a grade of at least D",
+"YSC2210"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed YCC2121",
+"YCC2121"
+],
+[
+"If undertaking an Undergraduate Degree AND must be in one of the cohorts from 2016 to 2020 Semester 1 inclusive THEN ( the student must have achieved at least 100 units prior to enrolment AND must have completed 11 of any Courses (Modules) beginning with NM at a grade of at least D AND the student must have achieved a GPA of 3.2 or greater)",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed CFA2211 at a grade of at least D",
+"CFA2211"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed EP ENGLISH LANGUAGE PROFICIENCY TEST at a grade of at least N AND must be undertaking 1 of 1501TMBSPL UTown College Programme - Tembusu, 1502ANGSPL UTown College Programme - CAPT, 1503RC4SPL UTown College Programme - RC4, 1503R4RSPL UTown Resident - RC4",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN (((must be undertaking 1 of 0200ACCHON Bachelor of Business Administration (Accountancy), 0200BBAHON Bachelor of Business Administration (Hons) AND must be Year 4) OR (must be undertaking 1 of 0200ACCHON Bachelor of Business Administration (Accountancy), 0200BBAHON Bachelor of Business Administration (Hons) AND must be Year 3 AND the student must have achieved a GPA of 3.2 or greater) OR (must be undertaking 1 of 0200BREHON Bachelor of Business Administration (Real Estate) Hons, 0200BIZHON Bachelor of Business Administration Hons - General Management, 0200OSCHON Bachelor of Business Administration Hons - Operations & Supply Chain Management, 0200INEHON Bachelor of Business Administration Hons - Innovation & Entrepreneurship, 0200ABAHON Bachelor of Business Administration Hons - Applied Business Analytics, 0200FINHON Bachelor of Business Administration Hons - Finance, 0200LHCHON Bachelor of Business Administration Hons - Leadership & Human Capital Management, 0200ACYHON Bachelor of Business Administration (Accountancy) Hons, 0200MKTHON Bachelor of Business Administration Hons - Marketing, 0200BECHON Bachelor of Business Administration Hons - Business Economics AND must be Year 3 or 4)) AND must have completed 1 of any Courses beginning with FIN2704 at a grade of at least D)",
+"(((U&U)|(U&U)|(U&U))&FIN2704)"
+],
+[
+"If undertaking a Graduate Degree Coursework THEN must have completed any Courses beginning with LLJ5029 at a grade of at least D",
+"LLJ5029"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed PC3130 at a grade of at least D)",
+"(PC3130)"
+],
+[
+"If undertaking a Graduate Degree Coursework THEN must have completed any Courses beginning with LC5204A at a grade of at least D/any Courses beginning with LC5204AV at a grade of at least D",
+"(LC5204A|LC5204AV)"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed 1 of RE1702 at a grade of at least D, any Courses beginning with DAO1704 at a grade of at least D AND ((must be undertaking 1 of 0200BIZMAJ Bachelor of Business Administration Hons - Undeclared Major, 0200BREHON Bachelor of Business Administration (Real Estate) Hons, 0200OSCHON Bachelor of Business Administration Hons - Operations & Supply Chain Management, 0200BIZHON Bachelor of Business Administration Hons - General Management, 0200INEHON Bachelor of Business Administration Hons - Innovation & Entrepreneurship, 0200FINHON Bachelor of Business Administration Hons - Finance, 0200LHCHON Bachelor of Business Administration Hons - Leadership & Human Capital Management, 0200ACYHON Bachelor of Business Administration (Accountancy) Hons, 0200MKTHON Bachelor of Business Administration Hons - Marketing, 0200BECHON Bachelor of Business Administration Hons - Business Economics, 0200ABAHON Bachelor of Business Administration Hons - Applied Business Analytics, 0200BBAHON Bachelor of Business Administration (Hons), 0200ACCHON Bachelor of Business Administration (Accountancy)) OR (must be undertaking 0200RSTHON Bachelor of Science (Real Estate) (Hons) AND must be in one of the cohorts from 2023 inclusive ))",
+"(RE1702|DAO1704)&((U)|(U&U))"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed TBA2102 at a grade of at least D )",
+"(TBA2102)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of MA1101R/MA1311/MA1508E/MA1513/MA1522/MA2001/YSC2232 at a grade of at least D AND must have completed 1 of EE2012/EE2012A/MA2116/MA2116T/MA2216/ST1131/ST1131A/ST1232/ST2131/ST2334/YSC2243 at a grade of at least D AND (( must have completed 1 of CS2030/CS2030DE/CS2030HS/CS2030S/CS2113/CS2113T at a grade of at least D AND must have completed 1 of CS2040/CS2040C/CS2040DE/CS2040HS/CS2040S/YSC2229 at a grade of at least D)) AND (( must have completed 1 of MA1102R/MA1505/MA1507/MA1521/MA2002/YSC1216 at a grade of at least D) OR ( must have completed all of MA1511/MA1512 at a grade of at least D)))",
+"((MA1101R|MA1311|MA1508E|MA1513|MA1522|MA2001|YSC2232)&(EE2012|EE2012A|MA2116|MA2116T|MA2216|ST1131|ST1131A|ST1232|ST2131|ST2334|YSC2243)&(((CS2030|CS2030DE|CS2030HS|CS2030S|CS2113|CS2113T)&(CS2040|CS2040C|CS2040DE|CS2040HS|CS2040S|YSC2229)))&(((MA1102R|MA1505|MA1507|MA1521|MA2002|YSC1216))|((MA1511&MA1512))))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts from 2021 inclusive AND ( must have completed 5 of any Courses (Modules) beginning with EL at a grade of at least D OR must have completed 5 of any Courses (Modules) beginning with EN at a grade of at least D OR must have completed 5 of any Courses (Modules) beginning with NM at a grade of at least D))",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ((must be in one of the cohorts prior to 2020 inclusive AND must be undertaking 1005PCHON Bachelor of Science - Physics (Hons) AND must be Year 3 AND the student must have achieved at least 32 units prior to enrolment) OR (must be in one of the cohorts from 2021 inclusive AND must be undertaking 1005PCHON Bachelor of Science - Physics (Hons) AND must be Year 3))",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of PC2032/PC2130/PC2132 at a grade of at least D)",
+"((PC2032|PC2130|PC2132))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed 1 of CM3111/CM3211/CM3212 at a grade of at least D",
+"(CM3111|CM3211|CM3212)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of EE3331C/ME2142/ME3142/RB2203 at a grade of at least D)",
+"((EE3331C|ME2142|ME3142|RB2203))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed ACC2727 at a grade of at least D",
+"ACC2727"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts from 2021 inclusive AND must have completed 7 of any Courses (Modules) beginning with EU at a grade of at least D, any Courses (Modules) beginning with LAF at a grade of at least D, any Courses (Modules) beginning with LAG at a grade of at least D, any Courses (Modules) beginning with LAS at a grade of at least D OR must have completed 7 of any Courses (Modules) beginning with GL at a grade of at least D)",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed 1 of YSC2216/YSC2247/YSC3235/YSC3251/YSC3253 at a grade of at least D",
+"(YSC2216|YSC2247|YSC3235|YSC3251|YSC3253)"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed LAC2201 at a grade of at least D )",
+"(LAC2201)"
+],
+[
+"if undertaking a Graduate Degree Coursework then ( must have completed 1 of ECA5101/ECA5103 at a grade of at least D )",
+"((ECA5101|ECA5103))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed CS2105 at a grade of at least D AND must have completed CS2106 at a grade of at least D)",
+"(CS2105&CS2106)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of CS3211/CS4231 at a grade of at least D)",
+"((CS3211|CS4231))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed CS3231 at a grade of at least D",
+"CS3231"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed AH2101 at a grade of at least D",
+"AH2101"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed all of TCX2002/TCX3213 at a grade of at least D",
+"(TCX2002&TCX3213)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed DSA2101 at a grade of at least D AND must have completed ST2132 at a grade of at least D) AND must be undertaking 1 of 1006DAIHON Bachelor of Science - Data Science and Applied AI (Honours), 1006DSAHON Bachelor of Science - Data Science and Analytics (Hons)",
+"(DSA2101&ST2132)&U"
+],
+[
+"If undertaking an Undergraduate Degree THEN (( must have completed 1 of any Courses beginning with DAO2703 at a grade of at least D) AND ((must be undertaking 1 of 0200ACCHON Bachelor of Business Administration (Accountancy), 0200BBAHON Bachelor of Business Administration (Hons) AND must be Year 4) OR (must be undertaking 1 of 0200ACCHON Bachelor of Business Administration (Accountancy), 0200BBAHON Bachelor of Business Administration (Hons) AND must be Year 3 AND the student must have achieved a GPA of 3.2 or greater) OR (must be undertaking 1 of 0200ACYHON Bachelor of Business Administration (Accountancy) Hons, 0200ABAHON Bachelor of Business Administration Hons - Applied Business Analytics, 0200BIZHON Bachelor of Business Administration Hons - General Management, 0200BECHON Bachelor of Business Administration Hons - Business Economics, 0200FINHON Bachelor of Business Administration Hons - Finance, 0200INEHON Bachelor of Business Administration Hons - Innovation & Entrepreneurship, 0200LHCHON Bachelor of Business Administration Hons - Leadership & Human Capital Management, 0200MKTHON Bachelor of Business Administration Hons - Marketing, 0200OSCHON Bachelor of Business Administration Hons - Operations & Supply Chain Management, 0200BREHON Bachelor of Business Administration (Real Estate) Hons AND must be Year 3 or 4)))",
+"((DAO2703)&((U&U)|(U&U)|(U&U)))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of CS2101/ES1601/ES2002/ES2007D/ES2531/ES2631/IS2101/UWC2101% at a grade of at least D, any Courses beginning with NTW at a grade of at least D/any Courses beginning with UTW1001 at a grade of at least D AND must have completed 1 of BT3103/CS2103/CS2103DE/CS2103T/CS2113/CS2113T/IS2108/IS3106 at a grade of at least D)",
+"((CS2101|ES1601|ES2002|ES2007D|ES2531|ES2631|IS2101|UWC2101|UTW1001)&(BT3103|CS2103|CS2103DE|CS2103T|CS2113|CS2113T|IS2108|IS3106))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed 1 of LSM2105/LSM2106/LSM2233/LSM2291 at a grade of at least D",
+"(LSM2105|LSM2106|LSM2233|LSM2291)"
+],
+[
+"if undertaking an Undergraduate Degree then ( must be undertaking 0900BSPHON,0900CLPHON,0900CNPHON,0900COMHON,0900DBPHON,0900FHPHON,0900FLPHON,0900HRPHON,0900MCPHON,0900MSOHON,0900OBEHON,0900PCPHON,0900PNPHON,0900RACHON,0900TBPHON,0900TPPHON,0900TUPHON,0900VAPHON,0900VCEHON,0900VLPHON Bachelor of Music and must be Year 1,2 or 3 )",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 05 ECONOMICS at a grade of at least D OR ( must have completed 1 of BH1005/BSP1005/BSP1703/EC1101E/EC1301/RE1704/USE2301 at a grade of at least D))",
+"(U|((BH1005|BSP1005|BSP1703|EC1101E|EC1301|RE1704|USE2301)))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed 1 of any Courses (Modules) beginning with NTW at a grade of at least D",
+null
+],
+[
+"If undertaking a Graduate Degree Research THEN must have completed MUA6771 at a grade of at least CS",
+"MUA6771"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed SP2271 at a grade of at least D AND must have completed SP2273 at a grade of at least D AND must have completed SP2274 at a grade of at least D",
+"SP2271&SP2273&SP2274"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed LSM2251 at a grade of at least D)",
+"(LSM2251)"
+],
+[
+"If undertaking an Undergraduate Degree THEN must be in one of the cohorts from 2021 inclusive AND must be undertaking 1005PCHON Bachelor of Science - Physics (Hons) AND must be Year 1 or 2",
+null
+],
+[
+"if undertaking a Graduate Degree Coursework then ( must have completed 1 of \"LL4405\"/\"LLJ5405\"/LC2013/LCJ5013/LL4070/LL4070V/LLJ5070/LLJ5070V at a grade of at least D )",
+"((LL4405|LLJ5405|LC2013|LCJ5013|LL4070|LL4070V|LLJ5070|LLJ5070V))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must be undertaking 1 of 0200ACCHON Bachelor of Business Administration (Accountancy), 0200BBAHON Bachelor of Business Administration (Hons), 0200RSTHON Bachelor of Science (Real Estate) (Hons), 0200BREHON Bachelor of Business Administration (Real Estate) Hons, 0200BIZHON Bachelor of Business Administration Hons - General Management, 0200OSCHON Bachelor of Business Administration Hons - Operations & Supply Chain Management, 0200INEHON Bachelor of Business Administration Hons - Innovation & Entrepreneurship, 0200ABAHON Bachelor of Business Administration Hons - Applied Business Analytics, 0200FINHON Bachelor of Business Administration Hons - Finance, 0200LHCHON Bachelor of Business Administration Hons - Leadership & Human Capital Management, 0200ACYHON Bachelor of Business Administration (Accountancy) Hons, 0200MKTHON Bachelor of Business Administration Hons - Marketing, 0200BECHON Bachelor of Business Administration Hons - Business Economics AND must be Year 4",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ((must be undertaking 1901CVEHON Bachelor of Technology (Civil Engineering) (Hons) AND must have completed 10 of any Courses beginning with TCE at a grade of at least D, TME2401/TTG1401/TTG2401 at a grade of at least D) OR (must be undertaking 1901CHEHON Bachelor of Technology (Chemical Engineering) (Hons) AND must have completed 10 of TTG1401 at a grade of at least D, any Courses beginning with TCN at a grade of at least D) OR (must be undertaking 1901ELCHON Bachelor of Technology (Electronics Engineering) (Hons) AND must have completed 10 of TTG1401 at a grade of at least D, any Courses beginning with TEE at a grade of at least D) OR (must be undertaking 1901MEHON Bachelor of Technology (Mechanical Engineering) (Hons) AND must have completed 10 of TTG1401 at a grade of at least D, any Courses beginning with TME at a grade of at least D) OR (must be undertaking 1901IMEHON Bachelor of Technology (Industrial & Mgt Engineering) (hons) AND must have completed 10 of TTG1401 at a grade of at least D, any Courses beginning with TIE at a grade of at least D) OR (must be undertaking 1901SCMHON Bachelor of Technology (Supply Chain Management) (Hons) AND must have completed 10 of TTG1401 at a grade of at least D, any Courses beginning with TIE at a grade of at least D, any Courses beginning with TSC at a grade of at least D))",
+"((U&(TME2401|TTG1401|TTG2401))|(U&TTG1401)|(U&TTG1401)|(U&TTG1401)|(U&TTG1401)|(U&TTG1401))"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed 1 of MUH2201/MUH2202/MUH2203 at a grade of at least D )",
+"((MUH2201|MUH2202|MUH2203))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts from 2021 inclusive AND must have completed 7 of any Courses (Modules) beginning with SW at a grade of at least D AND must have completed 4 of SW3103C at a grade of at least CS, SW3216, SW1101E/SW2101/SW2104/SW2105 at a grade of at least D)",
+"(U&U&U&(SW3103C|SW3216|SW1101E|SW2101|SW2104|SW2105))"
+],
+[
+"If undertaking an Undergraduate Degree THEN (must be undertaking 0113SCHON Bachelor of Social Sciences - Sociology (Hons) OR must be undertaking 0113SC2MJ Sociology (2nd Major)) AND must have completed 6 of any Courses beginning with SC at a grade of at least D AND the student must have achieved a GPA of 3.2 or greater",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN (must be in one of the cohorts prior to 2020 inclusive AND the student must have achieved at least 100 units prior to enrolment AND the student must have achieved a GPA of 3.2 or greater AND ( must have completed 11 of any Courses (Modules) beginning with PL1 at a grade of at least D, any Courses (Modules) beginning with PL2 at a grade of at least D, any Courses (Modules) beginning with PL3 at a grade of at least D, any Courses (Modules) beginning with PL4 at a grade of at least D, any Courses (Modules) beginning with PL5 at a grade of at least D))",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN (( must have completed 1 of CS2030/CS2030DE/CS2030HS/CS2030S at a grade of at least D) AND ( must have completed 1 of CS2040/CS2040C/CS2040DE/CS2040HS/CS2040S at a grade of at least D))",
+"(((CS2030|CS2030DE|CS2030HS|CS2030S))&((CS2040|CS2040C|CS2040DE|CS2040HS|CS2040S)))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts from 2021 inclusive AND must have completed 4 of any Courses beginning with MS at a grade of at least D OR must have completed 7 of any Courses beginning with HY at a grade of at least D)",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed all of MA1511/MA1512/MA1513 at a grade of at least D)",
+"((MA1511&MA1512&MA1513))"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed CE3155 at a grade of at least D )",
+"(CE3155)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed CM3111 at a grade of at least D)",
+"(CM3111)"
+],
+[
+"if undertaking an Undergraduate Degree then ( ( ( ( must be undertaking 1 of 0200ACCHON/0200BBAHON Bachelor of Business Admin and must be Year 4 ) ) or ( ( must be undertaking 1 of 0200ACCHON/0200BBAHON Bachelor of Business Admin and must be Year 3 ) and the student has achieved a GPA of 3.2 or greater ) ) and must have completed RE3807/any Courses beginning with FIN3701 at a grade of at least D and must have completed 1 of any Courses beginning with FIN3702 at a grade of at least D and must be in one of the cohorts from 2017 inclusive )",
+"((((U&U))|((U&U)))&(RE3807|FIN3701)&FIN3702&U)"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed 1 of YSC1213/YSC2203 at a grade of at least D )",
+"((YSC1213|YSC2203))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed all of CN3421E, TC2411)",
+"((CN3421E&TC2411))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of CG3201/CS3244/CS3264 at a grade of at least D AND must have completed 1 of EE2012/EE2012A/MA2116/MA2116T/MA2216/ST2131/ST2334 at a grade of at least D)",
+"((CG3201|CS3244|CS3264)&(EE2012|EE2012A|MA2116|MA2116T|MA2216|ST2131|ST2334))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed CE3121 at a grade of at least D",
+"CE3121"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts from 2021 inclusive AND must have completed 4 of any Courses beginning with MS at a grade of at least D OR must have completed 7 of any Courses beginning with SC at a grade of at least D)",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN must be in one of the cohorts prior to 2020 inclusive AND the student must have achieved at least 80 units prior to enrolment AND ( the student must have achieved a GPA of 3.2 or greater OR must be Year 4 OR must be undertaking 0110GLHON Bachelor of Arts - Global Studies (Hons)) AND ( must have completed 7 of any Courses beginning with PS at a grade of at least D OR must have completed 7 of any Courses beginning with GL at a grade of at least D) AND ( must have completed all of PS2237/PS2238/PS3257 at a grade of at least D)",
+"U&(U|U|U)&(U|U)&((PS2237&PS2238&PS3257))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must be in one of the cohorts from 2021 inclusive AND must be undertaking 1003MAHON Bachelor of Science - Mathematics (Hons) AND must be Year 2",
+null
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed YLS1202 at a grade of at least D )",
+"(YLS1202)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts prior to 2020 inclusive AND must have completed 7 of any Courses beginning with SW at a grade of at least D AND must have completed all of SW1101E/SW2101/SW2104/SW2105 at a grade of at least D AND ( the student must have achieved a GPA of 3.2 or greater OR must be Year 4))",
+"(U&U&U&(SW1101E&SW2101&SW2104&SW2105)&(U|U))"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed 1 of \"EE2004\"/\"EE2004E\"/EE3431C at a grade of at least D )",
+"((EE2004|EE2004E|EE3431C))"
+],
+[
+"If undertaking an Undergraduate Degree THEN (must be in one of the cohorts from 2021 inclusive AND the student must have achieved at least 80 units prior to enrolment AND must have completed all of PL1101E/PL2131/PL2132 at a grade of at least D AND must have completed 4 of PL3102/PL3103/PL3104/PL3105/PL3106/PL3232/PL3233/PL3234/PL3235/PL3236 at a grade of at least D)",
+"(U&(PL1101E&PL2131&PL2132)&(PL3102|PL3103|PL3104|PL3105|PL3106|PL3232|PL3233|PL3234|PL3235|PL3236))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts from 2021 inclusive ) AND must have completed 4 of any Courses beginning with HY at a grade of at least D",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed MUA3226 at a grade of at least D",
+"MUA3226"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of BN2102/CE2407A/EE2012/IE2100/ST2334)",
+"((BN2102|CE2407A|EE2012|IE2100|ST2334))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of EE4101/EE4104/EE4112 at a grade of at least D)",
+"((EE4101|EE4104|EE4112))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must be in one of the cohorts from 2021 inclusive AND the student must have achieved at least 80 units prior to enrolment AND must have completed 7 of any Courses beginning with SW at a grade of at least D AND must have completed all of SW1101E/SW2101/SW2104/SW2105/SW3103C at a grade of at least D",
+"U&U&(SW1101E&SW2101&SW2104&SW2105&SW3103C)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of any Courses beginning with UTC1702 at a grade of at least D, UTC1700/UTC1701 at a grade of at least D)",
+"((UTC1702|UTC1700|UTC1701))"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed 1 of CG2271/CS2106 at a grade of at least D and must have completed 1 of \"CG3204L\"/CS3103 at a grade of at least D )",
+"((CG2271|CS2106)&(CG3204L|CS3103))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts prior to 2020 inclusive AND must have completed 7 of any Courses beginning with GL at a grade of at least D AND the student must have achieved a GPA of 3.2 or greater OR must be Year 4)",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of UTC2851/any Courses beginning with CS1010 at a grade of at least D) AND ( must have completed 1 of MA1505/MA1511 at a grade of at least D) AND ( must have completed 1 of MA1508E/MA1513 at a grade of at least D)",
+"((UTC2851|CS1010))&((MA1505|MA1511))&((MA1508E|MA1513))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must be in one of the cohorts from 2021 inclusive AND ( the student must have achieved at least 80 units prior to enrolment AND must have completed 7 of any Courses beginning with NM1 at a grade of at least D, any Courses beginning with NM2 at a grade of at least D, any Courses beginning with NM3 at a grade of at least D, any Courses beginning with NM4 at a grade of at least D AND must have completed NM3217 at a grade of at least D)",
+"U&(U&U&NM3217)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ((must be undertaking 0112SWHON Bachelor of Social Sciences - Social Work (Hons) OR must be undertaking 0112SW2MJ Social Work (2nd Major)) AND must have completed SW1101E at a grade of at least D)",
+"((U|U)&SW1101E)"
+],
+[
+"If undertaking a Graduate Degree Coursework THEN must have completed IE5001",
+"IE5001"
+],
+[
+"if undertaking Undergraduate Degree then ( LSM3211 at a grade of at least D )",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of CE2407A/EE2012/ST2334 at a grade of at least D)",
+"((CE2407A|EE2012|ST2334))"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed 1 of LAB4201/LAB4201HM at a grade of at least D )",
+"((LAB4201|LAB4201HM))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed 1 of TEE2021/TEE2027 at a grade of at least D",
+"(TEE2021|TEE2027)"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed BN2404",
+"BN2404"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed 3 of any Courses beginning with SE at a grade of at least D and must be undertaking 1 of 0115SE2MJ S.E. Asian Studies (2nd Maj) / 0115SEHON S.E. Asian Studies (Hons) / 0115SEMAJ S.E. Asian Studies (Major) / 0115SESMJ S.E. Asian Studies(Shared Maj) and ( ( must have completed LAB1201 at a grade of at least D and must have completed LAB2201 at a grade of at least D ) or ( must have completed LAT1201 at a grade of at least D and must have completed LAT2201 at a grade of at least D ) or ( must have completed LAV1201 at a grade of at least D and must have completed LAV2201 at a grade of at least D ) ) )",
+"(U&U&((LAB1201&LAB2201)|(LAT1201&LAT2201)|(LAV1201&LAV2201)))"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed YLS2201 at a grade of at least D )",
+"(YLS2201)"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed LAH1201 at a grade of at least D )",
+"(LAH1201)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts from 2021 inclusive AND must have completed 7 of any Courses (Modules) beginning with SW at a grade of at least D AND must have completed 4 of SW3103C at a grade of at least CS, SW1101E/SW2101/SW2104/SW2105 at a grade of at least D)",
+"(U&U&U&(SW3103C|SW1101E|SW2101|SW2104|SW2105))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts prior to 2020 inclusive AND must have completed 7 of any Courses beginning with EC at a grade of at least D AND ( the student must have achieved a GPA of 3.2 or greater OR must be Year 4) AND must have completed all of EC3101/EC3102 at a grade of at least D)",
+"(U&U&U&(U|U)&(EC3101&EC3102))"
+],
+[
+"if undertaking an Undergraduate Degree then ( ( ( ( must be undertaking 1 of 0200ACCHON/0200BBAHON Bachelor of Business Admin and must be Year 4 ) ) or ( ( ( must be undertaking 1 of 0200ACCHON/0200BBAHON Bachelor of Business Admin and must be Year 3 ) and the student has achieved a GPA of 3.2 or greater ) ) or ( must be undertaking 0200MGT2MJ Management (2nd Maj) and the student has achieved a GPA of 4.0 or greater ) ) and must have completed 1 of \"ACC3612\"/\"ACC3616\" at a grade of at least D and must be in one of the cohorts to 2016 inclusive )",
+"((((U&U))|(((U&U)))|(U))&(ACC3612|ACC3616)&U)"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND the student must have achieved a GPA of 3.2 or greater AND must be in one of the cohorts prior to 2020 inclusive AND ( must have completed 7 of any Courses (Modules) beginning with SC at a grade of at least D OR must have completed 7 of any Courses (Modules) beginning with PS at a grade of at least D OR must be Year 4 OR (must be in one of the cohorts prior to 2019 inclusive AND must have completed 7 of any Courses (Modules) beginning with GL at a grade of at least D)))",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed LSM2251 at a grade of at least D",
+"LSM2251"
+],
+[
+"If undertaking an Undergraduate Degree THEN must be in one of the cohorts from 2021 inclusive AND must be undertaking 1005PCHON Bachelor of Science - Physics (Hons) AND must be Year 2",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed CN2106 at a grade of at least D",
+"CN2106"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed CM1191 at a grade of at least D )",
+"(CM1191)"
+],
+[
+"If undertaking an Undergraduate Degree THEN (must be in one of the cohorts prior to 2020 inclusive AND the student must have achieved at least 80 units prior to enrolment AND must have completed 7 of any Courses beginning with SW at a grade of at least D AND must have completed all of SW1101E/SW2101/SW2104/SW2105 at a grade of at least D AND must have completed 1 of SW3104/SW3104A at a grade of at least D AND ( the student must have achieved a GPA of 3.2 or greater OR must be Year 4))",
+"(U&U&(SW1101E&SW2101&SW2104&SW2105)&(SW3104|SW3104A)&(U|U))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of 21163 CHINESE B at a grade of at least 6, 21111/PHC HIGHER CHINESE at a grade of at least 6, 21162/M1111/P111/P1111 CHINESE at a grade of at least 6, 01 ENGLISH/17 HIGHER CHINESE/46 CHINESE/88 CHINESE LANGUAGE & LITERATURE at a grade of at least 5 OR must be undertaking 1 of 0101CHHON Bachelor of Arts - Chinese Studies (Hons), 0101CLHON Bachelor of Arts - Chinese Studies (Hon-CL Track) OR must be undertaking 1 of 0101CH2MJ Chinese Studies (2nd Major), 0101CL2MJ Chinese Language (2nd Major))",
+null
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed MUA2243 at a grade of at least D or must have completed all of MUA2241/MUA2242 at a grade of at least D )",
+"(MUA2243|(MUA2241&MUA2242))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of CS2030/CS2030DE/CS2030HS/CS2030S/CS2113/CS2113T at a grade of at least D AND must have completed 1 of CS2040/CS2040C/CS2040DE/CS2040HS/CS2040S/YSC2229 at a grade of at least D)",
+"((CS2030|CS2030DE|CS2030HS|CS2030S|CS2113|CS2113T)&(CS2040|CS2040C|CS2040DE|CS2040HS|CS2040S|YSC2229))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 100 units prior to enrolment AND must be in one of the cohorts prior to 2020 inclusive AND must have completed 11 of any Courses (Modules) beginning with MS at a grade of at least D AND the student must have achieved a GPA of 3.2 or greater)",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN (must be undertaking 1 of 0115SE2MJ Southeast Asian Studies (2nd Major), 0115SEHON Bachelor of Arts - S.E. Asian Studies (Hons) AND the student must have achieved a GPA of 3.20 or greater)",
+null
+],
+[
+"if undertaking an Undergraduate Degree then ( ( ( ( must be undertaking 1 of 0200ACCHON/0200BBAHON Bachelor of Business Admin and must be Year 4 ) ) or ( ( must be undertaking 1 of 0200ACCHON/0200BBAHON Bachelor of Business Admin and must be Year 3 ) and the student has achieved a GPA of 3.2 or greater ) ) and must have completed 1 of \"MKT1003\"/\"MKT1003X\" at a grade of at least D )",
+"((((U&U))|((U&U)))&(MKT1003|MKT1003X))"
+],
+[
+"Must be undertaking 1006STHON Bachelor of Science - Statistics (Hons) AND must be in one of the cohorts from 2021 inclusive AND must have completed ST1131 at a grade of at least D AND must have completed 1 of MA2116/MA2116T/ST2131 at a grade of at least D AND must have completed ST2132 at a grade of at least D AND must have completed ST2137 at a grade of at least D AND must have completed MA2001 at a grade of at least D AND must have completed MA2002 at a grade of at least D AND must have completed 1 of MA2104/MA2311 at a grade of at least D AND must have completed 4 of ST3131 at a grade of at least D, any Courses beginning with ST32 at a grade of at least D/any Courses beginning with ST42 at a grade of at least D",
+"U&U&ST1131&(MA2116|MA2116T|ST2131)&ST2132&ST2137&MA2001&MA2002&(MA2104|MA2311)&ST3131"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of 08 PHYSICS/ADD. PHYSICS at a grade of at least E, 0008/64 PHYSICS at a grade of at least E OR must have completed PC1201 at a grade of at least D OR must have completed 2 of PC1221/PC1221FC/PC1221X/PC1222/PC1222X at a grade of at least D)",
+"(U|PC1201|(PC1221|PC1221FC|PC1221X|PC1222|PC1222X))"
+],
+[
+"If undertaking a Graduate Degree Research THEN must have completed any Courses beginning with LL5056 at a grade of at least D OR must have completed any Courses beginning with LL6056 at a grade of at least D",
+"LL5056|LL6056"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed 1 of \"EE2005E\"/\"EE2021E\"/TEE2027 and must have completed TE2003 )",
+"((EE2005E|EE2021E|TEE2027)&TE2003)"
+],
+[
+"if undertaking an Undergraduate Degree then ( ( must be undertaking 1 of 0200ACCHON/0200BBAHON Bachelor of Business Admin and must be Year 4 ) or ( ( ( must be undertaking 1 of 0200ACCHON/0200BBAHON Bachelor of Business Admin and must be Year 3 ) and the student has achieved a GPA of 3.2 or greater ) ) or ( must be undertaking 0200MGT2MJ Management (2nd Maj) and the student has achieved a GPA of 4.0 or greater ) )",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts from 2021 inclusive AND must have completed 7 of any Courses (Modules) beginning with PH1 at a grade of at least D, any Courses (Modules) beginning with PH2 at a grade of at least D, any Courses (Modules) beginning with PH3 at a grade of at least D, any Courses (Modules) beginning with PH4 at a grade of at least D, GET1029/GEX1015 at a grade of at least D)",
+"(U&U&(GET1029|GEX1015))"
+],
+[
+"If undertaking an Undergraduate Degree THEN the student must have achieved at least 100 units prior to enrolment AND the student must have achieved a GPA of 3.2 or greater AND must be in one of the cohorts from 2021 inclusive AND must have completed 10 of any Courses (Modules) beginning with SW at a grade of at least D",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed CFG1002",
+"CFG1002"
+],
+[
+"if undertaking a Graduate Degree Coursework then ( must have completed 1 of \"LLJ5382\"/LL4382/LL4382V/LL5382/LL5382V/LL6382/LL6382V/LLJ5382V at a grade of at least D )",
+"((LLJ5382|LL4382|LL4382V|LL5382|LL5382V|LL6382|LL6382V|LLJ5382V))"
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed LAM3201 at a grade of at least D )",
+"(LAM3201)"
+],
+[
+"If undertaking an Undergraduate Degree THEN (must be in one of the cohorts from 2021 inclusive AND the student must have achieved at least 80 units prior to enrolment AND must have completed 4 of any Courses beginning with PL at a grade of at least D AND must have completed all of PL1101E/PL3102/PL3105 at a grade of at least D)",
+"(U&U&(PL1101E&PL3102&PL3105))"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND (must be in one of the cohorts from 2021 inclusive AND must have completed 4 of any Courses beginning with HY at a grade of at least D OR must have completed 4 of any Courses beginning with MS at a grade of at least D OR must have completed 4 of any Courses beginning with SN at a grade of at least D OR must have completed 4 of any Courses beginning with SC at a grade of at least D))",
+null
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed \"DSC2006\" at a grade of at least D and ( ( ( must be undertaking 1 of 0200ACCHON/0200BBAHON Bachelor of Business Admin and must be Year 4 ) ) or ( ( ( must be undertaking 1 of 0200ACCHON/0200BBAHON Bachelor of Business Admin and must be Year 3 ) and the student has achieved a GPA of 3.2 or greater ) ) or ( must be undertaking 0200MGT2MJ Management (2nd Maj) and the student has achieved a GPA of 4.0 or greater ) ) and must be in one of the cohorts to 2016 inclusive )",
+"(DSC2006&(((U&U))|(((U&U)))|(U))&U)"
+],
+[
+"If undertaking an Undergraduate Degree THEN (( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts prior to 2019 inclusive AND must have completed 7 of any Courses beginning with PS at a grade of at least D OR must have completed 7 of any Courses beginning with GL at a grade of at least D AND ( the student must have achieved a GPA of 3.2 or greater OR must be Year 4)) OR ( the student must have achieved at least 80 units prior to enrolment AND must be in one of the cohorts from 2020 inclusive AND must have completed 7 of any Courses beginning with PS at a grade of at least D AND ( the student must have achieved a GPA of 3.2 or greater OR must be Year 4)))",
+null
+],
+[
+"if undertaking an Undergraduate Degree then ( must have completed all of EE2011/EE2023 at a grade of at least D )",
+"((EE2011&EE2023))"
+],
+[
+"if undertaking Undergraduate Degree then ( PC2134 at a grade of at least D )",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ( the student must have achieved at least 80 units prior to enrolment AND must have completed 7 of any Courses beginning with AN at a grade of at least D OR must have completed 7 of any Courses beginning with SC at a grade of at least D OR must have completed 7 of any Courses beginning with GL at a grade of at least D)",
+null
+],
+[
+"If undertaking a Graduate Degree Coursework THEN ( must have completed 1 of any Courses beginning with LLJ5070 at a grade of at least D/any Courses beginning with LLJ5405A at a grade of at least D)",
+"((LLJ5070|LLJ5405A))"
+],
+[
+"If undertaking an Undergraduate Degree THEN (must be undertaking 0107JSHON Bachelor of Arts - Japanese Studies (Hons) OR must be undertaking 0107JS2MJ Japanese Studies (2nd Major)) AND ( must have completed JS2101 at a grade of at least D AND must have completed 1 of any Courses beginning with LAJ32 at a grade of at least D, any Courses beginning with LAJ42 at a grade of at least D, LAJ2202/LAJ2203 at a grade of at least D)",
+"(U|U)&(JS2101&(LAJ2202|LAJ2203))"
+],
+[
+"If undertaking an Undergraduate Degree THEN (( must have completed 1 of 21111/PHC HIGHER CHINESE at a grade of at least 6, 21162/M1111/P111/P1111 CHINESE at a grade of at least 6, 17 HIGHER CHINESE/46 CHINESE/88 CHINESE LANGUAGE & LITERATURE at a grade of at least 5, 01 ENGLISH/21163 CHINESE B at a grade of at least 6) OR (must be undertaking 1 of 0101CHHON Bachelor of Arts - Chinese Studies (Hons), 0101CLHON Bachelor of Arts - Chinese Studies (Hon-CL Track)) OR (must be undertaking 1 of 0101CH2MJ Chinese Studies (2nd Major), 0101CL2MJ Chinese Language (2nd Major)))",
+null
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 2 of ME2143, ME2151E, TME2143, TME2151)",
+"((ME2143|ME2151E|TME2143|TME2151))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must have completed MUA4201 at a grade of at least B",
+"MUA4201"
+],
+[
+"If undertaking an Undergraduate Degree THEN ( must have completed 1 of EE3331C/EE5101/ME5401 at a grade of at least D)",
+"((EE3331C|EE5101|ME5401))"
+],
+[
+"If undertaking an Undergraduate Degree THEN must be in one of the cohorts from 2021 inclusive AND must be undertaking 1002CMHON Bachelor of Science - Chemistry (Hons) AND must be Year 1 or 2",
+null
+]
+]
