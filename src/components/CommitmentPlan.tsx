@@ -63,7 +63,7 @@ export const CommitmentPlan = ({ semesters }: { semesters: StudentSemester[] }) 
                 <span className="dymo-col">{termIdLabel(col.id, matric)}</span>
                 {total > 0 && <span className="sem-mc">{hours(total)}</span>}
                 <div className="sem-btns">
-                  <Button look="ink" icon="plus" className="cmp-add" aria-label={`Add commitment to ${termIdLabel(col.id, matric)}`} title="Add commitment" onClick={() => add(col, col.kind === 'term' ? 'cca' : 'break')} />
+                  <Button look="ink" icon="plus" className="cmp-add" aria-label={`Add commitment to ${termIdLabel(col.id, matric)}`} title="Add commitment" onClick={() => add(col, col.kind === 'term' ? 'cca' : 'work')} />
                 </div>
               </div>
               {(col.kind === 'term' || col.modules.length > 0) && (

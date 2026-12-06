@@ -101,8 +101,8 @@ describe('terms and breaks', () => {
   it('names terms and breaks, and finds the next of each kind', async () => {
     const { nextTermId, termIdLabel, continueNext } = await import('./commitments');
     expect(termIdLabel('2027-2028:1', '2026-2027')).toBe('Y2S1');
-    expect(termIdLabel('2026-2027:dec', '2026-2027')).toBe('Y1Dec');
-    expect(termIdLabel('2026-2027:mayjul', '2026-2027')).toBe('Y1ST1/ST2');
+    expect(termIdLabel('2026-2027:dec', '2026-2027')).toBe('Y1ST1');
+    expect(termIdLabel('2026-2027:mayjul', '2026-2027')).toBe('Y1ST2');
     expect(['2026-2027:1', '2026-2027:2', '2026-2027:3', '2026-2027:dec'].map(nextTermId)).toEqual(['2026-2027:2', '2027-2028:1', '2026-2027:4', '2027-2028:dec']);
     const band = cca([weekly({ mode: 'teaching' }), { id: 'o', kind: 'once', date: '2026-08-26', start: 600, end: 700 }]);
     const next = continueNext(band, '2026-2027:1');

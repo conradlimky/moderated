@@ -7,7 +7,8 @@ import { rowWaivers } from '../lib/studyPlan';
 import { allocateRequirements, doubleCountCap } from '../lib/requirementAllocation';
 import { ExploreGallery } from './ExploreGallery';
 import { GeneratePlan } from './GeneratePlan';
-import { StatsSummary } from './StatsSummary';
+import { CommitmentStats, StatsSummary } from './StatsSummary';
+import { COMMITMENTS_KEY, readCommitments } from '../lib/commitments';
 import { SemesterGrid } from './SemesterGrid';
 import { CommitmentPlan } from './CommitmentPlan';
 import { CcaGallery } from './CcaGallery';
@@ -111,6 +112,8 @@ export const StudyPlan = ({
   const [pendingMajorId, setPendingMajorId] = useState<string | null>(null);
   // the Planner shows modules or commitments, term by term
   const [show, setShow] = useState<'modules' | 'commitments'>('modules');
+  const [commitments, setCommitments] = useState(readCommitments);
+  useEffect(() => storage.subscribe((k) => { if (k === null || k === COMMITMENTS_KEY) setCommitments(readCommitments()); }), []);
   const [explore, setExplore] = useState<'modules' | 'ccas'>('modules');
 
   const reviewLabel = reviewOwnerName?.trim() || 'Shared plan';
@@ -189,7 +192,7 @@ export const StudyPlan = ({
                               options={[{ id: 'modules', label: 'Modules' }, { id: 'commitments', label: 'Commitments' }]} />
                           </div>
                         </div>
-                        <StatsSummary
+                        {show === 'commitments' ? <CommitmentStats items={commitments} /> : <StatsSummary
                           major={major}
                           stats={stats}
                           programmeAllocations={allocation.programmes}
@@ -203,7 +206,7 @@ export const StudyPlan = ({
                           polytechnicApcUnits={polytechnicApcUnits}
                           doubleCounted={doubleCounted}
                           secondaries={declaredSecondaries}
-                        />
+                        />}
                       </div>
                     </div>
 

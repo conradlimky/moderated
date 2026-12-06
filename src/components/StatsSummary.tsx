@@ -1,3 +1,4 @@
+import { COMMITMENT_TYPES, type Commitment } from '../lib/commitments';
 import { Found, Ticks } from '../lib/found';
 import { mayDoubleCount, type ProgrammeAllocation } from '../lib/requirementAllocation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -378,6 +379,25 @@ const SpecialisationPanel = ({ label, specs, planned, storeKey, lookup, nameOf, 
           {st.spec.electives?.length ? <CourseChips label="Electives" codes={st.spec.electives} has={has} names={nameOf} /> : null}
         </div>
       ))}
+    </div>
+  );
+};
+
+/** The Planner's header in the Commitments view: how many commitments (Academics left out), big,
+ * then a card a type with how many of each. */
+export const CommitmentStats = ({ items }: { items: Commitment[] }) => {
+  const mine = items.filter((c) => c.type !== 'academics');
+  const types = COMMITMENT_TYPES.filter(([t]) => t !== 'academics' && (t !== 'break' || mine.some((c) => c.type === t)));
+  return (
+    <div className="flex flex-col gap-3 w-full">
+      <div className="flex flex-wrap gap-2.5 w-full items-stretch">
+        <div className="total-hero">
+          <div className="th-num"><Found text={String(mine.length)} salt="commitments" /><span className="th-of">{mine.length === 1 ? 'commitment' : 'commitments'}</span></div>
+        </div>
+        {types.map(([t, label]) => (
+          <StatCard key={t} label={label} value={mine.filter((c) => c.type === t).length} color="rgb(var(--pin))" />
+        ))}
+      </div>
     </div>
   );
 };

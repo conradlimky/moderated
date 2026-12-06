@@ -16,9 +16,10 @@ test('commitments by term, with breaks; Continue next term; AU unchanged', async
   const au = await P.locator('.sem-mc').first().innerText();
   await P.getByRole('group', { name: 'Planner shows' }).getByRole('button', { name: 'Commitments' }).click();
   const col = (label: string) => P.getByRole('region', { name: label, exact: true });
-  await expect(col('Y1Dec')).toBeVisible();
-  await expect(col('Y1ST1/ST2')).toBeVisible();
+  await expect(col('Y1ST1')).toBeVisible();
+  await expect(col('Y1ST2')).toBeVisible();
   await expect(col('Y1S1').getByText('Academics')).toBeVisible();
+  await expect(P.locator('.total-hero')).toContainText('commitments');
 
   await P.getByRole('button', { name: 'Add commitment to Y1S1' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add commitment' });
@@ -27,14 +28,25 @@ test('commitments by term, with breaks; Continue next term; AU unchanged', async
   await dialog.getByRole('button', { name: 'Add commitment' }).click();
   await expect(col('Y1S1').getByText('Robotics team')).toBeVisible();
   await expect(col('Y1S1').getByText('6 h a week').first()).toBeVisible();
+  // the header counts commitments, and each type
+  await expect(P.locator('.total-hero .th-of')).toHaveText('commitment');
+  await expect(P.locator('.stat-card', { hasText: 'CCA' })).toContainText('1');
+
+  // a commitment needs no name: it is called by its organisation, else its type
+  await P.getByRole('button', { name: 'Add commitment to Y1S2' }).click();
+  await dialog.getByLabel('Organisation').fill('Rotaract');
+  await dialog.getByRole('button', { name: 'Add commitment' }).click();
+  await expect(col('Y1S2').getByText('Rotaract').first()).toBeVisible();
+  await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('moderated.commitments')!); v.items = v.items.filter((c: { name: string }) => c.name !== 'Rotaract'); localStorage.setItem('moderated.commitments', JSON.stringify(v)); });
 
   await col('Y1S1').getByRole('button', { name: 'Continue Robotics team next term' }).click();
   await expect(col('Y1S2').getByText('Robotics team')).toBeVisible();
   expect((await stored(page)).map((c: { terms: string[] }) => c.terms)).toEqual([['2026-2027:1'], ['2026-2027:2']]);
 
   // a break holds internships and the like
-  await P.getByRole('button', { name: 'Add commitment to Y1Dec' }).click();
-  await expect(page.getByRole('dialog').getByLabel('Type')).toHaveValue('break');
+  await P.getByRole('button', { name: 'Add commitment to Y1ST1' }).click();
+  await expect(page.getByRole('dialog').getByLabel('Type')).toHaveValue('work');
+  await expect(page.getByRole('dialog').getByLabel('Type').locator('option', { hasText: 'Break plans' })).toHaveCount(0);
   await page.keyboard.press('Escape');
 
   // no notes; back in Modules, the AU is as it was

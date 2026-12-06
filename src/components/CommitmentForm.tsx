@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { DAY_NAMES, weekday, type Week } from '../lib/calendar';
 import {
-  COMMITMENT_TYPES, entryDates, newId, REPEAT_LABELS, type Commitment, type CommitmentType, type Repeat, type ScheduleEntry,
+  COMMITMENT_TYPES, entryDates, named, newId, REPEAT_LABELS, type Commitment, type CommitmentType, type Repeat, type ScheduleEntry,
 } from '../lib/commitments';
 import { DAYS } from '../lib/timetable';
 import { readHomeProfile } from '@shared/host';
@@ -17,7 +17,6 @@ const toMin = (v: string) => { const [h, m] = v.split(':').map(Number); return N
 
 /** What stops a commitment from being saved, if anything. */
 export const commitmentProblem = (c: Commitment): string | null => {
-  if (!c.name.trim()) return 'Give it a name.';
   for (const [i, e] of c.entries.entries()) {
     const n = c.entries.length > 1 ? ` (time ${i + 1})` : '';
     if (e.end <= e.start) return `The end time must be after the start time${n}.`;
@@ -42,7 +41,7 @@ export const CommitmentForm = ({ initial, isNew, here, weeksOf, onSave, onDelete
   const problem = commitmentProblem(c);
   const change = (next: Commitment) => {
     setC(next);
-    if (!isNew && !commitmentProblem(next)) onSave(next);
+    if (!isNew && !commitmentProblem(next)) onSave(named(next));
   };
   const set = <K extends keyof Commitment>(k: K, v: Commitment[K]) => change({ ...c, [k]: v });
   const setEntry = (id: string, fn: (e: ScheduleEntry) => ScheduleEntry) => set('entries', c.entries.map((e) => (e.id === id ? fn(e) : e)));
@@ -52,7 +51,7 @@ export const CommitmentForm = ({ initial, isNew, here, weeksOf, onSave, onDelete
   return (
     <Dialog title={isNew ? 'Add commitment' : `Edit ${initial.name || 'commitment'}`} onClose={onClose}
       actions={isNew
-        ? [{ label: 'Cancel', onClick: onClose, variant: 'secondary' }, { label: 'Add commitment', onClick: () => { if (!problem) { onSave(c); onClose(); } }, variant: 'primary' }]
+        ? [{ label: 'Cancel', onClick: onClose, variant: 'secondary' }, { label: 'Add commitment', onClick: () => { if (!problem) { onSave(named(c)); onClose(); } }, variant: 'primary' }]
         : [...(onDelete ? [{ label: 'Delete', onClick: onDelete, variant: 'danger' as const }] : []), { label: 'Done', onClick: onClose, variant: 'primary' }]}>
       <div className="cm-form">
         <div className="cm-row">
@@ -60,7 +59,7 @@ export const CommitmentForm = ({ initial, isNew, here, weeksOf, onSave, onDelete
             <input aria-label="Name" className={fieldClass()} value={c.name} onChange={(e) => set('name', e.target.value)} placeholder="Hall band practice" autoFocus /></label>
           <label className="cm-f"><span className="ui-label">Type</span>
             <select aria-label="Type" className={fieldClass()} value={c.type} onChange={(e) => set('type', e.target.value as CommitmentType)}>
-              {COMMITMENT_TYPES.map(([id, l]) => <option key={id} value={id}>{l}</option>)}
+              {COMMITMENT_TYPES.filter(([t]) => t !== 'break' || t === c.type).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
             </select></label>
         </div>
         <div className="cm-row">
