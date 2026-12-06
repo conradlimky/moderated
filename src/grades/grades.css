@@ -191,7 +191,7 @@ body.is-dragging, body.is-dragging * { cursor:grabbing!important;user-select:non
   .grades .work { grid-template-columns:1fr }
 }
 @media (max-width:620px) {
-  .grades .wrap { padding:14px 12px 50px }
+  .grades .wrap { padding:6px 12px 50px } /* the embedded page's 6px top (legacy .embed .wrap) outranked this rule */
   .grades .mod { grid-template-columns:minmax(0,1fr) auto 28px 28px;row-gap:6px }
   .grades .mod .tt { grid-column:1/-1;grid-row:2 }
   .grades .mod .sucell { grid-column:1/-1;grid-row:3 }

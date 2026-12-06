@@ -50,9 +50,23 @@ test('Escape closes the edit, add-waived and details dialogs; rows and columns l
     async () => { await P.locator('[aria-label="Add waived course"]').click(); },
     async () => { await P.locator('[data-code="CS2040S"]').first().hover(); await P.locator('[aria-label="Details for CS2040S"]').first().click({ force: true }); },
   ]) {
+    await page.evaluate(() => window.scrollTo(0, 400));
     await open();
     await expect(page.locator('[role="dialog"]')).toHaveCount(1);
+    // the page stays put under the dialog and the tab bar stays at the top
+    expect(await page.locator('header.bar').evaluate((b) => b.getBoundingClientRect().top)).toBe(0);
     await page.keyboard.press('Escape');
     await expect(page.locator('[role="dialog"]')).toHaveCount(0);
   }
+});
+
+test('a dialog belongs to its tab: it hides when another tab opens and is there on return', async ({ page }) => {
+  await withProfile(page, { majorId: 'computer-science' });
+  await generate(page);
+  await planner(page).locator('[aria-label="Add module to Y1S2"]').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.locator('nav.tabs button', { hasText: 'Grade Predictor' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.locator('nav.tabs button', { hasText: 'Module Planner' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
 });

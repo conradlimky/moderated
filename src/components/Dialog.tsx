@@ -1,4 +1,4 @@
-import { useId, useRef, type MutableRefObject, type ReactNode } from 'react';
+import { useId, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalFocus } from '../hooks/useModalFocus';
 import { XIcon } from './Icons';
@@ -31,11 +31,13 @@ export const Dialog = ({ title, subtitle, header, onClose, children, actions, si
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // the tab on show when it opened (fixed then, so switching tabs hides it with its tab)
+  const [host] = useState(() => (typeof document === 'undefined' ? null : document.querySelector('section.pane:not([hidden])') ?? document.body));
   const { skipRestore } = useModalFocus({ active: true, modal: true, containerRef: ref, onClose });
   if (skipRestoreRef) skipRestoreRef.current = skipRestore;
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   const dialog = (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-ink/35 p-4 sm:p-8"
+    <div className="fixed inset-x-0 bottom-0 top-[var(--bar,0px)] z-[100] flex items-start justify-center overflow-y-auto bg-ink/35 p-4 sm:p-8"
       onPointerDown={stop} onMouseEnter={stop} onMouseMove={stop}
       onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
@@ -61,6 +63,7 @@ export const Dialog = ({ title, subtitle, header, onClose, children, actions, si
       </div>
     </div>
   );
-  // drawn over the whole page; rendered in place where there is no page (server-side tests)
-  return typeof document === 'undefined' ? dialog : createPortal(dialog, document.body);
+  // A dialog belongs to the tab it was opened in (as when each app had its own frame): it covers
+  // that tab below the tab bar and hides with it. Rendered in place where there is no page (tests).
+  return host ? createPortal(dialog, host) : dialog;
 };

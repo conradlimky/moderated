@@ -23,10 +23,12 @@ let previousBodyPaddingRight = '';
 const lockBodyScroll = () => {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
   if (bodyLockCount === 0) {
-    previousBodyOverflow = document.body.style.overflow;
+    // the page scrolls on the root element: locking body instead would make body a scroll box of its
+    // own (the root clips sideways), and the sticky tab bar would scroll away with the page
+    previousBodyOverflow = document.documentElement.style.overflow;
     previousBodyPaddingRight = document.body.style.paddingRight;
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
   }
   bodyLockCount += 1;
@@ -37,7 +39,7 @@ const unlockBodyScroll = () => {
   if (bodyLockCount === 0) return;
   bodyLockCount -= 1;
   if (bodyLockCount === 0) {
-    document.body.style.overflow = previousBodyOverflow;
+    document.documentElement.style.overflow = previousBodyOverflow;
     document.body.style.paddingRight = previousBodyPaddingRight;
   }
 };
