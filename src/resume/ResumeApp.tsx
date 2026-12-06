@@ -18,6 +18,7 @@ import {
   type Field, type ResumeState, type SectionId, type Shown, type Sources,
 } from '../lib/resume';
 import { Button, IconButton, PickChip, Toggle } from '../ui';
+import { Found } from '../lib/found';
 import './resume.css';
 
 const todayIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Singapore' });
@@ -118,7 +119,10 @@ export const ResumeApp = () => {
           <Button look="ink" icon="download" onClick={() => window.print()}>Download PDF</Button>
           <Button look="line" icon="download" onClick={() => downloadFile(`resume-${todayLocal()}.tex`, toTex(name, r.contact, sections), 'application/x-tex')}>Download .tex</Button>
         </div>
-        {page}
+        <div className="rs-sheet">
+          <div className="rs-tab" aria-hidden="true"><span className="staple" /><Found text="Resume" salt="resume" scr={['w', 'k', 'w']} /><span className="staple" /></div>
+          {page}
+        </div>
       </div>
       <Panel r={r} src={src} sections={sections} save={save} addBullet={addBullet} />
     </div>
@@ -185,27 +189,24 @@ const Panel = ({ r, src, sections, save, addBullet }: {
           <label key={k} className="rs-field">{{ email: 'Email', phone: 'Phone', links: 'LinkedIn or website' }[k]}
             <input className="ui-field" value={r.contact[k]} onChange={(e) => { const v = e.target.value; save((x) => ({ ...x, contact: { ...x.contact, [k]: v } })); }} /></label>
         ))}
-        <p className="rs-hint">Your matric number never appears on the resume.</p>
       </div>
       <div className="rs-box">
         <h3>Include</h3>
         <Toggle tone="dark" checked={r.options.gpa} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, gpa: on } }))}>
-          GPA {src.gpa === null ? '(no released grades yet)' : `(${src.gpa.toFixed(2)})`}</Toggle>
+          GPA{src.gpa === null ? '' : ` (${src.gpa.toFixed(2)})`}</Toggle>
         <Toggle tone="dark" checked={r.options.relevant} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, relevant: on } }))}>Relevant modules</Toggle>
         {r.options.relevant && (
           <div className="rs-chips" role="group" aria-label="Relevant modules">
             {mods.length ? mods.map((m) => <PickChip key={m.code} on={r.relevant.includes(m.code)} title={m.title}
               onClick={() => save((x) => ({ ...x, relevant: x.relevant.includes(m.code) ? x.relevant.filter((c) => c !== m.code) : [...x.relevant, m.code] }))}>{m.code}</PickChip>)
-              : <p className="rs-hint">No completed or current modules in your plan yet.</p>}
+              : null}
           </div>
         )}
         <Toggle tone="dark" checked={r.options.planned} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, planned: on } }))}>Planned modules and commitments</Toggle>
-        <p className="rs-hint">A resume describes what you've done, so terms that haven't begun are left out unless this is on.</p>
       </div>
       <div className="rs-box">
         <h3>Skills</h3>
         {suggested.length > 0 && <>
-          <p className="rs-hint">Suggested from your modules. Pick one to put it on the resume.</p>
           <div className="rs-chips" role="group" aria-label="Suggested skills">
             {suggested.map((s) => <PickChip key={s} on={r.skills.includes(s)} onClick={() => save((x) => ({ ...x, skills: x.skills.includes(s) ? x.skills.filter((y) => y !== s) : [...x.skills, s] }))}>{s}</PickChip>)}
           </div>
@@ -252,7 +253,6 @@ const Panel = ({ r, src, sections, save, addBullet }: {
           ))}
         </ol>
       </DndContext>
-      <p className="rs-credit">Layout after <a href="https://github.com/jakegut/resume" target="_blank" rel="noreferrer">Jake's Resume</a> by Jake Gutierrez (MIT licence).</p>
     </aside>
   );
 };
