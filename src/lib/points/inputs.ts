@@ -1,0 +1,82 @@
+/** What the points calculators work from: the schemes in shared/data/points/, the student's own
+ * entries and choices (saved under `moderated.points`, private: never in a share link), and entries
+ * made from their commitments (a CCA in each academic year it runs). */
+import * as storage from '@shared/storage';
+import type { Commitment } from '../commitments';
+import { levelFor, type Entry, type EntriesPart, type Inputs, type Scheme } from './engine';
+
+const FILES = import.meta.glob<Scheme>('../../../shared/data/points/*.json', { eager: true, import: 'default' });
+export const SCHEMES: Scheme[] = Object.values(FILES).sort((a, b) => a.label.localeCompare(b.label));
+
+export const POINTS_KEY = 'moderated.points';
+
+/** What the student set for one scheme. */
+export interface SchemeChoices {
+  /** their own GPA figure instead of the Calculator's */
+  gpa?: number | null;
+  /** entries added by hand, by part */
+  manual?: Record<string, Entry[]>;
+  /** a level chosen for an entry (by `<part>:<entry id>`), over the one its role suggests */
+  levels?: Record<string, string>;
+  /** entries from commitments switched off (`<part>:<entry id>`) */
+  off?: string[];
+  counts?: Record<string, number>;
+  /** values filled in where the scheme publishes none */
+  values?: Record<string, number>;
+}
+export type PointsState = Record<string, SchemeChoices>;
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const nums = (v: unknown) => (isObj(v) ? Object.fromEntries(Object.entries(v).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))) : {});
+const strs = (v: unknown) => (isObj(v) ? Object.fromEntries(Object.entries(v).filter((e): e is [string, string] => typeof e[1] === 'string')) : {});
+const entry = (v: unknown): Entry[] => (isObj(v) && typeof v.id === 'string' && typeof v.label === 'string' && typeof v.ay === 'string'
+  ? [{ id: v.id, label: v.label, ay: v.ay, level: typeof v.level === 'string' ? v.level : null }] : []);
+
+export const normalizePoints = (v: unknown): PointsState => {
+  const out: PointsState = {};
+  if (!isObj(v) || !isObj(v.schemes)) return out;
+  for (const [id, c] of Object.entries(v.schemes)) {
+    if (!isObj(c)) continue;
+    out[id] = {
+      ...(typeof c.gpa === 'number' || c.gpa === null ? { gpa: c.gpa as number | null } : {}),
+      manual: isObj(c.manual) ? Object.fromEntries(Object.entries(c.manual).map(([k, l]) => [k, Array.isArray(l) ? l.flatMap(entry) : []])) : {},
+      levels: strs(c.levels),
+      off: Array.isArray(c.off) ? c.off.filter((x): x is string => typeof x === 'string') : [],
+      counts: nums(c.counts),
+      values: nums(c.values),
+    };
+  }
+  return out;
+};
+export const readPoints = () => normalizePoints(storage.readJSON<unknown>(POINTS_KEY, null));
+export const writePoints = (s: PointsState) => { storage.writeJSON(POINTS_KEY, { v: 1, schemes: s }); };
+/** One change to one scheme's choices, saved at once. */
+export const changeChoices = (id: string, fn: (c: SchemeChoices) => SchemeChoices) => {
+  const all = readPoints();
+  writePoints({ ...all, [id]: fn(all[id] ?? {}) });
+};
+
+/** Entries made from commitments for a part: one per commitment of its types per academic year it runs. */
+export const fromCommitments = (p: EntriesPart, commitments: Commitment[]): (Entry & { commitment: string })[] =>
+  commitments.filter((c) => p.from?.includes(c.type)).flatMap((c) =>
+    [...new Set(c.terms.map((t) => t.slice(0, 9)))].sort().slice(p.per === 'commitment' ? -1 : 0).map((ay) => ({
+      id: p.per === 'commitment' ? c.id : `${c.id}@${ay}`, commitment: c.id, ay,
+      label: `${c.name || 'Untitled'}${c.role ? ` (${c.role})` : ''}`,
+      level: levelFor(c.role, p.levels),
+    })));
+
+/** Every entry a part has: from commitments (unless switched off) and by hand, with chosen levels.
+ * Choices are kept per part (`key`), so one commitment can be at different levels in different parts. */
+export const entriesFor = (p: EntriesPart, commitments: Commitment[], c: SchemeChoices) => {
+  const auto = fromCommitments(p, commitments).map((e) => ({ ...e, key: `${p.id}:${e.id}` })).map((e) => ({ ...e, on: !c.off?.includes(e.key) }));
+  const manual = (c.manual?.[p.id] ?? []).map((e) => ({ ...e, key: `${p.id}:${e.id}`, commitment: null as string | null, on: true }));
+  return [...auto, ...manual].map((e) => ({ ...e, level: c.levels?.[e.key] ?? e.level }));
+};
+
+/** The engine's inputs for a scheme. */
+export const inputsFor = (s: Scheme, commitments: Commitment[], c: SchemeChoices, calculatorGpa: number | null): Inputs => ({
+  gpa: c.gpa !== undefined && c.gpa !== null ? c.gpa : calculatorGpa,
+  entries: Object.fromEntries(s.parts.flatMap((p) => (p.kind === 'entries' ? [[p.id, entriesFor(p, commitments, c).filter((e) => e.on)]] : []))),
+  counts: c.counts ?? {},
+  values: c.values ?? {},
+});

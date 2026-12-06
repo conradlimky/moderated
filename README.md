@@ -90,6 +90,9 @@ new academic year from NUS's calendar (a rule estimates years that aren't there)
   under `moderated.timetable`, so they travel in save links and save files.
 - `src/lib/saveLink.ts`, `src/lib/overlays.ts`: backup and share links, what each choice loads, and
   overlays (other people's plans, drawn in the Planner by `PlanOverlay.tsx` and in the Timetable).
+- `src/lib/points/`, `shared/data/points/`: the Calculator's points calculators. One engine
+  (`engine.ts`: parts with weights, caps, best-N, per-year and latest-years rules) reads each scheme's
+  data file, with its status, source and `reviewedOn`; `inputs.ts` turns commitments into entries.
 - `src/lib/calendar.ts`, `shared/data/calendar/`: NUS's academic calendar, one file per year from
   the Registrar's PDFs, and the rule that turns a date into a week and day (`W2 Thu`) and back.
   `src/ui/DateInput.tsx` is the one date field, in either form.

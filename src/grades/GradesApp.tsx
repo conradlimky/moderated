@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ADD_CLOSED, type AddUI } from './AddPanel';
 import { ModulePage } from './ModulePage';
+import { PointsPanel } from './PointsPanel';
+import { gpaOf } from '../lib/grades/gpa';
 import { TermBoard } from './TermBoard';
 import { useGrades } from './useGrades';
 import './grades.css';
@@ -17,7 +19,7 @@ export const GradesApp = () => {
   const m = g.S.view === 'home' ? null : g.S.mods.find((x) => x.id === g.S.view) || null;
   return (
     <div className="grades"><div className="wrap"><div id="view">
-      {m ? <ModulePage key={m.id} m={m} g={g} go={go} /> : <TermBoard g={g} go={go} ui={ui} setUi={setUi} />}
+      {m ? <ModulePage key={m.id} m={m} g={g} go={go} /> : <><TermBoard g={g} go={go} ui={ui} setUi={setUi} /><PointsPanel gpa={gpaOf(g.S.mods, g.S.preSU, g.ctx).v} /></>}
     </div></div></div>
   );
 };

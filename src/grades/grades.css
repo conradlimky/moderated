@@ -188,3 +188,33 @@ body.is-dragging, body.is-dragging * { cursor:grabbing!important;user-select:non
 .grades .arow .duec--open { align-items:flex-end; color:inherit }
 .grades .arow .duec--open .ui-date { flex:1; max-width:380px }
 .grades .arow .due-set { color:rgb(var(--ink)); font-weight:600 }
+
+/* points calculators */
+.grades .card.points { margin-top:28px }
+.grades .pt-lede { margin:0 0 12px;font-size:13px;color:rgb(var(--muted)) }
+.grades .pt-scheme { border-top:1px solid rgb(var(--line));padding:14px 0 6px }
+.grades .pt-scheme header { display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px }
+.grades .pt-scheme h3 { margin:0;font-size:16px;font-weight:700 }
+.grades .pt-status { font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:#e7eaf2;color:rgb(var(--ink)) }
+.grades .pt-status.partial { background:#fff0c9 }
+.grades .pt-status.template { background:#ffe1d6;color:rgb(var(--pin-d)) }
+.grades .pt-about { margin:4px 0 10px;font-size:12.5px;color:rgb(var(--muted)) }
+.grades .pt-about a { color:rgb(var(--pin-d));text-decoration:underline }
+.grades .pt-part { padding:8px 0;border-top:1px dashed rgb(var(--line)) }
+.grades .pt-part-h { display:flex;align-items:baseline;gap:8px;font-size:13.5px }
+.grades .pt-part-h small { font-family:var(--mono);color:rgb(var(--muted)) }
+.grades .pt-pts { margin-left:auto;font-family:var(--mono);font-weight:600 }
+.grades .pt-row { display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px }
+.grades .pt-row small { color:rgb(var(--muted)) }
+.grades .pt-row input { width:80px }
+.grades .pt-note { margin:4px 0;font-size:12px;color:rgb(var(--muted)) }
+.grades .pt-entries { list-style:none;margin:6px 0;padding:0;display:grid;gap:5px }
+.grades .pt-entries li { display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px }
+.grades .pt-entries li.out > :not(.pt-why):not(button):not(select) { opacity:.55 }
+.grades .pt-entries select { width:auto;padding:3px 6px;font-size:12.5px }
+.grades .pt-on { display:flex;align-items:center;gap:6px;flex:1;min-width:160px }
+.grades .pt-name { flex:1;min-width:160px;padding:3px 6px;font-size:13px }
+.grades .pt-why { flex-basis:100%;color:rgb(var(--pin-d));font-size:11.5px }
+.grades .pt-values { display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px }
+.grades .pt-total { margin-top:8px;padding:8px 10px;background:rgb(var(--ink));color:#fff;border-radius:3px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline }
+.grades .pt-total small { flex-basis:100%;color:#cdd3e4;font-size:12px }

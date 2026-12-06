@@ -42,6 +42,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - `moderated.commitments`: commitments (CCAs, committees, work, personal plans) and their one-time and recurring times (`src/lib/commitments.ts`), shared by the Timetable and the Planner
 - `moderated.journal`: the semester journal (goals and dated entries per term); private, never in a share link
 - `moderated.load`: the hours-per-AU rate for Progress's Load section
+- `moderated.points`: the points calculators' choices per scheme (own GPA figure, entries added by hand, levels, entries switched off, counts, filled-in values; `src/lib/points/inputs.ts`); private
 - `moderated.overlays`: other people's plans opened as overlays (`src/lib/overlays.ts`): name, on/off, their link's data; private, never in a share link
 - `moderated.timetable`: the Timetable's classes, locks, hidden modules, Auto-arrange preferences, view and week-1 dates (`src/timetable/state.ts`)
 - `moderated.migrated`, `moderated.appliedV…`, `moderated.autoWaived:<major>:<mod>`, `moderated.bridgeRemoved:<major>:<mod>`
@@ -89,6 +90,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Syncs with the Home profile and with the planner's modules (three-way merge)
 - "Go home" link
 - Pencil and eraser controls on the board
+- Points calculators under the board (`src/lib/points/`, schemes in `shared/data/points/`), shown only when a scheme applies (hall or degree's school), each with its status (published / partly published / template) and source, never as official
 - An optional due date on each assessment (Date or Week/Day); deadlines show in the Timetable week view, its Due soon list and Progress's week load
 
 **Planner** (was the Module Planner)

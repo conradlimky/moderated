@@ -1,0 +1,31 @@
+{
+  "id": "soc-sep-cca",
+  "label": "Computing exchange (SEP) CCA points",
+  "status": "template",
+  "appliesTo": { "schools": ["School of Computing"] },
+  "total": "sum",
+  "sourceUrl": "https://www.comp.nus.edu.sg/programmes/ug/beyond/global-new/",
+  "reviewedOn": "2026-12-07",
+  "about": "SoC scores CCA commitment, achievement and leadership for each academic year: at most 2 entries a category a year, from up to 2 academic years, sent with evidence through the SoC SEP CCA system. The point values are not published, so fill them in if you know them. Selection is holistic: GPA (minimum 3.00, no grade below C) and the places' competitiveness count too, and how they are combined is not published.",
+  "parts": [
+    { "id": "commitment", "label": "Commitment", "kind": "entries", "from": ["cca", "committee"], "perYear": 2, "years": 2,
+      "note": "Points differ by the kind of CCA and how long you were in it.",
+      "levels": [
+        { "id": "sem", "label": "One semester", "points": null },
+        { "id": "year", "label": "A full academic year", "points": null, "default": true }
+      ] },
+    { "id": "achievement", "label": "Achievement", "kind": "entries", "from": ["competition"], "perYear": 2, "years": 2,
+      "note": "By the level you represented or placed at.",
+      "levels": [
+        { "id": "nus", "label": "NUS or inter-faculty", "points": null, "default": true },
+        { "id": "national", "label": "National", "points": null, "roles": ["national", "singapore"] },
+        { "id": "intl", "label": "International", "points": null, "roles": ["international", "world", "asia"] }
+      ] },
+    { "id": "leadership", "label": "Leadership", "kind": "entries", "from": ["cca", "committee"], "perYear": 2, "years": 2,
+      "levels": [
+        { "id": "none", "label": "No leadership role", "points": 0, "default": true },
+        { "id": "committee", "label": "Committee member", "points": null, "roles": ["committee", "secretary", "treasurer", "director"] },
+        { "id": "head", "label": "President, captain or head", "points": null, "roles": ["president", "captain", "head", "chair", "lead"] }
+      ] }
+  ]
+}
