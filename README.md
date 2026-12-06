@@ -20,8 +20,10 @@ The site always runs on port **5173**. The browser keeps saved data per address,
 port never changes: if 5173 is taken, `npm run dev` stops with an error instead of
 opening on another port with nothing saved. Close whatever else is using it and run it again.
 
-To move your data to another browser or computer, use **Copy save link** or **Download save
-file** on Home, and open the link or **Load save file** there. Links copied from the old
+To move your data to another browser or computer, use the **Backup** link under Home's barcode or
+**Download save file**, and open the link or **Load save file** there. **Share** copies a link for a
+friend (name, degree, plan, timetable and commitments only); they can load your academic plan or keep
+it beside theirs as an overlay. Links copied from the old
 single-file build (`#preset=`) and the planner's share links (`#i=`, `#import=`) open too.
 
 ## Commands
@@ -86,6 +88,8 @@ new academic year from NUS's calendar (a rule estimates years that aren't there)
   clash-free classes that meets the preferences and never moves locked lessons), the calendar
   file (.ics) and the exam schedule; the choices (classes, locks, hidden mods) are saved
   under `moderated.timetable`, so they travel in save links and save files.
+- `src/lib/saveLink.ts`, `src/lib/overlays.ts`: backup and share links, what each choice loads, and
+  overlays (other people's plans, drawn in the Planner by `PlanOverlay.tsx` and in the Timetable).
 - `src/lib/calendar.ts`, `shared/data/calendar/`: NUS's academic calendar, one file per year from
   the Registrar's PDFs, and the rule that turns a date into a week and day (`W2 Thu`) and back.
   `src/ui/DateInput.tsx` is the one date field, in either form.

@@ -60,12 +60,12 @@
 .home .idf small .bad { color:rgb(var(--bad));font-weight:600 }
 .home .idf small .ok { color:rgb(var(--pin-d));font-weight:600 }
 .home .idf small.stale { color:rgb(var(--pin-d));margin-top:3px;line-height:1.35 }
-.home .bc { border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:rgb(var(--ink)) }
+.home .bc { border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:rgb(var(--ink));max-width:100% }
 .home .bc #bc { display:block;line-height:0;transition:opacity .15s }
 .home .bc:hover #bc { opacity:.7 }
-.home .bc-cap { font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:rgb(var(--muted)) }
-.home .bc:hover .bc-cap { color:rgb(var(--pin-d)) }
-.home .bc-cap.done { color:#fff;background:rgb(var(--pin));padding:1px 5px }
+.home .bc-cap { border:1px solid rgb(var(--line));background:#fff;border-radius:3px;padding:3px 9px;cursor:pointer;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:rgb(var(--muted)) }
+.home .bc-cap:hover { color:rgb(var(--pin-d));border-color:rgb(var(--pin-d)) }
+.home .bc-cap.done { color:#fff;background:rgb(var(--pin));border-color:rgb(var(--pin)) }
 .home .linkbox { width:min(540px,100%);margin-top:14px;background:#fff;border-radius:3px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 0 rgba(0,0,0,.18) }
 .home .linkbox[hidden] { display:none }
 .home .linkbox input { font-family:var(--mono);font-size:12px;border:1px solid rgb(var(--line));padding:6px;width:100% }
@@ -88,3 +88,18 @@
   .home .idf { grid-template-columns:96px minmax(0,1fr) }
   .home .ac { left:0;right:0 }
 }
+
+.home .bc-wrap { display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100% }
+.home .bc-links { display:flex;gap:8px;justify-content:center }
+.home .preset-opts { list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px }
+.home .preset-opts li { display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center }
+.home .preset-opts li > button { width:100% }
+.home .preset.done { background:rgb(var(--pin-d)) }
+.home .overlays { width:min(540px,100%);margin-top:18px;background:#fff;border-radius:3px;padding:12px 14px;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.18) }
+.home .overlays h2 { font-size:14px;font-weight:700;margin:0 0 2px }
+.home .overlays p { margin:0 0 8px;color:rgb(var(--muted)) }
+.home .overlays ul { list-style:none;margin:0;padding:0;display:grid;gap:6px }
+.home .overlays li { display:flex;align-items:center;gap:10px }
+.home .overlays input:not([type]) { flex:1;min-width:0;border:1px solid rgb(var(--line));border-radius:3px;padding:4px 6px;font:inherit }
+.home .overlays small { color:rgb(var(--muted));font-size:11px }
+@media (max-width: 560px) { .home .preset-opts li { grid-template-columns:1fr } }

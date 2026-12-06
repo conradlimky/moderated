@@ -14,6 +14,7 @@ import type { CourseSharingProps } from './CourseSharingBadge';
 import { ModuleCard } from './ModuleCard';
 import { WaivedCourses } from './WaivedCourses';
 import { PlusIcon, XIcon } from './Icons';
+import { PlanOverlay, useOverlays } from './PlanOverlay';
 
 const { underload: UNDERLOAD_MCS, normal: OVERLOAD_MCS, firstSemesterMax: YEAR_ONE_MAX_MCS } = RULES.semesterLoad;
 
@@ -48,6 +49,7 @@ export const SemesterGrid = ({
   onManageProgramme,
 }: Props) => {
   const [activeDrag, setActiveDrag] = useState<PlacedModule | null>(null);
+  const overlays = useOverlays();
   const [moveError, setMoveError] = useState<string | null>(null);
   const [hoveredModuleCode, setHoveredModuleCode] = useState<string | null>(null);
   const [selectedModuleCode, setSelectedModuleCode] = useState<string | null>(null);
@@ -185,6 +187,7 @@ export const SemesterGrid = ({
                   selectedModuleCode={selectedModuleCode}
                   onSelectModule={handleSelectModule}
                 />
+                <PlanOverlay year={semester.year} sem={semester.sem} mine={semester.modules.map((m) => m.code)} overlays={overlays} />
               </div>
             </Fragment>
           ))}
@@ -281,7 +284,7 @@ const SemesterBox = ({
 
   return (
     <div ref={setNodeRef}
-      className={`relative flex flex-col rounded-2xl p-2.5 transition-colors w-full ${rows ? '' : 'flex-1 min-w-[160px] h-full min-h-full hover:z-30 focus-within:z-30'}`}
+      className={`relative flex flex-col rounded-2xl p-2.5 transition-colors w-full ${rows ? '' : 'flex-1 min-w-[160px] hover:z-30 focus-within:z-30'}`}
       style={{ backgroundColor: isOver ? 'rgb(255,231,219)' : 'rgb(255,255,255)' }}>
       <div className={rows ? 'flex items-center justify-between mb-3 px-1' : 'sem-head mb-3 px-1'}>
         <div className={rows ? 'flex items-center gap-2.5' : 'contents'}>

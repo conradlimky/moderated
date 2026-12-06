@@ -14,13 +14,14 @@ import {
   acadYearOf, arrange, assignColours, examSchedule, termStart, toIcs, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
   gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, typeShort, weeksLabel, type ArrangeResult, type Exam, type Lesson,
 } from '../lib/timetable';
-import { Button, Dialog, EmptyState, Icon, IconButton, Segmented, Toggle, fieldClass } from '../ui';
+import { Button, Dialog, EmptyState, Icon, IconButton, PickChip, Segmented, Toggle, fieldClass } from '../ui';
 import { addDays, bothForms, mondayOf, weeksFor, type Week } from '../lib/calendar';
 import {
   COMMITMENTS_KEY, datedLesson, deleteCommitment, entryDates, isPast, isSession, meetsInWeek, newId, readCommitments, saveCommitment, sessionsIn,
   termId, termSpan, typeLabel, type Commitment, type Session,
 } from '../lib/commitments';
 import { CommitmentForm, entryLabel } from '../components/CommitmentForm';
+import { changeOverlay, freeSlots, overlayTerm, OVERLAYS_KEY, readOverlays, type Slot } from '../lib/overlays';
 import { deadlinesOf, dueSoon, type Deadline } from '../lib/load';
 import { GRADES_KEY, loadState } from '../lib/grades/state';
 import { downloadFile } from '../lib/download';
@@ -51,7 +52,9 @@ export const TimetableApp = () => {
   const [cacheTick, setCacheTick] = useState(0);
   const [commitments, setCommitments] = useState(readCommitments);
   const [deadlines, setDeadlines] = useState(() => deadlinesOf(loadState()));
+  const [overlays, setOverlays] = useState(readOverlays);
   useEffect(() => storage.subscribe((k) => {
+    if (k === null || k === OVERLAYS_KEY) setOverlays(readOverlays());
     if (k === null || k === GRADES_KEY) setDeadlines(deadlinesOf(loadState()));
     if (k === null || k === COMMITMENTS_KEY) setCommitments(readCommitments());
     if (k === null || k === TIMETABLE_KEY) setState(readTimetable());
@@ -71,15 +74,18 @@ export const TimetableApp = () => {
   const ledger = useMemo(() => Object.values(book), [book]);
   const terms = termsOf(ledger, view, nowYear);
   const mods = useMemo(() => ledger.filter((e) => e.year === year && e.sem === sem).sort((a, b) => a.code.localeCompare(b.code)), [ledger, year, sem]);
-  const codes = mods.map((m) => m.code).join(',');
   const saved = state.terms[view] ?? {};
+  // overlays that are on: other people's modules, classes and commitments in this academic year and term
+  const ovTerms = useMemo(() => overlays.filter((o) => o.on).map((o) => ({ o, ...overlayTerm(o.data, ay, sem) })), [overlays, ay, sem]);
+  const allCodes = [...new Set([...mods.map((m) => m.code), ...ovTerms.flatMap((t) => t.modules.map((m) => m.code))])];
+  const codes = allCodes.join(',');
 
   // each mod's lessons for this term, from NUSMods (kept in the browser, fetched again daily)
   const [loads, setLoads] = useState<Record<string, TimetableLoad | undefined>>({});
   useEffect(() => {
     let live = true;
-    setLoads((was) => Object.fromEntries(mods.map((m) => [m.code, was[m.code]])));
-    for (const m of mods) void loadTimetable(m.code, ay, sem).then((r) => { if (live) setLoads((was) => ({ ...was, [m.code]: r })); });
+    setLoads((was) => Object.fromEntries(allCodes.map((c) => [c, was[c]])));
+    for (const c of allCodes) void loadTimetable(c, ay, sem).then((r) => { if (live) setLoads((was) => ({ ...was, [c]: r })); });
     return () => { live = false; };
   }, [codes, ay, sem, cacheTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -138,6 +144,12 @@ export const TimetableApp = () => {
   const chosen = dated(shown.flatMap((m) => chosenLessons(lessons[m.code], shownChoice[m.code])));
   const onGrid: Lesson[] = [...chosen, ...sessions];
   const clashing = clashes(onGrid);
+  // overlays are only drawn: never in clashes, hours or Auto-arrange
+  const overlay = ovTerms.flatMap(({ o, modules, classes, commitments: theirs }) => {
+    const ls = modules.flatMap((m) => { const r = loads[m.code]; const all = r?.status === 'ok' ? lessonsOf(m.code, r.data.semester) : []; return chosenLessons(all, resolveChoice(all, classes[m.code])); });
+    return [...dated(ls), ...sessionsIn(theirs, weeks, weeksOf, { week, today })].map((l) => ({ l, who: o.name }));
+  });
+  const free = ovTerms.length ? freeSlots([...onGrid, ...overlay.map((x) => x.l)]) : [];
   const clashIds = new Set(clashing.flatMap(([a, b]) => [lessonId(a), lessonId(b)]));
   const exams: Exam[] = mods.flatMap((m) => {
     const r = loads[m.code];
@@ -278,13 +290,19 @@ export const TimetableApp = () => {
               <WeekPicker weeks={weeks} value={week?.label ?? null} thisWeek={thisWeek?.label ?? null} estimate={start.estimate}
                 onChange={(l) => { const w = { ...state.week }; if (l) w[view] = l; else delete w[view]; save({ ...state, week: w }); }} />
             )}
+            {mode === 'week' && overlays.length > 0 && (
+              <div className="tt-overlays" role="group" aria-label="Overlays">
+                <span>Overlays</span>
+                {overlays.map((o) => <PickChip key={o.id} on={o.on} onClick={() => changeOverlay(o.id, (x) => ({ ...x, on: !x.on }))}>{o.name}</PickChip>)}
+              </div>
+            )}
             {!mods.length && <EmptyState look={mode === 'week' ? 'quiet' : 'box'}>No modules in {termName(year, sem)} yet. Add one here or in the Planner.</EmptyState>}
             {mode === 'exams' ? (
               mods.length > 0 && <ExamList exams={exams} mods={mods} />
             ) : mobile ? (
               <DayList lessons={onGrid} colours={colours} clashIds={clashIds} monday={week?.monday} due={dueByDay} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} />
             ) : (
-              <Grid chosen={onGrid} alternatives={alternatives} colours={colours} clashIds={clashIds} picked={picked} monday={week?.monday} due={dueByDay}
+              <Grid chosen={onGrid} overlay={overlay} free={free} alternatives={alternatives} colours={colours} clashIds={clashIds} picked={picked} monday={week?.monday} due={dueByDay}
                 locked={isLocked} onPick={(l) => !previewing && setPicked(picked?.code === l.code && picked.type === l.lessonType ? null : { code: l.code, type: l.lessonType })}
                 onAlternative={(l) => setClass(l.code, l.lessonType, l.classNo)} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} onAdd={addFromGrid} />
             )}
@@ -292,6 +310,7 @@ export const TimetableApp = () => {
               ? `${picked.code} ${picked.type} is locked. Unlock it in the list to switch class.`
               : alternatives.length ? 'Pick one of the faint classes to switch to it, or press Escape.' : `${picked.code} ${picked.type} has no other class.`)
               : `${mods.length ? 'Click a lesson to see its other classes. ' : ''}Click or drag across empty hours to add a commitment.`}</p>}
+            {mode === 'week' && ovTerms.length > 0 && <FreeList slots={free} names={ovTerms.map((t) => t.o.name)} week={week} />}
           </section>
 
           <aside className="tt-card tt-side" aria-label="Modules this term">
@@ -350,7 +369,7 @@ const lessonLabel = (l: Lesson) => `${l.code} ${l.lessonType} ${l.classNo}, ${DA
 /** The week grid: a column a day, an hour a row. Each empty hour is a block: hovering (or tapping, on
  * a touch screen) shows "+ Add commitment"; clicking it, or dragging down across several, opens the
  * commitment form with that day and time. Arrow keys move between blocks and Enter opens the form. */
-const Grid = ({ chosen, alternatives, colours, clashIds, picked, locked, monday, due = {}, onPick, onAlternative, onSession, onAdd }: {
+const Grid = ({ chosen, overlay = [], free = [], alternatives, colours, clashIds, picked, locked, monday, due = {}, onPick, onAlternative, onSession, onAdd }: {
   chosen: Lesson[]; alternatives: Lesson[]; colours: Record<string, number>; clashIds: Set<string>;
   picked: { code: string; type: string } | null; locked: (code: string, type: string) => boolean;
   /** the Monday of the week on show (none: the typical week) */
@@ -359,8 +378,13 @@ const Grid = ({ chosen, alternatives, colours, clashIds, picked, locked, monday,
   due?: Record<number, Deadline[]>;
   onPick: (l: Lesson) => void; onAlternative: (l: Lesson) => void; onSession: (s: Session) => void;
   onAdd: (day: number, from: number, to: number) => void;
+  /** other people's lessons and commitments (overlays), drawn faintly; never clicked or counted */
+  overlay?: { l: Lesson; who: string }[];
+  /** hours everyone (you and the overlays on) is free */
+  free?: Slot[];
 }) => {
-  const shape = gridShape([...chosen, ...alternatives]);
+  const shape = gridShape([...chosen, ...alternatives, ...overlay.map((x) => x.l)]);
+  const isFree = (d: number, h: number) => free.some((f) => f.day === d && f.start <= h * 60 && f.end >= (h + 1) * 60);
   const span = (shape.to - shape.from) * 60;
   const hours = Array.from({ length: shape.to - shape.from }, (_, i) => shape.from + i);
   const filled = (d: number, h: number) => chosen.some((l) => l.day === d && l.start < (h + 1) * 60 && l.end > h * 60);
@@ -416,7 +440,7 @@ const Grid = ({ chosen, alternatives, colours, clashIds, picked, locked, monday,
               const id = `${d}:${h}`;
               return (
                 <button key={id} type="button" data-cell={id} tabIndex={id === tabStop ? 0 : -1}
-                  className={`tt-cell${armed === id ? ' armed' : ''}${inDrag(d, h) ? ' drag' : ''}`}
+                  className={`tt-cell${armed === id ? ' armed' : ''}${inDrag(d, h) ? ' drag' : ''}${isFree(d, h) ? ' free' : ''}`}
                   style={{ top: `${(i / hours.length) * 100}%`, height: `${100 / hours.length}%` }}
                   aria-label={`Add commitment, ${DAYS[d]} ${clock(h * 60)}–${clock((h + 1) * 60)}`}
                   onPointerDown={(e) => {
@@ -436,6 +460,13 @@ const Grid = ({ chosen, alternatives, colours, clashIds, picked, locked, monday,
                 </button>
               );
             })}
+            {lanes(overlay.filter((x) => x.l.day === d).map((x) => ({ ...x, start: x.l.start, end: x.l.end }))).map(({ item: { l, who }, lane, of }) => (
+              <div key={`${who}|${lessonId(l)}`} className={`tt-ov${isSession(l) ? ' cm' : ''}`}
+                style={{ top: `${((l.start - shape.from * 60) / span) * 100}%`, height: `${((l.end - l.start) / span) * 100}%`, left: `${(lane / of) * 100}%`, width: `${100 / of}%` }}
+                title={`${who}: ${isSession(l) ? l.commitment.name : `${l.code} ${l.lessonType} ${l.classNo}`}, ${clock(l.start)}–${clock(l.end)}`}>
+                <span>{who}</span> {isSession(l) ? l.commitment.name : `${l.code} ${typeShort(l.lessonType)}`}
+              </div>
+            ))}
             {lanes(items).map(({ item: { l, alt }, lane, of }) => {
               const on = picked?.code === l.code && picked.type === l.lessonType && !alt;
               const box = { top: `${((l.start - shape.from * 60) / span) * 100}%`, height: `${((l.end - l.start) / span) * 100}%`, left: `${(lane / of) * 100}%`, width: `${100 / of}%` };
@@ -499,6 +530,19 @@ const DayList = ({ lessons, colours, clashIds, monday, due = {}, onSession }: {
     </div>
   );
 };
+
+/** The hours you and every overlay that is on are all free, Monday to Friday, 8am to 10pm. */
+const FreeList = ({ slots, names, week }: { slots: Slot[]; names: string[]; week: Week | null }) => (
+  <div className="tt-free" aria-label="Free for everyone">
+    <h3>Free for you and {names.join(', ')}{week ? `, ${week.label}` : ', typical week'}</h3>
+    {slots.length ? (
+      <ul>{DAYS.slice(0, 5).map((day, d) => {
+        const runs = slots.filter((f) => f.day === d);
+        return runs.length ? <li key={day}><b>{day}</b> {runs.map((f) => `${clock(f.start)}–${clock(f.end)}`).join(', ')}</li> : null;
+      })}</ul>
+    ) : <p>No hour between 8am and 10pm on a weekday is free for everyone.</p>}
+  </div>
+);
 
 /** The typical week, or one week of the term (today's marked). */
 const WeekPicker = ({ weeks, value, thisWeek, estimate, onChange }: {

@@ -11,9 +11,11 @@ import {
   ADMISSION, PATHWAYS, barcodeBars, blocked, degreeDataNote, degreeMatches, degreeOf, initials, loadProfile, nameSize,
   saveProfile, secondMatches, secondSub, setDegree, setSecond, yearOf, type Profile,
 } from '../lib/home/profile';
-import { applySnapshot, copyText, isBlank, isSavedKey, isSnapshot, pack, pageURL, presetIn, snapshot, unpack, whoIn, type Snapshot } from '../lib/saveLink';
+import { applyAcademic, applySnapshot, copyText, isSavedKey, isSnapshot, kindOf, linkFor, presetIn, replaced, snapshot, unpack, whoIn, type LinkKind, type Snapshot } from '../lib/saveLink';
+import { addOverlay, changeOverlay, OVERLAYS_KEY, readOverlays, writeOverlays } from '../lib/overlays';
+import { newId } from '../lib/commitments';
 import { navigate } from '../shell/route';
-import { Button, Chip, PickChip } from '../ui';
+import { Button, Chip, IconButton, PickChip, Toggle } from '../ui';
 import { reloadApps } from '../shell/session';
 import './home.css';
 
@@ -96,25 +98,32 @@ export const Home = () => {
 
 
   // ---- save link ----
-  const [copied, setCopied] = useState(false);
-  const [manualLink, setManualLink] = useState<string | null>(null);
+  // two links: a backup (everything) and a share link (name, degree, plan, timetable, commitments)
+  const [copied, setCopied] = useState<LinkKind | null>(null);
+  const [manualLink, setManualLink] = useState<{ kind: LinkKind; link: string } | null>(null);
   const linkRef = useRef<HTMLInputElement>(null);
-  const saveLink = async () => {
-    const link = `${pageURL()}#preset=${await pack(snapshot())}`;
+  const saveLink = async (kind: LinkKind) => {
+    const link = await linkFor(kind);
     const ok = await copyText(link);
-    if (ok) { setCopied(true); setTimeout(() => setCopied(false), 2600); }
-    else setManualLink(link);
+    if (ok) { setCopied(kind); setManualLink(null); setTimeout(() => setCopied((c) => (c === kind ? null : c)), 2600); }
+    else setManualLink({ kind, link });
   };
   useEffect(() => { if (manualLink !== null) { linkRef.current?.focus(); linkRef.current?.select(); } }, [manualLink]);
 
-  // ---- opened from a save link: load it, or ask when this device has its own data ----
+  // ---- opened from a save link or file: always ask what to do with it ----
   const [preset, setPreset] = useState<{ data: Snapshot; who: string; from: 'link' | 'file' } | null>(null);
+  const [overlayNote, setOverlayNote] = useState('');
+  const [overlays, setOverlays] = useState(readOverlays);
+  useEffect(() => storage.subscribe((k) => { if (k === null || k === OVERLAYS_KEY) setOverlays(readOverlays()); }), []);
   const [fileError, setFileError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
-  /** Saved data from a link or a file: loaded at once on a blank device, else the student decides. */
-  const offer = (data: Snapshot, from: 'link' | 'file') => {
-    if (isBlank(snapshot())) load(data);
-    else setPreset({ data, who: whoIn(data), from });
+  /** Saved data from a link or a file: the student decides what to do with it. */
+  const offer = (data: Snapshot, from: 'link' | 'file') => { setOverlayNote(''); setPreset({ data, who: whoIn(data), from }); };
+  const overlay = (data: Snapshot) => {
+    const r = addOverlay(readOverlays(), data, new Date().toISOString(), newId());
+    writeOverlays(r.list);
+    const name = whoIn(data) || 'This plan';
+    setOverlayNote(`${r.refreshed ? `${name}'s overlay is updated` : `${name} is added as an overlay`}. It shows faintly in the Planner and the Timetable.`);
   };
   // ---- save file: every saved key in one JSON file ----
   const downloadSave = () => downloadFile(`moderated-save-${today()}.json`, JSON.stringify(snapshot(), null, 1), 'application/json');
@@ -127,6 +136,7 @@ export const Home = () => {
     offer(data, 'file');
   };
   const load = (data: Snapshot) => { applySnapshot(data); reloadApps(); };
+  const loadAcademic = (data: Snapshot) => { applyAcademic(data); reloadApps(); };
   useEffect(() => {
     const read = async () => {
       const m = presetIn(location.hash);
@@ -135,6 +145,7 @@ export const Home = () => {
       let data: unknown = null;
       try { data = await unpack(m); } catch { /* not a save link */ }
       try { history.replaceState(null, '', '#home'); } catch { /* blocked */ }
+      handledPreset = null; // the address no longer holds it: the same link opened again is asked about again
       navigate('home');
       if (!isSnapshot(data)) return;
       offer(data, 'link');
@@ -146,16 +157,8 @@ export const Home = () => {
 
   return (
     <div className="home">
-      {preset && (
-        <div className="preset" role="alert">
-          <b>This {preset.from} holds a saved setup{preset.who ? ` for ${preset.who}` : ''}.</b>
-          <span>Loading it replaces what's saved on this device.</span>
-          <div>
-            <Button look="tape-pin" onClick={() => { const d = preset.data; setPreset(null); load(d); }}>Load it</Button>
-            <Button look="tape" onClick={() => setPreset(null)}>Keep mine</Button>
-          </div>
-        </div>
-      )}
+      {preset && <PresetPrompt preset={preset} onClose={() => setPreset(null)} onEntire={load} onAcademic={loadAcademic} onOverlay={overlay} />}
+      {overlayNote && <div className="preset done" role="status">{overlayNote}</div>}
       <div className="strap" aria-hidden="true"><span><b>MODERATED · NUS · MODERATED · NUS · MODERATED</b></span></div>
       <div className="clip" aria-hidden="true" />
       <div className="sleeve"><div className="idcard">
@@ -248,15 +251,24 @@ export const Home = () => {
           </label>
         </div>
         <div className="id-foot">
-          <button type="button" className="bc" title="Copy a link that holds everything you've entered" onClick={saveLink}>
-            <span id="bc"><Barcode text={P.matricNo} /></span>
-            <span className={`bc-cap${copied ? ' done' : ''}`} id="bc-cap">{copied ? 'Link copied' : 'Copy save link'}</span>
-          </button>
+          <div className="bc-wrap">
+            <button type="button" className="bc" title="Copy a backup link: everything you've entered" aria-label="Copy backup link" onClick={() => saveLink('backup')}>
+              <span id="bc"><Barcode text={P.matricNo} /></span>
+            </button>
+            <div className="bc-links">
+              <button type="button" className={`bc-cap${copied === 'backup' ? ' done' : ''}`} title="Copy a link that holds everything you've entered, to open on another device" onClick={() => saveLink('backup')}>
+                {copied === 'backup' ? 'Link copied' : 'Backup'}</button>
+              <button type="button" className={`bc-cap${copied === 'share' ? ' done' : ''}`} title="Copy a link for a friend: your name, degree, plan, timetable and commitments. No matric number, grades, journal or resume." onClick={() => saveLink('share')}>
+                {copied === 'share' ? 'Link copied' : 'Share'}</button>
+            </div>
+          </div>
         </div>
       </div></div>
       <div className="linkbox" id="linkbox" hidden={manualLink === null}>
-        <span>Copy this link. Opening it loads your setup.</span>
-        <input ref={linkRef} id="linkout" readOnly aria-label="Save link" value={manualLink ?? ''} />
+        <span>{manualLink?.kind === 'share'
+          ? 'Copy this link for a friend. It holds your name, degree, plan, timetable and commitments.'
+          : 'Copy this link. Opening it on another device offers to load everything you\'ve entered.'}</span>
+        <input ref={linkRef} id="linkout" readOnly aria-label="Save link" value={manualLink?.link ?? ''} />
       </div>
       <div className="savefile">
         <Button look="tape" lift onClick={downloadSave} title="A file of everything saved on this device">Download save file</Button>
@@ -265,6 +277,22 @@ export const Home = () => {
           onChange={(e) => { void loadSave(e.target.files?.[0]); e.target.value = ''; }} />
       </div>
       {fileError && <div className="savefile-err" role="alert">{fileError}</div>}
+      {overlays.length > 0 && (
+        <section className="overlays" aria-label="Overlays">
+          <h2>Overlays</h2>
+          <p>Other people's plans, opened from their links. They show faintly in the Planner and the Timetable and never change your plan.</p>
+          <ul>
+            {overlays.map((o) => (
+              <li key={o.id}>
+                <input aria-label={`Name of overlay ${o.name}`} value={o.name} onChange={(e) => changeOverlay(o.id, (x) => ({ ...x, name: e.target.value }))} />
+                <small>{o.savedAt ? `Updated ${o.savedAt.slice(8, 10)}/${o.savedAt.slice(5, 7)}/${o.savedAt.slice(2, 4)}` : ''}</small>
+                <Toggle tone="dark" checked={o.on} onChange={(on) => changeOverlay(o.id, (x) => ({ ...x, on }))} inputProps={{ 'aria-label': `Show ${o.name}` }}>Show</Toggle>
+                <IconButton kind="remove" label={`Delete overlay ${o.name}`} onClick={() => changeOverlay(o.id, () => null)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {noCalendar.length > 0 && (
         <p className="calnote" role="note">
           Moderated doesn't have NUS's academic calendar for {noCalendar.map((y) => `AY${y.slice(2, 4)}/${y.slice(7, 9)}`).join(' or ')} yet,
@@ -272,6 +300,33 @@ export const Home = () => {
         </p>
       )}
       {ccaNote && <p className="calnote" role="note">{ccaNote}</p>}
+    </div>
+  );
+};
+
+/** What to do with a save link or file: load all of it (backups only), load only the academic plan,
+ * keep it beside your own as an overlay, or keep yours. Each load says exactly what it replaces. */
+const PresetPrompt = ({ preset, onClose, onEntire, onAcademic, onOverlay }: {
+  preset: { data: Snapshot; who: string; from: 'link' | 'file' }; onClose: () => void;
+  onEntire: (d: Snapshot) => void; onAcademic: (d: Snapshot) => void; onOverlay: (d: Snapshot) => void;
+}) => {
+  const mine = snapshot();
+  const kind = kindOf(preset.data);
+  const what = (how: 'entire' | 'academic') => {
+    const list = replaced(mine, how);
+    return list.length ? `Replaces ${list.join(', ')}.` : 'Nothing saved here is replaced.';
+  };
+  const go = (fn: (d: Snapshot) => void) => () => { const d = preset.data; onClose(); fn(d); };
+  return (
+    <div className="preset" role="alert">
+      <b>This {kind === 'share' ? 'share ' : ''}{preset.from} holds {preset.who ? `${preset.who}'s` : 'a'} {kind === 'share' ? 'plan' : 'saved setup'}.</b>
+      <ul className="preset-opts">
+        {kind === 'backup' && <li><Button look="tape-pin" onClick={go(onEntire)}>Load entire plan</Button><span>Everything in it. {what('entire')}</span></li>}
+        <li><Button look={kind === 'share' ? 'tape-pin' : 'tape'} onClick={go(onAcademic)}>Load academic plan</Button>
+          <span>Its modules, waivers, degree, majors and minors. {what('academic')} Your name, commitments, timetable, grades and journal stay.</span></li>
+        <li><Button look="tape" onClick={go(onOverlay)}>Overlay plan</Button><span>Show it faintly beside yours in the Planner and the Timetable. Nothing of yours is replaced.</span></li>
+        <li><Button look="tape" onClick={onClose}>Keep mine</Button><span>Close this and change nothing.</span></li>
+      </ul>
     </div>
   );
 };

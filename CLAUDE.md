@@ -42,11 +42,12 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - `moderated.commitments`: commitments (CCAs, committees, work, personal plans) and their one-time and recurring times (`src/lib/commitments.ts`), shared by the Timetable and the Planner
 - `moderated.journal`: the semester journal (goals and dated entries per term); private, never in a share link
 - `moderated.load`: the hours-per-AU rate for Progress's Load section
+- `moderated.overlays`: other people's plans opened as overlays (`src/lib/overlays.ts`): name, on/off, their link's data; private, never in a share link
 - `moderated.timetable`: the Timetable's classes, locks, hidden modules, Auto-arrange preferences, view and week-1 dates (`src/timetable/state.ts`)
 - `moderated.migrated`, `moderated.appliedV…`, `moderated.autoWaived:<major>:<mod>`, `moderated.bridgeRemoved:<major>:<mod>`
 - `studyplan:<majorId>`: one plan per major. Also `studyplan:lastMajorId` and `studyplan:profile`.
 
-**Save links.** `moderated.list.*` keys hold cached NUSMods lists and are left out of save links. Home's "Copy save link" packs every other saved key (anything starting `moderated.` or `studyplan`) into `#preset=<data>`: `z` followed by deflate-raw + base64url, or `j` followed by plain base64url. The planner's own share link uses `#import=` / `#i=` (`shared/share.ts`). The new app must accept all three, so a link copied from the backup file opens on localhost with everything in it.
+**Save links.** `moderated.list.*` keys hold cached NUSMods lists and are left out of save links. Home's barcode copies a **Backup** link, which packs every other saved key (anything starting `moderated.` or `studyplan`) into `#preset=<data>`: `z` followed by deflate-raw + base64url, or `j` followed by plain base64url. Home's **Share** link packs only the name, academic setup, plan, timetable and commitments (no matric number, grades, journal, load rate, resume or overlays) and records `"$kind":"share"`; a link without it is a backup (`keyGroup`, `shareSnapshot` in `src/lib/saveLink.ts`). The planner's own share link uses `#import=` / `#i=` (`shared/share.ts`). The new app must accept all three, so a link copied from the backup file opens on localhost with everything in it.
 
 ## How the planner works (key modules)
 - `lib/compose.ts`: `catalogFrom(data)` takes mod names and AU from `courses.json`, cached in a WeakMap.
@@ -70,9 +71,10 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Degree, with its sub-option; second degree; second major; up to 3 minors
 - Residence (Residential Colleges and Halls, in two groups), admission pathway, global pathways
 - Programmes that can't be taken are disabled, with the reason shown
-- The "Load it / Keep mine" prompt shown when a save link meets existing data
+- Opening any save link or file asks: Load entire plan (backups only), Load academic plan, Overlay plan, Keep mine, each saying what it replaces
+- Overlays: kept by the person's name, refreshed by their newer link, renamed, turned on or off, deleted on Home; faint in the Planner (shared modules marked) and the Timetable (free hours and a free-hours list); never counted
 - A note under the degree when its requirements may not cover the student's cohort or this academic year
-- Copy save link, with a manual-copy box as fallback
+- Backup and Share links under the barcode (clicking the barcode copies the backup), with a manual-copy box as fallback
 - The Moderated wordmark (label-maker style), the initials badge, and the `found()` full-stop logo styling, where `.` becomes `fl dot`
 - The degree list is built from the planner's degree files (each has a `school`) plus `rules/home-only-degrees.json`
 

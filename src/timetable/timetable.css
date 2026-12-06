@@ -144,3 +144,17 @@
 .tt-due { display:block; margin:2px 3px 0; padding:1px 4px; border-radius:3px; background:rgb(var(--pin)); color:#fff; font-size:9.5px; letter-spacing:0; text-transform:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .tt-days .tt-due { display:inline-block; margin:0 0 6px; font-size:11px }
 .tt-grid:has(.tt-due) { grid-template-rows:auto calc(var(--hours) * 46px) }
+
+/* overlays: other people's plans, drawn faintly behind your own, never clickable */
+.tt-overlays { display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px;font-size:12px }
+.tt-overlays > span { font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;color:rgb(var(--muted));font-size:10.5px }
+.tt-ov { position:absolute;z-index:0;pointer-events:none;padding:2px 4px;overflow:hidden;font-size:10.5px;line-height:1.25;
+  color:rgb(var(--ink) / .75);border:1.5px dashed rgb(var(--ink) / .35);border-radius:4px;
+  background:repeating-linear-gradient(135deg, rgb(var(--ink) / .06) 0 6px, rgb(var(--ink) / .12) 6px 12px) }
+.tt-ov span { display:block;font-weight:700 }
+.tt-ov.cm { border-style:dotted }
+.tt-cell.free { background:rgb(46 160 90 / .13) }
+.tt-free { margin-top:12px;font-size:13px }
+.tt-free h3 { font-size:13px;font-weight:700;margin:0 0 4px }
+.tt-free ul { list-style:none;margin:0;padding:0;display:grid;gap:2px }
+.tt-free b { display:inline-block;min-width:90px }
