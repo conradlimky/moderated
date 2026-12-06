@@ -1,6 +1,6 @@
 /** The Planner's Commitments view: the same term-by-term columns as Modules, with a December break
  * after each Semester 1 and a May–July break (with the special terms) after each Semester 2. Cards
- * are grouped by type; Academics shows the term's modules and AU and links back to Modules.
+ * are grouped by type; Academics shows the term's modules and AU.
  * Commitments never count toward the AU load limits: their hours are shown, nothing more. */
 import { Fragment, useEffect, useState } from 'react';
 import type { StudentSemester } from '@shared/types';
@@ -35,7 +35,7 @@ export const commitmentColumns = (semesters: StudentSemester[], matric: string):
   });
 };
 
-export const CommitmentPlan = ({ semesters, onModules }: { semesters: StudentSemester[]; onModules: () => void }) => {
+export const CommitmentPlan = ({ semesters }: { semesters: StudentSemester[] }) => {
   const [items, setItems] = useState(readCommitments);
   const [home, setHome] = useState(readHomeProfile);
   useEffect(() => storage.subscribe((k) => {
@@ -47,12 +47,10 @@ export const CommitmentPlan = ({ semesters, onModules }: { semesters: StudentSem
   const columns = commitmentColumns(semesters, matric);
   const [editing, setEditing] = useState<{ c: Commitment; isNew: boolean; here: Column } | null>(null);
   const weeksOf = (t: string) => { const [ay, s] = t.split(':'); return /^[1-4]$/.test(s) ? weeksFor(ay, +s, termStart(ay, +s).date) : []; };
-  const choices = columns.map((c) => ({ id: c.id, label: termIdLabel(c.id, matric) }));
   const add = (col: Column, type: CommitmentType) => setEditing({ here: col, isNew: true, c: { id: newId(), name: '', type, terms: [col.id], entries: [] } });
 
   return (
     <div className="cmp" aria-label="Commitments by term">
-      <p className="cmp-note">Commitments never count toward the AU limits for a semester. Their hours show here and in Progress.</p>
       <div className="cmp-cols">
         {columns.map((col) => {
           const here = items.filter((c) => c.terms.includes(col.id));
@@ -72,7 +70,6 @@ export const CommitmentPlan = ({ semesters, onModules }: { semesters: StudentSem
                 <div className="cmp-card cmp-acad">
                   <b>Academics</b>
                   <small>{col.modules.length} {col.modules.length === 1 ? 'module' : 'modules'} · {au} AU{col.kind === 'mayjul' ? ' in the special terms' : ''}</small>
-                  <Button look="ghost" className="cmp-link" onClick={onModules}>Open Modules view</Button>
                 </div>
               )}
               {types.map(([t, label]) => (
@@ -92,13 +89,12 @@ export const CommitmentPlan = ({ semesters, onModules }: { semesters: StudentSem
                   ))}
                 </Fragment>
               ))}
-              {!here.length && col.kind !== 'term' && <p className="cmp-empty">Internships, exchange, trips, time off.</p>}
             </section>
           );
         })}
       </div>
       {editing && (
-        <CommitmentForm key={editing.c.id} initial={editing.c} isNew={editing.isNew} terms={choices} weeksOf={weeksOf}
+        <CommitmentForm key={editing.c.id} initial={editing.c} isNew={editing.isNew} weeksOf={weeksOf}
           here={{ ay: editing.here.ay, sem: editing.here.kind === 'dec' ? 2 : editing.here.kind === 'mayjul' ? 3 : +editing.here.id.slice(10) }}
           onSave={saveCommitment} onDelete={() => { deleteCommitment(editing.c.id); setEditing(null); }} onClose={() => setEditing(null)} />
       )}

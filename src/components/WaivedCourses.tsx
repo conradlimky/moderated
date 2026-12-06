@@ -5,7 +5,6 @@ import { PlusIcon, XIcon, EditIcon } from './Icons';
 import { FOCUS_RING } from '../lib/colors';
 import { CourseDetailModal } from './CourseDetailModal';
 import { AddCourseDialog, EditCourseDialog, WAIVED, type EditResult } from './CourseDialogs';
-import { EmptyHint } from './EmptyHint';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 
 type OnEdit = (oldCode: string, updates: WaivedModule) => EditResult;
@@ -125,7 +124,6 @@ export const WaivedCourses = ({ major, waivedModules, onAdd, onDelete, onEdit, o
         {waivedModules.map((module) => (
           <WaivedCard key={module.code} module={module} major={major} onDelete={onDelete} onEdit={onEdit} onMove={onMove} moveTargets={moveTargets} compact={rows} />
         ))}
-        {waivedModules.length === 0 && <EmptyHint layout={layout}>No waived modules. Tap + to add one.</EmptyHint>}
       </div>
     </div>
   );

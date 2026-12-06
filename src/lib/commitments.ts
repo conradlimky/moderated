@@ -52,11 +52,11 @@ export interface Commitment {
 export const termId = (ay: string, sem: number | Break) => `${ay}:${sem}`;
 export type Break = 'dec' | 'mayjul';
 export const TERM_RE = /^\d{4}-\d{4}:([1-4]|dec|mayjul)$/;
-/** "Y2S1", "Y2 Dec break", "Y2 May–Jul break" (Year 1 is the matriculation year) */
+/** "Y2S1", "Y2Dec", "Y2ST1/ST2" (the May–Jul break holds both special terms); Year 1 is the matriculation year */
 export const termIdLabel = (id: string, matric: string) => {
   const [ay, t] = id.split(':');
   const y = +ay.slice(0, 4) - +matric.slice(0, 4) + 1;
-  return t === 'dec' ? `Y${y} Dec break` : t === 'mayjul' ? `Y${y} May–Jul break` : `Y${y}${+t <= 2 ? `S${t}` : t === '3' ? 'ST1' : 'ST2'}`;
+  return t === 'dec' ? `Y${y}Dec` : t === 'mayjul' ? `Y${y}ST1/ST2` : `Y${y}${+t <= 2 ? `S${t}` : t === '3' ? 'ST1' : 'ST2'}`;
 };
 /** The next term of the same kind: S1 → S2 → next year's S1, ST1 → ST2 → next year's S1, and a
  * break → the same break next year. */

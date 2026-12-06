@@ -19,7 +19,6 @@ export const GeneratePlan = () => {
     <>
       <Button look="pin" icon="wand" lift className="gen-plan" disabled={!degree} title={degree ? 'Build a plan from your degree and programmes on Home' : 'Enter your degree on Home first'}
         onClick={start}>Generate Plan</Button>
-      {!degree && <span className="gen-why">Enter your degree on Home first</span>}
       {asking && (
         <Dialog size="sm" title="Replace your plan?" onClose={() => setAsking(false)}
           actions={[{ label: 'Keep my plan', onClick: () => setAsking(false), variant: 'secondary' }, { label: 'Generate Plan', onClick: run, variant: 'danger' }]}>

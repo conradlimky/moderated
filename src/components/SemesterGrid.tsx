@@ -9,7 +9,6 @@ import { RULES } from '../lib/rules';
 import { courseBase, semesterLabel } from '../lib/studyPlan';
 import { Dialog } from './Dialog';
 import { AddCourseDialog } from './CourseDialogs';
-import { EmptyHint } from './EmptyHint';
 import type { CourseSharingProps } from './CourseSharingBadge';
 import { ModuleCard } from './ModuleCard';
 import { WaivedCourses } from './WaivedCourses';
@@ -328,9 +327,6 @@ const SemesterBox = ({
           );
           return rows ? <div key={module.code} className="w-[155px] min-w-[155px] flex-shrink-0">{card}</div> : card;
         })}
-        {semester.modules.length === 0 && (
-          <EmptyHint layout={layout}>No modules yet. Tap + to add one{rows ? '' : ' or drag one in'}.</EmptyHint>
-        )}
         {isOver && !rows && <div className="pointer-events-none mx-2 my-1 h-1 rounded-full bg-ink shadow-soft" />}
       </div>
       <RemoveTermButton semester={semester} onDelete={onDeleteSpecialTerm} />

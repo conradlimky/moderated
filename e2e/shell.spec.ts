@@ -33,7 +33,7 @@ test('Residence: colleges, halls and houses in three groups; a hall or house is 
 test('Generate Plan is in the Planner: disabled with its reason until Home has a degree', async ({ page }) => {
   await seed(page, {}, '#planner');
   await expect(planner(page).getByRole('button', { name: 'Generate Plan' })).toBeDisabled();
-  await expect(planner(page).locator('.gen-why')).toHaveText('Enter your degree on Home first');
+  await expect(planner(page).locator('.gen-plan')).toHaveAttribute('title', 'Enter your degree on Home first');
   await expect(page.locator('#p-home').getByRole('button', { name: /Generate/ })).toHaveCount(0);
   await page.locator('header.bar button.wordmark').click();
   await page.locator('#h-deg').fill(DEG['computer-science']);

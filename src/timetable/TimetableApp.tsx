@@ -238,7 +238,6 @@ export const TimetableApp = () => {
 
   // the commitment form: a new one (from the button or the grid) or one already saved
   const [editing, setEditing] = useState<{ c: Commitment; isNew: boolean } | null>(null);
-  const termChoices = terms.map((t) => { const p = parseTerm(t), a = acadYearOf(p.year, matric); return { id: termId(a, p.sem), label: `${termName(p.year, p.sem)} · ${ayShort(a)}` }; });
   const blank = (entries: Commitment['entries'] = []): Commitment => ({ id: newId(), name: '', type: 'cca', terms: [here], entries });
   /** From the grid: in the typical week a weekly time on that day, in a chosen week a one-time event on that date. */
   const addFromGrid = (day: number, from: number, to: number) => setEditing({ isNew: true, c: blank([week
@@ -335,7 +334,7 @@ export const TimetableApp = () => {
         </div>
       </div>
       {editing && (
-        <CommitmentForm key={editing.c.id} initial={editing.c} isNew={editing.isNew} terms={termChoices} here={{ ay, sem }} weeksOf={weeksOf}
+        <CommitmentForm key={editing.c.id} initial={editing.c} isNew={editing.isNew} here={{ ay, sem }} weeksOf={weeksOf}
           onSave={saveCommitment} onDelete={() => { deleteCommitment(editing.c.id); setEditing(null); }} onClose={() => setEditing(null)} />
       )}
       {exporting && (

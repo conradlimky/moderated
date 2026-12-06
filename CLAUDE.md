@@ -61,7 +61,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
   - `Dialog.tsx` is the one dialog shell.
   - `CourseDialogs.tsx` holds the add and edit forms; the edit form also handles waived mods.
   - `SemesterBox` handles both the columns and rows layouts.
-  - Others: `EmptyHint`, `WaivedCourses`, `BucketPanel`.
+  - Others: `WaivedCourses`, `BucketPanel`.
 - Progress tab (`components/competency/`): order is spider → river → network.
   - The river's legend sits inside its box. Its toggle reads Semester / Discipline and sits at the bottom right.
   - Disciplines come from `getDiscipline()` in `competencyData.ts`.

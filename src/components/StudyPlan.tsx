@@ -179,11 +179,15 @@ export const StudyPlan = ({
 
             <div className="relative flex min-h-0 flex-1 min-w-0">
               <main className="flex min-w-0 flex-1 flex-col">
-                    <div className="plan-top px-6 pt-10 pb-6">
+                    <div className="plan-top px-6 pt-10 pb-2">
                       <div className="max-w-[2560px] mx-auto w-full">
                         <div className="plan-head">
                           <div className="bookmark" aria-label="Planner"><span className="bm-body"><Found text="PLanner" salt="plan" scr={['w', 'k', 'w']} /></span></div>
-                          {!isReviewMode && <div className="plan-gen"><GeneratePlan /></div>}
+                          <div className="plan-gen">
+                            {!isReviewMode && <GeneratePlan />}
+                            <Segmented label="Planner shows" className="plan-show" value={show} onChange={setShow}
+                              options={[{ id: 'modules', label: 'Modules' }, { id: 'commitments', label: 'Commitments' }]} />
+                          </div>
                         </div>
                         <StatsSummary
                           major={major}
@@ -204,11 +208,9 @@ export const StudyPlan = ({
                     </div>
 
 
-                    <div className="max-w-[2560px] mx-auto px-4 sm:px-6 py-6 w-full">
+                    <div className="max-w-[2560px] mx-auto px-4 sm:px-6 pt-3 pb-6 w-full">
                       <div className="flex min-w-0 flex-col gap-5">
-                        <Segmented label="Planner shows" className="plan-show" value={show} onChange={setShow}
-                          options={[{ id: 'modules', label: 'Modules' }, { id: 'commitments', label: 'Commitments' }]} />
-                        {show === 'commitments' ? <CommitmentPlan semesters={semesters} onModules={() => setShow('modules')} /> : <SemesterGrid
+                        {show === 'commitments' ? <CommitmentPlan semesters={semesters} /> : <SemesterGrid
                           allocation={allocation}
                           doubleCount={doubleCount}
                           semesters={semesters}

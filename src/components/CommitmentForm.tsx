@@ -1,5 +1,6 @@
 /** The commitment form, the same from the Timetable's button, its grid, and the Planner: name, type,
- * organisation and role, terms, hours, notes, and the schedule (one-time or recurring entries).
+ * organisation (a CCA's from the directory as you type) and role, hours, and the schedule (each time
+ * recurs weekly or happens once). It runs in the term it was added to.
  * A new commitment is saved by "Add commitment"; one already saved is saved after every change. */
 import { useState } from 'react';
 import { DAY_NAMES, weekday, type Week } from '../lib/calendar';
@@ -7,8 +8,9 @@ import {
   COMMITMENT_TYPES, entryDates, newId, REPEAT_LABELS, type Commitment, type CommitmentType, type Repeat, type ScheduleEntry,
 } from '../lib/commitments';
 import { DAYS } from '../lib/timetable';
-import { Button, DateInput, Dialog, fieldClass, IconButton, PickChip, Segmented } from '../ui';
-import { CcaPicker } from './CcaPicker';
+import { readHomeProfile } from '@shared/host';
+import { DIRECTORY, pickList, residenceOf } from '../lib/ccas';
+import { Button, DateInput, Dialog, fieldClass, IconButton, PickChip, Toggle } from '../ui';
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const toMin = (v: string) => { const [h, m] = v.split(':').map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null; };
@@ -26,11 +28,9 @@ export const commitmentProblem = (c: Commitment): string | null => {
   return null;
 };
 
-export const CommitmentForm = ({ initial, isNew, terms, here, weeksOf, onSave, onDelete, onClose }: {
+export const CommitmentForm = ({ initial, isNew, here, weeksOf, onSave, onDelete, onClose }: {
   initial: Commitment;
   isNew: boolean;
-  /** the terms to choose from ("2026-2027:1" → "Y2 S1 · AY26/27") */
-  terms: { id: string; label: string }[];
   /** the term the form was opened from: dates and weeks are read in it */
   here: { ay: string; sem: number };
   weeksOf: (term: string) => Week[];
@@ -39,7 +39,6 @@ export const CommitmentForm = ({ initial, isNew, terms, here, weeksOf, onSave, o
   onClose: () => void;
 }) => {
   const [c, setC] = useState(initial);
-  const [picking, setPicking] = useState(false);
   const problem = commitmentProblem(c);
   const change = (next: Commitment) => {
     setC(next);
@@ -51,7 +50,7 @@ export const CommitmentForm = ({ initial, isNew, terms, here, weeksOf, onSave, o
   const addEntry = () => set('entries', [...c.entries, { id: newId(), kind: 'weekly', day: 0, start: 18 * 60, end: 20 * 60, repeat: { mode: 'teaching' } }]);
 
   return (
-    <Dialog title={isNew ? 'Add commitment' : `Edit ${initial.name || 'commitment'}`} subtitle="CCAs, committees, work, personal plans: anything that takes your time" onClose={onClose}
+    <Dialog title={isNew ? 'Add commitment' : `Edit ${initial.name || 'commitment'}`} onClose={onClose}
       actions={isNew
         ? [{ label: 'Cancel', onClick: onClose, variant: 'secondary' }, { label: 'Add commitment', onClick: () => { if (!problem) { onSave(c); onClose(); } }, variant: 'primary' }]
         : [...(onDelete ? [{ label: 'Delete', onClick: onDelete, variant: 'danger' as const }] : []), { label: 'Done', onClick: onClose, variant: 'primary' }]}>
@@ -66,34 +65,25 @@ export const CommitmentForm = ({ initial, isNew, terms, here, weeksOf, onSave, o
         </div>
         <div className="cm-row">
           <label className="cm-f"><span className="ui-label">Organisation</span>
-            <input aria-label="Organisation" className={fieldClass()} value={c.org ?? ''} onChange={(e) => set('org', e.target.value || undefined)} placeholder="NUS Symphony Orchestra" /></label>
-          <div className="cm-f cm-narrow cm-pick"><Button look="line" onClick={() => setPicking((p) => !p)} aria-expanded={picking}>CCA directory</Button></div>
+            <input aria-label="Organisation" className={fieldClass()} value={c.org ?? ''} list={c.type === 'cca' ? 'cm-ccas' : undefined}
+              onChange={(e) => {
+                const org = e.target.value || undefined, g = c.type === 'cca' ? DIRECTORY.find((x) => x.name === org) : undefined;
+                change({ ...c, org, name: g && !c.name ? g.name : c.name });
+              }} placeholder={c.type === 'cca' ? 'Start typing a CCA' : ''} /></label>
+          {c.type === 'cca' && <datalist id="cm-ccas">{pickList(DIRECTORY, { residence: residenceOf(readHomeProfile()) }).map((g) => <option key={g.id} value={g.name} />)}</datalist>}
           <label className="cm-f"><span className="ui-label">Role</span>
             <input aria-label="Role" className={fieldClass()} value={c.role ?? ''} onChange={(e) => set('role', e.target.value || undefined)} placeholder="Member" /></label>
           <label className="cm-f cm-narrow"><span className="ui-label">Hours a week</span>
             <input aria-label="Hours a week" className={fieldClass('num')} type="number" min={0} step={0.5} value={c.hoursPerWeek ?? ''} placeholder="from times"
               onChange={(e) => set('hoursPerWeek', e.target.value === '' ? undefined : Math.max(0, +e.target.value))} /></label>
         </div>
-        {picking && <CcaPicker onClose={() => setPicking(false)}
-          onPick={(g) => { change({ ...c, org: g.name, name: c.name || g.name, type: c.name ? c.type : 'cca' }); setPicking(false); }} />}
-        <fieldset className="cm-f"><legend className="ui-label">Terms it runs in</legend>
-          <div className="cm-chips">
-            {terms.map((t) => {
-              const on = c.terms.includes(t.id);
-              return <PickChip key={t.id} on={on} aria-pressed={on} onClick={() => set('terms', on ? c.terms.filter((x) => x !== t.id) : [...c.terms, t.id])}>{t.label}</PickChip>;
-            })}
-          </div>
-        </fieldset>
-
         <fieldset className="cm-f"><legend className="ui-label">Times</legend>
-          {!c.entries.length && <p className="cm-note">No times yet. Add one to see it on the timetable.</p>}
           {c.entries.map((e, i) => (
             <div key={e.id} className="cm-entry" role="group" aria-label={`Time ${i + 1}`}>
               <div className="cm-entry-head">
-                <Segmented label={`Time ${i + 1}: how often`} value={e.kind} onChange={(k) => setEntry(e.id, (x) => k === x.kind ? x
-                  : k === 'once' ? { id: x.id, start: x.start, end: x.end, venue: x.venue, kind: 'once', date: (x.kind === 'weekly' && entryDates(x, c, weeksOf)[0]) || '' }
-                    : { id: x.id, start: x.start, end: x.end, venue: x.venue, kind: 'weekly', day: x.kind === 'once' && x.date ? weekday(x.date) : 0, repeat: { mode: 'teaching' } })}
-                  options={[{ id: 'weekly', label: 'Every week' }, { id: 'once', label: 'One time' }]} />
+                <Toggle tone="dark" checked={e.kind === 'weekly'} inputProps={{ 'aria-label': `Time ${i + 1}: recurs weekly` }} onChange={(weekly) => setEntry(e.id, (x) => !weekly
+                  ? (x.kind === 'once' ? x : { id: x.id, start: x.start, end: x.end, venue: x.venue, kind: 'once', date: entryDates(x, c, weeksOf)[0] || '' })
+                  : (x.kind === 'weekly' ? x : { id: x.id, start: x.start, end: x.end, venue: x.venue, kind: 'weekly', day: x.date ? weekday(x.date) : 0, repeat: { mode: 'teaching' } }))}>Recurs weekly</Toggle>
                 <IconButton kind="remove" label={`Remove time ${i + 1}`} onClick={() => set('entries', c.entries.filter((x) => x.id !== e.id))} />
               </div>
               <div className="cm-row">
@@ -123,7 +113,6 @@ export const CommitmentForm = ({ initial, isNew, terms, here, weeksOf, onSave, o
                     </select></label>
                   {e.repeat.mode === 'chosen' && (
                     <div className="cm-chips" role="group" aria-label="Chosen weeks">
-                      {!labels.length && <p className="cm-note">Choose the terms it runs in first.</p>}
                       {labels.map((l) => {
                         const r = e.repeat as Extract<Repeat, { mode: 'chosen' }>, on = r.weeks.includes(l);
                         return <PickChip key={l} square on={on} aria-pressed={on}
@@ -147,8 +136,6 @@ export const CommitmentForm = ({ initial, isNew, terms, here, weeksOf, onSave, o
           <Button look="line" icon="plus" onClick={addEntry}>Add a time</Button>
         </fieldset>
 
-        <label className="cm-f"><span className="ui-label">Notes</span>
-          <textarea aria-label="Notes" className={fieldClass()} rows={2} value={c.notes ?? ''} onChange={(e) => set('notes', e.target.value || undefined)} /></label>
         {problem && <p className="cm-problem" role="status">{isNew ? problem : `Not saved until this is fixed: ${problem}`}</p>}
       </div>
     </Dialog>

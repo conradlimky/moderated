@@ -16,8 +16,8 @@ test('commitments by term, with breaks; Continue next term; AU unchanged', async
   const au = await P.locator('.sem-mc').first().innerText();
   await P.getByRole('group', { name: 'Planner shows' }).getByRole('button', { name: 'Commitments' }).click();
   const col = (label: string) => P.getByRole('region', { name: label, exact: true });
-  await expect(col('Y1 Dec break')).toBeVisible();
-  await expect(col('Y1 May–Jul break')).toBeVisible();
+  await expect(col('Y1Dec')).toBeVisible();
+  await expect(col('Y1ST1/ST2')).toBeVisible();
   await expect(col('Y1S1').getByText('Academics')).toBeVisible();
 
   await P.getByRole('button', { name: 'Add commitment to Y1S1' }).click();
@@ -33,12 +33,13 @@ test('commitments by term, with breaks; Continue next term; AU unchanged', async
   expect((await stored(page)).map((c: { terms: string[] }) => c.terms)).toEqual([['2026-2027:1'], ['2026-2027:2']]);
 
   // a break holds internships and the like
-  await P.getByRole('button', { name: 'Add commitment to Y1 Dec break' }).click();
+  await P.getByRole('button', { name: 'Add commitment to Y1Dec' }).click();
   await expect(page.getByRole('dialog').getByLabel('Type')).toHaveValue('break');
   await page.keyboard.press('Escape');
 
-  // Academics goes back to modules, whose AU is as it was
-  await col('Y1S1').getByRole('button', { name: 'Open Modules view' }).click();
+  // no notes; back in Modules, the AU is as it was
+  await expect(P.locator('.cmp')).not.toContainText('never count');
+  await P.getByRole('group', { name: 'Planner shows' }).getByRole('button', { name: 'Modules' }).click();
   await expect(P.locator('.sem-mc').first()).toHaveText(au);
 });
 

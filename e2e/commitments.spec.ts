@@ -74,7 +74,7 @@ test('a one-time event typed as a week and day shows only in its week, hidden on
   await dialog.getByLabel('Name', { exact: true }).fill('Career fair');
   await dialog.getByLabel('Type').selectOption('personal');
   await dialog.getByRole('button', { name: 'Add a time' }).click();
-  await dialog.getByRole('button', { name: 'One time' }).click();
+  await dialog.getByLabel('Time 1: recurs weekly').uncheck({ force: true });
   // the date in either form; wrong input says what's wrong
   await dialog.getByRole('button', { name: 'Week/Day' }).click();
   const date = dialog.getByLabel('Date', { exact: true }).and(page.locator('input'));
