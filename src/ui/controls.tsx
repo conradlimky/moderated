@@ -18,6 +18,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({ look = 'line
 ));
 Button.displayName = 'Button';
 
+/** A view switch under a tab's main button ("Commitment View", "Exam View"): pressed while that view
+ * shows; pressing again goes back. */
+export const ViewButton = ({ on, onChange, children, className }: { on: boolean; onChange: (on: boolean) => void; children: ReactNode; className?: string }) => (
+  <button type="button" aria-pressed={on} className={cx('ui-view', on && 'on', className)} onClick={() => onChange(!on)}>
+    <Icon name="eye" />{children}
+  </button>
+);
+
 const ICON_OF = { remove: 'x', close: 'x', edit: 'edit', lock: 'lock', unlock: 'unlock', show: 'eye', hide: 'eye-off' } as const satisfies Record<string, IconName>;
 
 /** A small button that is only an icon: remove (×), edit (pencil), close, lock / unlock, show /

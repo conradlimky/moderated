@@ -17,10 +17,20 @@
 .tt-notes { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px }
 .tt-notes li { display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:var(--r); background:rgb(var(--paper)); font-size:13.5px; font-weight:600; border-left:4px solid rgb(var(--pin)) }
 
-/* the header: the time card at the left, Auto-arrange at the right */
+/* the header: the time card at the left, Generate Timetable and Exam View at the right */
 .tt-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px 16px }
-.tt-arrange { display:flex; flex-direction:column; align-items:flex-end; gap:8px; position:relative }
-.tt-arrange-row { display:flex; gap:8px }
+.tt-arrange { display:inline-grid; justify-items:stretch; gap:8px; position:relative; margin-left:auto }
+.tt-gen { display:flex; flex-direction:column; background:rgb(var(--pin)); border-radius:var(--r); box-shadow:0 2px 0 rgba(0,0,0,.18) }
+.tt-gen-main { display:flex; align-items:center; justify-content:center; gap:8px; padding:12px 22px 6px; border:0; background:none; color:#fff; cursor:pointer;
+  font-family:var(--mono); font-size:16px; font-weight:700; letter-spacing:.06em; text-transform:uppercase }
+.tt-gen-main svg { width:18px; height:18px }
+.tt-gen-main:disabled { opacity:.45; cursor:default }
+.tt-gen-foot { display:flex; justify-content:center; gap:6px; padding:0 10px 8px }
+.tt-gen-foot button { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border:1px solid rgb(255 255 255 / .7); border-radius:999px; background:none; color:#fff; cursor:pointer;
+  font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase }
+.tt-gen-foot button svg { width:11px; height:11px }
+.tt-gen-foot button:hover, .tt-gen-foot button[aria-expanded="true"] { background:#fff; color:rgb(var(--pin-d)) }
+.tt-gen button:focus-visible { outline:2px solid #fff; outline-offset:2px }
 .tt-prefs { position:absolute; top:100%; right:0; margin-top:6px; z-index:20; display:grid; gap:8px; padding:12px 14px; background:rgb(var(--paper)); border-radius:var(--r);
   box-shadow:0 2px 0 rgba(0,0,0,.18),0 16px 30px -18px rgba(0,0,0,.6); white-space:nowrap }
 .tt-card { background:rgb(var(--paper)); border-radius:var(--r); padding:14px; box-shadow:0 2px 0 rgba(0,0,0,.18),0 16px 30px -18px rgba(0,0,0,.6) }
@@ -59,9 +69,11 @@
 
 /* the tools: a row under the timetable, warnings first */
 .tt-side { display:grid; gap:12px; margin-top:18px }
-.tt-side-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; align-items:start }
+.tt-side-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 320px)); grid-auto-rows:1fr; justify-content:start; gap:12px; align-items:stretch }
 .tt-side-cards > * { background:rgb(var(--paper)); border-radius:var(--r); padding:12px; margin:0; box-shadow:0 2px 0 rgba(0,0,0,.18) }
-.tt-add { position:relative }
+.tt-add { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.tt-add input { width:min(320px, 100%) }
+.tt-adds { display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px; margin-top:12px }
 .tt-results { position:absolute; left:0; right:0; top:100%; z-index:30; list-style:none; margin:4px 0 0; padding:4px; background:rgb(var(--paper));
   border:1px solid rgb(var(--line)); border-radius:var(--r); box-shadow:0 18px 40px -12px rgba(0,0,0,.55); max-height:320px; overflow:auto }
 .tt-results li[aria-selected="true"] .tt-result { background:rgb(var(--canvas)) }
@@ -92,7 +104,7 @@
 .tt-prefs .ui-switch { font-size:13px }
 
 /* the grid card's tools, and the exams view */
-.tt-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px }
+.tt-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:8px; margin-bottom:12px }
 .tt-exams { display:grid; gap:14px }
 .tt-exams h3 { margin:0 0 6px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:rgb(var(--muted)) }
 .tt-exams ul { list-style:none; margin:0; padding:0; display:grid; gap:6px }
@@ -136,7 +148,6 @@
 .tt-weeks .tt-mod-note { margin-top:6px }
 
 /* the term's commitments, in the side list */
-.tt-add-cm { width:100%; justify-content:center; margin:8px 0 }
 .tt-cms { margin-top:12px }
 .tt-cms-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px }
 .tt-cms-head h3 { margin:0; font-size:13px; font-weight:700 }

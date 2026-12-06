@@ -43,9 +43,9 @@ test('Progress shows the workload by semester and by week, and has no journal', 
   const terms = P.getByRole('list', { name: 'Semester load' });
   await expect(terms.getByRole('listitem').first()).toHaveAccessibleName(/^Y1S1: 10 h a week \(10 h modules, 0 h commitments\)$/);
   await expect(terms.locator('.jenga').first().locator('.jb.m')).toHaveCount(10); // a block an hour
-  await P.getByLabel('Hours per AU').fill('3');
-  await expect(terms.getByRole('listitem').first()).toHaveAccessibleName(/^Y1S1: 12 h a week/);
-  expect(JSON.parse((await saved(page))['moderated.load'])).toEqual({ hoursPerAu: 3 });
+  // NUS's 2.5 hours per AU, nothing to set; no legend
+  await expect(P.getByLabel('Hours per AU')).toHaveCount(0);
+  await expect(P.locator('.load-key')).toHaveCount(0);
 
   await P.getByRole('group', { name: 'Workload by' }).getByRole('button', { name: 'Weekly' }).click();
   const weeks = P.getByRole('list', { name: 'Week load' });

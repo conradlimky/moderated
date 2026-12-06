@@ -447,3 +447,16 @@ skill suggestion list; the panel's look on phones.
   its "Parent - Category" line (the "x1…x5" were badge counts): 283 NUS-wide groups in 31 categories, no
   halls, houses, colleges, faculties or offices; houses dropped from the residence lists. Kindle showed in
   every category because Kindle and Kindle+ shared an id; every id is unique now.
+
+## Second fix round
+- **Calculator:** the points total sits big in the middle, "<Degree> SEP Points" (or "<Hall> Points") under
+  it; a double degree in two schools switches between its two SEP schemes. SoC's SEP-CCA values and hall
+  points aren't published, so Moderated now fills them in with its own estimates on the Business School's
+  published scale (one semester 2, a full year 3; NUS 2, national 3, international 5; committee 3, head 5;
+  hall member 2, committee 3, head 5, events 1 each) and the "Points for…" boxes are gone.
+- **Add buttons** read "Add <thing>" everywhere (Add commitment, Add module, Add time, Add skill…).
+- **Planner:** Commitment View, an eye button as wide as Generate Plan, under it.
+- **Timetable:** Generate Timetable with Add criteria (and Undo) inside it, Exam View under it; Columns /
+  Rows at the left; Add module and Add commitment side by side under the grid; cards one height, from the left.
+- **Resume:** downloads under the page; the side panel starts level with the page.
+- **Workload:** centred, no legend, NUS's 2.5 hours per AU with no setting.

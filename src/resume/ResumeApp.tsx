@@ -115,13 +115,13 @@ export const ResumeApp = () => {
   return (
     <div className="resume">
       <div className="rs-main">
-        <div className="rs-actions">
-          <Button look="ink" icon="download" onClick={() => window.print()}>Download PDF</Button>
-          <Button look="line" icon="download" onClick={() => downloadFile(`resume-${todayLocal()}.tex`, toTex(name, r.contact, sections), 'application/x-tex')}>Download .tex</Button>
-        </div>
         <div className="rs-sheet">
           <div className="rs-tab" aria-hidden="true"><span className="staple" /><Found text="Resume" salt="resume" scr={['w', 'k', 'w']} /><span className="staple" /></div>
           {page}
+        </div>
+        <div className="rs-actions">
+          <Button look="ink" icon="download" onClick={() => window.print()}>Download PDF</Button>
+          <Button look="line" icon="download" onClick={() => downloadFile(`resume-${todayLocal()}.tex`, toTex(name, r.contact, sections), 'application/x-tex')}>Download .tex</Button>
         </div>
       </div>
       <Panel r={r} src={src} sections={sections} save={save} addBullet={addBullet} />
@@ -212,7 +212,7 @@ const Panel = ({ r, src, sections, save, addBullet }: {
           </div>
         </>}
         <form className="rs-add-skill" onSubmit={(e) => { e.preventDefault(); addSkill(skill); setSkill(''); }}>
-          <input className="ui-field" aria-label="Add a skill" placeholder="Add a skill" value={skill} onChange={(e) => setSkill(e.target.value)} />
+          <input className="ui-field" aria-label="Add skill" placeholder="Add skill" value={skill} onChange={(e) => setSkill(e.target.value)} />
           <Button look="line" icon="plus" type="submit">Add</Button>
         </form>
         {r.skills.filter((s) => !suggested.includes(s)).length > 0 && (
@@ -247,7 +247,7 @@ const Panel = ({ r, src, sections, save, addBullet }: {
                   ))}
                 </ul>
                 {s.id !== 'skills' && <button type="button" className="rs-link rs-add" onClick={() => save((x) => ({ ...x, own: { ...x.own, [s.id]: [...x.own[s.id], { id: newId(), title: '', subtitle: '', dates: '', location: '', bullets: [{ id: newId(), text: '' }] }] } }))}>
-                  + Add to {s.title}</button>}
+                  + Add {s.title}</button>}
               </>}
             </DragRow>
           ))}

@@ -14,7 +14,7 @@ import {
   acadYearOf, arrange, assignColours, examSchedule, termStart, toIcs, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
   gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, typeShort, weeksLabel, type Exam, type Lesson,
 } from '../lib/timetable';
-import { Button, Dialog, EmptyState, Icon, IconButton, PickChip, Segmented, Toggle, fieldClass } from '../ui';
+import { Button, Dialog, EmptyState, Icon, IconButton, PickChip, Segmented, Toggle, ViewButton, fieldClass } from '../ui';
 import { addDays, bothForms, mondayOf, weeksFor, type Week } from '../lib/calendar';
 import {
   COMMITMENTS_KEY, datedLesson, deleteCommitment, entryDates, isPast, isSession, meetsInWeek, newId, readCommitments, saveCommitment, sessionsIn,
@@ -253,7 +253,8 @@ export const TimetableApp = () => {
       <div className="wrap">
         <div className="tt-head">
           <div className="timecard" aria-label="Timetable"><span className="tc-slot" /><Found text="Timetable" salt="time" scr={['w', 'k', 'w']} /></div>
-          {mods.length > 0 && <Arrange prefs={prefs} onPref={setPref} onArrange={autoArrange} disabled={!arrangeable.length} onUndo={applied ? undoArrange : undefined} />}
+          <Arrange prefs={prefs} onPref={setPref} onArrange={autoArrange} disabled={!arrangeable.length} onUndo={applied ? undoArrange : undefined}
+            exams={mode === 'exams'} onExams={(on) => save({ ...state, mode: on ? 'exams' : 'week' })} />
         </div>
 
         <div className="tt-bar">
@@ -275,8 +276,6 @@ export const TimetableApp = () => {
 
         <section className="tt-card tt-grid-card" aria-label={`Timetable for ${termName(year, sem)}`}>
           <div className="tt-tools">
-            <Segmented label="Show" value={mode} onChange={(m) => save({ ...state, mode: m })}
-              options={[{ id: 'week', label: 'Modules' }, { id: 'exams', label: `Exams${exams.length ? ` (${exams.length})` : ''}` }]} />
             {mode === 'week' && !mobile && <Segmented label="Layout" value={state.flip ? 'rows' : 'columns'} onChange={(v) => save({ ...state, flip: v === 'rows' || undefined })}
               options={[{ id: 'columns', label: 'Columns' }, { id: 'rows', label: 'Rows' }]} />}
             <Button look="line" icon="calendar" onClick={() => setExporting(true)} disabled={!mods.length && !termCommitments.length}>Calendar file</Button>
@@ -301,15 +300,15 @@ export const TimetableApp = () => {
               onAlternative={(l) => setClass(l.code, l.lessonType, l.classNo)} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} onAdd={addFromGrid} />
           )}
           {mode === 'week' && ovTerms.length > 0 && <FreeList slots={free} names={ovTerms.map((t) => t.o.name)} week={week} />}
+          <div className="tt-adds">
+            <AddMod onAdd={addMod} here={termName(year, sem)} />
+            <Button look="line" icon="plus" onClick={() => setEditing({ isNew: true, c: blank() })}>Add commitment</Button>
+          </div>
         </section>
 
         <section className="tt-side" aria-label="Modules this term">
           <Warnings offline={offline.map((m) => m.code)} none={none.map((m) => m.code)} examClashes={examClash} />
           <div className="tt-side-cards">
-            <div className="tt-adds">
-              <AddMod onAdd={addMod} here={termName(year, sem)} />
-              <Button look="line" icon="plus" className="tt-add-cm" onClick={() => setEditing({ isNew: true, c: blank() })}>Add commitment</Button>
-            </div>
             {mods.map((m) => (
               <ModPanel key={m.code} mod={m} load={loads[m.code]} lessons={lessons[m.code]} choice={choice[m.code]} colour={colours[m.code]}
                 hidden={!!saved[m.code]?.hidden} locked={saved[m.code]?.locked ?? []} clashIds={clashIds}
@@ -668,17 +667,19 @@ const AddMod = ({ onAdd, here }: { onAdd: (code: string, title: string) => { mes
     setError(err);
     setQ(''); setItems([]);
   };
+  const [open, setOpen] = useState(false);
   return (
     <div className="tt-add">
-      <label className="ui-label" htmlFor="tt-q">Add a module to this term</label>
-      <input id="tt-q" className={fieldClass()} value={q} placeholder="Module code or title" autoComplete="off" spellCheck={false}
+      <Button look="line" icon="plus" aria-expanded={open} onClick={() => setOpen(!open)}>Add module</Button>
+      {open && <input id="tt-q" className={fieldClass()} value={q} placeholder="Module code or title" aria-label="Module code or title" autoComplete="off" spellCheck={false} autoFocus
         role="combobox" aria-expanded={items.length > 0} aria-controls="tt-results"
         onChange={(e) => { setQ(e.target.value); setError(null); }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(items.length - 1, a + 1)); }
           if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
           if (e.key === 'Enter' && items[active]) { e.preventDefault(); pick(items[active]); }
-        }} />
+          if (e.key === 'Escape') setOpen(false);
+        }} />}
       {items.length > 0 && (
         <ul id="tt-results" role="listbox" className="tt-results">
           {items.map((m, i) => (
@@ -699,21 +700,23 @@ const AddMod = ({ onAdd, here }: { onAdd: (code: string, title: string) => { mes
 };
 
 
-/** What an arrangement changes, in a sentence or two. */
-
-/** Auto-arrange: the preferences (saved at once), the button, and the arrangements found. */
-/** Auto-arrange, at the top right: each press uses a new arrangement; Add criteria opens the preferences. */
-const Arrange = ({ prefs, onPref, onArrange, disabled, onUndo }: {
+/** Generate Timetable, at the top right: each press applies a new arrangement; Add criteria, inside it,
+ * opens the preferences; Exam View under it. */
+const Arrange = ({ prefs, onPref, onArrange, disabled, onUndo, exams, onExams }: {
   prefs: ArrangePrefs; onPref: (k: keyof ArrangePrefs, on: boolean) => void; onArrange: () => void; disabled: boolean; onUndo?: () => void;
+  exams: boolean; onExams: (on: boolean) => void;
 }) => {
   const [open, setOpen] = useState(false);
   return (
-    <div className="tt-arrange" role="group" aria-label="Auto-arrange">
-      <Button look="pin" icon="wand" lift className="gen-plan" onClick={onArrange} disabled={disabled}>Auto-arrange</Button>
-      <div className="tt-arrange-row">
-        {onUndo && <Button look="tape" onClick={onUndo}>Undo</Button>}
-        <Button look="tape" icon="plus" aria-expanded={open} onClick={() => setOpen((o) => !o)}>Add criteria</Button>
+    <div className="tt-arrange">
+      <div className="tt-gen" role="group" aria-label="Generate Timetable">
+        <button type="button" className="tt-gen-main" onClick={onArrange} disabled={disabled}><Icon name="wand" />Generate Timetable</button>
+        <div className="tt-gen-foot">
+          {onUndo && <button type="button" onClick={onUndo}>Undo</button>}
+          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="plus" />Add criteria</button>
+        </div>
       </div>
+      <ViewButton on={exams} onChange={onExams}>Exam View</ViewButton>
       {open && (
         <div className="tt-prefs" role="group" aria-label="Criteria">
           <Toggle tone="dark" checked={!!prefs.noEarly} onChange={(on) => onPref('noEarly', on)}>No lessons before 9am</Toggle>

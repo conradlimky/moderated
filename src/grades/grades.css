@@ -207,9 +207,10 @@ body.is-dragging, body.is-dragging * { cursor:grabbing!important;user-select:non
 .grades .pt-name { flex:1;min-width:160px;padding:3px 6px;font-size:13px }
 .grades .pt-why { flex-basis:100%;display:flex;align-items:center;gap:5px;color:rgb(var(--pin-d));font-size:12px;font-weight:600 }
 .grades .pt-values { display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px }
-.grades .pt-top { display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;margin:-8px 0 6px }
-.grades .pt-top h3 { margin:0 auto 0 0 }
-.grades .pt-big { font-size:56px;line-height:1;white-space:nowrap;display:flex;align-items:baseline }
+.grades .pt-top { display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 14px;text-align:center }
+.grades .pt-top .pt-name { margin:0;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase }
+.grades .pt-top .pt-pick { margin-top:4px;align-self:center;width:auto }
+.grades .pt-big { font-size:72px;line-height:1;white-space:nowrap;display:flex;align-items:baseline }
 .grades .pt-big small { font-family:var(--mono);font-size:16px;font-weight:600;margin-left:6px;color:rgb(var(--muted)) }
 .grades .hilite { position:absolute;top:-26px;left:18px;display:flex;align-items:center;height:52px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));z-index:2 }
 .grades .hilite .cap { width:30px;height:52px;background:#1a1c23;border-radius:8px 3px 3px 8px }

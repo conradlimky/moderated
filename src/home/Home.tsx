@@ -202,7 +202,7 @@ export const Home = () => {
               </div>
             )}
             {P.minorIds.length < DATA.maxMinors && (
-              <select id="h-mi" aria-label="Add a minor" value=""
+              <select id="h-mi" aria-label="Add minor" value=""
                 onChange={(e) => { const v = e.target.value; if (v && !P.minorIds.includes(v) && P.minorIds.length < DATA.maxMinors) update({ ...P, minorIds: [...P.minorIds, v] }); }}>
                 <option value="">{P.minorIds.length ? 'Add another' : 'None'}</option>
                 {DATA.minors.filter((m) => !P.minorIds.includes(m.id)).map((m) => progOption(m, 'minor', false))}

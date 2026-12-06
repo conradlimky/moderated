@@ -30,6 +30,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - If you are told the user's weekly usage is near its limit (95%), stop at a clean point, commit, and say where you stopped.
 
 ## Wording (glossary)
+- An add button reads "Add <thing>" ("Add commitment", "Add module", "Add time"), never "Add to …" or "Add a …".
 - Say **module** / **modules** in full everywhere the app shows text. Never "mod" / "mods" (as whole words: "Moderated" and "NUSMods" are other words).
 - Use **AU** (Academic Units), as in "4 AU". Use **GPA** (Grade Point Average).
 - Never show the words **course**, **MC** (or "Modular Credits") or **CAP** in text the app shows. Text that comes from NUSMods (module titles and descriptions) is left as NUS wrote it.
@@ -43,7 +44,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - `moderated.generate`: a one-time, expiring request for a generated plan
 - `moderated.commitments`: commitments (CCAs, committees, work, personal plans) and their one-time and recurring times (`src/lib/commitments.ts`), shared by the Timetable and the Planner
 - `moderated.journal`: the semester journal (goals and dated entries per term; no longer shown); private, never in a share link
-- `moderated.load`: the hours-per-AU rate for Progress's Load section
+- `moderated.load`: the hours-per-AU rate Progress once let the student set (no longer read)
 - `moderated.resume`: the Resume's contact details, edited text (`edits`, `added`), own entries, layout (`sections`, and per section `order`, `enabled`, `seen`), options, relevant modules and skills (`src/lib/resume.ts`); private
 - `moderated.points`: the points calculators' choices per scheme (own GPA figure, entries added by hand, levels, entries switched off, counts, filled-in values; `src/lib/points/inputs.ts`); private
 - `moderated.overlays`: other people's plans opened as overlays (`src/lib/overlays.ts`): name, on/off, their link's data; private, never in a share link
@@ -93,7 +94,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Syncs with the Home profile and with the planner's modules (three-way merge)
 - "Go home" link
 - Pencil and eraser controls on the board
-- Points calculators under the board (`src/lib/points/`, schemes in `shared/data/points/`): a Hall card (highlighter header) then a SEP card (binder-clip header), shown only when a scheme applies (hall or degree's school), the total big at the top, no notes
+- Points calculators under the board (`src/lib/points/`, schemes in `shared/data/points/`): a Hall card (highlighter header) then a SEP card (binder-clip header), shown only when a scheme applies (hall or degree's school). The total is big in the middle, with "<Hall> Points" or "<Degree> SEP Points" under it; a double degree in two schools switches between its two SEP schemes. Every value is filled in: where NUS publishes none (SoC's SEP-CCA, halls), Moderated's estimate on the Business School's scale. No notes
 - An optional due date on each assessment (Date or Week/Day); deadlines show in the Timetable week view, its Due soon list and Progress's week load
 
 **Planner** (was the Module Planner)
@@ -104,7 +105,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Requirement buckets and allocation, double counting, double-degree panel
 - Specialisation panel; suggestions; plan generator; import of shared plans; print view
 - Semester load limits; programme restrictions; migration of legacy ids; mobile layout
-- A Modules | Commitments switch (under Generate Plan): commitments by term, with the December (`Y1ST1`) and May–July (`Y1ST2`) break columns, cards by type, Academics linking back, Continue next term; in that view the big number is the count of non-academic commitments, with a card per type; commitments never count toward the AU limits
+- A Commitment View button (eye icon, as wide as Generate Plan, under it): commitments by term, with the December (`Y1ST1`) and May–July (`Y1ST2`) break columns, cards by type, Academics linking back, Continue next term; in that view the big number is the count of non-academic commitments, with a card per type; commitments never count toward the AU limits
 
 **Explore** (its own tab, drawn by the Planner)
 - One list of everything: primary majors (each with an orange Generate plan), second majors, minors, global pathways (NOC, GEx, SEP, SIIP, regional IEx) and CCAs, each with a detail dialog. SEP and SIIP have no faculty; the NOC card has no waiver line.
@@ -113,22 +114,22 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 
 **Progress** (its own tab, drawn by the Planner)
 - Spider, river and network graph. The network has zoom, node spread and cluster gravity sliders, search, a semester timeline scrubber, and "Unlocked in your plan".
-- Workload (orange note header), Semester | Weekly: each term's hours a week (AU × hours per AU, NUS's 2.5 by default, plus commitments), or one chosen term's weeks W0 to the exams (lessons, commitments, deadlines), drawn as Jenga towers; busy ones lean
+- Workload (orange note header), Semester | Weekly, centred, no legend: each term's hours a week (AU × NUS's 2.5 hours per AU, not adjustable, plus commitments), or one chosen term's weeks W0 to the exams (lessons, commitments, deadlines), drawn as Jenga towers; busy ones lean
 - The journal was removed at the user's request; its saved key stays so old saves load
 
 **Timetable**
 - The plan's modules for one term, with NUSMods lessons (kept a day; last year's as a labelled estimate; offline said plainly)
 - One class per lesson type, other classes faint on click; lock lessons, hide modules; clashes by shared weeks; exam clashes; AU and contact hours; a list per day on phones
 - A module's lettered sections (ACC1701 → ACC1701A, B…) picked per module; a lettered code that is in the catalogue is a module of its own
-- Auto-arrange (orange, top right; Add criteria holds the preferences; each press applies a new arrangement; Undo)
-- Modules / Exams view; Columns / Rows layout; calendar file (.ics) with week 1's date; warnings as the top line of the module list
+- Generate Timetable (orange, top right; each press applies a new arrangement; Add criteria and Undo as small buttons inside it), and an Exam View button under it
+- Columns / Rows layout at the left of the tools; calendar file (.ics) with week 1's date; Add module and Add commitment side by side under the grid; the module cards below, all one height, from the left; warnings as their top line
 - Commitments: added from the "Add commitment" button or the grid (hover, drag, tap, keyboard); one-time and recurring times; Weekly and a week picker (today's week marked); past one-time events hidden with "Show past"; clashes with lessons; fixed for Auto-arrange; in the calendar file
 - Dates entered as DD/MM/YY or as a week and day (`W2 Thu`), from NUS's calendar files in `shared/data/calendar/` (`src/lib/calendar.ts`); Home warns when this or next academic year has no file
 
 **Resume**
 - Built from Home, the plan, released grades and commitments (work → Experience; CCAs and committees → Leadership & Activities; competitions → Awards); Projects and skills added by the student; the matric number never appears
 - An A4 page in the Jake's Resume style (MIT, credited), edited in place; edited text is kept over the app's data and marked, with "Reset to Moderated data" per entry
-- Side panel (below on phones): contact, GPA (off by default), relevant modules, planned items (off by default), suggested and own skills, sections and entries dragged or moved, switched on and off, added and deleted
+- Download PDF and .tex under the page; the side panel (below on phones) starts level with the page: contact, GPA (off by default), relevant modules, planned items (off by default), suggested and own skills, sections and entries dragged or moved, switched on and off, added and deleted
 - Download PDF (print stylesheet, A4) and .tex (escaped)
 
 ## Open items that are NOT part of the current job (keep, don't do)

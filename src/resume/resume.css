@@ -3,10 +3,10 @@
 @media (max-width: 980px) { .resume { grid-template-columns:1fr } }
 @media (max-width: 639px) { .resume { padding-left:16px;padding-right:16px } }
 .rs-main { min-width:0;overflow-x:auto }
-.rs-actions { display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px }
+.rs-actions { display:flex;gap:8px;justify-content:flex-start;margin-top:14px }
 /* the header: an orange folder tab, stapled on, hanging over the page's top left */
 .rs-sheet { position:relative;width:210mm;margin:0;padding-top:30px }
-@media (max-width: 980px) { .rs-sheet { margin:0 auto } }
+@media (max-width: 980px) { .rs-sheet { margin:0 auto } .rs-actions { justify-content:center } }
 .rs-tab { position:absolute;top:0;left:22px;z-index:2;display:flex;align-items:center;gap:14px;height:56px;padding:0 20px;font-size:32px;
   background:rgb(var(--pin));border-radius:6px 6px 2px 2px;transform:rotate(-2deg);box-shadow:0 3px 0 rgba(0,0,0,.25) }
 .rs-tab .staple { width:4px;height:22px;background:#1a1c23;border-radius:2px;box-shadow:1px 1px 0 rgba(255,255,255,.35) }
@@ -32,7 +32,7 @@
 .rs-edited button { text-decoration:underline;color:inherit }
 .rs-entry > .rs-edited { display:block;text-align:right;margin:1px 0 0 }
 
-.rs-panel { display:grid;gap:12px;font-size:13px }
+.rs-panel { display:grid;gap:12px;font-size:13px;margin-top:30px } /* level with the page, below its hanging tab */
 .rs-box, .rs-sections > li { background:#fff;border-radius:3px;padding:12px 14px;box-shadow:0 2px 0 rgba(0,0,0,.18);display:grid;gap:8px }
 .rs-panel h3 { font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:0 }
 .rs-field { display:grid;gap:3px;font-size:12px;color:rgb(var(--muted)) }

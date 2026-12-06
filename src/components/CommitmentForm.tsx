@@ -132,7 +132,7 @@ export const CommitmentForm = ({ initial, isNew, here, weeksOf, onSave, onDelete
               )}
             </div>
           ))}
-          <Button look="line" icon="plus" onClick={addEntry}>Add a time</Button>
+          <Button look="line" icon="plus" onClick={addEntry}>Add time</Button>
         </fieldset>
 
         {problem && <p className="cm-problem" role="status">{isNew ? problem : `Not saved until this is fixed: ${problem}`}</p>}

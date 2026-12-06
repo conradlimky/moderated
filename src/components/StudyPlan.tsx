@@ -11,7 +11,7 @@ import { CommitmentStats, StatsSummary } from './StatsSummary';
 import { COMMITMENTS_KEY, readCommitments } from '../lib/commitments';
 import { SemesterGrid } from './SemesterGrid';
 import { CommitmentPlan } from './CommitmentPlan';
-import { Segmented } from '../ui';
+import { ViewButton } from '../ui';
 import { doubleCountCourses, doubleCountedUnits } from './DoubleCountPanel';
 import { Dialog } from './Dialog';
 import { PrintView } from './PrintView';
@@ -185,8 +185,7 @@ export const StudyPlan = ({
                           <div className="bookmark" aria-label="Planner"><span className="bm-body"><Found text="PLanner" salt="plan" scr={['w', 'k', 'w']} /></span></div>
                           <div className="plan-gen">
                             {!isReviewMode && <GeneratePlan />}
-                            <Segmented label="Planner shows" className="plan-show" value={show} onChange={setShow}
-                              options={[{ id: 'modules', label: 'Modules' }, { id: 'commitments', label: 'Commitments' }]} />
+                            <ViewButton on={show === 'commitments'} onChange={(on) => setShow(on ? 'commitments' : 'modules')}>Commitment View</ViewButton>
                           </div>
                         </div>
                         {show === 'commitments' ? <CommitmentStats items={commitments} /> : <StatsSummary

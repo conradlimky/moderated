@@ -117,7 +117,7 @@ export const WaivedCourses = ({ major, waivedModules, onAdd, onDelete, onEdit, o
         </button>
       </div>
       {isAdding && (
-        <AddCourseDialog title="Add a waived module" major={major} onClose={() => setIsAdding(false)}
+        <AddCourseDialog title="Add waived module" major={major} onClose={() => setIsAdding(false)}
           onAdd={(module) => { onAdd(module); setIsAdding(false); return null; }} />
       )}
       <div className={rows ? 'flex gap-2 overflow-x-auto pb-1 scrollbar-none items-stretch min-h-[75px]' : 'flex flex-col gap-2 flex-1'}>

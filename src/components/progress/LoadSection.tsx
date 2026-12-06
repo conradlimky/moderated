@@ -1,5 +1,5 @@
-/** Progress's Workload: Semester shows each term's estimated hours a week (modules by AU at an
- * adjustable hours-per-AU rate, plus commitments); Weekly shows one term's weeks, W0 to the exams
+/** Progress's Workload: Semester shows each term's estimated hours a week (modules by AU at NUS's
+ * hours-per-AU guideline, plus commitments); Weekly shows one term's weeks, W0 to the exams
  * (lesson hours, commitment sessions, deadlines). Each is a Jenga tower, a block an hour: module
  * hours orange, commitments black, layers of three turning each way. A busy week leans, its top
  * block pushed out; deadlines are paper flags on top. Separate from the AU limits. */
@@ -12,7 +12,7 @@ import * as storage from '@shared/storage';
 import { shortDate, weeksFor } from '../../lib/calendar';
 import { COMMITMENTS_KEY, datedLesson, entryDates, readCommitments, termIdLabel, termSpan } from '../../lib/commitments';
 import { GRADES_KEY, loadState } from '../../lib/grades/state';
-import { deadlinesOf, LOAD_KEY, readHoursPerAu, semesterLoad, weekLoad, writeHoursPerAu } from '../../lib/load';
+import { deadlinesOf, DEFAULT_HOURS_PER_AU, semesterLoad, weekLoad } from '../../lib/load';
 import { chosenLessons, lessonsOf, resolveChoice, termStart, type Lesson } from '../../lib/timetable';
 import { readTimetable, TIMETABLE_KEY } from '../../timetable/state';
 import { fieldClass, Segmented } from '../../ui';
@@ -24,14 +24,13 @@ const h = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)} h`;
 export const LoadSection = ({ semesters }: { semesters: StudentSemester[] }) => {
   const [tick, setTick] = useState(0);
   useEffect(() => storage.subscribe((k) => {
-    if (k === null || [HOME_KEY, COMMITMENTS_KEY, GRADES_KEY, LOAD_KEY, TIMETABLE_KEY].includes(k)) setTick((t) => t + 1);
+    if (k === null || [HOME_KEY, COMMITMENTS_KEY, GRADES_KEY, TIMETABLE_KEY].includes(k)) setTick((t) => t + 1);
   }), []);
   const now = academicTerm();
   const matric = readHomeProfile()?.matric ?? `${now.year}-${now.year + 1}`;
-  const rate = readHoursPerAu();
   const commitments = useMemo(readCommitments, [tick]);
   const columns = commitmentColumns(semesters, matric);
-  const load = semesterLoad(columns.map((c) => ({ id: c.id, au: c.modules.reduce((n, m) => n + (m.mcs ?? 0), 0) })), commitments, rate);
+  const load = semesterLoad(columns.map((c) => ({ id: c.id, au: c.modules.reduce((n, m) => n + (m.mcs ?? 0), 0) })), commitments, DEFAULT_HOURS_PER_AU);
   const top = Math.max(1, ...load.map((l) => l.modules + l.commitments));
   const terms = columns.filter((c) => c.kind === 'term');
   const current = `${now.year}-${now.year + 1}:${now.sem}`;
@@ -50,9 +49,6 @@ export const LoadSection = ({ semesters }: { semesters: StudentSemester[] }) => 
             {terms.map((t) => <option key={t.id} value={t.id}>{termIdLabel(t.id, matric)}</option>)}
           </select>
         )}
-        <label className="load-rate">Hours per AU
-          <input className={fieldClass('num')} type="number" min={0.5} max={10} step={0.25} value={rate} aria-label="Hours per AU"
-            onChange={(e) => { const v = +e.target.value; if (v > 0 && v <= 10) writeHoursPerAu(v); }} /></label>
       </div>
       {mode === 'semester' ? (
         <Towers label="Semester load" unit={unitFor(top)} items={shown.map((l) => ({
@@ -60,7 +56,6 @@ export const LoadSection = ({ semesters }: { semesters: StudentSemester[] }) => 
           name: `${termIdLabel(l.id, matric)}: ${h(l.modules + l.commitments)} a week (${h(l.modules)} modules, ${h(l.commitments)} commitments)`,
         }))} />
       ) : col && <WeekLoad key={col.id} ay={col.ay} sem={+col.id.slice(10)} year={col.year} codes={col.modules.map((m) => m.code)} tick={tick} />}
-      <p className="load-key"><span className="m" /> modules <span className="c" /> commitments</p>
     </section>
   );
 };

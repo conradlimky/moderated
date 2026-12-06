@@ -1,20 +1,69 @@
 {
   "id": "hall-template",
   "label": "Hall points",
-  "status": "template",
-  "appliesTo": { "halls": ["eusoff", "kent-ridge", "king-edward-vii", "raffles", "sheares", "temasek"] },
+  "status": "partial",
+  "appliesTo": {
+    "halls": [
+      "eusoff",
+      "kent-ridge",
+      "king-edward-vii",
+      "raffles",
+      "sheares",
+      "temasek"
+    ]
+  },
   "total": "sum",
   "sourceUrl": "https://osa.nus.edu.sg/wp-content/uploads/2025/09/residence_admission_scheme.pdf",
   "reviewedOn": "2026-12-07",
   "about": "Each hall decides which returning residents stay (the Residence Admission Scheme's Category C, endorsed by the Hall Master and the JCRC) with its own points system, and none publishes its values. Raffles and Sheares describe points for hall CCAs by merit and for attending major hall events. Fill in the values from your hall's handbook.",
   "parts": [
-    { "id": "cca", "label": "Hall CCAs", "kind": "entries", "from": ["cca", "committee"],
+    {
+      "id": "cca",
+      "label": "Hall CCAs",
+      "kind": "entries",
+      "from": [
+        "cca",
+        "committee"
+      ],
       "note": "Switch off CCAs that aren't the hall's.",
       "levels": [
-        { "id": "member", "label": "Member", "points": null, "default": true },
-        { "id": "committee", "label": "Committee", "points": null, "roles": ["committee", "secretary", "treasurer", "director", "vice"] },
-        { "id": "head", "label": "Head, captain or chair", "points": null, "roles": ["president", "captain", "head", "chair", "lead"] }
-      ] },
-    { "id": "events", "label": "Major hall events attended", "kind": "count", "each": null }
+        {
+          "id": "member",
+          "label": "Member",
+          "points": 2,
+          "default": true
+        },
+        {
+          "id": "committee",
+          "label": "Committee",
+          "points": 3,
+          "roles": [
+            "committee",
+            "secretary",
+            "treasurer",
+            "director",
+            "vice"
+          ]
+        },
+        {
+          "id": "head",
+          "label": "Head, captain or chair",
+          "points": 5,
+          "roles": [
+            "president",
+            "captain",
+            "head",
+            "chair",
+            "lead"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "label": "Major hall events attended",
+      "kind": "count",
+      "each": 1
+    }
   ]
 }

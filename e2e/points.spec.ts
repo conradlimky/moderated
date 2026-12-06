@@ -18,7 +18,7 @@ const points = async (page: Page) => JSON.parse((await saved(page))['moderated.p
 test('a Business School student sees the exchange points from their commitments, with no notes', async ({ page }) => {
   await start(page, { degree: DEG['business-administration'], majorId: 'business-administration' });
   const P = page.getByRole('region', { name: 'SEP points' });
-  const s = P.getByRole('article', { name: 'Business School exchange (SEP) points' });
+  const s = P.getByRole('article', { name: `${DEG['business-administration']} SEP Points` });
   await expect(P).not.toContainText('published');
   await expect(P).not.toContainText('Long-term means');
   await expect(P.getByRole('link')).toHaveCount(0);
@@ -28,7 +28,7 @@ test('a Business School student sees the exchange points from their commitments,
   await expect(s.getByRole('status')).toHaveText('61/100');
   await s.getByLabel('Level of Jazz Band (President), AY26/27').first().selectOption({ label: '2+ long-term activities' });
   await expect(s.getByRole('status')).toHaveText('63/100');
-  await s.getByRole('button', { name: 'Add to Caring for Community' }).click();
+  await s.getByRole('button', { name: 'Add Caring for Community' }).click();
   await s.getByLabel('Entry name').fill('Food bank');
   await expect(s.getByRole('status')).toHaveText('64/100');
   await page.screenshot({ path: '/private/tmp/claude-501/s/483679998764/scratchpad/p5.png', fullPage: true });
@@ -38,27 +38,38 @@ test('a Business School student sees the exchange points from their commitments,
   expect(c.manual.community[0].label).toBe('Food bank');
 });
 
-test('a hall resident gets Hall points first, to fill in; a student it does not apply to sees none', async ({ page }) => {
+test('a hall resident gets Hall points first, worked out with nothing to look up; a student it does not apply to sees none', async ({ page }) => {
   await start(page, { degree: DEG['computer-science'], majorId: 'computer-science', hall: 'sheares' });
-  const hall = page.getByRole('region', { name: 'Hall points' }).getByRole('article', { name: 'Hall points' });
+  const hall = page.getByRole('region', { name: 'Hall points' }).getByRole('article', { name: 'Sheares Hall Points' });
   await expect(page.locator('section.points').first()).toHaveAttribute('aria-label', 'Hall points');
-  await expect(hall.getByRole('status')).toHaveText('–');
-  await hall.getByLabel('Points for Head, captain or chair').fill('10');
+  // every value is filled in: nothing for the student to look up
+  await expect(page.getByLabel(/^Points for/)).toHaveCount(0);
+  await expect(hall.getByRole('status')).toHaveText('10'); // Jazz Band in two academic years, 5 each
   await hall.getByLabel('Major hall events attended: how many').fill('4');
-  await hall.getByLabel('Major hall events attended: points each').fill('1');
-  await expect(hall.getByRole('status')).toHaveText('24') // Jazz Band in two academic years, 10 each, plus 4 events;
-  // Computing's scheme shows too, as a template
-  await expect(page.getByRole('region', { name: 'SEP points' }).getByRole('article', { name: 'Computing exchange (SEP) CCA points' })).toBeVisible();
+  await expect(hall.getByRole('status')).toHaveText('14');
+  await expect(page.getByRole('region', { name: 'SEP points' }).getByRole('article', { name: 'Computer Science SEP Points' })).toBeVisible();
   await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('moderated.profile')!); localStorage.setItem('moderated.profile', JSON.stringify({ ...p, hall: null, degree: 'Mechanical Engineering', majorId: 'mechanical-engineering' })); });
   await page.reload();
   await expect(page.locator('#p-calculator')).toBeVisible();
   await expect(page.locator('section.points')).toHaveCount(0);
 });
 
+test('a double degree in two schools switches between its two SEP schemes; one school shows one', async ({ page }) => {
+  await start(page, { degree: DEG['computer-science'], majorId: 'computer-science', secondDegree: DEG['business-administration'] });
+  const P = page.getByRole('region', { name: 'SEP points' });
+  await expect(P.getByRole('article', { name: 'Computer Science SEP Points' })).toBeVisible();
+  await P.getByRole('group', { name: 'Degree' }).getByRole('button', { name: DEG['business-administration'] }).click();
+  await expect(P.getByRole('article', { name: `${DEG['business-administration']} SEP Points` })).toBeVisible();
+  await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('moderated.profile')!); localStorage.setItem('moderated.profile', JSON.stringify({ ...p, secondDegree: 'Information Security' })); });
+  await page.reload();
+  await expect(P.getByRole('article', { name: 'Computer Science SEP Points' })).toBeVisible();
+  await expect(P.getByRole('group', { name: 'Degree' })).toHaveCount(0);
+});
+
 test('an Arts and Social Sciences student sees the exchange ranking, with seniority from their matriculation term', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-20T10:00:00+08:00'));
   await start(page, { degree: DEG['psychology'], majorId: 'psychology' });
-  const s = page.getByRole('region', { name: 'SEP points' }).getByRole('article', { name: 'Arts and Social Sciences exchange (SEP) ranking' });
+  const s = page.getByRole('region', { name: 'SEP points' }).getByRole('article', { name: `${DEG['psychology']} SEP Points` });
   await expect(s.getByLabel('Seniority: semesters completed')).toHaveAttribute('placeholder', '3');
   await s.getByLabel('GPA for Arts and Social Sciences exchange (SEP) ranking').fill('4');
   await s.getByLabel('Personal statement: your own rating (0–10)').fill('7');

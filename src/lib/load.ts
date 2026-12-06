@@ -1,24 +1,17 @@
 /**
  * Workload, for Progress's Load section, and deadlines from the Calculator.
- * - Semester load: hours a week from modules (AU × hours per AU, NUS's guideline by default) plus
+ * - Semester load: hours a week from modules (AU × NUS's guideline hours per AU) plus
  *   commitment hours. Separate from the AU limits, which stay modules-only.
  * - Week load: for one term, each week's lesson hours and commitment sessions (past ones too), with
  *   the deadlines that fall in it.
  */
-import * as storage from '@shared/storage';
 import workload from '@shared/data/rules/workload.json';
 import { addDays, type Week } from './calendar';
 import { weeklyHours, type Commitment } from './commitments';
 import type { GradesState } from './grades/types';
 import type { Lesson } from './timetable';
 
-export const LOAD_KEY = 'moderated.load';
 export const DEFAULT_HOURS_PER_AU = workload.hoursPerAu;
-export const readHoursPerAu = () => {
-  const v = storage.readJSON<{ hoursPerAu?: unknown } | null>(LOAD_KEY, null)?.hoursPerAu;
-  return typeof v === 'number' && v > 0 && v <= 10 ? v : DEFAULT_HOURS_PER_AU;
-};
-export const writeHoursPerAu = (hoursPerAu: number) => storage.writeJSON(LOAD_KEY, { hoursPerAu });
 
 /** One term's estimated hours a week: modules by AU, commitments by their hours. */
 export const semesterLoad = (terms: { id: string; au: number }[], commitments: Commitment[], hoursPerAu: number) =>

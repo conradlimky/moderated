@@ -60,7 +60,7 @@ test('the resume is built from the app, edited in place, reordered, switched and
   await expect(doc.getByRole('region', { name: 'Experience' })).toHaveCount(0);
   await P.getByRole('group', { name: 'Suggested skills' }).getByRole('button', { name: 'Machine Learning' }).click();
   await expect(doc.getByRole('region', { name: 'Skills' })).toContainText('Machine Learning');
-  await P.getByRole('button', { name: '+ Add to Projects' }).click();
+  await P.getByRole('button', { name: '+ Add Projects' }).click();
   await doc.getByRole('region', { name: 'Projects' }).getByRole('textbox', { name: 'Projects: title' }).fill('Timetable app');
   const s = await resume(page);
   expect(s.layout.sections.slice(0, 2)).toEqual(['leadership', 'education']);

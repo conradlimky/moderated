@@ -121,7 +121,7 @@ export const AddCourseDialog = ({ title, major, onAdd, onClose }: {
         )}
         <button type="button" onClick={() => { setCustom(!custom); setSuggestions([]); setOpen(false); }}
           className="self-start text-xs font-medium text-muted underline-offset-2 hover:text-ink hover:underline">
-          {custom ? '← Search instead' : '+ Add a module NUSMods doesn’t list'}
+          {custom ? '← Search instead' : '+ Add module NUSMods doesn’t list'}
         </button>
         <label className={label}>Units (AU)</label>
         <UnitsInput value={units} onChange={(v) => { setError(null); setUnits(v); }} />

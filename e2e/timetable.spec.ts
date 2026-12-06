@@ -69,25 +69,25 @@ test('choose classes: clashes, alternatives, locking, hiding, saved at once', as
   await expect(lesson(page, 'MA1521 Lecture 2,')).toBeVisible();
 });
 
-test('Auto-arrange uses a new arrangement each press, keeps locked lessons, and can be undone', async ({ page }) => {
+test('Generate Timetable uses a new arrangement each press, keeps locked lessons, and can be undone', async ({ page }) => {
   await answer(page);
   await start(page, ['CS2030S', 'MA1521']);
-  const clashing = TT(page).locator('.tt-lesson.clash'), box = TT(page).getByRole('group', { name: 'Auto-arrange' });
+  const clashing = TT(page).locator('.tt-lesson.clash'), box = TT(page).getByRole('group', { name: 'Generate Timetable' });
   const classes = async () => JSON.parse((await saved(page))['moderated.timetable']).terms[`1-${SEM}`];
   await expect(clashing).toHaveCount(2);
   await TT(page).getByRole('button', { name: 'Lock CS2030S Laboratory' }).click();
   await box.getByRole('button', { name: 'Add criteria' }).click();
-  await box.getByRole('switch', { name: 'Keep a weekday free' }).check();
+  await TT(page).getByRole('switch', { name: 'Keep a weekday free' }).check();
 
   // one press: the arrangement is used and saved; the button keeps its name
-  await box.getByRole('button', { name: 'Auto-arrange' }).click();
+  await box.getByRole('button', { name: 'Generate Timetable' }).click();
   await expect(clashing).toHaveCount(0);
   const t = await classes();
   expect(t.MA1521.classes.Lecture).toBe('2');
   expect(t.CS2030S.classes.Recitation).toBe('02');
   expect(t.CS2030S.classes.Laboratory).toBe('10A');
   expect(JSON.parse((await saved(page))['moderated.timetable']).prefs.freeDay).toBe(true);
-  await expect(box.getByRole('button', { name: 'Auto-arrange' })).toBeVisible();
+  await expect(box.getByRole('button', { name: 'Generate Timetable' })).toBeVisible();
   await expect(box).not.toContainText('Arrangement');
 
   await box.getByRole('button', { name: 'Undo' }).click();
@@ -112,7 +112,8 @@ test('rows or columns: the grid flips its axes, and the choice is saved', async 
 test('adding and removing a module here changes the plan, and the other way round', async ({ page }) => {
   await answer(page);
   await start(page, ['CS2030S']);
-  const search = TT(page).getByRole('combobox', { name: 'Add a module to this term' });
+  await TT(page).getByRole('button', { name: 'Add module' }).click();
+  const search = TT(page).getByRole('combobox', { name: 'Module code or title' });
   await search.fill('GEA1000');
   await TT(page).getByRole('listbox').getByRole('option').first().click();
   await expect(TT(page).locator('.tt-mod[data-code="GEA1000"]')).toBeVisible();
@@ -145,7 +146,7 @@ test('adding and removing a module here changes the plan, and the other way roun
 test('the exams view lists exams in order with clashes, and the calendar file downloads', async ({ page }) => {
   await answer(page);
   await start(page, ['CS2030S', 'MA1521', 'GEA1000']);
-  await TT(page).getByRole('button', { name: 'Exams (3)' }).click();
+  await TT(page).getByRole('button', { name: 'Exam View' }).click();
   const items = TT(page).locator('.tt-exams li');
   await expect(items).toHaveCount(3);
   await expect(items.nth(0)).toHaveClass(/clash/);

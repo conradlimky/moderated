@@ -14,7 +14,7 @@ test('commitments by term, with breaks; Continue next term; AU unchanged', async
   await start(page);
   const P = planner(page);
   const au = await P.locator('.sem-mc').first().innerText();
-  await P.getByRole('group', { name: 'Planner shows' }).getByRole('button', { name: 'Commitments' }).click();
+  await P.getByRole('button', { name: 'Commitment View' }).click();
   const col = (label: string) => P.getByRole('region', { name: label, exact: true });
   await expect(col('Y1ST1')).toBeVisible();
   await expect(col('Y1ST2')).toBeVisible();
@@ -51,7 +51,7 @@ test('commitments by term, with breaks; Continue next term; AU unchanged', async
 
   // no notes; back in Modules, the AU is as it was
   await expect(P.locator('.cmp')).not.toContainText('never count');
-  await P.getByRole('group', { name: 'Planner shows' }).getByRole('button', { name: 'Modules' }).click();
+  await P.getByRole('button', { name: 'Commitment View' }).click();
   await expect(P.locator('.sem-mc').first()).toHaveText(au);
 });
 
@@ -72,7 +72,7 @@ test('Explore lists CCAs, residence first, and adds one to commitments', async (
   await first.getByRole('button', { name: /^View details for/ }).click();
   const dialog = page.getByRole('dialog', { name });
   await dialog.getByLabel('Term').selectOption('2026-2027:2');
-  await dialog.getByRole('button', { name: 'Add to commitments' }).click();
+  await dialog.getByRole('button', { name: 'Add commitment' }).click();
   await expect(dialog.getByRole('button', { name: 'Added' })).toBeVisible();
   expect(await stored(page)).toMatchObject([{ name, type: 'cca', terms: ['2026-2027:2'] }]);
 });

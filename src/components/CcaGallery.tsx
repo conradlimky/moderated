@@ -54,11 +54,11 @@ const CcaDetails = ({ cca, semesters, matric, onClose }: { cca: Cca; semesters: 
         {cca.about && <p className="leading-relaxed">{cca.about}</p>}
         {cca.url && <a className="underline" href={cca.url} target="_blank" rel="noreferrer">Visit its page</a>}
         <div className="flex flex-wrap items-end gap-2">
-          <label className="flex flex-col gap-1"><span className="ui-label">Add to my commitments for</span>
+          <label className="flex flex-col gap-1"><span className="ui-label">Term</span>
             <select className={fieldClass()} value={term} onChange={(e) => { setTerm(e.target.value); setAdded(false); }} aria-label="Term">
               {(terms.length ? terms.map((t) => t.id) : [current]).map((id) => <option key={id} value={id}>{termIdLabel(id, matric)}</option>)}
             </select></label>
-          <Button look="ink" icon={added ? 'check' : 'plus'} onClick={add}>{added ? 'Added' : 'Add to commitments'}</Button>
+          <Button look="ink" icon={added ? 'check' : 'plus'} onClick={add}>{added ? 'Added' : 'Add commitment'}</Button>
         </div>
       </div>
     </Dialog>

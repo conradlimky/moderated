@@ -4,6 +4,14 @@
    utilities, so a utility class on a control (a width, a margin) still applies. */
 
 /* ---------- buttons ---------- */
+/* a view switch under a main button: white, black when its view is on */
+.ui-view { display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid rgb(var(--ink));border-radius:var(--r);padding:8px 14px;
+  background:#fff;color:rgb(var(--ink));font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
+  box-shadow:0 2px 0 rgba(0,0,0,.18);transition:background-color .15s,color .15s }
+.ui-view svg { width:16px;height:16px }
+.ui-view:hover { background:rgb(var(--canvas)) }
+.ui-view.on { background:rgb(var(--ink));color:#fff }
+.ui-view:focus-visible { outline:2px solid rgb(var(--pin));outline-offset:2px }
 .ui-btn { display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:var(--r);
   padding:6px 11px;font:inherit;font-size:13px;font-weight:600;line-height:inherit;cursor:pointer;transition:background-color .15s,color .15s }
 .ui-btn:disabled { opacity:.4;cursor:default }
