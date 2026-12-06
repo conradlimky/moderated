@@ -8,7 +8,7 @@ import {
   ADMISSION, PATHWAYS, barcodeBars, blocked, degreeMatches, degreeOf, initials, loadProfile, nameSize,
   plannedCount, saveProfile, secondMatches, secondSub, setDegree, setSecond, yearOf, type Profile,
 } from '../lib/home/profile';
-import { applySnapshot, copyText, isBlank, isSnapshot, pack, pageURL, presetIn, snapshot, unpack, whoIn, type Snapshot } from '../lib/saveLink';
+import { applySnapshot, copyText, isBlank, isSavedKey, isSnapshot, pack, pageURL, presetIn, snapshot, unpack, whoIn, type Snapshot } from '../lib/saveLink';
 import { navigate } from '../shell/route';
 import { reloadApps } from '../shell/session';
 import './home.css';
@@ -106,7 +106,32 @@ export const Home = () => {
   useEffect(() => { if (manualLink !== null) { linkRef.current?.focus(); linkRef.current?.select(); } }, [manualLink]);
 
   // ---- opened from a save link: load it, or ask when this device has its own data ----
-  const [preset, setPreset] = useState<{ data: Snapshot; who: string } | null>(null);
+  const [preset, setPreset] = useState<{ data: Snapshot; who: string; from: 'link' | 'file' } | null>(null);
+  const [fileError, setFileError] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+  /** Saved data from a link or a file: loaded at once on a blank device, else the student decides. */
+  const offer = (data: Snapshot, from: 'link' | 'file') => {
+    if (isBlank(snapshot())) load(data);
+    else setPreset({ data, who: whoIn(data), from });
+  };
+  // ---- save file: every saved key in one JSON file ----
+  const downloadSave = () => {
+    const blob = new Blob([JSON.stringify(snapshot(), null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    a.download = `moderated-save-${day}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  const loadSave = async (file: File | undefined) => {
+    if (!file) return;
+    setFileError('');
+    let data: unknown = null;
+    try { data = JSON.parse(await file.text()); } catch { /* not JSON */ }
+    if (!isSnapshot(data) || !Object.keys(data).some(isSavedKey)) { setFileError(`${file.name} isn't a Moderated save file.`); return; }
+    offer(data, 'file');
+  };
   const load = (data: Snapshot) => { applySnapshot(data); reloadApps(); };
   useEffect(() => {
     const read = async () => {
@@ -118,8 +143,7 @@ export const Home = () => {
       try { history.replaceState(null, '', '#home'); } catch { /* blocked */ }
       navigate('home');
       if (!isSnapshot(data)) return;
-      if (isBlank(snapshot())) load(data);
-      else setPreset({ data, who: whoIn(data) });
+      offer(data, 'link');
     };
     void read();
     window.addEventListener('hashchange', read);
@@ -130,7 +154,7 @@ export const Home = () => {
     <div className="home">
       {preset && (
         <div className="preset" role="alert">
-          <b>This link holds a saved setup{preset.who ? ` for ${preset.who}` : ''}.</b>
+          <b>This {preset.from} holds a saved setup{preset.who ? ` for ${preset.who}` : ''}.</b>
           <span>Loading it replaces what's saved on this device.</span>
           <div>
             <button type="button" onClick={() => { const d = preset.data; setPreset(null); load(d); }}>Load it</button>
@@ -231,6 +255,13 @@ export const Home = () => {
         <span>Copy this link. Opening it loads your setup.</span>
         <input ref={linkRef} id="linkout" readOnly aria-label="Save link" value={manualLink ?? ''} />
       </div>
+      <div className="savefile">
+        <button type="button" onClick={downloadSave} title="A file of everything saved on this device">Download save file</button>
+        <button type="button" onClick={() => fileRef.current?.click()} title="Load a save file downloaded from Moderated">Load save file</button>
+        <input ref={fileRef} type="file" accept=".json,application/json" hidden
+          onChange={(e) => { void loadSave(e.target.files?.[0]); e.target.value = ''; }} />
+      </div>
+      {fileError && <div className="savefile-err" role="alert">{fileError}</div>}
     </div>
   );
 };

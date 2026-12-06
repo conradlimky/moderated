@@ -63,3 +63,15 @@ describe('storage helper', () => {
     expect(heard).toEqual(['a', 'a']);
   });
 });
+
+describe('quietly', () => {
+  it('tells subscribers nothing about the changes it makes', async () => {
+    const storage = await import('./storage');
+    const seen: (string | null)[] = [];
+    const off = storage.subscribe((k) => seen.push(k));
+    storage.quietly(() => { storage.write('q.a', '1'); storage.remove('q.a'); });
+    storage.write('q.b', '2');
+    off();
+    expect(seen).toEqual(['q.b']);
+  });
+});

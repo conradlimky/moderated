@@ -32,7 +32,19 @@ const store = (): Storage => {
 };
 
 const listeners = new Set<Listener>();
-const notify = (key: string | null) => listeners.forEach((fn) => { try { fn(key); } catch { /* a listener's own bug */ } });
+let quiet = 0;
+const notify = (key: string | null) => {
+  if (quiet) return;
+  listeners.forEach((fn) => { try { fn(key); } catch { /* a listener's own bug */ } });
+};
+
+/** Runs `fn` without telling subscribers about its changes. For replacing everything at once
+ * (loading a save link or file), after which every tab is built again from what was saved: no tab
+ * sees, or merges, a half-written state. */
+export const quietly = <T>(fn: () => T): T => {
+  quiet++;
+  try { return fn(); } finally { quiet--; }
+};
 
 export const read = (key: string): string | null => {
   try { return store().getItem(key); } catch { return null; }

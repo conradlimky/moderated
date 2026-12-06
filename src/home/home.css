@@ -78,6 +78,10 @@
 .home .linkbox { width:min(540px,100%);margin-top:14px;background:#fff;border-radius:3px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 0 rgba(0,0,0,.18) }
 .home .linkbox[hidden] { display:none }
 .home .linkbox input { font-family:var(--mono);font-size:12px;border:1px solid var(--line);padding:6px;width:100% }
+.home .savefile { display:flex;gap:8px;margin-top:14px }
+.home .savefile button { border:0;border-radius:2px;padding:7px 12px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.18) }
+.home .savefile button:hover { background:var(--soft) }
+.home .savefile-err { margin-top:8px;color:#fff;font-size:13px }
 .home .preset { width:min(540px,100%);margin:18px 0 4px;background:var(--ink);color:#fff;border-radius:3px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:13.5px }
 .home .preset span { color:#cdd3e4 }
 .home .preset div { display:flex;gap:8px;margin-top:4px }

@@ -449,20 +449,25 @@ export const useStudyPlan = () => {
     // a rule that no longer applies forgets that its course was removed
     storage.removeWhere(prefix, (code) => want.has(code));
     const placed = new Set(semesters.flatMap(s => s.modules.map(m => m.code)));
-    let changed = false;
-    const next: WaivedModule[] = [];
-    for (const m of waivedModules) {
-      const w = want.get(m.code);
-      if (m.autoSource && !w) { changed = true; continue; }
-      if (w && (m.categoryId !== w.categoryId || m.autoSource !== w.autoSource)) { next.push({ ...m, categoryId: w.categoryId, autoSource: w.autoSource }); changed = true; continue; }
-      next.push(m);
-    }
-    for (const w of want.values()) {
-      const present = next.some(m => m.code === w.code) || placed.has(w.code);
-      if (!present && !flagged(w.code)) { next.push(w); changed = true; }
-      setFlag(w.code);
-    }
-    if (changed) setWaivedModules(next);
+    const removedByStudent = new Set([...want.keys()].filter(flagged));
+    for (const code of want.keys()) setFlag(code);
+    // works on the latest list, so it and the bridging rule below never undo each other; it
+    // touches only the waivers it adds (college and double degree), never bridging ones
+    setWaivedModules((cur) => {
+      let changed = false;
+      const next: WaivedModule[] = [];
+      for (const m of cur) {
+        const w = want.get(m.code);
+        if (m.autoSource && m.autoSource !== 'prerequisite' && !w) { changed = true; continue; }
+        if (w && (m.categoryId !== w.categoryId || m.autoSource !== w.autoSource)) { next.push({ ...m, categoryId: w.categoryId, autoSource: w.autoSource }); changed = true; continue; }
+        next.push(m);
+      }
+      for (const w of want.values()) {
+        const present = next.some(m => m.code === w.code) || placed.has(w.code);
+        if (!present && !removedByStudent.has(w.code)) { next.push(w); changed = true; }
+      }
+      return changed ? next : cur;
+    });
   }, [autoWaivedKey, rawMajor.id, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bridging courses follow the plan (see bridgingNeeds): IF a planned course needs one, THEN it is
@@ -478,10 +483,12 @@ export const useStudyPlan = () => {
     const removed = (code: string) => storage.read(prefix + code) !== null;
     storage.removeWhere(prefix, (code) => need.has(code));
     const cardOf = new Map(placed.map((m) => [m.code, m.categoryId]));
-    const keep = waivedModules.filter((w) => w.autoSource !== 'prerequisite' || need.has(w.code));
-    const add = [...need].filter(([code]) => !keep.some((w) => w.code === code) && !removed(code))
-      .map(([code, by]): WaivedModule => ({ code, ...bridgingInfo(code), categoryId: cardOf.get(by) ?? 'unrestricted-electives', autoSource: 'prerequisite' }));
-    if (add.length || keep.length !== waivedModules.length) setWaivedModules([...keep, ...add]);
+    setWaivedModules((cur) => {
+      const keep = cur.filter((w) => w.autoSource !== 'prerequisite' || need.has(w.code));
+      const add = [...need].filter(([code]) => !keep.some((w) => w.code === code) && !removed(code))
+        .map(([code, by]): WaivedModule => ({ code, ...bridgingInfo(code), categoryId: cardOf.get(by) ?? 'unrestricted-electives', autoSource: 'prerequisite' }));
+      return add.length || keep.length !== cur.length ? [...keep, ...add] : cur;
+    });
   }, [plannedKey, rawMajor.id, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Each double-counted course lowers the combined AU both degrees need, up to the allowance.

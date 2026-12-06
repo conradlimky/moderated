@@ -126,16 +126,22 @@ const App = () => {
     plan.generateSamplePlan();
   }, [generateTick, homeTick, plan.majorId, plan.collegeId, plan.doubleDegreeId, plan.secondMajorId, plan.minorIds, plan.specialProgrammes, plan.polytechnicApcUnits, plan.isReviewMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // a share link is read when the planner opens and whenever one is pasted into an open tab
   useEffect(() => {
-    const hasImport =
-      window.location.hash.includes(`${IMPORT_HASH_KEY}=`) ||
-      window.location.hash.includes(`${SHORT_IMPORT_HASH_KEY}=`);
-    if (!hasImport) return;
-    const payload = readImportFromHash(window.location.hash);
-    if (payload) setPendingImport(payload);
-    else setImportError(true);
-    // Clear the hash either way so a refresh doesn't retry the import.
-    clearImportHash();
+    const read = () => {
+      const hasImport =
+        window.location.hash.includes(`${IMPORT_HASH_KEY}=`) ||
+        window.location.hash.includes(`${SHORT_IMPORT_HASH_KEY}=`);
+      if (!hasImport) return;
+      const payload = readImportFromHash(window.location.hash);
+      if (payload) setPendingImport(payload);
+      else setImportError(true);
+      // Clear the hash either way so a refresh doesn't retry the import.
+      clearImportHash();
+    };
+    read();
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
   }, []);
 
   const confirmImport = () => {

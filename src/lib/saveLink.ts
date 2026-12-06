@@ -17,11 +17,11 @@ export const snapshot = (): Snapshot => {
   return o;
 };
 
-/** Replaces every saved key with the snapshot's. */
-export const applySnapshot = (data: Snapshot) => {
+/** Replaces every saved key with the snapshot's, quietly: the caller rebuilds every tab after. */
+export const applySnapshot = (data: Snapshot) => storage.quietly(() => {
   for (const k of Object.keys(snapshot())) storage.remove(k);
   for (const [k, v] of Object.entries(data)) if (isSavedKey(k) && typeof v === 'string') storage.write(k, v);
-};
+});
 
 const b64u = (bytes: Uint8Array) => {
   let s = '';
