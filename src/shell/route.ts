@@ -33,7 +33,7 @@ export const navigate = (tab: Tab) => {
     try { history.replaceState(null, '', `#${tab}`); } catch { /* address changes blocked */ }
   }
   set(tab);
-  if (typeof window !== 'undefined') window.scrollTo(0, 0);
+  if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'instant' });
 };
 
 if (typeof window !== 'undefined') {

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import PlannerApp from '../App';
+import { GradesApp } from '../grades/GradesApp';
 import { Home } from '../home/Home';
 import { navigate, useRoute, type Tab } from './route';
 import { useGeneration } from './session';
@@ -38,7 +39,7 @@ export const Shell = () => {
 
   const panes: Record<Pane, () => ReactNode> = {
     home: () => <Home />,
-    grades: () => <Placeholder>The Grade Predictor is being ported (Phase 0, step 5).</Placeholder>,
+    grades: () => <GradesApp />,
     planner: () => <PlannerApp />,
     timetable: () => <Placeholder>Timetable arrives in Phase 2.</Placeholder>,
   };

@@ -21,13 +21,13 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: rgb(var(--canvas));
   color: rgb(var(--ink));
   font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
