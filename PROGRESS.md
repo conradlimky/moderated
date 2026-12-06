@@ -8,6 +8,7 @@
 - **NUSync's directory needs your sign-in.** NUSync lists groups only to signed-in students (anonymous visits show "Groups (0)"), so `npm run update-ccas` can't fetch it. To add NUSync's groups and categories: sign in at nusync.nus.edu.sg, open the group list (club_signup?view=all, every group shown), save it (File → Save Page As…, HTML only), then run `npm run update-ccas -- <saved file>`. The reader is tested on sample markup only; if it finds no groups, send me the saved page.
 - **Varsity / recreational tags are empty.** NUS's sports pages block automated reading, so `shared/data/ccas/varsity.json` has no teams. Paste the team list from the OSA Sports page (or tell me where it is) and I'll fill it; the two "(Recreational)" groups on the RAS list are tagged RAS already.
 - **Business clubs to confirm:** NUS Management Consulting Club, 180 Degrees Consulting NUS and NUS Real Estate Fund Management Club were seen only in search snippets, so they're left out. Say if they should go in.
+- **Points (Phase 5):** FASS's SEP formula (50% GPA, 30% seniority, 20% statement) is published but its parts' scoring isn't; say if you want a calculator for it. The Business School GPA-to-points rule is assumed (GPA ÷ 5 × 60).
 
 ## Original prompt, Phase 2: Timetable (commit 70899ef)
 Reported in the session. In short: the Timetable tab (between Module Planner and Progress) shows
@@ -251,3 +252,61 @@ Home list in screenshots.
 
 **To look at:** the prompt's wording; the striped overlay blocks and green free-hour tint; the overlay box
 under each Planner term.
+
+## NEXT.md Phase 5: Points calculators (commit bfe4c92)
+**What changed**
+- **One engine** (`src/lib/points/engine.ts`). A scheme is a data file in `shared/data/points/` holding:
+  - who it applies to (halls, or the degree's school), its status (official / partial / template), source
+    and `reviewedOn`;
+  - its parts: GPA (scaled to points), entries at levels (counted by best N, at most N a year, the latest N
+    academic years, a cap; one entry per commitment or per commitment per year), and counts × points each;
+  - a total that is a sum of points, or weighted out of 100.
+  A value the scheme doesn't publish is `null`: the student fills it in, and until then the total says
+  what is still needed.
+- **Inputs** (`src/lib/points/inputs.ts`): GPA from the Calculator (or the student's own figure); entries
+  made from commitments (a role's words suggest the level: "President" → EXCO); entries added by hand;
+  every choice saved at once under the new key `moderated.points` (private: never in a share link).
+- **In the Calculator**, under the board: a Points card shows only the schemes that apply, each with a
+  status badge, its source link and date, and "The official calculation may differ."
+- **Schemes:**
+  - `bba-sep.json`, Business School SEP, **partial**: GPA 60 + CCA participation 10 (best 2 CCAs, 1/2/3/5)
+    + leadership 5 (3 sub-committee, 5 EXCO/director/chair/head) + Caring for Community 10 (1 per
+    activity; 3 for a semester with one organisation, from AY26/27) + entrepreneurship 5 + achievements 5
+    (3 finalist, 5 top three) + bonus 5. Partial because how GPA becomes 60 points isn't published
+    (Moderated assumes GPA ÷ 5 × 60), and the bonus is "up to 5" (Moderated counts 5).
+  - `soc-sep-cca.json`, Computing SEP-CCA, **template**: commitment, achievement and leadership, at most 2
+    entries a category a year from the latest 2 years; values not published.
+  - `hall-template.json`, **template** for the six halls: hall CCAs at three levels and major events.
+
+**Research** (2026-12-07; the bba.nus.edu.sg, hall and house web pages are behind a bot check, so the
+PDFs and search results were read instead; no CAPTCHA was attempted):
+- BBA: "SEP Allocation Grading System for BIZ Undergraduate Students", effective 15 Oct 2025,
+  https://bba.nus.edu.sg/wp-content/uploads/sites/51/2025/10/SEP_Allocation-Grading-Criteria.pdf, and
+  Appendix C (22 Oct 2025). Minimum GPA 3.0. Supersedes the 2023 version.
+- Computing: https://www.comp.nus.edu.sg/programmes/ug/beyond/global-new/ (categories and limits) and the
+  FAQ (selection is holistic; minimum GPA 3.00, no grade below C; no point values).
+- Halls: OSA's Residence Admission Scheme (15 Sep 2025,
+  https://osa.nus.edu.sg/wp-content/uploads/2025/09/residence_admission_scheme.pdf): returning residents
+  are Category C, endorsed by the Hall Master and JCRC; RAS has no points formula and excludes colleges.
+  No hall publishes values. Raffles and Sheares describe points for hall CCAs and major events in prose;
+  Temasek's bursary needs 25 hall CCA points. Houses: Helix House says it has no CCA point system;
+  LightHouse uses endorsements and a ballot; Pioneer House a leadership role and a portfolio; Valour House a
+  holistic review. So the houses get no calculator (they aren't in the hall list yet either).
+- Confirmed: Science SEP counts up to 10 CCA entries, one per CCA per year (AY24/25–AY26/27), with no
+  formula (Annex A, 2 Sep 2026); Engineering (CDE) SEP uses a weighted average of GPA and the personal
+  statement, weights not published; colleges and RAS use no points.
+- New: FASS SEP ranks by 50% GPA, 30% seniority and 20% personal statement
+  (https://fass.nus.edu.sg/wp-content/uploads/2026/09/SEP-application-flow.pdf); seniority's scoring and
+  the statement's marking aren't published, so no calculator was made (it would be mostly guesswork).
+  NOC has no points scheme.
+
+**Checked:** vitest 1,357 (new `engine.test.ts`: applies-to, role levels, year/per-year/best/cap rules,
+weighted and summed totals, templates, choices per part, the BBA file, every scheme file well formed);
+Playwright 98 passed, 2 skipped (new `e2e/points.spec.ts`); check-terms, check-unused, build.
+
+**Decisions**
+- Level choices and switched-off entries are kept per part, so one CCA can be "2+ long-term" for
+  participation and "EXCO" for leadership.
+- The BBA scheme counts each CCA once (not per year); the Computing and hall schemes count per year.
+
+**To look at:** the BBA levels' wording; whether a FASS calculator (GPA and seniority only) is wanted.
