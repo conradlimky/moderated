@@ -1,0 +1,265 @@
+{
+  "residence": "king-edward-vii",
+  "kind": "hall",
+  "name": "King Edward VII Hall",
+  "sourceUrl": "https://kevii.nus.edu.sg/residential-life/ccas/",
+  "sources": [
+    "https://kevii.nus.edu.sg/residential-life/ccas/",
+    "https://kevii.nus.edu.sg/residential-life/junior-common-room-committee-jcrc/",
+    "https://kevii.nus.edu.sg/residential-life/peer-support-group-psg/"
+  ],
+  "reviewedOn": "2026-12-07",
+  "groups": [
+    {
+      "name": "Junior Common Room Committee (JCRC)",
+      "category": "Governance",
+      "about": "Oversees residents' welfare and the hall's communal affairs.",
+      "url": "https://kevii.nus.edu.sg/residential-life/junior-common-room-committee-jcrc/"
+    },
+    {
+      "name": "Peer Support Group (PSG)",
+      "category": "Wellness",
+      "about": "Residents who support peers and guide them to help.",
+      "url": "https://kevii.nus.edu.sg/residential-life/peer-support-group-psg/"
+    },
+    {
+      "name": "KEWOC (Orientation Committee)",
+      "category": "Halls",
+      "about": "Runs orientation for new residents.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "KExPH Rag Committee",
+      "category": "Performance",
+      "about": "Puts up the hall's RAG performance.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "KE Flag Committee",
+      "category": "Social Cause",
+      "about": "Runs the hall's Flag Day fundraising.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "KE Angels (Welfare Committee)",
+      "category": "Wellness",
+      "about": "Looks after residents' welfare.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Block Committees (AB/CD/E/F/GH)",
+      "category": "Governance",
+      "about": "Run events for each block.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Cultural Management Committee (CMB)",
+      "category": "Governance",
+      "about": "Manages the hall's cultural groups.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Dinner & Awards (DnA)",
+      "category": "Social/Recreational",
+      "about": "Organises the hall's dinner and awards night.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "External Relations Committee (ERC)",
+      "category": "Governance",
+      "about": "Handles the hall's external relations.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Green Team",
+      "category": "Green",
+      "about": "Sustainability in the hall.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Hall Affairs Board (HAB)",
+      "category": "Governance",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Hall Publicity & Business (HPB)",
+      "category": "Media",
+      "about": "Publicity and business for the hall.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "KEVIIing Back (Local CIP)",
+      "category": "Social Cause",
+      "about": "Local community service.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "OCIP (Cambodia/Laos)",
+      "category": "Social Cause",
+      "about": "Overseas community service in Cambodia and Laos.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Sports Management Committee (SMC)",
+      "category": "Governance",
+      "about": "Manages the hall's sports.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "KE Motion (Videography)",
+      "category": "Media",
+      "about": "Videography.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "KE Vision (Photography)",
+      "category": "Media",
+      "about": "Photography.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "KE Web (Website Development)",
+      "category": "Technology",
+      "about": "Website development.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "AcaKE (A cappella)",
+      "category": "Performance",
+      "about": "A cappella.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "KE Band",
+      "category": "Performance",
+      "about": "The hall band.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "KE Choir",
+      "category": "Performance",
+      "about": "The hall choir.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "KE Dance",
+      "category": "Performance",
+      "about": "Dance.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "KE Ensemble",
+      "category": "Performance",
+      "about": "Instrumental ensemble.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "KE Titans (Cheerleading)",
+      "category": "Sports",
+      "about": "Cheerleading.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Amplitude",
+      "category": "Performance",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Chinese Drama",
+      "category": "Performance",
+      "about": "Chinese-language theatre production.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Hallplay",
+      "category": "Performance",
+      "about": "The hall's theatre production.",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Badminton (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Basketball (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Floorball (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Handball (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Netball (W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Road Relay (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Sepak Takraw (M)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Soccer (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Softball (Mixed)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Squash (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Swimming (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Table Tennis (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Tennis (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Touch Rugby (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Track & Field (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Ultimate Frisbee (Mixed)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    },
+    {
+      "name": "Volleyball (M & W)",
+      "category": "Sports",
+      "url": "https://kevii.nus.edu.sg/residential-life/ccas/"
+    }
+  ]
+}

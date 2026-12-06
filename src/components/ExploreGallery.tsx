@@ -330,7 +330,7 @@ export const ExploreGallery = ({
   );
 };
 
-const GalleryCard = ({
+export const GalleryCard = ({
   title,
   typeLabel,
   faculty,

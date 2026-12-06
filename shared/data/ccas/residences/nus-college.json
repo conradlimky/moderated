@@ -1,0 +1,453 @@
+{
+  "residence": "nus-college",
+  "kind": "college",
+  "name": "NUS College",
+  "sourceUrl": "https://nuscollege.nus.edu.sg/college-life/student-life/",
+  "sources": [
+    "https://nuscollege.nus.edu.sg/college-life/student-life/"
+  ],
+  "reviewedOn": "2026-12-07",
+  "groups": [
+    {
+      "name": "NUS College Club (NUSCC)",
+      "category": "Governance",
+      "about": "The college's student club, a constituent club of the NUS Students' Union.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Bball",
+      "category": "Sports",
+      "about": "Basketball.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Body Improvement Club (NUSCBIC)",
+      "category": "Sports",
+      "about": "Fitness training.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCaptain’s Ball",
+      "category": "Sports",
+      "about": "Captain's ball.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSChampions FC",
+      "category": "Sports",
+      "about": "Football.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSChess",
+      "category": "Games",
+      "about": "Chess.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUStChouk",
+      "category": "Sports",
+      "about": "Tchoukball.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSClimbing",
+      "category": "Sports",
+      "about": "Climbing.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSContract Bridge",
+      "category": "Games",
+      "about": "Contract bridge.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCreatine",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCuash",
+      "category": "Sports",
+      "about": "Squash.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCue",
+      "category": "Games",
+      "about": "Cue sports.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Dodgeball",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC EA Sports Football Club (FC)",
+      "category": "Games",
+      "about": "Football video games.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC F1",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Floorball",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC KaYAKs",
+      "category": "Sports",
+      "about": "Kayaking.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Legends",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Netball",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCReversed",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCCER",
+      "category": "Sports",
+      "about": "Soccer.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Shuttlers",
+      "category": "Sports",
+      "about": "Badminton.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Smash",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Table Tennis",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Tennis",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Touch Rugby",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Track",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Ultimate",
+      "category": "Sports",
+      "about": "Ultimate frisbee.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Volleyball",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "BioCurious",
+      "category": "Academic",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "Cinnamon Caffeinated (CinnaCaff)",
+      "category": "Hobby",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "Documentary & Storytelling",
+      "category": "Media",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "EcoPlanet & Gender Collective",
+      "category": "Social Cause",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "Livecore",
+      "category": "Performance",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "Love, NUSC",
+      "category": "Wellness",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Astronomical Society",
+      "category": "Hobby",
+      "about": "Astronomy.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Fellowship",
+      "category": "Religion",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Invests",
+      "category": "Finance",
+      "about": "Investing.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Mandopop",
+      "category": "Performance",
+      "about": "Mandopop music.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Philosophy Club",
+      "category": "Academic",
+      "about": "Philosophy.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Salam",
+      "category": "Culture",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCamera",
+      "category": "Media",
+      "about": "Photography.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCardistry",
+      "category": "Hobby",
+      "about": "Cardistry.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCinema",
+      "category": "Hobby",
+      "about": "Film.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSChatterbox",
+      "category": "Social/Recreational",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSChatterPol",
+      "category": "Politics",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSChi",
+      "category": "Wellness",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCreatives",
+      "category": "Arts",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSClassics",
+      "category": "Academic",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSClimatech",
+      "category": "Green",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCode2Change (NUSC2C)",
+      "category": "Technology",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSConfectionery",
+      "category": "Hobby",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSClassical",
+      "category": "Performance",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSConverse",
+      "category": "Social/Recreational",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCosmetics",
+      "category": "Hobby",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCPlays",
+      "category": "Performance",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCTableTop",
+      "category": "Games",
+      "about": "Tabletop games.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCTTRPG",
+      "category": "Games",
+      "about": "Tabletop role-playing games.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCulinary",
+      "category": "Hobby",
+      "about": "Cooking.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCPresidents",
+      "category": "Social/Recreational",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSjustdanCe",
+      "category": "Performance",
+      "about": "Dance.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Entrepreneurship Club",
+      "category": "Entrepreneur",
+      "about": "Entrepreneurship.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Improv",
+      "category": "Performance",
+      "about": "Improvised theatre.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC for Intellectuals SG",
+      "category": "Academic",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Health",
+      "category": "Healthcare",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCars",
+      "category": "Hobby",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "The Chrysallis: Hackers and Makers",
+      "category": "Technology",
+      "about": "Hackers and makers.",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "The Cinnamon Conversation",
+      "category": "Editorial",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "Vibel",
+      "category": "Performance",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "CampREConnection",
+      "category": "Social Cause",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "Connect Tuition",
+      "category": "Social Cause",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "End of Semester Dinner",
+      "category": "Social/Recreational",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "InfiniUse",
+      "category": "Green",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "Inter-RC Halloween Night (RCHN)",
+      "category": "Social/Recreational",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSConnect",
+      "category": "Social/Recreational",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCBiology",
+      "category": "Academic",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSCPaperboxes",
+      "category": "Social Cause",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "NUSC Productions",
+      "category": "Performance",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "Rang Barse",
+      "category": "Culture",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "Start of Semester Dinner",
+      "category": "Social/Recreational",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "Stimulating Sweat Sessions",
+      "category": "Sports",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    },
+    {
+      "name": "Valentine’s Day Cupid Cakes",
+      "category": "Social/Recreational",
+      "url": "https://nuscollege.nus.edu.sg/college-life/student-life/"
+    }
+  ],
+  "note": "The Student Life page lists groups by name only, in three tabs: Sports Interest Groups, Socio-cultural Interest Groups and Ground-up Initiatives (some ground-up initiatives are recurring events). The site runs \"BioCurious\" and \"Cinnamon Caffeinated (CinnaCaff)\" together; they are split here. Descriptions are given only where the name makes the activity clear."
+}

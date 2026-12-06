@@ -1,0 +1,247 @@
+{
+  "residence": "rvrc",
+  "kind": "college",
+  "name": "Ridge View Residential College",
+  "sourceUrl": "https://rvrc.nus.edu.sg/college/student-life/",
+  "sources": [
+    "https://rvrc.nus.edu.sg/college/student-life/",
+    "https://rvrc.nus.edu.sg/rvrc-family/college-student-committee/",
+    "https://rvrc.nus.edu.sg/rvrc-family/house-committee/",
+    "https://rvrc.nus.edu.sg/college/"
+  ],
+  "reviewedOn": "2026-12-07",
+  "groups": [
+    {
+      "name": "College Student Committee (CSC)",
+      "category": "Governance",
+      "about": "The college's elected student body, which runs college-wide events.",
+      "url": "https://rvrc.nus.edu.sg/rvrc-family/college-student-committee/"
+    },
+    {
+      "name": "Aonyx",
+      "category": "Houses",
+      "about": "Residential house whose mascot is the Asian small-clawed otter; led by elected house heads.",
+      "url": "https://rvrc.nus.edu.sg/college/"
+    },
+    {
+      "name": "Chelonia",
+      "category": "Houses",
+      "about": "Residential house whose mascot is the green sea turtle; led by elected house heads.",
+      "url": "https://rvrc.nus.edu.sg/college/"
+    },
+    {
+      "name": "Manis",
+      "category": "Houses",
+      "about": "Residential house whose mascot is the Sunda pangolin; led by elected house heads.",
+      "url": "https://rvrc.nus.edu.sg/college/"
+    },
+    {
+      "name": "Orcaella",
+      "category": "Houses",
+      "about": "Residential house whose mascot is the Irrawaddy dolphin; led by elected house heads.",
+      "url": "https://rvrc.nus.edu.sg/college/"
+    },
+    {
+      "name": "Panthera",
+      "category": "Houses",
+      "about": "Residential house whose mascot is the Malayan tiger; led by elected house heads.",
+      "url": "https://rvrc.nus.edu.sg/college/"
+    },
+    {
+      "name": "Rusa",
+      "category": "Houses",
+      "about": "Residential house whose mascot is the sambar deer; led by elected house heads.",
+      "url": "https://rvrc.nus.edu.sg/college/"
+    },
+    {
+      "name": "Strix",
+      "category": "Houses",
+      "about": "Residential house whose mascot is the spotted wood owl; led by elected house heads.",
+      "url": "https://rvrc.nus.edu.sg/college/"
+    },
+    {
+      "name": "Artelier",
+      "category": "Arts",
+      "about": "Weekly art sessions for any skill level.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "Contract Bridge",
+      "category": "Games",
+      "about": "Teaches and plays contract bridge.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "Dance ReVo",
+      "category": "Performance",
+      "about": "Dance open classes across several genres.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Jukebox",
+      "category": "Performance",
+      "about": "Music workshops and jam sessions.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RidgeCue",
+      "category": "Games",
+      "about": "Pool (cue sports).",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "Ridge View Christian Fellowship",
+      "category": "Religion",
+      "about": "Christian Bible study and fellowship.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RVRCoffee Club",
+      "category": "Hobby",
+      "about": "Coffee and tea, with brewing workshops.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RVRC Chess Society",
+      "category": "Games",
+      "about": "Chess and Chinese chess.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Boardgames Society",
+      "category": "Games",
+      "about": "Board and card games.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Café",
+      "category": "Hobby",
+      "about": "Cooking and baking.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV CIP",
+      "category": "Social Cause",
+      "about": "Community service projects.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Climate Café",
+      "category": "Green",
+      "about": "Talks and workshops on environmental issues.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Explorers",
+      "category": "Adventure",
+      "about": "Walks and treks around Singapore.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Esports",
+      "category": "Games",
+      "about": "Casual and competitive video gaming.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV FoRestore",
+      "category": "Green",
+      "about": "Forest restoration and tree planting.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RVRC Green Rangers",
+      "category": "Green",
+      "about": "Nature walks and biodiversity education.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Photography",
+      "category": "Media",
+      "about": "Photo walks and photography activities.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Badminton",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Basketball",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Bouldering",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Cycles",
+      "category": "Sports",
+      "about": "Group cycling rides.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Dodgeball",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Floorball",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Football",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Netball",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Skates",
+      "category": "Sports",
+      "about": "Inline skating.",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Swimming",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Squash",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Table Tennis",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Tchoukball",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Tennis",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Ultimate Frisbee",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    },
+    {
+      "name": "RV Volleyball",
+      "category": "Sports",
+      "url": "https://rvrc.nus.edu.sg/college/student-life/"
+    }
+  ]
+}

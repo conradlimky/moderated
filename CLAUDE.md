@@ -94,9 +94,11 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Requirement buckets and allocation, double counting, double-degree panel
 - Specialisation panel; suggestions; plan generator; import of shared plans; print view
 - Semester load limits; programme restrictions; migration of legacy ids; mobile layout
+- A Modules | Commitments switch: commitments by term, with December and May–July break columns, cards by type, Academics linking back, Continue next term; commitments never count toward the AU limits
 
 **Explore** (its own tab, drawn by the Planner)
 - Gallery of minors, second majors and global pathways (NOC, GEx, SEP, SIIP, regional IEx), with a detail dialog. SEP and SIIP have no faculty; the NOC card has no waiver line.
+- A Modules | CCAs switch: CCAs browses the CCA directory (`shared/data/ccas/`) by category, with Business clubs, the student's residence first; a CCA's dialog adds it to commitments for a term
 
 **Progress** (its own tab, drawn by the Planner)
 - Spider, river and network graph. The network has zoom, node spread and cluster gravity sliders, search, a semester timeline scrubber, and "Unlocked in your plan".

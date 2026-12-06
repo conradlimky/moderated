@@ -1,0 +1,182 @@
+{
+  "residence": "acacia",
+  "kind": "college",
+  "name": "Acacia College",
+  "sourceUrl": "https://acacia.nus.edu.sg/student-life/",
+  "sources": [
+    "https://acacia.nus.edu.sg/student-life/",
+    "https://acacia.nus.edu.sg/ig-arts-and-culture/",
+    "https://acacia.nus.edu.sg/enrichment/",
+    "https://acacia.nus.edu.sg/ig-sports/",
+    "https://acacia.nus.edu.sg/discover-acacia-faq/"
+  ],
+  "reviewedOn": "2026-12-07",
+  "groups": [
+    {
+      "name": "Babushkraft (Arts and Craft)",
+      "category": "Arts",
+      "about": "Arts and crafts.",
+      "url": "https://acacia.nus.edu.sg/ig-arts-and-culture/"
+    },
+    {
+      "name": "Aftertones (Band)",
+      "category": "Performance",
+      "about": "The college band.",
+      "url": "https://acacia.nus.edu.sg/ig-arts-and-culture/"
+    },
+    {
+      "name": "Acacia Photographic Society",
+      "category": "Media",
+      "about": "Photography.",
+      "url": "https://acacia.nus.edu.sg/ig-arts-and-culture/"
+    },
+    {
+      "name": "ANOVA (Street Dance)",
+      "category": "Performance",
+      "about": "Street dance.",
+      "url": "https://acacia.nus.edu.sg/ig-arts-and-culture/"
+    },
+    {
+      "name": "aCARDcia (Card Games)",
+      "category": "Games",
+      "about": "Card games.",
+      "url": "https://acacia.nus.edu.sg/enrichment/"
+    },
+    {
+      "name": "Acacia Board Games",
+      "category": "Games",
+      "about": "Board games.",
+      "url": "https://acacia.nus.edu.sg/enrichment/"
+    },
+    {
+      "name": "Acacian Coffee Network",
+      "category": "Hobby",
+      "about": "Coffee.",
+      "url": "https://acacia.nus.edu.sg/enrichment/"
+    },
+    {
+      "name": "GIVECACIA (Community Service)",
+      "category": "Social Cause",
+      "about": "Community service.",
+      "url": "https://acacia.nus.edu.sg/enrichment/"
+    },
+    {
+      "name": "Acacia Makan Club",
+      "category": "Social/Recreational",
+      "about": "Social gatherings over food.",
+      "url": "https://acacia.nus.edu.sg/enrichment/"
+    },
+    {
+      "name": "A.I. Society",
+      "category": "Technology",
+      "about": "Artificial intelligence.",
+      "url": "https://acacia.nus.edu.sg/discover-acacia-faq/"
+    },
+    {
+      "name": "Acacia Grippers (Armwrestling)",
+      "category": "Sports",
+      "about": "Arm wrestling.",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Smashers (Badminton)",
+      "category": "Sports",
+      "about": "Badminton.",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Ballers (Basketball)",
+      "category": "Sports",
+      "about": "Basketball.",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Ascends (Bouldering)",
+      "category": "Sports",
+      "about": "Bouldering.",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acuecia (Cue Sports)",
+      "category": "Sports",
+      "about": "Cue sports.",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Tour de Acacia (Cycling)",
+      "category": "Sports",
+      "about": "Cycling.",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Dodgeball",
+      "category": "Sports",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Floorball",
+      "category": "Sports",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Football",
+      "category": "Sports",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Netcacia (Netball)",
+      "category": "Sports",
+      "about": "Netball.",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Pickleball",
+      "category": "Sports",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Run Club",
+      "category": "Sports",
+      "about": "Running.",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Squash",
+      "category": "Sports",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Table Tennis",
+      "category": "Sports",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Ultimate",
+      "category": "Sports",
+      "about": "Ultimate frisbee.",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Volleyballers",
+      "category": "Sports",
+      "about": "Volleyball.",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Tennis",
+      "category": "Sports",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Swimming",
+      "category": "Sports",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    },
+    {
+      "name": "Acacia Tchoukball",
+      "category": "Sports",
+      "url": "https://acacia.nus.edu.sg/ig-sports/"
+    }
+  ],
+  "note": "The college's FAQ says it has 38 student interest groups; its three interest group pages name 28, and the FAQ names one more (A.I. Society). The rest are not named on the site."
+}

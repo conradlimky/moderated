@@ -5,6 +5,9 @@
   Valour House; [OSA's 2025 student-group list](https://osa.nus.edu.sg/wp-content/uploads/2025/04/participating_student_groups.pdf),
   [ORL housing FAQ](https://uci.nus.edu.sg/resources/faqs/housing-student-and-faculty)). Should they appear
   under Halls in Home's Residence field (or a third "Houses" group)? Only the six halls are listed for now.
+- **NUSync's directory needs your sign-in.** NUSync lists groups only to signed-in students (anonymous visits show "Groups (0)"), so `npm run update-ccas` can't fetch it. To add NUSync's groups and categories: sign in at nusync.nus.edu.sg, open the group list (club_signup?view=all, every group shown), save it (File → Save Page As…, HTML only), then run `npm run update-ccas -- <saved file>`. The reader is tested on sample markup only; if it finds no groups, send me the saved page.
+- **Varsity / recreational tags are empty.** NUS's sports pages block automated reading, so `shared/data/ccas/varsity.json` has no teams. Paste the team list from the OSA Sports page (or tell me where it is) and I'll fill it; the two "(Recreational)" groups on the RAS list are tagged RAS already.
+- **Business clubs to confirm:** NUS Management Consulting Club, 180 Degrees Consulting NUS and NUS Real Estate Fund Management Club were seen only in search snippets, so they're left out. Say if they should go in.
 
 ## Original prompt, Phase 2: Timetable (commit 70899ef)
 Reported in the session. In short: the Timetable tab (between Module Planner and Progress) shows
@@ -134,4 +137,40 @@ keyboard); check-terms, check-unused, build.
 - Phones keep the list per day (no grid to drag on); the button adds commitments there.
 
 **To look at:** the grid's drag and hover prompt; the week pills on narrow screens; the form's layout.
+
+## NEXT.md Phase 2: Commitments in the Planner, the CCA directory, and CCAs in Explore
+**What changed**
+1. **Planner: Modules | Commitments.** Commitments shows the same term columns with a December break after
+   each Semester 1 and a May–July break after each Semester 2 (holding that year's special-term modules).
+   Cards are grouped by type; Academics shows the term's modules and AU with "Open Modules view";
+   "Continue next term" copies a commitment (details and weekly times) to the next term of the same kind;
+   a commitment spans several terms through its terms list. Breaks are new term ids (`2026-2027:dec`,
+   `2026-2027:mayjul`) in the same `moderated.commitments` key.
+2. **No AU effect:** the semester load rules still read modules only; commitment hours show on the cards
+   and column heads ("6 h a week"), and in Progress from Phase 3.
+3. **CCA directory** (`shared/data/ccas/`): `nus.json` (91 groups) made by `npm run update-ccas` from OSA's
+   RAS list for AY26/27 Semester 1 (82 groups, `ras.json`) and the business clubs (11, `business.json`);
+   `residences/<id>.json` for all 6 colleges and 6 halls (25–82 groups each) from their own websites,
+   with notes where a site's list was incomplete. Categories are NUSync's.
+4. **Picker** in the commitment form ("CCA directory"): your residence first, then NUS-wide, then other
+   residences; search and category filter; typing a custom organisation still works.
+5. **Explore: Modules | CCAs.** CCAs uses the gallery and detail-dialog style, with category tabs
+   (All, Business clubs, then the directory's categories). A CCA's dialog adds it to your commitments
+   for a chosen term.
+6. **Home** warns when the CCA directory is older than one semester (26 weeks).
+7. Kent Ridge Hall's address in `halls.json` corrected to kentridge.nus.edu.sg (the old one doesn't resolve).
+
+**Checked:** vitest 1,340 (new: `ccas.test.ts`, `update-ccas.test.ts`, terms and breaks); Playwright 92 passed,
+2 skipped (new `e2e/planner-commitments.spec.ts`); check-terms, check-unused, build.
+
+**Decisions**
+- NUSync can't be read without signing in, so the script merges NUSync (when given a saved page) with the
+  public lists; without one, the directory is the public lists. See "Waiting for you".
+- "Continue next term" makes a copy (roles change between terms); one-time events stay with the original.
+- The Planner remembers Modules / Commitments only while the page is open, like Columns / Rows.
+- Tembusu's list says it includes past groups; CAPT's names come from its student site captlife.com.
+- The hall websites were read in the built-in browser (they block plain downloads). At first two of them
+  (KEVII and Temasek) showed a CAPTCHA; it was not attempted, and both pages loaded normally on a later visit.
+
+**To look at:** the Commitments columns; Explore's CCA tabs (many categories); the picker in the form.
 

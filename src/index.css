@@ -372,3 +372,27 @@ button, a, [role="button"] { touch-action: manipulation; }
 .cm-note { margin:0;font-size:12.5px;color:rgb(var(--muted)) }
 .cm-problem { margin:0;font-size:13px;color:rgb(var(--pin-d)) }
 .cm-form > .cm-f, .cm-entry > .cm-f, .cm-repeat > .cm-f { flex:none }
+
+/* The Planner's Commitments view */
+.plan-show { align-self:flex-start }
+.cmp-note { margin:0 0 10px; font-size:12.5px; color:rgb(255 255 255 / .85) }
+.cmp-cols { display:flex; gap:10px; overflow-x:auto; padding:4px 0 24px; scroll-snap-type:x mandatory }
+.cmp-col { flex:1 0 190px; max-width:260px; background:#fff; border-radius:16px; padding:10px; display:flex; flex-direction:column; gap:6px; scroll-snap-align:start }
+.cmp-break { background:rgb(var(--paper)); border:1.5px dashed rgb(var(--ink) / .25); flex-basis:170px }
+.cmp-add { width:24px; height:24px; padding:0; border-radius:999px; justify-content:center }
+.cmp-type { margin:6px 2px 0; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:rgb(var(--muted)) }
+.cmp-card { border:1px solid rgb(var(--line)); border-radius:var(--r); padding:8px; display:flex; flex-direction:column; gap:2px; font-size:13px; background:#fff }
+.cmp-card small { font-size:11.5px; color:rgb(var(--muted)) }
+.cmp-acad { background:rgb(var(--ink) / .04) }
+.cmp-btns { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px }
+.cmp-btns .ui-btn, .cmp-link { padding:2px 6px; font-size:11.5px; align-self:flex-start }
+.cmp-empty { margin:4px 2px; font-size:12px; color:rgb(var(--muted)) }
+.cm-pick { align-self:flex-end }
+.cca-pick { border:1px solid rgb(var(--line)); border-radius:var(--r); padding:8px; display:flex; flex-direction:column; gap:6px }
+.cca-pick-bar { display:flex; gap:6px }
+.cca-pick-bar > .ui-field { flex:1 }
+.cca-pick-list { list-style:none; margin:0; padding:0; max-height:240px; overflow-y:auto; display:flex; flex-direction:column }
+.cca-pick-list button { width:100%; text-align:left; background:none; border:0; border-bottom:1px solid rgb(var(--line)); padding:6px 4px; display:flex; flex-direction:column; cursor:pointer; font:inherit; font-size:13px }
+.cca-pick-list button:hover, .cca-pick-list button:focus-visible { background:rgb(var(--ink) / .05) }
+.cca-pick-list small { font-size:11.5px; color:rgb(var(--muted)) }
+.explore-show { margin:0 0 14px }

@@ -1,0 +1,400 @@
+{
+  "residence": "tembusu",
+  "kind": "college",
+  "name": "Tembusu College",
+  "sourceUrl": "https://tembusu.nus.edu.sg/college-life/interest-groups/",
+  "sources": [
+    "https://tembusu.nus.edu.sg/college-life/interest-groups/",
+    "https://tembusu.nus.edu.sg/college-life/houses/",
+    "https://tembusu.nus.edu.sg/college-life/student-partners/"
+  ],
+  "reviewedOn": "2026-12-07",
+  "groups": [
+    {
+      "name": "College Students' Committee",
+      "category": "Governance",
+      "about": "The college's highest student body, which manages interest groups and plans college events.",
+      "url": "https://tembusu.nus.edu.sg/college-life/student-partners/"
+    },
+    {
+      "name": "Tembusu Ambassadors",
+      "category": "Residential Colleges",
+      "about": "Represent the college at outreach events and host visitors.",
+      "url": "https://tembusu.nus.edu.sg/college-life/student-partners/"
+    },
+    {
+      "name": "Tembusu Moderators Group",
+      "category": "Academic",
+      "about": "Moderate conversations between invited speakers and students.",
+      "url": "https://tembusu.nus.edu.sg/college-life/student-partners/"
+    },
+    {
+      "name": "Education Working Group",
+      "category": "Academic",
+      "about": "Links students and fellows on the college's academic programme.",
+      "url": "https://tembusu.nus.edu.sg/college-life/student-partners/"
+    },
+    {
+      "name": "Alumni Working Group",
+      "category": "Mentorship",
+      "about": "Connects alumni with current residents.",
+      "url": "https://tembusu.nus.edu.sg/college-life/student-partners/"
+    },
+    {
+      "name": "Shan",
+      "category": "Houses",
+      "about": "Residential house named after the Snow Leopard.",
+      "url": "https://tembusu.nus.edu.sg/college-life/houses/"
+    },
+    {
+      "name": "Ora",
+      "category": "Houses",
+      "about": "Residential house named after the Komodo Dragon.",
+      "url": "https://tembusu.nus.edu.sg/college-life/houses/"
+    },
+    {
+      "name": "Gaja",
+      "category": "Houses",
+      "about": "Residential house named after the Asian Elephant.",
+      "url": "https://tembusu.nus.edu.sg/college-life/houses/"
+    },
+    {
+      "name": "Tancho",
+      "category": "Houses",
+      "about": "Residential house named after the Red-Crowned Crane.",
+      "url": "https://tembusu.nus.edu.sg/college-life/houses/"
+    },
+    {
+      "name": "Ponya",
+      "category": "Houses",
+      "about": "Residential house named after the Red Panda.",
+      "url": "https://tembusu.nus.edu.sg/college-life/houses/"
+    },
+    {
+      "name": "tArt",
+      "category": "Arts",
+      "about": "Weekly art jamming and craft workshops.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tCrews",
+      "category": "Performance",
+      "about": "The college's dance group.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Filmbusu",
+      "category": "Hobby",
+      "about": "Weekly film screenings.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Book Club",
+      "category": "Hobby",
+      "about": "Weekly book discussions.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "SlaTe",
+      "category": "Performance",
+      "about": "Beginner-friendly theatre collective.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembolly",
+      "category": "Culture",
+      "about": "Celebrates Indian culture through dance, music, film and food.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tempo",
+      "category": "Performance",
+      "about": "Jam band group that forms bands for college events.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Rolling Tones (Acapella)",
+      "category": "Performance",
+      "about": "A cappella group open to all.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Yarn & Doodles",
+      "category": "Arts",
+      "about": "Beginner-friendly crafting sessions.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tKaraoke",
+      "category": "Hobby",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tBalls (Dodgeball)",
+      "category": "Sports",
+      "about": "Dodgeball.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tBladers",
+      "category": "Sports",
+      "about": "Beginner-friendly rollerblading.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tBoxing",
+      "category": "Sports",
+      "about": "Boxing.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tClimb",
+      "category": "Sports",
+      "about": "Climbing community.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "BolT and Pace",
+      "category": "Sports",
+      "about": "Running group for all levels.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Basketball",
+      "category": "Sports",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tShuttlers",
+      "category": "Sports",
+      "about": "Badminton.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tSquash",
+      "category": "Sports",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Stretch & Tone",
+      "category": "Wellness",
+      "about": "Beginner-friendly exercise sessions.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Netball",
+      "category": "Sports",
+      "about": "Mixed-gender netball.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Barefoots",
+      "category": "Sports",
+      "about": "Ultimate frisbee.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tChairs (Captain’s Ball)",
+      "category": "Sports",
+      "about": "Captain's ball.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tchoukball",
+      "category": "Sports",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Floorball",
+      "category": "Sports",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Football (Men)",
+      "category": "Sports",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Football (Women)",
+      "category": "Sports",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Table Tennis",
+      "category": "Sports",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Tennis",
+      "category": "Sports",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Touch Rugby",
+      "category": "Sports",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Volleyball",
+      "category": "Sports",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tCalisthenics",
+      "category": "Sports",
+      "about": "Bodyweight training sessions.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tAstro",
+      "category": "Hobby",
+      "about": "Astronomy.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tBakes",
+      "category": "Hobby",
+      "about": "Weekly baking sessions.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tFreedom",
+      "category": "Interest/Affinity",
+      "about": "Builds an inclusive college through conversations.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tMeditation",
+      "category": "Wellness",
+      "about": "Meditation sessions.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "IG²",
+      "category": "Games",
+      "about": "Board, card and other games.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "FinLit Society",
+      "category": "Finance",
+      "about": "Financial literacy.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Polity",
+      "category": "Politics",
+      "about": "Discussion of social and political issues.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tQuest",
+      "category": "Games",
+      "about": "Dungeons & Dragons.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tStudios",
+      "category": "Media",
+      "about": "Photography and film walks, workshops and shoots.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tTarik",
+      "category": "Culture",
+      "about": "Community for Malay students in the college.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Chinese Cultural Appreciation",
+      "category": "Culture",
+      "about": "Explores Chinese culture.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tAKE ME OUT",
+      "category": "Adventure",
+      "about": "The college's outdoor adventures club.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Christian Fellowship",
+      "category": "Religion",
+      "about": "Christian fellowship.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Coffeehouse",
+      "category": "Hobby",
+      "about": "Coffee appreciation.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Tea Co.",
+      "category": "Hobby",
+      "about": "Tea appreciation.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Tembusu Tabletops",
+      "category": "Games",
+      "about": "Weekly board game sessions.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Treehouse – Tembusu’s Online Student Journal",
+      "category": "Editorial",
+      "about": "The college's online student journal.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tInternational",
+      "category": "Interest/Affinity",
+      "about": "Community for international students.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tCambodia",
+      "category": "Social Cause",
+      "about": "Overseas community project teaching English in Cambodia.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tEnPower",
+      "category": "Social Cause",
+      "about": "Sustainability-focused overseas community project in Myanmar.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "GreenT",
+      "category": "Green",
+      "about": "The college's sustainability group.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Love Tembusu",
+      "category": "Wellness",
+      "about": "Mental wellness advocacy.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tMentors",
+      "category": "Mentorship",
+      "about": "Local community project mentoring secondary school students.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "tWild",
+      "category": "Green",
+      "about": "Wildlife conservation.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    },
+    {
+      "name": "Thriftbusu",
+      "category": "Green",
+      "about": "Promotes sustainable alternatives to fast fashion.",
+      "url": "https://tembusu.nus.edu.sg/college-life/interest-groups/"
+    }
+  ],
+  "note": "The Interest Groups page describes itself as listing past and present interest groups, so some may no longer be active."
+}

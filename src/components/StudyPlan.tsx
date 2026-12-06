@@ -9,6 +9,9 @@ import { ExploreGallery } from './ExploreGallery';
 import { GeneratePlan } from './GeneratePlan';
 import { StatsSummary } from './StatsSummary';
 import { SemesterGrid } from './SemesterGrid';
+import { CommitmentPlan } from './CommitmentPlan';
+import { CcaGallery } from './CcaGallery';
+import { Segmented } from '../ui';
 import { doubleCountCourses, doubleCountedUnits } from './DoubleCountPanel';
 import { Dialog } from './Dialog';
 import { PrintView } from './PrintView';
@@ -104,6 +107,9 @@ export const StudyPlan = ({
   const [seen, setSeen] = useState<Set<Tab>>(() => new Set([route]));
   useEffect(() => { setSeen((s) => (s.has(route) ? s : new Set(s).add(route))); }, [route]);
   const [pendingMajorId, setPendingMajorId] = useState<string | null>(null);
+  // the Planner shows modules or commitments, term by term
+  const [show, setShow] = useState<'modules' | 'commitments'>('modules');
+  const [explore, setExplore] = useState<'modules' | 'ccas'>('modules');
 
   const reviewLabel = reviewOwnerName?.trim() || 'Shared plan';
 
@@ -198,7 +204,9 @@ export const StudyPlan = ({
 
                     <div className="max-w-[2560px] mx-auto px-4 sm:px-6 py-6 w-full">
                       <div className="flex min-w-0 flex-col gap-5">
-                        <SemesterGrid
+                        <Segmented label="Planner shows" className="plan-show" value={show} onChange={setShow}
+                          options={[{ id: 'modules', label: 'Modules' }, { id: 'commitments', label: 'Commitments' }]} />
+                        {show === 'commitments' ? <CommitmentPlan semesters={semesters} onModules={() => setShow('modules')} /> : <SemesterGrid
                           allocation={allocation}
                           doubleCount={doubleCount}
                           semesters={semesters}
@@ -212,7 +220,7 @@ export const StudyPlan = ({
                           getCompletedCodes={getCompletedCodes}
                           addSpecialTerm={addSpecialTerm}
                           deleteSpecialTerm={deleteSpecialTerm}
-                        />
+                        />}
                       </div>
                     </div>
 
@@ -255,6 +263,9 @@ export const StudyPlan = ({
         <PaneOf tab="explore">
           <div className="felt-page max-w-[2560px] mx-auto px-4 sm:px-6 pt-10 pb-10 w-full">
             <div className="ship-tag" aria-label="Explore"><span className="ship-tag__body"><Found text="Explore" salt="expl" scr={['w', 'k', 'w']} /></span></div>
+            <Segmented label="Explore" className="explore-show" value={explore} onChange={setExplore}
+              options={[{ id: 'modules', label: 'Modules' }, { id: 'ccas', label: 'CCAs' }]} />
+            {explore === 'ccas' ? <CcaGallery semesters={semesters} /> : (
             <ExploreGallery
               majors={majors}
               majorId={majorId}
@@ -270,6 +281,7 @@ export const StudyPlan = ({
               toggleMinorId={toggleMinorId}
               togglePathway={togglePathway}
             />
+            )}
           </div>
         </PaneOf>
       )}

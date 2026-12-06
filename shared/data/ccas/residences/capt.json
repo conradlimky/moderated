@@ -1,0 +1,367 @@
+{
+  "residence": "capt",
+  "kind": "college",
+  "name": "College of Alice & Peter Tan",
+  "sourceUrl": "https://capt.nus.edu.sg/activities-interest-groups",
+  "sources": [
+    "https://capt.nus.edu.sg/activities-interest-groups",
+    "https://capt.nus.edu.sg/the-capt-experience/living-capt/living-capt-details__trashed/student-leaders",
+    "https://capt.nus.edu.sg/the-capt-experience/community-engagement",
+    "https://captlife.com/",
+    "https://captlife.com/life/clubs-and-societies/",
+    "https://captlife.com/life/sports/",
+    "https://captlife.com/life/neighbourhoods/"
+  ],
+  "reviewedOn": "2026-12-07",
+  "groups": [
+    {
+      "name": "College Students’ Committee",
+      "category": "Governance",
+      "about": "The elected student body that oversees student initiatives and interest groups.",
+      "url": "https://captlife.com/15th-college-students-committee/"
+    },
+    {
+      "name": "Active Community Engagement",
+      "category": "Social Cause",
+      "about": "Runs year-long weekly community engagement projects with partner organisations.",
+      "url": "https://captlife.com/csc/ace/"
+    },
+    {
+      "name": "Stella",
+      "category": "Mentorship",
+      "about": "Community engagement project mentoring children.",
+      "url": "https://captlife.com/csc-2/ace-stella/"
+    },
+    {
+      "name": "PACE",
+      "category": "Social Cause",
+      "about": "Community engagement project helping shelter dogs.",
+      "url": "https://captlife.com/csc-2/ace-pace/"
+    },
+    {
+      "name": "Constellations",
+      "category": "Social Cause",
+      "about": "Connects with residents of Singapore Boys’ Hostel through music.",
+      "url": "https://captlife.com/csc-2/ace-constellations/"
+    },
+    {
+      "name": "CaptSpark",
+      "category": "Social Cause",
+      "about": "Engages students with special needs.",
+      "url": "https://captlife.com/csc-2/ace-captspark/"
+    },
+    {
+      "name": "Capt Renew",
+      "category": "Social Cause",
+      "about": "Supports halfway house residents in their reintegration.",
+      "url": "https://captlife.com/csc-2/ace-capt-renew/"
+    },
+    {
+      "name": "ACE Elderly",
+      "category": "Social Cause",
+      "about": "Builds connections with the elderly.",
+      "url": "https://captlife.com/csc-2/ace-elderly/"
+    },
+    {
+      "name": "ACE Homes",
+      "category": "Social Cause",
+      "about": "Engages people experiencing homelessness.",
+      "url": "https://captlife.com/csc-2/ace-homes/"
+    },
+    {
+      "name": "Kindle",
+      "category": "Mentorship",
+      "about": "Mentors and connects with youths.",
+      "url": "https://captlife.com/csc-2/ace-kindle/"
+    },
+    {
+      "name": "Kindle+",
+      "category": "Mentorship",
+      "about": "Mentors foster youth.",
+      "url": "https://captlife.com/csc-2/ace-kindleplus/"
+    },
+    {
+      "name": "Capt in the Dark",
+      "category": "Social Cause",
+      "about": "Works alongside visually impaired people.",
+      "url": "https://captlife.com/csc-2/ace-capt-in-the-dark/"
+    },
+    {
+      "name": "Capt in Silence",
+      "category": "Social Cause",
+      "about": "Engages the deaf community.",
+      "url": "https://captlife.com/csc-2/ace-capt-in-silence/"
+    },
+    {
+      "name": "ACE Migrants",
+      "category": "Social Cause",
+      "about": "Engages migrant workers.",
+      "url": "https://captlife.com/csc-2/ace-migrants/"
+    },
+    {
+      "name": "Clubs & Societies Committee",
+      "category": "Governance",
+      "about": "Oversees the college's clubs and societies.",
+      "url": "https://captlife.com/csc/clubs-societies-committee/"
+    },
+    {
+      "name": "External Affairs Committee",
+      "category": "Governance",
+      "about": "Runs inter-college programmes and keeps alumni connected.",
+      "url": "https://captlife.com/csc/exa/"
+    },
+    {
+      "name": "Publicity Committee",
+      "category": "Media",
+      "about": "Publicity for the college.",
+      "url": "https://captlife.com/csc/publicity-committee/"
+    },
+    {
+      "name": "Social Innovation Wing",
+      "category": "Social Cause",
+      "about": "Builds initiatives that create value for partner communities.",
+      "url": "https://captlife.com/csc/si/"
+    },
+    {
+      "name": "Sports Committee",
+      "category": "Governance",
+      "about": "Oversees the college's sports.",
+      "url": "https://captlife.com/csc/sports-committee/"
+    },
+    {
+      "name": "Student Affairs Committee",
+      "category": "Social/Recreational",
+      "about": "Plans college-wide social events.",
+      "url": "https://captlife.com/csc/sac/"
+    },
+    {
+      "name": "Tech Committee",
+      "category": "Technology",
+      "about": "Maintains and builds the college's tech platforms.",
+      "url": "https://captlife.com/csc-2/tech-committee/"
+    },
+    {
+      "name": "CAPT Support",
+      "category": "Wellness",
+      "about": "Promotes mental health awareness and peer support.",
+      "url": "https://captlife.com/csc/csc-affiliated/capt-support/"
+    },
+    {
+      "name": "CAPTSlam Townsquare",
+      "category": "Mentorship",
+      "about": "Values-based mentoring of student leaders.",
+      "url": "https://captlife.com/csc/csc-affiliated/captslam-townsquare/"
+    },
+    {
+      "name": "CE Fest",
+      "category": "Social Cause",
+      "about": "Runs the college's Community Engagement Festival.",
+      "url": "https://captlife.com/csc/csc-affiliated/ce-fest/"
+    },
+    {
+      "name": "CAPT Ambassadors",
+      "category": "Residential Colleges",
+      "about": "Represent the college to visitors and prospective students.",
+      "url": "https://captlife.com/csc/csc-affiliated/capt-ambassadors/"
+    },
+    {
+      "name": "CAPT Kamal",
+      "category": "Social Cause",
+      "about": "Student-led service learning group.",
+      "url": "https://captlife.com/csc/csc-affiliated/capt-kamal/"
+    },
+    {
+      "name": "CAPTSlam Queensway",
+      "category": "Mentorship",
+      "about": "Mentors student leaders from Queensway Secondary School.",
+      "url": "https://captlife.com/csc/csc-affiliated/captslam-queensway/"
+    },
+    {
+      "name": "Roc",
+      "category": "Houses",
+      "about": "Neighbourhood (house) on floors 3 to 5 of the college.",
+      "url": "https://captlife.com/life/neighbourhoods/"
+    },
+    {
+      "name": "Dragon",
+      "category": "Houses",
+      "about": "Neighbourhood (house) on floors 6 to 8 of the college.",
+      "url": "https://captlife.com/life/neighbourhoods/"
+    },
+    {
+      "name": "Garuda",
+      "category": "Houses",
+      "about": "Neighbourhood (house) on floors 9 to 11 of the college.",
+      "url": "https://captlife.com/life/neighbourhoods/"
+    },
+    {
+      "name": "Phoenix",
+      "category": "Houses",
+      "about": "Neighbourhood (house) on floors 12 to 14 of the college.",
+      "url": "https://captlife.com/life/neighbourhoods/"
+    },
+    {
+      "name": "Tulpar",
+      "category": "Houses",
+      "about": "Neighbourhood (house) on floors 15 to 17 of the college.",
+      "url": "https://captlife.com/life/neighbourhoods/"
+    },
+    {
+      "name": "CAPT Baking",
+      "category": "Hobby",
+      "about": "Baking.",
+      "url": "https://captlife.com/life/clubs-and-societies/"
+    },
+    {
+      "name": "CAPT Cooking",
+      "category": "Hobby",
+      "about": "Cooking.",
+      "url": "https://captlife.com/life/clubs-and-societies/"
+    },
+    {
+      "name": "Board Games",
+      "category": "Games",
+      "about": "Board games.",
+      "url": "https://captlife.com/life/clubs-and-societies/"
+    },
+    {
+      "name": "CAPTCoffee",
+      "category": "Hobby",
+      "about": "Coffee.",
+      "url": "https://captlife.com/life/clubs-and-societies/"
+    },
+    {
+      "name": "CAPTure",
+      "category": "Media",
+      "about": "Photography.",
+      "url": "https://captlife.com/life/clubs-and-societies/"
+    },
+    {
+      "name": "CAPITAL",
+      "category": "Finance",
+      "about": "Investment club.",
+      "url": "https://captlife.com/life/clubs-and-societies/"
+    },
+    {
+      "name": "CAPT Smash",
+      "category": "Games",
+      "about": "Super Smash Bros and other Switch games.",
+      "url": "https://captlife.com/life/clubs-and-societies/"
+    },
+    {
+      "name": "CAPTinSYNC",
+      "category": "Performance",
+      "about": "Dance.",
+      "url": "https://captlife.com/life/clubs-and-societies/"
+    },
+    {
+      "name": "CAPT Tunes",
+      "category": "Performance",
+      "about": "Plays and performs music as a band.",
+      "url": "https://captlife.com/life/clubs-and-societies/"
+    },
+    {
+      "name": "HanDIYcraft",
+      "category": "Arts",
+      "about": "Handicrafts.",
+      "url": "https://captlife.com/life/clubs-and-societies/"
+    },
+    {
+      "name": "Green CAPTains",
+      "category": "Green",
+      "about": "Growing plants and crops.",
+      "url": "https://captlife.com/life/clubs-and-societies/"
+    },
+    {
+      "name": "Badminton",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Basketball",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Captain's Ball",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Climbing",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Dodgeball",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Floorball",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Football",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Pickleball",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Spikeball",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Squash",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Table Tennis",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Tchoukball",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Tennis",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Touch Rugby",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Ultimate Frisbee",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Volleyball",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Swimming",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    },
+    {
+      "name": "Netball",
+      "category": "Sports",
+      "url": "https://captlife.com/life/sports/"
+    }
+  ],
+  "note": "The official site (capt.nus.edu.sg) describes groups only in general terms and points to the college's student website, captlife.com, for the list; names come from there. Groups captlife.com marks as inactive are left out. The official page also mentions hanmudo, which captlife.com does not list, so it is left out."
+}

@@ -1,0 +1,418 @@
+{
+  "sourceUrl": "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf",
+  "reviewedOn": "2026-12-07",
+  "asOf": "27 Mar 2026 (AY2026/2027 Semester 1)",
+  "note": "Newest RAS list found on osa.nus.edu.sg as of the review date (earlier lists: 4 Apr 2025 for AY2025/2026 Sem 1, 4 Nov 2025 for AY2025/2026 Sem 2). No AY2026/2027 Semester 2 list was found. 'kind' is the document's own section heading. The document's Non-Sports Interest Groups table skips number 25, so it has 26 entries. Categories are the closest NUSync category, chosen by hand.",
+  "groups": [
+    {
+      "name": "NUSSU Committees & Clubs",
+      "category": "Governance",
+      "kind": "NUSSU"
+    },
+    {
+      "name": "Eusoff Hall",
+      "category": "Halls",
+      "kind": "Halls of Residence"
+    },
+    {
+      "name": "Kent Ridge Hall",
+      "category": "Halls",
+      "kind": "Halls of Residence"
+    },
+    {
+      "name": "King Edward VII Hall",
+      "category": "Halls",
+      "kind": "Halls of Residence"
+    },
+    {
+      "name": "Raffles Hall",
+      "category": "Halls",
+      "kind": "Halls of Residence"
+    },
+    {
+      "name": "Sheares Hall",
+      "category": "Halls",
+      "kind": "Halls of Residence"
+    },
+    {
+      "name": "Temasek Hall",
+      "category": "Halls",
+      "kind": "Halls of Residence"
+    },
+    {
+      "name": "Pioneer House",
+      "category": "Houses",
+      "kind": "Houses"
+    },
+    {
+      "name": "LightHouse",
+      "category": "Houses",
+      "kind": "Houses"
+    },
+    {
+      "name": "Helix House",
+      "category": "Houses",
+      "kind": "Houses"
+    },
+    {
+      "name": "Valour House",
+      "category": "Houses",
+      "kind": "Houses"
+    },
+    {
+      "name": "Art Groups (Managed by Centre for the Arts)",
+      "category": "Arts",
+      "kind": "CFA"
+    },
+    {
+      "name": "Bitscraps",
+      "category": "Interest/Affinity",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "Business Analytics Consulting Team",
+      "category": "Business",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "Climate Analytics and Technology",
+      "category": "Green",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "Computing For Voluntary Welfare Organisations",
+      "category": "Social Cause",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "IEEE Student Branch NUS",
+      "category": "Technology",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "Korean Cultural Interest Group",
+      "category": "Culture",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Art of Living",
+      "category": "Wellness",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Aviation Club",
+      "category": "Hobby",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Board Games",
+      "category": "Games",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Calibur Robotics",
+      "category": "Robotics",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Chinese Debate Team",
+      "category": "Competitive",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Civil Defence Lionhearter Club",
+      "category": "Uniform",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Comedy Club",
+      "category": "Performance",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Enablers",
+      "category": "Social Cause",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Filipino Cultural Club",
+      "category": "Culture",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Game Development Group",
+      "category": "Technology",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Greyhats",
+      "category": "Technology",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Hackers",
+      "category": "Technology",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS iCARE",
+      "category": "Social Cause",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS IEEE - Eta Kappa Nu (IEEE-HKN)",
+      "category": "Professional",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Interfaith",
+      "category": "Religion",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Linguistics Interest Group",
+      "category": "Language",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS National Police Cadet Corps",
+      "category": "Uniform",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Peer Student Supporters",
+      "category": "Wellness",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Students' Association for Visions of the Earth (SAVE)",
+      "category": "Green",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "Solve@NUS",
+      "category": "Interest/Affinity",
+      "kind": "Non-Sports Interest Groups"
+    },
+    {
+      "name": "NUS Calisthenics",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Cheerleading",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Cross-Country Recreational Team",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Fencing",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Floorball (Recreational)",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Football (Recreational)",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Golf",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Ice Skating",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Judo",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Jump Rope",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Kayaking",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS MMA",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Mountaineering (Make It Real)",
+      "category": "Adventure",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Pickleball",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Powerlifting",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Rovers",
+      "category": "Adventure",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Rowing",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "NUS Taekwondo",
+      "category": "Sports",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "Outdoor Adventure Club",
+      "category": "Adventure",
+      "kind": "Sports Interest Groups"
+    },
+    {
+      "name": "Chemical Engineering Students' Society",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "Chemical Sciences Society",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "Electrical and Computer Engineering Club",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Astronomical Society",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Buddhist Society",
+      "category": "Religion",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Chinese Society",
+      "category": "Culture",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Chinese Studies Students' Society",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Comics & Animation Society",
+      "category": "Arts",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Dental Society",
+      "category": "Faculty Clubs",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Economics Society",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS English Debate Team",
+      "category": "Competitive",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Entrepreneurship Society",
+      "category": "Entrepreneur",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Japanese Studies Society",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Life Sciences Society",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Literary Society",
+      "category": "Arts",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Malay Language Society",
+      "category": "Language",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Mathematics Society",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Pharmaceutical Society",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Physics Society",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Political Science Society",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "NUS Statistics and Data Science Society",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "Red Cross Youth NUS Chapter",
+      "category": "Healthcare",
+      "kind": "Societies"
+    },
+    {
+      "name": "Society of Mechanical Engineering",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "Society of Social Work Students",
+      "category": "Academic",
+      "kind": "Societies"
+    },
+    {
+      "name": "Varsity Christian Fellowship",
+      "category": "Religion",
+      "kind": "Societies"
+    }
+  ]
+}

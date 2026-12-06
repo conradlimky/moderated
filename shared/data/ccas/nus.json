@@ -1,0 +1,877 @@
+{
+  "about": "NUS-wide student groups, made by `npm run update-ccas` (scripts/update-ccas.ts). Categories are NUSync's. Tags: varsity / recreational (sports), ras (Residence Admission Scheme), business.",
+  "sources": {
+    "nusync": null,
+    "ras": "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf",
+    "varsity": "https://osa.nus.edu.sg/experience-communities/sports/",
+    "business": "https://bba.nus.edu.sg/wp-content/uploads/sites/51/2025/10/SEP_Allocation-Grading-Criteria.pdf"
+  },
+  "nusyncSavedOn": null,
+  "reviewedOn": "2026-12-06",
+  "categories": [
+    "Academic",
+    "Adventure",
+    "Arts",
+    "Business",
+    "Competitive",
+    "Culture",
+    "Entrepreneur",
+    "Faculty Clubs",
+    "Finance",
+    "Games",
+    "Governance",
+    "Green",
+    "Halls",
+    "Healthcare",
+    "Hobby",
+    "Houses",
+    "Interest/Affinity",
+    "Language",
+    "Performance",
+    "Professional",
+    "Religion",
+    "Robotics",
+    "Social Cause",
+    "Sports",
+    "Technology",
+    "Uniform",
+    "Wellness"
+  ],
+  "groups": [
+    {
+      "name": "Art Groups (Managed by Centre for the Arts)",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Bitscraps",
+      "categories": [
+        "Interest/Affinity"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Business Analytics Consulting Team",
+      "categories": [
+        "Business"
+      ],
+      "tags": [
+        "ras",
+        "business"
+      ],
+      "about": "A student team that takes on business analytics consulting projects."
+    },
+    {
+      "name": "Chemical Engineering Students' Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Chemical Sciences Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Climate Analytics and Technology",
+      "categories": [
+        "Green"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Computing For Voluntary Welfare Organisations",
+      "categories": [
+        "Social Cause"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Consulting Club",
+      "categories": [
+        "Business"
+      ],
+      "tags": [
+        "business"
+      ],
+      "about": "A core club of the NUS MBA Students' Council, for MBA students heading into consulting."
+    },
+    {
+      "name": "Electrical and Computer Engineering Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Entrepreneurship Club",
+      "categories": [
+        "Entrepreneur"
+      ],
+      "tags": [
+        "business"
+      ],
+      "about": "A core club of the NUS MBA Students' Council, for MBA students interested in start-ups."
+    },
+    {
+      "name": "Eusoff Hall",
+      "categories": [
+        "Halls"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Finance Club",
+      "categories": [
+        "Finance"
+      ],
+      "tags": [
+        "business"
+      ],
+      "about": "A core club of the NUS MBA Students' Council, for MBA students heading into finance."
+    },
+    {
+      "name": "Helix House",
+      "categories": [
+        "Houses"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "IEEE Student Branch NUS",
+      "categories": [
+        "Technology"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Kent Ridge Hall",
+      "categories": [
+        "Halls"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "King Edward VII Hall",
+      "categories": [
+        "Halls"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Korean Cultural Interest Group",
+      "categories": [
+        "Culture"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "LightHouse",
+      "categories": [
+        "Houses"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Art of Living",
+      "categories": [
+        "Wellness"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Asset & Wealth Management Club",
+      "categories": [
+        "Finance"
+      ],
+      "tags": [
+        "business"
+      ],
+      "about": "A Business School interest group for students interested in asset and wealth management."
+    },
+    {
+      "name": "NUS Astronomical Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Aviation Club",
+      "categories": [
+        "Hobby"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Board Games",
+      "categories": [
+        "Games"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Buddhist Society",
+      "categories": [
+        "Religion"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Calibur Robotics",
+      "categories": [
+        "Robotics"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Calisthenics",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Cheerleading",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Chinese Debate Team",
+      "categories": [
+        "Competitive"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Chinese Society",
+      "categories": [
+        "Culture"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Chinese Studies Students' Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Civil Defence Lionhearter Club",
+      "categories": [
+        "Uniform"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Comedy Club",
+      "categories": [
+        "Performance"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Comics & Animation Society",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Cross-Country Recreational Team",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Dental Society",
+      "categories": [
+        "Faculty Clubs"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Economics Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Enablers",
+      "categories": [
+        "Social Cause"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS English Debate Team",
+      "categories": [
+        "Competitive"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Entrepreneurship Society",
+      "categories": [
+        "Entrepreneur"
+      ],
+      "tags": [
+        "ras",
+        "business"
+      ],
+      "about": "A long-running student society for entrepreneurship; it organises events such as the UNICON start-up conference."
+    },
+    {
+      "name": "NUS Fencing",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Filipino Cultural Club",
+      "categories": [
+        "Culture"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Fintech Society",
+      "categories": [
+        "Finance"
+      ],
+      "tags": [
+        "business"
+      ],
+      "about": "A student club founded in 2018 with the NUS Fintech Lab under the School of Computing; runs the NUS FinTech Summit and industry projects.",
+      "url": "https://fintechsociety.comp.nus.edu.sg/about"
+    },
+    {
+      "name": "NUS Floorball (Recreational)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Football (Recreational)",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Game Development Group",
+      "categories": [
+        "Technology"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Golf",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Greyhats",
+      "categories": [
+        "Technology"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Hackers",
+      "categories": [
+        "Technology"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Human Capital Society",
+      "categories": [
+        "Business"
+      ],
+      "tags": [
+        "business"
+      ],
+      "about": "A Business School interest group focused on human resources and people management."
+    },
+    {
+      "name": "NUS iCARE",
+      "categories": [
+        "Social Cause"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Ice Skating",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS IEEE - Eta Kappa Nu (IEEE-HKN)",
+      "categories": [
+        "Professional"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Interfaith",
+      "categories": [
+        "Religion"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Investment Society",
+      "categories": [
+        "Finance"
+      ],
+      "tags": [
+        "business"
+      ],
+      "about": "A student investment group, founded in 2003, open to students from every faculty; it has run the Temasek-NUS Stock Pitch Competition.",
+      "url": "https://www.eventbrite.sg/o/nus-investment-society-12987351504"
+    },
+    {
+      "name": "NUS Japanese Studies Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Judo",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Jump Rope",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Kayaking",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Life Sciences Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Linguistics Interest Group",
+      "categories": [
+        "Language"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Literary Society",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Malay Language Society",
+      "categories": [
+        "Language"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Marketing Interactive",
+      "categories": [
+        "Business"
+      ],
+      "tags": [
+        "business"
+      ],
+      "about": "A Business School interest group focused on marketing."
+    },
+    {
+      "name": "NUS Mathematics Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS MMA",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Mountaineering (Make It Real)",
+      "categories": [
+        "Adventure"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS National Police Cadet Corps",
+      "categories": [
+        "Uniform"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Peer Student Supporters",
+      "categories": [
+        "Wellness"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Pharmaceutical Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Physics Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Pickleball",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Political Science Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Powerlifting",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Rovers",
+      "categories": [
+        "Adventure"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Rowing",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Statistics and Data Science Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Students' Association for Visions of the Earth (SAVE)",
+      "categories": [
+        "Green"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUS Students' Business Club (Bizad Club)",
+      "categories": [
+        "Faculty Clubs"
+      ],
+      "tags": [
+        "business"
+      ],
+      "about": "The student club that represents NUS Business School undergraduates; runs events such as the Bizad Charity Run and freshmen orientation projects.",
+      "url": "https://nusbizadclub.com/"
+    },
+    {
+      "name": "NUS Taekwondo",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "NUSSU Committees & Clubs",
+      "categories": [
+        "Governance"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Outdoor Adventure Club",
+      "categories": [
+        "Adventure"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Pioneer House",
+      "categories": [
+        "Houses"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Raffles Hall",
+      "categories": [
+        "Halls"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Red Cross Youth NUS Chapter",
+      "categories": [
+        "Healthcare"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Sheares Hall",
+      "categories": [
+        "Halls"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Society of Mechanical Engineering",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Society of Social Work Students",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Solve@NUS",
+      "categories": [
+        "Interest/Affinity"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Temasek Hall",
+      "categories": [
+        "Halls"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Valour House",
+      "categories": [
+        "Houses"
+      ],
+      "tags": [
+        "ras"
+      ]
+    },
+    {
+      "name": "Varsity Christian Fellowship",
+      "categories": [
+        "Religion"
+      ],
+      "tags": [
+        "ras"
+      ]
+    }
+  ]
+}

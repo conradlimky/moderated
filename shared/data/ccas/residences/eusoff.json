@@ -1,0 +1,41 @@
+{
+  "residence": "eusoff",
+  "kind": "hall",
+  "name": "Eusoff Hall",
+  "sourceUrl": "https://eusoff.nus.edu.sg/hall-life/cca/",
+  "sources": [
+    "https://eusoff.nus.edu.sg/hall-life/cca/",
+    "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees/",
+    "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-copy/",
+    "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/",
+    "https://eusoff.nus.edu.sg/about-eusoff-hall/junior-common-room-committee-jcrc/"
+  ],
+  "reviewedOn": "2026-12-07",
+  "groups": [
+    { "name": "Junior Common Room Committee (JCRC)", "category": "Governance", "about": "The student committee that runs hall life.", "url": "https://eusoff.nus.edu.sg/about-eusoff-hall/junior-common-room-committee-jcrc/" },
+    { "name": "Eusoff Expeditions", "category": "Social Cause", "about": "Plans local and overseas service trips.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees/" },
+    { "name": "Green Committee", "category": "Green", "about": "Runs events that promote sustainability in the hall.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees/" },
+    { "name": "Social Service Committee", "category": "Social Cause", "about": "Offers volunteering opportunities to all residents.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees/" },
+    { "name": "Elderly Services", "category": "Social Cause", "about": "Supports elderly residents of the Jalan Kukoh neighbourhood.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees/" },
+    { "name": "MINDS", "category": "Social Cause", "about": "Weekly activities with clients of the Movement for the Intellectually Disabled of Singapore.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees/" },
+    { "name": "Culture Management Committee", "category": "Governance", "about": "Manages the hall's cultural groups and arts events.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-copy/" },
+    { "name": "Drama-Dance Production", "category": "Performance", "about": "Stages the hall's annual drama and dance production.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-copy/" },
+    { "name": "Chorapella", "category": "Performance", "about": "Choral and a cappella singing group.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-copy/" },
+    { "name": "Band", "category": "Performance", "about": "The hall band, covering many genres.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-copy/" },
+    { "name": "Drama", "category": "Performance", "about": "Theatre group open to all experience levels.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-copy/" },
+    { "name": "Eusoff Dance Crew", "category": "Performance", "about": "Dance group spanning several genres.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-copy/" },
+    { "name": "Sport Management Committee", "category": "Governance", "about": "Supports the hall's athletes in the lead-up to the Inter-Hall Games.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" },
+    { "name": "IHG Co-Convening Committee", "category": "Governance", "about": "Helps run logistics and ceremonies for the Inter-Hall Games.", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" },
+    { "name": "Volleyball", "category": "Sports", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" },
+    { "name": "Squash", "category": "Sports", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" },
+    { "name": "Frisbee", "category": "Sports", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" },
+    { "name": "Basketball", "category": "Sports", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" },
+    { "name": "Swimming", "category": "Sports", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" },
+    { "name": "Netball", "category": "Sports", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" },
+    { "name": "Run Relay", "category": "Sports", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" },
+    { "name": "Table Tennis", "category": "Sports", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" },
+    { "name": "Handball", "category": "Sports", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" },
+    { "name": "Rugby", "category": "Sports", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" },
+    { "name": "Floorball", "category": "Sports", "url": "https://eusoff.nus.edu.sg/hall-life/cca/cca-committees-2/" }
+  ]
+}

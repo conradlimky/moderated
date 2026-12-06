@@ -4,7 +4,7 @@
   "reviewedOn": "2026-12-07",
   "halls": [
     { "id": "eusoff", "label": "Eusoff Hall", "url": "https://eusoff.nus.edu.sg/" },
-    { "id": "kent-ridge", "label": "Kent Ridge Hall", "url": "https://kentridgehall.nus.edu.sg/" },
+    { "id": "kent-ridge", "label": "Kent Ridge Hall", "url": "https://kentridge.nus.edu.sg/" },
     { "id": "king-edward-vii", "label": "King Edward VII Hall", "url": "https://kevii.nus.edu.sg/" },
     { "id": "raffles", "label": "Raffles Hall", "url": "https://raffles.nus.edu.sg/" },
     { "id": "sheares", "label": "Sheares Hall", "url": "https://sheares.nus.edu.sg/" },

@@ -8,6 +8,7 @@ import {
 } from '../lib/commitments';
 import { DAYS } from '../lib/timetable';
 import { Button, DateInput, Dialog, fieldClass, IconButton, PickChip, Segmented } from '../ui';
+import { CcaPicker } from './CcaPicker';
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const toMin = (v: string) => { const [h, m] = v.split(':').map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null; };
@@ -38,6 +39,7 @@ export const CommitmentForm = ({ initial, isNew, terms, here, weeksOf, onSave, o
   onClose: () => void;
 }) => {
   const [c, setC] = useState(initial);
+  const [picking, setPicking] = useState(false);
   const problem = commitmentProblem(c);
   const change = (next: Commitment) => {
     setC(next);
@@ -65,12 +67,15 @@ export const CommitmentForm = ({ initial, isNew, terms, here, weeksOf, onSave, o
         <div className="cm-row">
           <label className="cm-f"><span className="ui-label">Organisation</span>
             <input aria-label="Organisation" className={fieldClass()} value={c.org ?? ''} onChange={(e) => set('org', e.target.value || undefined)} placeholder="NUS Symphony Orchestra" /></label>
+          <div className="cm-f cm-narrow cm-pick"><Button look="line" onClick={() => setPicking((p) => !p)} aria-expanded={picking}>CCA directory</Button></div>
           <label className="cm-f"><span className="ui-label">Role</span>
             <input aria-label="Role" className={fieldClass()} value={c.role ?? ''} onChange={(e) => set('role', e.target.value || undefined)} placeholder="Member" /></label>
           <label className="cm-f cm-narrow"><span className="ui-label">Hours a week</span>
             <input aria-label="Hours a week" className={fieldClass('num')} type="number" min={0} step={0.5} value={c.hoursPerWeek ?? ''} placeholder="from times"
               onChange={(e) => set('hoursPerWeek', e.target.value === '' ? undefined : Math.max(0, +e.target.value))} /></label>
         </div>
+        {picking && <CcaPicker onClose={() => setPicking(false)}
+          onPick={(g) => { change({ ...c, org: g.name, name: c.name || g.name, type: c.name ? c.type : 'cca' }); setPicking(false); }} />}
         <fieldset className="cm-f"><legend className="ui-label">Terms it runs in</legend>
           <div className="cm-chips">
             {terms.map((t) => {

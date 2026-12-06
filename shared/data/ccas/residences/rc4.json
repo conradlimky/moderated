@@ -1,0 +1,215 @@
+{
+  "residence": "rc4",
+  "kind": "college",
+  "name": "Residential College 4",
+  "sourceUrl": "https://rc4.nus.edu.sg/rc4life/",
+  "sources": [
+    "https://rc4.nus.edu.sg/rc4life/",
+    "https://rc4.nus.edu.sg/student-leaders/"
+  ],
+  "reviewedOn": "2026-12-07",
+  "groups": [
+    {
+      "name": "College Students' Committee (CSC)",
+      "category": "Governance",
+      "about": "The college's student committee, which runs college events and supports interest groups.",
+      "url": "https://rc4.nus.edu.sg/student-leaders/"
+    },
+    {
+      "name": "FABRC4S",
+      "category": "Arts",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "ORC4Pella",
+      "category": "Performance",
+      "about": "A cappella group.",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "R4D",
+      "category": "Performance",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4ME",
+      "category": "Performance",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4rtsy",
+      "category": "Arts",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "Theatre@RC4",
+      "category": "Performance",
+      "about": "Theatre group.",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "CASA",
+      "category": "Social Cause",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4lunteers",
+      "category": "Social Cause",
+      "about": "Volunteering group.",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "Kar4oke",
+      "category": "Hobby",
+      "about": "Karaoke.",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "ORC4Bikes",
+      "category": "Sports",
+      "about": "Cycling.",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "ORC4NIC Juice",
+      "category": "Hobby",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "OrcaBakes",
+      "category": "Hobby",
+      "about": "Baking.",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "OrcaPlays",
+      "category": "Games",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "OrcaStrats",
+      "category": "Games",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4 Coffee Academy",
+      "category": "Hobby",
+      "about": "Coffee.",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Cue",
+      "category": "Games",
+      "about": "Cue sports.",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4fe",
+      "category": "Hobby",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Lifting",
+      "category": "Sports",
+      "about": "Weightlifting.",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Tea",
+      "category": "Hobby",
+      "about": "Tea.",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Badminton",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4 Captain’s Ball",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Climbing",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Dodgeball",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Floorball",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4 Health and Fitness",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4 Men’s Basketball",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Netball",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Soccer",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Squash",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4RDIO",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Tchoukball",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Table Tennis",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Swim",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Ultimate Frisbee",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Volleyball",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Tennis",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    },
+    {
+      "name": "RC4Women’s Basketball",
+      "category": "Sports",
+      "url": "https://rc4.nus.edu.sg/rc4life/"
+    }
+  ],
+  "note": "The Student Life page lists interest groups by name only, under Arts, Community Service, Lifestyle and Sports & Adventure; groups whose purpose the name does not make clear have no description. The site names houses only in news posts, so houses are not listed."
+}

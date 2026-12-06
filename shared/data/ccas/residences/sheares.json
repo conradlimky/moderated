@@ -1,0 +1,245 @@
+{
+  "residence": "sheares",
+  "kind": "hall",
+  "name": "Sheares Hall",
+  "sourceUrl": "https://sheares.nus.edu.sg/activities-cca/committees/",
+  "sources": [
+    "https://sheares.nus.edu.sg/activities-cca/committees/",
+    "https://sheares.nus.edu.sg/activities-cca/culture/",
+    "https://sheares.nus.edu.sg/activities-cca/sports/",
+    "https://sheares.nus.edu.sg/leadership/jcrc/"
+  ],
+  "reviewedOn": "2026-12-07",
+  "groups": [
+    {
+      "name": "Junior Common Room Committee",
+      "category": "Governance",
+      "about": "The hall's elected student council.",
+      "url": "https://sheares.nus.edu.sg/leadership/jcrc/"
+    },
+    {
+      "name": "Block Committee",
+      "category": "Governance",
+      "about": "Runs block events and trips and keeps hall traditions alive.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Consheares",
+      "category": "Green",
+      "about": "Promotes reducing, reusing and recycling in the hall.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Cultural Management Board",
+      "category": "Governance",
+      "about": "Plans and supports the hall's cultural events.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Dinner and Dance",
+      "category": "Social/Recreational",
+      "about": "Organises the hall's annual formal gala.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "External Relations Committee",
+      "category": "Governance",
+      "about": "Connects freshmen, residents and alumni through hall events.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Sheares Flag",
+      "category": "Social Cause",
+      "about": "Raises funds and volunteers with Community Chest for NUSSU Flag.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Hall Welfare And Activities Committee",
+      "category": "Wellness",
+      "about": "Gives out welfare treats and exam packs and runs festive events.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Overseas Community Service Project",
+      "category": "Social Cause",
+      "about": "Service learning trips abroad.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Sheares Engagement Camp Committee",
+      "category": "Halls",
+      "about": "Runs the summer camp that introduces prospective residents to the hall.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "RAG",
+      "category": "Performance",
+      "about": "Puts up the hall's RAG Day performance with Kent Ridge Hall.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Sheares Hall Media",
+      "category": "Media",
+      "about": "Photo, video and content for the hall.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Sports Management Board",
+      "category": "Governance",
+      "about": "Supports the hall's sports teams.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Sheares Web",
+      "category": "Technology",
+      "about": "Builds apps and websites for residents and hall committees.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Sheares Production",
+      "category": "Performance",
+      "about": "The hall's theatre production.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Sheares Link",
+      "category": "Social/Recreational",
+      "about": "Organises hall-wide events such as Night Cycling and Sheares Day.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Sheares Welcome Orientation Camp",
+      "category": "Halls",
+      "about": "Runs orientation for new residents.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Sheares Hall Voluntary Corps",
+      "category": "Social Cause",
+      "about": "Community service projects beyond the hall.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/committees/"
+    },
+    {
+      "name": "Chorale",
+      "category": "Performance",
+      "about": "The hall choir.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/culture/"
+    },
+    {
+      "name": "Danshers",
+      "category": "Performance",
+      "about": "Dance group open to all skill levels.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/culture/"
+    },
+    {
+      "name": "Enshemble",
+      "category": "Performance",
+      "about": "Instrumental ensemble that performs original works.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/culture/"
+    },
+    {
+      "name": "Geyao",
+      "category": "Performance",
+      "about": "Chinese music group of singers and instrumentalists.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/culture/"
+    },
+    {
+      "name": "SHaccapella",
+      "category": "Performance",
+      "about": "The hall's a cappella group.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/culture/"
+    },
+    {
+      "name": "Sheares Band",
+      "category": "Performance",
+      "about": "The hall band.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/culture/"
+    },
+    {
+      "name": "Sheares Beats",
+      "category": "Performance",
+      "about": "The hall's DJ group.",
+      "url": "https://sheares.nus.edu.sg/activities-cca/culture/"
+    },
+    {
+      "name": "Badminton",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Basketball",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Floorball",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Football",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Handball",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Netball",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Sepak Takraw",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Softball",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Squash",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Swimming",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Table Tennis",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Tennis",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Touch Rugby",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Track",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Ultimate Frisbee",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    },
+    {
+      "name": "Volleyball",
+      "category": "Sports",
+      "url": "https://sheares.nus.edu.sg/activities-cca/sports/"
+    }
+  ]
+}

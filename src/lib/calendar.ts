@@ -135,3 +135,4 @@ export const teachingWeek = (label: string) => {
   const n = /^W(\d+)$/.exec(label)?.[1];
   return n && +n >= 1 && +n <= 13 ? +n : null;
 };
+

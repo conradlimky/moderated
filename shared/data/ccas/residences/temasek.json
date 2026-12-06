@@ -1,0 +1,225 @@
+{
+  "residence": "temasek",
+  "kind": "hall",
+  "name": "Temasek Hall",
+  "sourceUrl": "https://temasek.nus.edu.sg/hall-life/committees/",
+  "sources": [
+    "https://temasek.nus.edu.sg/hall-life/sports/",
+    "https://temasek.nus.edu.sg/hall-life/cultural/",
+    "https://temasek.nus.edu.sg/hall-life/committees/",
+    "https://temasek.nus.edu.sg/th-family/jcrc/"
+  ],
+  "reviewedOn": "2026-12-07",
+  "groups": [
+    {
+      "name": "Junior Common Room Committee",
+      "category": "Governance",
+      "about": "The hall's elected student representative body.",
+      "url": "https://temasek.nus.edu.sg/th-family/jcrc/"
+    },
+    {
+      "name": "OAC Comm",
+      "category": "Adventure",
+      "about": "Outdoor Activities Committee; runs hall-wide outdoor events such as THOR and THAR.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "THx",
+      "category": "Social/Recreational",
+      "about": "Runs the Dinner & Dance and events for final-year residents.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "FLAG",
+      "category": "Social Cause",
+      "about": "Fundraises for the NUS Rag and Flag charity effort.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "HALL AFFAIRS BOARD",
+      "category": "Social/Recreational",
+      "about": "Plans hall-wide events such as HABlloween.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "OPEN HOUSE",
+      "category": "Halls",
+      "about": "Plans the hall's open days for prospective residents.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "MARKETING",
+      "category": "Business",
+      "about": "Finds sponsors and partners for hall events.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "THBB",
+      "category": "Social Cause",
+      "about": "Beyond Borders: overseas community projects on environmental and social issues.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "HALL PROMOTION BOARD",
+      "category": "Media",
+      "about": "Publicises hall life on social media.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "THEC COMM",
+      "category": "Governance",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "TGREENS COMM",
+      "category": "Green",
+      "about": "Sustainability events such as Ecofair, and recycling.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "THearts",
+      "category": "Social Cause",
+      "about": "Weekly befriending sessions in the local community.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "Design Comm",
+      "category": "Arts",
+      "about": "Designs for the hall's brand and events.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "VPU",
+      "category": "Media",
+      "about": "Video Production Unit.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "THOC COMM",
+      "category": "Halls",
+      "about": "Runs the hall's orientation camp.",
+      "url": "https://temasek.nus.edu.sg/hall-life/committees/"
+    },
+    {
+      "name": "DANCE CLUB",
+      "category": "Performance",
+      "about": "The hall's dance community.",
+      "url": "https://temasek.nus.edu.sg/hall-life/cultural/"
+    },
+    {
+      "name": "THRESHOLD",
+      "category": "Performance",
+      "about": "The hall band.",
+      "url": "https://temasek.nus.edu.sg/hall-life/cultural/"
+    },
+    {
+      "name": "THEATRETTE",
+      "category": "Performance",
+      "about": "Theatre group that stages a yearly musical.",
+      "url": "https://temasek.nus.edu.sg/hall-life/cultural/"
+    },
+    {
+      "name": "DANCE PRODUCTION",
+      "category": "Performance",
+      "about": "The hall's yearly dance production.",
+      "url": "https://temasek.nus.edu.sg/hall-life/cultural/"
+    },
+    {
+      "name": "VOX ACAPELLA",
+      "category": "Performance",
+      "about": "The hall's a cappella group.",
+      "url": "https://temasek.nus.edu.sg/hall-life/cultural/"
+    },
+    {
+      "name": "VOX CHOIR",
+      "category": "Performance",
+      "about": "The hall choir.",
+      "url": "https://temasek.nus.edu.sg/hall-life/cultural/"
+    },
+    {
+      "name": "BADMINTON (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "BASKETBALL (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "FLOORBALL (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "FOOTBALL (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "FRISBEE (Mixed)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "HANDBALL (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "NETBALL (F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "ROAD RELAY (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "SEPAK TAKRAW (M)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "SOFTBALL (MIXED)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "SQUASH (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "SWIMMING (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "TABLE TENNIS (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "TENNIS (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "TOUCH RUGBY (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "TRACK (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    },
+    {
+      "name": "VOLLEYBALL (M/F)",
+      "category": "Sports",
+      "url": "https://temasek.nus.edu.sg/hall-life/sports/"
+    }
+  ]
+}

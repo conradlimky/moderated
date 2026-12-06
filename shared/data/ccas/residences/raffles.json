@@ -1,0 +1,230 @@
+{
+  "residence": "raffles",
+  "kind": "hall",
+  "name": "Raffles Hall",
+  "sourceUrl": "https://raffles.nus.edu.sg/cca/media/",
+  "sources": [
+    "https://raffles.nus.edu.sg/cca/media/",
+    "https://raffles.nus.edu.sg/cca/sports/",
+    "https://raffles.nus.edu.sg/cca/cultural-groups/",
+    "https://raffles.nus.edu.sg/cca/committees/",
+    "https://raffles.nus.edu.sg/leadership/jcrc/"
+  ],
+  "reviewedOn": "2026-12-07",
+  "groups": [
+    {
+      "name": "JCRC",
+      "category": "Governance",
+      "about": "The hall's undergraduate council, which runs student activities and welfare.",
+      "url": "https://raffles.nus.edu.sg/leadership/jcrc/"
+    },
+    {
+      "name": "RH Developers",
+      "category": "Technology",
+      "about": "Builds software for the hall.",
+      "url": "https://raffles.nus.edu.sg/cca/media/"
+    },
+    {
+      "name": "Board of Photography",
+      "category": "Media",
+      "about": "Photographs hall events.",
+      "url": "https://raffles.nus.edu.sg/cca/media/"
+    },
+    {
+      "name": "Phoenix Studios",
+      "category": "Media",
+      "about": "Video production for the hall.",
+      "url": "https://raffles.nus.edu.sg/cca/media/"
+    },
+    {
+      "name": "Phoenix Press",
+      "category": "Editorial",
+      "about": "Writing and copywriting for the hall.",
+      "url": "https://raffles.nus.edu.sg/cca/media/"
+    },
+    {
+      "name": "Arts and Graphics",
+      "category": "Media",
+      "about": "Graphic design for hall events and publicity.",
+      "url": "https://raffles.nus.edu.sg/cca/media/"
+    },
+    {
+      "name": "Tech Crew",
+      "category": "Media",
+      "about": "Technical support for hall events.",
+      "url": "https://raffles.nus.edu.sg/cca/media/"
+    },
+    {
+      "name": "ComMotion (Web & Information Systems)",
+      "category": "Technology",
+      "about": "Runs the hall's web and information systems.",
+      "url": "https://raffles.nus.edu.sg/cca/media/"
+    },
+    {
+      "name": "Badminton (F)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Badminton (M)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Basketball (F)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Basketball (M)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Floorball (F)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Floorball (M)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Frisbee (Mixed)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Handball (F)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Handball (M)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Netball (F)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Road Relay (Mixed)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Sepak Takraw (M)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Soccer (F)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Soccer (M)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Squash (F)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Squash (M)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Softball (Mixed)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Swimming (M & F)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Table Tennis (F)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Table Tennis (M)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Tennis (F)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Tennis (M)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Touch Rugby (F)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Touch Rugby (M)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Track (Mixed)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Volleyball (F)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "Volleyball (M)",
+      "category": "Sports",
+      "url": "https://raffles.nus.edu.sg/cca/sports/"
+    },
+    {
+      "name": "RH Dance",
+      "category": "Performance",
+      "about": "Dance community across genres and levels.",
+      "url": "https://raffles.nus.edu.sg/cca/cultural-groups/"
+    },
+    {
+      "name": "RHebels",
+      "category": "Performance",
+      "about": "Ensemble mixing Western and Chinese instruments.",
+      "url": "https://raffles.nus.edu.sg/cca/cultural-groups/"
+    },
+    {
+      "name": "RHockerfellas",
+      "category": "Performance",
+      "about": "The hall's rock band.",
+      "url": "https://raffles.nus.edu.sg/cca/cultural-groups/"
+    },
+    {
+      "name": "RH Voices",
+      "category": "Performance",
+      "about": "The hall choir, open to all.",
+      "url": "https://raffles.nus.edu.sg/cca/cultural-groups/"
+    },
+    {
+      "name": "RHythm",
+      "category": "Performance",
+      "about": "The hall's a cappella group.",
+      "url": "https://raffles.nus.edu.sg/cca/cultural-groups/"
+    }
+  ],
+  "note": "The Committees page has tabs (Block Committees, Committees, Main Committees) but they were empty when loaded, so committees other than the JCRC are not listed."
+}

@@ -1,0 +1,11 @@
+{
+  "sourceUrl": "https://osa.nus.edu.sg/experience-communities/sports/",
+  "sources": [
+    "https://osa.nus.edu.sg/experience-communities/sports/",
+    "https://web.archive.org/web/20261101154733/https://osa.nus.edu.sg/experience-communities/sports/",
+    "https://www.nussportsclub.org/clubs"
+  ],
+  "reviewedOn": "2026-12-07",
+  "note": "No public page naming NUS varsity teams could be read. osa.nus.edu.sg HTML pages (Sports, IVP Games stories, Sports Scholarship, Sports Guidelines) and nus.edu.sg pages are behind bot protection (Incapsula) for automated fetches; most Internet Archive copies of them hold only the block page. The one readable copy (OSA Sports page, archived 1 Nov 2026) names TeamNUS and the NUS Students' Sports Club ('18 member groups') but lists no team or club names. nussportsclub.org loads its club list with JavaScript, so its names could not be read. sports.nus.edu.sg did not resolve. NUSync was not used, as instructed. Sports interest groups that recommend members for housing (including 'NUS Floorball (Recreational)' and 'NUS Football (Recreational)') are in ras.json. To fill this list, open the OSA Sports page in a browser and copy the team names.",
+  "groups": []
+}

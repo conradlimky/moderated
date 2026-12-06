@@ -3,6 +3,7 @@ import { downloadFile, today } from '../lib/download';
 import { ayShort, ayStart } from '@shared/common';
 import { academicTerm, HOME_KEY } from '@shared/host';
 import { missingCalendars } from '../lib/calendar';
+import { DIRECTORY_REVIEWED, directoryAgeNote } from '../lib/ccas';
 import * as storage from '@shared/storage';
 import { Found } from '../lib/found';
 import { HOME_DATA, type HomeDegree } from '../lib/home/data';
@@ -48,6 +49,7 @@ export const Home = () => {
   const sub2 = secondSub(P);
   // NUS calendars the app should have (this academic year and the next) but doesn't
   const noCalendar = missingCalendars([currentAy, `${nowAy + 1}-${nowAy + 2}`]);
+  const ccaNote = directoryAgeNote(DIRECTORY_REVIEWED, new Date().toISOString().slice(0, 10));
 
   // ---- the name box grows with its text ----
   const nameRef = useRef<HTMLTextAreaElement>(null);
@@ -269,6 +271,7 @@ export const Home = () => {
           so week numbers and dates for {noCalendar.length > 1 ? 'those years' : 'that year'} are estimates.
         </p>
       )}
+      {ccaNote && <p className="calnote" role="note">{ccaNote}</p>}
     </div>
   );
 };

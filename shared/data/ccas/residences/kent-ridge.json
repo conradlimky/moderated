@@ -1,0 +1,320 @@
+{
+  "residence": "kent-ridge",
+  "kind": "hall",
+  "name": "Kent Ridge Hall",
+  "sourceUrl": "https://kentridge.nus.edu.sg/about-us/cca/",
+  "sources": [
+    "https://kentridge.nus.edu.sg/about-us/cca/",
+    "https://kentridge.nus.edu.sg/about-us/jcrc/"
+  ],
+  "reviewedOn": "2026-12-07",
+  "groups": [
+    {
+      "name": "JCRC",
+      "category": "Governance",
+      "about": "The hall's elected student council.",
+      "url": "https://kentridge.nus.edu.sg/about-us/jcrc/"
+    },
+    {
+      "name": "Kent Ridge Enterprise",
+      "category": "Entrepreneur",
+      "about": "Encourages entrepreneurship and runs a yearly pitch competition.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Hall Annual Magazine",
+      "category": "Editorial",
+      "about": "Yearly record of hall events, made by the media committees.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Environmental Committee",
+      "category": "Green",
+      "about": "Runs environmental projects such as composting.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Flag Committee",
+      "category": "Social Cause",
+      "about": "Organises the hall's part in the yearly NUS-wide fundraiser.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Freshmen Welcome Orientation Camp (\"FWOC\")",
+      "category": "Halls",
+      "about": "Runs the orientation camp for new residents.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "External Events Committee",
+      "category": "Social/Recreational",
+      "about": "Plans hall events such as KR Bash and the Dinner and Dance.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Hall Promotion Board",
+      "category": "Media",
+      "about": "Promotes the hall to incoming freshmen and runs its Instagram.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Heritage Committee",
+      "category": "Halls",
+      "about": "Plans the yearly KR Day.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Kent Ridge Volunteers",
+      "category": "Social Cause",
+      "about": "Plans volunteering sessions with partner beneficiaries.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "KRaphics",
+      "category": "Arts",
+      "about": "Designs posters, shirts and illustrations for the hall.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Photo Committee",
+      "category": "Media",
+      "about": "Photographs hall events.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "KReporters",
+      "category": "Editorial",
+      "about": "Writes stories about hall life.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Safety Committee",
+      "category": "Healthcare",
+      "about": "Certified first aiders who look after safety at hall events.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Social Relations Unit",
+      "category": "Social/Recreational",
+      "about": "Runs major hall events such as KR Night Cycling.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Sports Management Unit",
+      "category": "Governance",
+      "about": "Organises the Inter-Block Games and supports hall sport.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Technical Support Unit",
+      "category": "Media",
+      "about": "Sound, lighting and visual support for hall events.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Video Production Team",
+      "category": "Media",
+      "about": "Makes videos and original content for the hall.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Welfare Committee",
+      "category": "Wellness",
+      "about": "Gives out welfare packs and treats to residents.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Youth Expedition Programme",
+      "category": "Social Cause",
+      "about": "Overseas and local community service projects.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Friends of KRV",
+      "category": "Social Cause",
+      "about": "Residents who help at Kent Ridge Volunteers events.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Block Committees",
+      "category": "Governance",
+      "about": "Run events for each block.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Elections Committee",
+      "category": "Governance",
+      "about": "Runs the yearly JCRC elections.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Sports Executives",
+      "category": "Governance",
+      "about": "Plan the Inter-Hall Games with the Sports Director.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Finance Executives",
+      "category": "Governance",
+      "about": "Budget for and process claims of every hall CCA.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "IT and Automation Committee",
+      "category": "Technology",
+      "about": "Runs the hall's IT platforms.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "JC Outreach Committee",
+      "category": "Halls",
+      "about": "Promotes the hall to junior college students.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Merit Allocation Board",
+      "category": "Governance",
+      "about": "Helps award grants to residents who contribute to the hall.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Points Allocation Board",
+      "category": "Governance",
+      "about": "Allocates CCA points to residents with the JCRC.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "RAG Committee",
+      "category": "Performance",
+      "about": "Plans the hall's RAG performance over the summer.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "KR Acapella",
+      "category": "Performance",
+      "about": "The hall's a cappella group.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "KR Choir",
+      "category": "Performance",
+      "about": "The hall choir, open to all.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "KR Dance",
+      "category": "Performance",
+      "about": "Contemporary and hip hop dance group.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "KR Rockers",
+      "category": "Performance",
+      "about": "The hall band.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "KR Inspire",
+      "category": "Performance",
+      "about": "Writes, records and performs original music.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "KRemix",
+      "category": "Performance",
+      "about": "DJ collective.",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Badminton",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Basketball",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Floorball",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Frisbee",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Handball",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Netball",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Road Relay",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Soccer",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Softball",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Squash",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Steppers",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Swimming",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Table Tennis",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Takraw",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Tennis",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Touch Rugby",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Track",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    },
+    {
+      "name": "Volleyball",
+      "category": "Sports",
+      "url": "https://kentridge.nus.edu.sg/about-us/cca/"
+    }
+  ],
+  "note": "The hall's site is kentridge.nus.edu.sg; kentridgehall.nus.edu.sg does not resolve."
+}

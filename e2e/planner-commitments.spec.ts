@@ -1,0 +1,65 @@
+// The Planner's Commitments view and Explore's CCAs: the same term columns with break columns,
+// cards by type, Academics linking back, Continue next term, no effect on AU; CCAs from the
+// directory added to commitments.
+import { DEG, expect, generate, planner, saved, seed, test } from './helpers';
+
+const start = async (page: import('@playwright/test').Page) => {
+  await page.clock.setFixedTime(new Date('2026-12-07T10:00:00+08:00'));
+  await seed(page, { 'moderated.profile': { v: 1, degree: DEG['computer-science'], majorId: 'computer-science', matric: '2026-2027', minorIds: [], pathways: [], hall: 'eusoff' } }, '#planner');
+  await generate(page);
+};
+const stored = async (page: import('@playwright/test').Page) => JSON.parse((await saved(page))['moderated.commitments'] ?? '{"items":[]}').items;
+
+test('commitments by term, with breaks; Continue next term; AU unchanged', async ({ page }) => {
+  await start(page);
+  const P = planner(page);
+  const au = await P.locator('.sem-mc').first().innerText();
+  await P.getByRole('group', { name: 'Planner shows' }).getByRole('button', { name: 'Commitments' }).click();
+  const col = (label: string) => P.getByRole('region', { name: label, exact: true });
+  await expect(col('Y1 Dec break')).toBeVisible();
+  await expect(col('Y1 May–Jul break')).toBeVisible();
+  await expect(col('Y1S1').getByText('Academics')).toBeVisible();
+
+  await P.getByRole('button', { name: 'Add commitment to Y1S1' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add commitment' });
+  await dialog.getByLabel('Name', { exact: true }).fill('Robotics team');
+  await dialog.getByLabel('Hours a week').fill('6');
+  await dialog.getByRole('button', { name: 'Add commitment' }).click();
+  await expect(col('Y1S1').getByText('Robotics team')).toBeVisible();
+  await expect(col('Y1S1').getByText('6 h a week').first()).toBeVisible();
+
+  await col('Y1S1').getByRole('button', { name: 'Continue Robotics team next term' }).click();
+  await expect(col('Y1S2').getByText('Robotics team')).toBeVisible();
+  expect((await stored(page)).map((c: { terms: string[] }) => c.terms)).toEqual([['2026-2027:1'], ['2026-2027:2']]);
+
+  // a break holds internships and the like
+  await P.getByRole('button', { name: 'Add commitment to Y1 Dec break' }).click();
+  await expect(page.getByRole('dialog').getByLabel('Type')).toHaveValue('break');
+  await page.keyboard.press('Escape');
+
+  // Academics goes back to modules, whose AU is as it was
+  await col('Y1S1').getByRole('button', { name: 'Open Modules view' }).click();
+  await expect(P.locator('.sem-mc').first()).toHaveText(au);
+});
+
+test('Explore lists CCAs by category, residence first, and adds one to commitments', async ({ page }) => {
+  await start(page);
+  await page.locator('nav.tabs button', { hasText: 'Explore' }).click();
+  const E = page.locator('#p-explore');
+  await E.getByRole('group', { name: 'Explore' }).getByRole('button', { name: 'CCAs' }).click();
+  const tabs = E.getByRole('group', { name: 'CCA category' });
+  await expect(tabs.getByRole('button', { name: /^All/ })).toBeVisible();
+  const cards = E.locator('ul[role="list"] > li');
+  await expect(cards).not.toHaveCount(0);
+  await tabs.getByRole('button', { name: /^Business clubs/ }).click();
+  await expect(cards).not.toHaveCount(0);
+  await tabs.getByRole('button', { name: /^All/ }).click();
+  const first = cards.first();
+  const name = (await first.locator('h2').innerText()).trim();
+  await first.getByRole('button', { name: /^View details for/ }).click();
+  const dialog = page.getByRole('dialog', { name });
+  await dialog.getByLabel('Term').selectOption('2026-2027:2');
+  await dialog.getByRole('button', { name: 'Add to commitments' }).click();
+  await expect(dialog.getByRole('status')).toContainText('Y1S2');
+  expect(await stored(page)).toMatchObject([{ name, type: 'cca', terms: ['2026-2027:2'] }]);
+});

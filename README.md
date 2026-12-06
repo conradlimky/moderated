@@ -93,6 +93,14 @@ new academic year from NUS's calendar (a rule estimates years that aren't there)
   work, personal plans) with one-time and recurring times, saved under `moderated.commitments`.
   The Timetable shows them as sessions beside the lessons, for clashes, Auto-arrange and the
   calendar file.
+  The Planner's Commitments view (`src/components/CommitmentPlan.tsx`) shows them term by term,
+  with a December and a May–July break column; they never count toward the AU limits.
+- `src/lib/ccas.ts`, `shared/data/ccas/`: the CCA directory. `nus.json` is made by
+  `npm run update-ccas` (`scripts/update-ccas.ts`) from OSA's RAS list (`ras.json`), the sports
+  groups (`varsity.json`) and the business clubs (`business.json`), plus NUSync's directory when a
+  copy of its group list, saved while signed in, is given: `npm run update-ccas -- ~/Downloads/nusync.html`.
+  `residences/<id>.json` are hand-kept from each college's and hall's website. Explore's CCAs
+  (`CcaGallery.tsx`) and the commitment form's picker (`CcaPicker.tsx`) read them.
 - `src/App.tsx`, `src/components/`, `src/hooks/useStudyPlan.ts`, `src/lib/`: the Module
   Planner. `compose.ts` builds a degree from the data layers, `generate.ts` makes sample
   plans, `prereqs.ts` holds the prerequisite and bridging rules, `requirementAllocation.ts`

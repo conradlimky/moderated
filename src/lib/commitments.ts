@@ -47,8 +47,24 @@ export interface Commitment {
   entries: ScheduleEntry[];
 }
 
-/** A term by academic year and term number: "2026-2027:1". */
-export const termId = (ay: string, sem: number) => `${ay}:${sem}`;
+/** A term by academic year and term number ("2026-2027:1"), or one of the year's breaks: the
+ * December vacation ("2026-2027:dec") and the May–July vacation with Special Terms 1 and 2 ("2026-2027:mayjul"). */
+export const termId = (ay: string, sem: number | Break) => `${ay}:${sem}`;
+export type Break = 'dec' | 'mayjul';
+export const TERM_RE = /^\d{4}-\d{4}:([1-4]|dec|mayjul)$/;
+/** "Y2S1", "Y2 Dec break", "Y2 May–Jul break" (Year 1 is the matriculation year) */
+export const termIdLabel = (id: string, matric: string) => {
+  const [ay, t] = id.split(':');
+  const y = +ay.slice(0, 4) - +matric.slice(0, 4) + 1;
+  return t === 'dec' ? `Y${y} Dec break` : t === 'mayjul' ? `Y${y} May–Jul break` : `Y${y}${+t <= 2 ? `S${t}` : t === '3' ? 'ST1' : 'ST2'}`;
+};
+/** The next term of the same kind: S1 → S2 → next year's S1, ST1 → ST2 → next year's S1, and a
+ * break → the same break next year. */
+export const nextTermId = (id: string) => {
+  const [ay, t] = id.split(':');
+  const next = `${+ay.slice(0, 4) + 1}-${+ay.slice(0, 4) + 2}`;
+  return t === '1' || t === '3' ? `${ay}:${+t + 1}` : t === 'dec' || t === 'mayjul' ? `${next}:${t}` : `${next}:1`;
+};
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
 
@@ -87,7 +103,7 @@ export const normalizeCommitments = (v: unknown): Commitment[] => {
     return [{
       id: str(c.id) ?? newId(), name: c.name, type,
       ...(str(c.org) ? { org: c.org as string } : {}), ...(str(c.role) ? { role: c.role as string } : {}),
-      terms: Array.isArray(c.terms) ? c.terms.filter((t): t is string => typeof t === 'string' && /^\d{4}-\d{4}:[1-4]$/.test(t)) : [],
+      terms: Array.isArray(c.terms) ? c.terms.filter((t): t is string => typeof t === 'string' && TERM_RE.test(t)) : [],
       ...(hours !== undefined ? { hoursPerWeek: hours } : {}), ...(str(c.notes) ? { notes: c.notes as string } : {}),
       entries: Array.isArray(c.entries) ? c.entries.map(normalizeEntry).filter((e): e is ScheduleEntry => !!e) : [],
     }];
@@ -169,3 +185,14 @@ export const datedLesson = (l: Lesson, weeks: Week[]): Lesson => {
 
 /** Whether a lesson or session meets in a week. */
 export const meetsInWeek = (l: Lesson, w: Week) => 'dates' in l.weeks && l.weeks.dates.some((d) => d >= w.monday && d <= weekEnd(w));
+
+/** Hours a week a commitment takes: what the student wrote, else its weekly times added up. */
+export const weeklyHours = (c: Commitment) => c.hoursPerWeek
+  ?? c.entries.reduce((n, e) => n + (e.kind === 'weekly' ? (e.end - e.start) / 60 : 0), 0);
+
+/** A copy for the next term of the same kind ("Continue next term"): the same details and weekly
+ * times; one-time events stay with the original. */
+export const continueNext = (c: Commitment, from: string): Commitment => ({
+  ...c, id: newId(), terms: [nextTermId(from)],
+  entries: c.entries.filter((e) => e.kind === 'weekly' && e.repeat.mode !== 'range').map((e) => ({ ...e, id: newId() })),
+});
