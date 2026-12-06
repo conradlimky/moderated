@@ -5,14 +5,15 @@
  * "I added/moved/removed this" apart from "the other app did", so changes flow both ways and a
  * move never wipes data the other app holds for that module. The same algorithm is copied into
  * the Grade Predictor's script. */
+import * as storage from './storage';
 export interface SyncEntry { code: string; title: string; units: number; year: number; sem: number }
 export type SyncBook = Record<string, SyncEntry>;
 export interface SyncChanges { add: SyncEntry[]; remove: string[]; move: SyncEntry[] }
 
 export const LEDGER_KEY = 'moderated.modules';
 const snapKey = (app: string) => `moderated.sync.${app}`;
-const read = (key: string): SyncBook | null => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
-const write = (key: string, v: SyncBook) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* storage unavailable */ } };
+const read = (key: string): SyncBook | null => storage.readJSON<SyncBook | null>(key, null);
+const write = (key: string, v: SyncBook) => { storage.writeJSON(key, v); };
 const sameTerm = (a: SyncEntry, b: SyncEntry) => a.year === b.year && a.sem === b.sem;
 
 export const reconcileModules = (app: 'planner' | 'grades', current: SyncBook): SyncChanges => {

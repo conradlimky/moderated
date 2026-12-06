@@ -6,6 +6,7 @@ import legacy from '@shared/data/rules/legacy-ids.json';
  * Runs once per browser; every step is safe to repeat.
  */
 import { LEGACY_DDP_IDS } from './compose';
+import * as storage from '@shared/storage';
 
 export const LEGACY_MAJOR_IDS: Record<string, string> = legacy.majors;
 export const LEGACY_COLLEGE = legacy.college;
@@ -14,9 +15,9 @@ export const migrateMajorId = (id: string | null | undefined) => (id ? LEGACY_MA
 export const migrateDoubleDegreeId = (id: string | null | undefined) => (id ? LEGACY_DDP_IDS[id] ?? id : null);
 
 type Json = Record<string, unknown>;
-const read = (key: string): Json | null => { try { return JSON.parse(localStorage.getItem(key) ?? 'null'); } catch { return null; } };
-const write = (key: string, value: unknown) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage full or blocked */ } };
-const keys = () => { const out: string[] = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k) out.push(k); } } catch { /* blocked */ } return out; };
+const read = (key: string): Json | null => storage.readJSON<Json | null>(key, null);
+const write = (key: string, value: unknown) => { storage.writeJSON(key, value); };
+const keys = storage.keys;
 
 /** Sample plans used real GEN course codes (GEN2001 …) as elective placeholders; GEN is the
  * Communities & Engagement pillar, so they now use UE0001 …. */
@@ -36,9 +37,7 @@ const renamePlaceholders = (plan: Json): boolean => {
 };
 
 export const migrateStorage = () => {
-  try {
-    if (localStorage.getItem('moderated.migrated') === '2') return;
-  } catch { return; }
+  if (storage.read('moderated.migrated') === '2') return;
   for (const [oldId, newId] of Object.entries(LEGACY_MAJOR_IDS)) {
     const old = read(`studyplan:${oldId}`);
     if (old && !read(`studyplan:${newId}`)) {
@@ -47,7 +46,7 @@ export const migrateStorage = () => {
       old.doubleDegreeId = migrateDoubleDegreeId(old.doubleDegreeId as string | null);
       write(`studyplan:${newId}`, old);
     }
-    if (old) try { localStorage.removeItem(`studyplan:${oldId}`); } catch { /* blocked */ }
+    if (old) storage.remove(`studyplan:${oldId}`);
   }
   for (const k of keys()) {
     if (k.startsWith('studyplan:') && !['studyplan:profile', 'studyplan:onboarded', 'studyplan:lastMajorId'].includes(k)) {
@@ -62,19 +61,15 @@ export const migrateStorage = () => {
     m = k.match(/^moderated\.ddpWaived:([^:]+):([^:]+)(?::(.+))?$/);
     if (m) { move(k, `moderated.autoWaived:${migrateMajorId(m[1])}:${m[3] ?? 'ES2002'}`); continue; }
   }
-  try {
-    const last = localStorage.getItem('studyplan:lastMajorId');
-    if (last && LEGACY_MAJOR_IDS[last]) localStorage.setItem('studyplan:lastMajorId', LEGACY_MAJOR_IDS[last]);
-  } catch { /* blocked */ }
+  const last = storage.read('studyplan:lastMajorId');
+  if (last && LEGACY_MAJOR_IDS[last]) storage.write('studyplan:lastMajorId', LEGACY_MAJOR_IDS[last]);
   // the Home card's own profile is migrated by Home (shell.html), which always loads first
-  try { localStorage.setItem('moderated.migrated', '2'); } catch { /* blocked */ }
+  storage.write('moderated.migrated', '2');
 };
 
 function move(from: string, to: string) {
-  try {
-    const v = localStorage.getItem(from);
-    if (v !== null && localStorage.getItem(to) === null) localStorage.setItem(to, v);
-    localStorage.removeItem(from);
-  } catch { /* blocked */ }
+  const v = storage.read(from);
+  if (v !== null && storage.read(to) === null) storage.write(to, v);
+  storage.remove(from);
 }
 

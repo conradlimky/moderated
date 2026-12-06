@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GENERATE_KEY, hostWindow, readHomeProfile, writeHomeProfile, yearOfStudy } from '@shared/host';
+import * as storage from '@shared/storage';
 import { collegeIdFromHome } from './lib/compose';
 import { migrateMajorId } from './lib/migrate';
 import { normalizeDoubleDegreeId } from './hooks/useStudyPlan';
@@ -66,7 +67,7 @@ const App = () => {
     const home = readHomeProfile() ?? {};
     if (plan.isReviewMode) return;
     const version = String(home.v ?? 0);
-    if (localStorage.getItem('moderated.appliedV') === version) {
+    if (storage.read('moderated.appliedV') === version) {
       // the degree itself is owned by Home; only programme choices made here flow back
       writeHomeProfile({ ...home, doubleDegreeId: plan.doubleDegreeId,
         secondMajorId: plan.secondMajorId, minorIds: plan.minorIds,
@@ -97,7 +98,7 @@ const App = () => {
     if (home.name) setName(home.name);
     const y = yearOfStudy(home.matric);
     if (y) setYear(`Year ${Math.min(y, 6)}`);
-    localStorage.setItem('moderated.appliedV', version);
+    storage.write('moderated.appliedV', version);
   }, [homeTick, plan.majorId, plan.collegeId, plan.doubleDegreeId, plan.secondMajorId, plan.minorIds, plan.specialProgrammes, plan.polytechnicApcUnits, plan.isReviewMode]); // eslint-disable-line react-hooks/exhaustive-deps
   // Home's "Generate sample plan" leaves a request; it runs once the planner has applied Home's
   // degree, college and programmes, so the plan is for the combination the student just entered.
@@ -112,11 +113,11 @@ const App = () => {
   // and let it fire later over the student's edits, so it waits one render at most and expires.
   const waitedFor = useRef<string | null>(null);
   useEffect(() => {
-    const request = localStorage.getItem(GENERATE_KEY);
+    const request = storage.read(GENERATE_KEY);
     if (plan.isReviewMode || !request) return;
-    if (!(Date.now() - Number(request) < 120000)) { localStorage.removeItem(GENERATE_KEY); return; }
+    if (!(Date.now() - Number(request) < 120000)) { storage.remove(GENERATE_KEY); return; }
     const home = readHomeProfile() ?? {};
-    if (localStorage.getItem('moderated.appliedV') !== String(home.v ?? 0)) return;
+    if (storage.read('moderated.appliedV') !== String(home.v ?? 0)) return;
     const homeMajorId = migrateMajorId(home.majorId);
     if (homeMajorId && plan.majors.some((m) => m.id === homeMajorId) && plan.majorId !== homeMajorId) return;
     const wantSecond = plan.secondMajors.some((p) => p.id === home.secondMajorId) ? home.secondMajorId : null;
@@ -127,7 +128,7 @@ const App = () => {
       && wantMinors.length === plan.minorIds.length && wantMinors.every((id) => plan.minorIds.includes(id))
       && ((home.doubleDegreeId ?? null) === plan.doubleDegreeId || normalizeDoubleDegreeId(home.doubleDegreeId) === plan.doubleDegreeId);
     if (!settled && waitedFor.current !== request) { waitedFor.current = request; setGenerateTick((t) => t + 1); return; }
-    localStorage.removeItem(GENERATE_KEY);
+    storage.remove(GENERATE_KEY);
     plan.generateSamplePlan();
   }, [generateTick, homeTick, plan.majorId, plan.collegeId, plan.doubleDegreeId, plan.secondMajorId, plan.minorIds, plan.specialProgrammes, plan.polytechnicApcUnits, plan.isReviewMode]); // eslint-disable-line react-hooks/exhaustive-deps
 

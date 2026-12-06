@@ -18,5 +18,5 @@ A plan is saved in the browser (`localStorage`); old `#i=` share links still ope
 npm install
 npm run dev      # local development
 npm test         # every degree, college and programme is checked end to end
-npm run build    # dist/index.html, which ../build.py packs into the site
+npm run build    # the site in dist/; `npm run preview` serves it on port 5173
 ```

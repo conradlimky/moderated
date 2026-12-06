@@ -1,3 +1,5 @@
+import * as storage from './storage';
+
 /** The Moderated site embeds this planner in a frame. Share links and imports use the
  * outer page's address so a link opens the site on the Module Planner tab. */
 export const hostWindow = (): Window => {
@@ -29,10 +31,10 @@ export const HOME_KEY = 'moderated.profile';
 /** Home's "Generate sample plan" leaves the time of the request here; the planner runs it once. */
 export const GENERATE_KEY = 'moderated.generate';
 export const readHomeProfile = (): HomeProfile | null => {
-  try { return JSON.parse(localStorage.getItem(HOME_KEY) || 'null'); } catch { return null; }
+  return storage.readJSON<HomeProfile | null>(HOME_KEY, null);
 };
 export const writeHomeProfile = (p: HomeProfile) => {
-  try { localStorage.setItem(HOME_KEY, JSON.stringify(p)); } catch { /* storage unavailable */ }
+  storage.writeJSON(HOME_KEY, p);
 };
 /** The academic year and semester a date falls in: AY2026/27 runs from August 2026, Semester 2
  * from January. The same rule as Home and the Grade Predictor. */

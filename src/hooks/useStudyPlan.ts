@@ -2,6 +2,7 @@ import { normalizeAllocationPreferences } from '@shared/allocationPreferences';
 import { normalizeSpecialProgrammes, getNocDuration, toggleSpecialProgramme } from '@shared/pathways';
 import { collegeIdFromHome, composeDoubleDegree, getCollege, composeMajor, composeOutline, getDegree, listDegrees, listProgrammes, partOfRule, partsOf, planContext, withPlan } from '../lib/compose';
 import { readHomeProfile } from '@shared/host';
+import * as storage from '@shared/storage';
 import { LEGACY_COLLEGE, LEGACY_MAJOR_IDS, migrateDoubleDegreeId, migrateMajorId, migrateStorage } from '../lib/migrate';
 import yourDegree from '../../shared/data/your-degree.json';
 import { doubleCountCap, mayDoubleCount } from '../lib/requirementAllocation';
@@ -68,12 +69,12 @@ const resolveMajor = (majorId: string, collegeId: string | null): Major =>
   majorId === 'your-degree' ? yourDegree as unknown as Major : composeFor(majorId, collegeId);
 
 const planKey = (majorId: string) => `studyplan:${majorId}`;
-const hasSavedPlan = (majorId: string) => { try { return localStorage.getItem(planKey(majorId)) !== null; } catch { return false; } };
+const hasSavedPlan = (majorId: string) => storage.read(planKey(majorId)) !== null;
 
 /** The college a saved plan was last composed with (so its courses keep their buckets on load). */
 export const savedCollegeId = (majorId: string): string | null => {
   try {
-    const plan = JSON.parse(localStorage.getItem(planKey(majorId)) || 'null');
+    const plan = storage.readJSON<{ collegeId?: unknown } | null>(planKey(majorId), null);
     return typeof plan?.collegeId === 'string' ? plan.collegeId : null;
   } catch { return null; }
 };
@@ -294,7 +295,7 @@ const normalizeWaivedModules = (major: Major, modules: WaivedModule[] = []): Wai
 
 export const loadSavedPlan = (major: Major): SavedPlanState | null => {
   try {
-    const raw = localStorage.getItem(planKey(major.id));
+    const raw = storage.read(planKey(major.id));
     if (!raw) return null;
     const plan = JSON.parse(raw) as StudentPlan;
     if (!Array.isArray(plan.semesters)) return null;
@@ -347,7 +348,8 @@ const loadPlanForMajor = (major: Major): SavedPlanState => {
   };
 };
 
-export const writeSavedPlan = (majorId: string, state: SavedPlanState) => {
+/** Saves the plan; false when storage refused it (the last saved copy is then kept as it was). */
+export const writeSavedPlan = (majorId: string, state: SavedPlanState): boolean => {
   const plan: StudentPlan = {
     majorId,
     collegeId: state.collegeId ?? null,
@@ -362,7 +364,7 @@ export const writeSavedPlan = (majorId: string, state: SavedPlanState) => {
     polytechnicApcUnits: state.polytechnicApcUnits && state.polytechnicApcUnits > 0 ? state.polytechnicApcUnits : undefined,
     lastUpdated: new Date().toISOString(),
   };
-  localStorage.setItem(planKey(majorId), JSON.stringify(plan));
+  return storage.writeJSON(planKey(majorId), plan);
 };
 
 /** Second-degree courses counted as first-degree electives: up to the pairing's limit from its list
@@ -381,7 +383,7 @@ export const electivesFromSecondOf = (ddp: SecondaryProgramme | null | undefined
 const LAST_MAJOR_KEY = 'studyplan:lastMajorId';
 
 const getInitialMajorId = (majors: Major[], fallback: string): string => {
-  const stored = migrateMajorId(localStorage.getItem(LAST_MAJOR_KEY));
+  const stored = migrateMajorId(storage.read(LAST_MAJOR_KEY));
   return stored && majors.some((m) => m.id === stored) ? stored : fallback;
 };
 
@@ -442,15 +444,10 @@ export const useStudyPlan = () => {
     if (mode !== 'personal') return;
     const want = new Map(autoWaived.map(w => [w.code, w]));
     const prefix = `moderated.autoWaived:${rawMajor.id}:`;
-    const flagged = (code: string) => { try { return localStorage.getItem(prefix + code) !== null; } catch { return true; } };
-    const setFlag = (code: string) => { try { localStorage.setItem(prefix + code, '1'); } catch { /* blocked */ } };
+    const flagged = (code: string) => storage.read(prefix + code) !== null;
+    const setFlag = (code: string) => { storage.write(prefix + code, '1'); };
     // a rule that no longer applies forgets that its course was removed
-    try {
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const k = localStorage.key(i);
-        if (k?.startsWith(prefix) && !want.has(k.slice(prefix.length))) localStorage.removeItem(k);
-      }
-    } catch { /* blocked */ }
+    storage.removeWhere(prefix, (code) => want.has(code));
     const placed = new Set(semesters.flatMap(s => s.modules.map(m => m.code)));
     let changed = false;
     const next: WaivedModule[] = [];
@@ -478,13 +475,8 @@ export const useStudyPlan = () => {
     const placed = semesters.flatMap((s) => s.modules);
     const held = waivedModules.filter((w) => w.autoSource !== 'prerequisite').map((w) => w.code);
     const need = new Map(bridgingNeeds(placed.map((m) => m.code), held).map((n) => [n.code, n.neededBy]));
-    const removed = (code: string) => { try { return localStorage.getItem(prefix + code) !== null; } catch { return false; } };
-    try {
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const k = localStorage.key(i);
-        if (k?.startsWith(prefix) && !need.has(k.slice(prefix.length))) localStorage.removeItem(k);
-      }
-    } catch { /* blocked */ }
+    const removed = (code: string) => storage.read(prefix + code) !== null;
+    storage.removeWhere(prefix, (code) => need.has(code));
     const cardOf = new Map(placed.map((m) => [m.code, m.categoryId]));
     const keep = waivedModules.filter((w) => w.autoSource !== 'prerequisite' || need.has(w.code));
     const add = [...need].filter(([code]) => !keep.some((w) => w.code === code) && !removed(code))
@@ -595,7 +587,7 @@ export const useStudyPlan = () => {
   }, []);
 
   const rememberMajorId = (id: string) => {
-    localStorage.setItem(LAST_MAJOR_KEY, id);
+    storage.write(LAST_MAJOR_KEY, id);
     setPersonalMajorId(id);
   };
 
@@ -690,12 +682,7 @@ export const useStudyPlan = () => {
     const fromSecond = electivesFromSecondOf(ddp, used);
     if (fromSecond.units) planned = generate(fromSecond);
     // a new plan starts over: bridging courses removed from the old one may be listed again
-    try {
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const k = localStorage.key(i);
-        if (k?.startsWith(`moderated.bridgeRemoved:${rawMajor.id}:`)) localStorage.removeItem(k);
-      }
-    } catch { /* blocked */ }
+    storage.removeWhere(`moderated.bridgeRemoved:${rawMajor.id}:`);
     setSemesters(defaultPlanToSemesters(planned, { template }));
     // waivers the finished plan calls for (MA1301 before an added second major's MA1521)
     const planWaived = (planned.defaultWaivedModules ?? []).filter((w) => ![...waived, ...extra].some((x) => x.code === w.code));
@@ -851,10 +838,8 @@ export const useStudyPlan = () => {
     // a removal is final: a rule that would add the course back (a college or double-degree
     // waiver, a bridging course a planned course needs) leaves it out from now on
     const w = waivedModules.find((m) => m.code === moduleCode);
-    try {
-      if (w?.autoSource === 'prerequisite') localStorage.setItem(`moderated.bridgeRemoved:${rawMajor.id}:${moduleCode}`, '1');
-      else if (w?.autoSource) localStorage.setItem(`moderated.autoWaived:${rawMajor.id}:${moduleCode}`, '1');
-    } catch { /* blocked */ }
+    if (w?.autoSource === 'prerequisite') storage.write(`moderated.bridgeRemoved:${rawMajor.id}:${moduleCode}`, '1');
+    else if (w?.autoSource) storage.write(`moderated.autoWaived:${rawMajor.id}:${moduleCode}`, '1');
     setWaivedModules((prev) => prev.filter((m) => m.code !== moduleCode));
   }, [waivedModules, rawMajor.id]);
 

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { ShareProfile } from '@shared/share';
+import * as storage from '@shared/storage';
 
 const PROFILE_KEY = 'studyplan:profile';
 
@@ -11,7 +12,7 @@ const DEFAULT_PROFILE: ShareProfile = {
 
 const loadProfile = (): ShareProfile => {
   try {
-    const raw = localStorage.getItem(PROFILE_KEY);
+    const raw = storage.read(PROFILE_KEY);
     if (!raw) return DEFAULT_PROFILE;
     const parsed = JSON.parse(raw) as Partial<ShareProfile>;
     return {
@@ -28,7 +29,7 @@ export const useProfile = () => {
   const [profile, setProfileState] = useState<ShareProfile>(() => loadProfile());
 
   useEffect(() => {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    storage.writeJSON(PROFILE_KEY, profile);
   }, [profile]);
 
   const setName = useCallback((name: string) => setProfileState((prev) => ({ ...prev, name })), []);

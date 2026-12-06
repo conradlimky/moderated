@@ -14,6 +14,7 @@ import { PrintView } from './PrintView';
 import { CompetencyExplorer } from './competency/CompetencyExplorer';
 import { Found } from '../lib/found';
 import { readHomeProfile, writeHomeProfile, GENERATE_KEY } from '@shared/host';
+import * as storage from '@shared/storage';
 
 interface Props {
   majors: Major[];
@@ -127,7 +128,7 @@ export const StudyPlan = ({
     const label = majors.find((m) => m.id === pendingMajorId)?.label ?? '';
     const home = readHomeProfile() ?? {};
     writeHomeProfile({ ...home, v: Date.now(), degree: label, majorId: pendingMajorId, secondDegree: '', doubleDegreeId: null } as typeof home);
-    try { localStorage.setItem(GENERATE_KEY, String(Date.now())); } catch { /* storage unavailable */ }
+    storage.write(GENERATE_KEY, String(Date.now()));
     switchMajor(pendingMajorId);
     setPendingMajorId(null);
   };

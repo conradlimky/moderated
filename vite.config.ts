@@ -1,10 +1,21 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { viteSingleFile } from 'vite-plugin-singlefile';
 import { resolve } from 'path';
 
-// Built as one self-contained HTML page so it can be embedded in the Moderated site.
+// Saved data lives in the browser's storage for this exact address, so the port never changes:
+// if 5173 is taken, the server stops instead of moving to another port (and an empty plan).
+const PORT = 5173;
+
 export default defineConfig({
-  plugins: [react(), viteSingleFile()],
+  plugins: [react()],
   resolve: { alias: { '@shared': resolve(__dirname, 'shared') } },
+  server: {
+    port: PORT,
+    strictPort: true,
+    // the old build is kept for reference until the final cleanup; don't watch it
+    watch: { ignored: ['**/backup/**', '**/legacy/**'] },
+  },
+  preview: { port: PORT, strictPort: true },
+  // only the app's own page is scanned for dependencies, not the old HTML files
+  optimizeDeps: { entries: ['index.html'] },
 });

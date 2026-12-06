@@ -84,7 +84,7 @@ describe('plan persistence across browser sessions', () => {
     storage.setItem.mockImplementation(() => { throw new Error('QuotaExceededError'); });
     const changed = state();
     changed.semesters = upsertModule(changed.semesters, 2, 1, module);
-    expect(() => writeSavedPlan(major.id, changed)).toThrow('QuotaExceededError');
+    expect(writeSavedPlan(major.id, changed)).toBe(false);
     expect(disk.get(`studyplan:${major.id}`)).toBe(original);
   });
 });

@@ -7,6 +7,7 @@ import { computeProgrammeElectives, matchesFulfiller } from '../lib/studyPlan';
 import { isPartId, partsOf } from '../lib/parts';
 import { MUTED } from '../lib/colors';
 import { loadNusModsModuleList, type NusModsModuleSummary } from '@shared/nusmods';
+import * as storage from '@shared/storage';
 import { suggestCourses, type Suggestion } from '../lib/suggestions';
 import { defaultPick, fromBusinessMajors, fromElectiveTracks, fromFocusAreas, progressNote, specialisationStatuses, type Specialisation } from '../lib/specialisations';
 import { DblContext, useIsDbl } from '../lib/dblContext';
@@ -256,11 +257,11 @@ export const StatsSummary = ({
 /** Several picks stored as a list; the last one can't be switched off. */
 const usePicks = (key: string, fallback: string[]) => {
   const [picks, setPicks] = useState<string[]>(() => {
-    try { const v = JSON.parse(localStorage.getItem(key) ?? 'null'); return Array.isArray(v) && v.length ? v : fallback; } catch { return fallback; }
+    const v = storage.readJSON<unknown>(key, null); return Array.isArray(v) && v.length ? v : fallback;
   });
   const toggle = (id: string) => setPicks((cur) => {
     const next = cur.includes(id) ? (cur.length > 1 ? cur.filter((x) => x !== id) : cur) : [...cur, id];
-    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* storage unavailable */ }
+    storage.writeJSON(key, next);
     return next;
   });
   return [picks, toggle] as const;
