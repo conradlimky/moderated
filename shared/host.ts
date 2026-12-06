@@ -15,11 +15,13 @@ export const hostWindow = (): Window => {
 export interface HomeProfile {
   v?: number;
   name?: string;
+  matricNo?: string;        // the matric number, e.g. "A0123456X"
   matric?: string;          // e.g. "2025-2026"
   majorId?: string | null;  // a planner major id, when the degree is one the planner supports
   /** @deprecated older profiles: the degree's name, now in `degree` */
   degreeLabel?: string;
   degree?: string;
+  secondDegree?: string;    // the second degree's name as entered on Home
   college?: string | null; // as named on Home ("NUS College"); a modifier on the degree
   doubleDegreeId?: string | null;
   secondMajorId?: string | null;

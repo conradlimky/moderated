@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import PlannerApp from '../App';
+import { Home } from '../home/Home';
 import { navigate, useRoute, type Tab } from './route';
+import { useGeneration } from './session';
 import './shell.css';
 
 /** Each pane of the site. Progress and Explore are pages of the Module Planner. */
@@ -22,6 +24,7 @@ const Placeholder = ({ children }: { children: ReactNode }) => (
 
 export const Shell = () => {
   const tab = useRoute();
+  const generation = useGeneration();
   const pane = paneOf(tab);
   // a pane is built the first time it is opened and then stays, so nothing the student did in it
   // is lost by switching tabs; the planner is also built in the background while Home is open
@@ -34,7 +37,7 @@ export const Shell = () => {
   }, []);
 
   const panes: Record<Pane, () => ReactNode> = {
-    home: () => <Placeholder>Home is being ported (Phase 0, step 4).</Placeholder>,
+    home: () => <Home />,
     grades: () => <Placeholder>The Grade Predictor is being ported (Phase 0, step 5).</Placeholder>,
     planner: () => <PlannerApp />,
     timetable: () => <Placeholder>Timetable arrives in Phase 2.</Placeholder>,
@@ -57,7 +60,7 @@ export const Shell = () => {
         </nav>
       </header>
       {(Object.keys(panes) as Pane[]).map((p) => opened.has(p) && (
-        <section key={p} className="pane" id={`p-${p}`} hidden={p !== pane}>{panes[p]()}</section>
+        <section key={`${p}:${generation}`} className="pane" id={`p-${p}`} hidden={p !== pane}>{panes[p]()}</section>
       ))}
     </>
   );
