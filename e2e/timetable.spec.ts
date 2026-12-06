@@ -40,14 +40,15 @@ const lesson = (page: Page, label: string) => TT(page).getByRole('button', { nam
 test('choose classes: clashes, alternatives, locking, hiding, saved at once', async ({ page }) => {
   await answer(page);
   await start(page, ['CS2030S', 'MA1521']);
-  const notes = TT(page).locator('.tt-notes');
-  await expect(notes).toContainText('Clash: CS2030S LEC 1 and MA1521 LEC 1 (Mon 11:00–12:00)');
+  const clashing = TT(page).locator('.tt-lesson.clash');
+  await expect(clashing).toHaveCount(2);
+  await expect(TT(page).locator('.tt-notes')).toHaveCount(0); // clashes show on the grid, not as notes
   await expect(TT(page).locator('.tt-sum')).toContainText('2 modules · 8 AU');
 
   // a lesson's other classes show faintly; picking one switches to it and is saved
   await lesson(page, 'MA1521 Lecture 1,').click();
   await lesson(page, 'Switch to MA1521 Lecture 2,').click();
-  await expect(notes).toHaveCount(0);
+  await expect(clashing).toHaveCount(0);
   expect(JSON.parse((await saved(page))['moderated.timetable']).terms[`1-${SEM}`].MA1521.classes.Lecture).toBe('2');
 
   // a locked lesson keeps its class: no alternatives, and its list choice is disabled
@@ -55,7 +56,6 @@ test('choose classes: clashes, alternatives, locking, hiding, saved at once', as
   await expect(TT(page).getByLabel('CS2030S Recitation class')).toBeDisabled();
   await lesson(page, 'CS2030S Recitation 01,').click();
   await expect(TT(page).getByRole('button', { name: /^Switch to CS2030S Recitation/ })).toHaveCount(0);
-  await expect(TT(page).locator('.tt-hint')).toContainText('locked');
 
   // hiding a mod takes it off the grid
   await TT(page).getByRole('button', { name: 'Hide MA1521' }).click();
@@ -69,39 +69,44 @@ test('choose classes: clashes, alternatives, locking, hiding, saved at once', as
   await expect(lesson(page, 'MA1521 Lecture 2,')).toBeVisible();
 });
 
-test('Auto-arrange shows arrangements one by one, keeps locked lessons, and applies only the one picked', async ({ page }) => {
+test('Auto-arrange uses a new arrangement each press, keeps locked lessons, and can be undone', async ({ page }) => {
   await answer(page);
   await start(page, ['CS2030S', 'MA1521']);
-  const notes = TT(page).locator('.tt-notes'), box = TT(page).getByRole('group', { name: 'Auto-arrange' });
+  const clashing = TT(page).locator('.tt-lesson.clash'), box = TT(page).getByRole('group', { name: 'Auto-arrange' });
   const classes = async () => JSON.parse((await saved(page))['moderated.timetable']).terms[`1-${SEM}`];
-  await expect(notes).toContainText('Clash: CS2030S LEC 1 and MA1521 LEC 1');
+  await expect(clashing).toHaveCount(2);
   await TT(page).getByRole('button', { name: 'Lock CS2030S Laboratory' }).click();
+  await box.getByRole('button', { name: 'Add criteria' }).click();
   await box.getByRole('switch', { name: 'Keep a weekday free' }).check();
 
-  // the first arrangement is shown on the grid, not saved
+  // one press: the arrangement is used and saved; the button keeps its name
   await box.getByRole('button', { name: 'Auto-arrange' }).click();
-  await expect(box.locator('.tt-found')).toContainText('Arrangement 1 of 1');
-  await expect(box.locator('.tt-found')).toContainText('No clashes. Wednesday is free.');
-  await expect(notes).toHaveCount(0);
-  await expect(lesson(page, 'MA1521 Lecture 2,')).toBeVisible();
-  expect((await classes()).MA1521.classes?.Lecture).toBeUndefined();
-
-  // with Wednesday's recitation there is no free day, so there's no other arrangement as good
-  await box.getByRole('button', { name: 'Another arrangement' }).click();
-  await expect(box.locator('.tt-found')).toContainText('Found 1 arrangement; there are no others.');
-  await expect(box.getByRole('button', { name: 'Previous arrangement' })).toBeDisabled();
-
-  await box.getByRole('button', { name: 'Use this' }).click();
+  await expect(clashing).toHaveCount(0);
   const t = await classes();
   expect(t.MA1521.classes.Lecture).toBe('2');
   expect(t.CS2030S.classes.Recitation).toBe('02');
   expect(t.CS2030S.classes.Laboratory).toBe('10A');
   expect(JSON.parse((await saved(page))['moderated.timetable']).prefs.freeDay).toBe(true);
+  await expect(box.getByRole('button', { name: 'Auto-arrange' })).toBeVisible();
+  await expect(box).not.toContainText('Arrangement');
 
   await box.getByRole('button', { name: 'Undo' }).click();
-  await expect(notes).toContainText('Clash: CS2030S LEC 1 and MA1521 LEC 1');
+  await expect(clashing).toHaveCount(2);
   await page.reload();
+  await TT(page).getByRole('button', { name: 'Add criteria' }).click();
   await expect(TT(page).getByRole('switch', { name: 'Keep a weekday free' })).toBeChecked();
+});
+
+test('rows or columns: the grid flips its axes, and the choice is saved', async ({ page }) => {
+  await answer(page);
+  await start(page, ['CS2030S', 'MA1521']);
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  await TT(page).getByRole('group', { name: 'Layout' }).getByRole('button', { name: 'Rows' }).click();
+  await expect(TT(page).locator('.tt-grid')).toHaveClass(/flip/);
+  const box = await lesson(page, 'CS2030S Lecture 1,').boundingBox();
+  expect(box!.width).toBeGreaterThan(box!.height); // a lesson runs along the hours, left to right
+  expect(JSON.parse((await saved(page))['moderated.timetable']).flip).toBe(true);
+  await TT(page).getByRole('button', { name: 'Add criteria' }).click();
 });
 
 test('adding and removing a module here changes the plan, and the other way round', async ({ page }) => {
@@ -160,13 +165,13 @@ test('the exams view lists exams in order with clashes, and the calendar file do
   expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(6 * 13 + 3); // 6 chosen lessons, 13 weeks each, and 3 exams
 });
 
-test("last year's lessons are an estimate; offline is said plainly", async ({ page }) => {
+test("last year's lessons are used when this year's aren't published; offline is a warning", async ({ page }) => {
   await answer(page, [`${AY0 - 1}-${AY0}`]);
   await start(page, ['CS2030S', 'CS1231S']);
-  await expect(TT(page).locator('.tt-mod[data-code="CS2030S"] .tag')).toContainText(`Estimate · AY${String(AY0 - 1).slice(2)}/${String(AY0).slice(2)}`);
-  await expect(TT(page).locator('.tt-notes')).toContainText("timetable isn't published yet for CS2030S");
+  await expect(lesson(page, 'CS2030S Lecture 1,')).toBeVisible();
+  await expect(TT(page).locator('.tt-notes')).not.toContainText('CS2030S');
   // CS1231S: NUSMods can't be reached and nothing is kept
-  await expect(TT(page).locator('.tt-notes')).toContainText("Offline: NUSMods can't be reached, and no lessons are kept on this device for CS1231S");
+  await expect(TT(page).locator('.tt-notes')).toHaveText('Offline: CS1231S');
 });
 
 test('phones show a list per day', async ({ page }) => {

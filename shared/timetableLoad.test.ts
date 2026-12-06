@@ -11,7 +11,7 @@ const page = (sems: number[]) => ({
 const nusmods = (years: Record<string, number[] | 'offline'>) => vi.fn(async (url: string) => {
   const ay = url.match(/v2\/(\d{4}-\d{4})\//)![1], y = years[ay];
   if (y === 'offline') throw new TypeError('Failed to fetch');
-  if (!y) return { ok: false, status: 404, json: async () => ({}) };
+  if (!y || !url.endsWith('/CS2030S.json')) return { ok: false, status: 404, json: async () => ({}) };
   return { ok: true, status: 200, json: async () => page(y) };
 });
 
@@ -74,5 +74,23 @@ describe('timetables from NUSMods', () => {
     expect(storage.keys().some((k) => k.startsWith(TIMETABLE_CACHE_PREFIX))).toBe(true);
     pruneTimetableCache(Date.now() + 31 * 864e5);
     expect(storage.keys().some((k) => k.startsWith(TIMETABLE_CACHE_PREFIX))).toBe(false);
+  });
+
+  it('takes the lessons of a section when the module lists them only under sections (ACC1701 → ACC1701A, B)', async () => {
+    const pages: Record<string, unknown> = {
+      ACC1701: { title: 'Accounting for Decision Makers', moduleCredit: '4', semesterData: [] },
+      ACC1701A: { title: 'Accounting for Decision Makers', moduleCredit: '4', semesterData: [{ semester: 1, timetable: [{ ...lesson, classNo: 'A1' }] }] },
+      ACC1701B: { title: 'Accounting for Decision Makers', moduleCredit: '4', semesterData: [{ semester: 1, timetable: [{ ...lesson, classNo: 'B1' }] }] },
+      ACC1701X: { title: 'Accounting for Decision Makers', moduleCredit: '4', semesterData: [{ semester: 1, timetable: [lesson] }] },
+    };
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const code = url.match(/modules\/(\w+)\.json/)![1], p = pages[code];
+      return p ? { ok: true, status: 200, json: async () => p } : { ok: false, status: 404, json: async () => ({}) };
+    }));
+    const own = (c: string) => c === 'ACC1701X';
+    expect(await loadTimetable('ACC1701', '2026-2027', 1, { own })).toMatchObject({ status: 'ok', data: { code: 'ACC1701A', sections: ['ACC1701A', 'ACC1701B'] } });
+    const b = await loadTimetable('ACC1701', '2026-2027', 1, { own, section: 'ACC1701B' });
+    expect(b).toMatchObject({ status: 'ok', data: { code: 'ACC1701B' } });
+    expect(b.status === 'ok' && b.data.semester.timetable?.[0].classNo).toBe('B1');
   });
 });

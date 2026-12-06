@@ -14,6 +14,8 @@ export interface ModChoice {
   hidden?: boolean;
   /** its colour in the palette (tokens.css `--mod-0` …) */
   colour?: number;
+  /** the NUSMods section taken ("ACC1701B") when the module's lessons are listed under sections */
+  section?: string;
 }
 
 /** What Auto-arrange tries for. */
@@ -40,6 +42,8 @@ export interface TimetableState {
   week?: Record<string, string>;
   /** one-time commitments whose week has ended are shown too */
   showPast?: boolean;
+  /** the week grid with days as rows and hours across (the axes flipped) */
+  flip?: boolean;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -61,6 +65,7 @@ export const normalizeTimetable = (v: unknown): TimetableState => {
       if (locked?.length) m.locked = locked;
       if (c.hidden === true) m.hidden = true;
       if (typeof c.colour === 'number' && Number.isInteger(c.colour) && c.colour >= 0) m.colour = c.colour;
+      if (typeof c.section === 'string' && /^[A-Z]{2,4}\d{4}[A-Z]{0,2}$/.test(c.section)) m.section = c.section;
       t[code] = m;
     }
     out.terms[term] = t;
@@ -70,6 +75,7 @@ export const normalizeTimetable = (v: unknown): TimetableState => {
   if (isObj(v.weekOne)) out.weekOne = Object.fromEntries(Object.entries(v.weekOne).filter((e): e is [string, string] => /^\d+-[1-4]$/.test(e[0]) && typeof e[1] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e[1])));
   if (isObj(v.week)) out.week = Object.fromEntries(Object.entries(v.week).filter((e): e is [string, string] => /^\d+-[1-4]$/.test(e[0]) && typeof e[1] === 'string'));
   if (v.showPast === true) out.showPast = true;
+  if (v.flip === true) out.flip = true;
   return out;
 };
 

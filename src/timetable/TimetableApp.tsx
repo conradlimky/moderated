@@ -12,7 +12,7 @@ import { listedUnits } from '../lib/courses';
 import { Found } from '../lib/found';
 import {
   acadYearOf, arrange, assignColours, examSchedule, termStart, toIcs, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
-  gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, typeShort, weeksLabel, type ArrangeResult, type Exam, type Lesson,
+  gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, typeShort, weeksLabel, type Exam, type Lesson,
 } from '../lib/timetable';
 import { Button, Dialog, EmptyState, Icon, IconButton, PickChip, Segmented, Toggle, fieldClass } from '../ui';
 import { addDays, bothForms, mondayOf, weeksFor, type Week } from '../lib/calendar';
@@ -29,10 +29,10 @@ import { dropChoice, readTimetable, TIMETABLE_KEY, updateChoice, writeTimetable,
 import './timetable.css';
 
 const lessonId = (l: Lesson) => `${l.code}|${l.lessonType}|${l.classNo}|${l.day}|${l.start}`;
-/** A lesson or a commitment's session, as the student knows it: "CS2030S TUT 2", "Hall band". */
-const who = (l: Lesson) => (isSession(l) ? l.commitment.name : `${l.code} ${typeShort(l.lessonType)} ${l.classNo}`);
 /** Today in Singapore, "2026-12-07". */
 const todayIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Singapore' });
+/** A code that is a module of its own in the planner's catalogue, not a section of another. */
+const isOwnModule = (code: string) => listedUnits(code) !== undefined;
 const hoursLabel = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
 
 /** The terms to choose from: four years of two semesters (more when the plan has later years),
@@ -79,15 +79,16 @@ export const TimetableApp = () => {
   const ovTerms = useMemo(() => overlays.filter((o) => o.on).map((o) => ({ o, ...overlayTerm(o.data, ay, sem) })), [overlays, ay, sem]);
   const allCodes = [...new Set([...mods.map((m) => m.code), ...ovTerms.flatMap((t) => t.modules.map((m) => m.code))])];
   const codes = allCodes.join(',');
+  const sections = allCodes.map((c) => saved[c]?.section ?? '').join(',');
 
   // each mod's lessons for this term, from NUSMods (kept in the browser, fetched again daily)
   const [loads, setLoads] = useState<Record<string, TimetableLoad | undefined>>({});
   useEffect(() => {
     let live = true;
     setLoads((was) => Object.fromEntries(allCodes.map((c) => [c, was[c]])));
-    for (const c of allCodes) void loadTimetable(c, ay, sem).then((r) => { if (live) setLoads((was) => ({ ...was, [c]: r })); });
+    for (const c of allCodes) void loadTimetable(c, ay, sem, { section: saved[c]?.section, own: isOwnModule }).then((r) => { if (live) setLoads((was) => ({ ...was, [c]: r })); });
     return () => { live = false; };
-  }, [codes, ay, sem, cacheTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [codes, sections, ay, sem, cacheTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const lessons = useMemo(() => Object.fromEntries(mods.map((m) => {
     const r = loads[m.code];
@@ -130,17 +131,15 @@ export const TimetableApp = () => {
   const dated = (ls: Lesson[]) => ls.map((l) => datedLesson(l, weeks)).filter(inWeek);
 
   // Auto-arrange: each press finds another arrangement of the shown mods' unlocked lessons, as good
-  // as the first (no more clashes, preferences met as well), never one already found. It is shown
-  // on the grid; Back and Forward go through those found; only the one picked is applied and saved.
-  // Hidden mods and locked lessons stay as they are.
+  // as the first (no more clashes, preferences met as well), never one already used, and uses it
+  // (Undo goes back). Hidden mods and locked lessons stay as they are.
   const prefs = state.prefs ?? {};
   const arrangeable = shown.filter((m) => lessons[m.code]?.length);
   const lockedOf = Object.fromEntries(arrangeable.map((m) => [m.code, saved[m.code]?.locked ?? []]));
-  const [found, setFound] = useState<{ list: ArrangeResult[]; at: number; none?: boolean } | null>(null);
+  const [tried, setTried] = useState<{ keys: string[]; tier?: number }>({ keys: [] });
   const basis = JSON.stringify([view, lockedOf, prefs, arrangeable.map((m) => m.code), commitments]);
-  useEffect(() => setFound(null), [basis]);
-  const previewing = found?.list[found.at] ?? null;
-  const shownChoice = previewing ? { ...choice, ...previewing.choice } : choice;
+  useEffect(() => setTried({ keys: [] }), [basis]);
+  const shownChoice = choice;
   const chosen = dated(shown.flatMap((m) => chosenLessons(lessons[m.code], shownChoice[m.code])));
   const onGrid: Lesson[] = [...chosen, ...sessions];
   const clashing = clashes(onGrid);
@@ -181,30 +180,28 @@ export const TimetableApp = () => {
     save(dropChoice(readTimetable(), view, code));
   };
   const setPref = (k: keyof ArrangePrefs, on: boolean) => save({ ...state, prefs: { ...prefs, [k]: on } });
-  const findArrangement = () => {
-    const list = found?.list ?? [];
+  const [applied, setApplied] = useState<Record<string, ModChoice> | null>(null);
+  useEffect(() => setApplied(null), [view]);
+  const autoArrange = () => {
     // commitments go in as modules with one class each, which Auto-arrange never moves
     const fixed: Record<string, Lesson[]> = {};
     for (const x of recurring) (fixed[x.code] ??= []).push(x);
-    const r = arrange({ ...Object.fromEntries(arrangeable.map((m) => [m.code, lessons[m.code].map((l) => datedLesson(l, weeks))])), ...fixed }, choice, lockedOf, prefs,
-      { exclude: new Set(list.map((x) => x.key)), maxTier: list[0]?.tier });
-    setFound(r ? { list: [...list, r], at: list.length } : { list, at: found?.at ?? 0, none: true });
-    setPicked(null);
-  };
-  const [applied, setApplied] = useState<{ text: string; before: Record<string, ModChoice> } | null>(null);
-  useEffect(() => setApplied(null), [view]);
-  const useArrangement = () => {
-    if (!previewing) return;
+    const run = (keys: string[]) => arrange({ ...Object.fromEntries(arrangeable.map((m) => [m.code, lessons[m.code].map((l) => datedLesson(l, weeks))])), ...fixed }, choice, lockedOf, prefs,
+      { exclude: new Set(keys), maxTier: tried.tier });
+    let keys = tried.keys, r = run(keys);
+    if (!r && keys.length) { keys = []; r = run(keys); } // every arrangement used: start again
+    if (!r) return;
+    setTried({ keys: [...keys, r.key], tier: tried.tier ?? r.tier });
     let next = state;
-    for (const [code, c] of Object.entries(previewing.choice)) if (!code.startsWith('@')) next = updateChoice(next, view, code, (x) => ({ ...x, classes: { ...x.classes, ...c } }));
+    for (const [code, c] of Object.entries(r.choice)) if (!code.startsWith('@')) next = updateChoice(next, view, code, (x) => ({ ...x, classes: { ...x.classes, ...c } }));
+    setApplied(saved);
     save(next);
-    setApplied({ text: `Applied: ${arrangeReport(previewing, prefs)}`, before: saved });
-    setFound(null);
+    setPicked(null);
   };
   const undoArrange = () => {
     if (!applied) return;
     const now = readTimetable();
-    save({ ...now, terms: { ...now.terms, [view]: applied.before } });
+    save({ ...now, terms: { ...now.terms, [view]: applied } });
     setApplied(null);
   };
 
@@ -246,8 +243,6 @@ export const TimetableApp = () => {
   const commitmentHours = recurring.reduce((n, x) => n + (x.end - x.start), 0) / 60;
 
   const offline = mods.filter((m) => loads[m.code]?.status === 'offline');
-  const kept = mods.filter((m) => { const r = loads[m.code]; return r?.status === 'ok' && r.offline; });
-  const estimates = mods.filter((m) => { const r = loads[m.code]; return r?.status === 'ok' && r.data.estimate; });
   const none = mods.filter((m) => loads[m.code]?.status === 'none');
   const mobile = useIsMobile();
 
@@ -256,7 +251,10 @@ export const TimetableApp = () => {
   return (
     <div className="tt" onKeyDown={onKey}>
       <div className="wrap">
-        <div className="timecard" aria-label="Timetable"><span className="tc-slot" /><Found text="Timetable" salt="time" scr={['w', 'k', 'w']} /></div>
+        <div className="tt-head">
+          <div className="timecard" aria-label="Timetable"><span className="tc-slot" /><Found text="Timetable" salt="time" scr={['w', 'k', 'w']} /></div>
+          {mods.length > 0 && <Arrange prefs={prefs} onPref={setPref} onArrange={autoArrange} disabled={!arrangeable.length} onUndo={applied ? undoArrange : undefined} />}
+        </div>
 
         <div className="tt-bar">
           <div role="group" aria-label="Term" className="ui-pills tt-terms">
@@ -275,63 +273,56 @@ export const TimetableApp = () => {
           </p>
         </div>
 
-        <Notes offline={offline.map((m) => m.code)} kept={kept.map((m) => m.code)} estimates={estimates.map((m) => [m.code, (loads[m.code] as Extract<TimetableLoad, { status: 'ok' }>).data.acadYear])}
-          none={none.map((m) => m.code)} clashes={clashing} examClashes={examClash} ay={ay} />
-
-        <div className="tt-main">
-          <section className="tt-card tt-grid-card" aria-label={`Timetable for ${termName(year, sem)}`}>
-            <div className="tt-tools">
-              <Segmented label="Show" value={mode} onChange={(m) => save({ ...state, mode: m })}
-                options={[{ id: 'week', label: 'Week' }, { id: 'exams', label: `Exams${exams.length ? ` (${exams.length})` : ''}` }]} />
-              <Button look="line" icon="calendar" onClick={() => setExporting(true)} disabled={!mods.length && !termCommitments.length}>Calendar file</Button>
+        <section className="tt-card tt-grid-card" aria-label={`Timetable for ${termName(year, sem)}`}>
+          <div className="tt-tools">
+            <Segmented label="Show" value={mode} onChange={(m) => save({ ...state, mode: m })}
+              options={[{ id: 'week', label: 'Modules' }, { id: 'exams', label: `Exams${exams.length ? ` (${exams.length})` : ''}` }]} />
+            {mode === 'week' && !mobile && <Segmented label="Layout" value={state.flip ? 'rows' : 'columns'} onChange={(v) => save({ ...state, flip: v === 'rows' || undefined })}
+              options={[{ id: 'columns', label: 'Columns' }, { id: 'rows', label: 'Rows' }]} />}
+            <Button look="line" icon="calendar" onClick={() => setExporting(true)} disabled={!mods.length && !termCommitments.length}>Calendar file</Button>
+          </div>
+          {mode === 'week' && (
+            <WeekPicker weeks={weeks} value={week?.label ?? null} thisWeek={thisWeek?.label ?? null}
+              onChange={(l) => { const w = { ...state.week }; if (l) w[view] = l; else delete w[view]; save({ ...state, week: w }); }} />
+          )}
+          {mode === 'week' && overlays.length > 0 && (
+            <div className="tt-overlays" role="group" aria-label="Overlays">
+              <span>Overlays</span>
+              {overlays.map((o) => <PickChip key={o.id} on={o.on} onClick={() => changeOverlay(o.id, (x) => ({ ...x, on: !x.on }))}>{o.name}</PickChip>)}
             </div>
-            {mode === 'week' && (
-              <WeekPicker weeks={weeks} value={week?.label ?? null} thisWeek={thisWeek?.label ?? null} estimate={start.estimate}
-                onChange={(l) => { const w = { ...state.week }; if (l) w[view] = l; else delete w[view]; save({ ...state, week: w }); }} />
-            )}
-            {mode === 'week' && overlays.length > 0 && (
-              <div className="tt-overlays" role="group" aria-label="Overlays">
-                <span>Overlays</span>
-                {overlays.map((o) => <PickChip key={o.id} on={o.on} onClick={() => changeOverlay(o.id, (x) => ({ ...x, on: !x.on }))}>{o.name}</PickChip>)}
-              </div>
-            )}
-            {!mods.length && <EmptyState look={mode === 'week' ? 'quiet' : 'box'}>No modules in {termName(year, sem)} yet. Add one here or in the Planner.</EmptyState>}
-            {mode === 'exams' ? (
-              mods.length > 0 && <ExamList exams={exams} mods={mods} />
-            ) : mobile ? (
-              <DayList lessons={onGrid} colours={colours} clashIds={clashIds} monday={week?.monday} due={dueByDay} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} />
-            ) : (
-              <Grid chosen={onGrid} overlay={overlay} free={free} alternatives={alternatives} colours={colours} clashIds={clashIds} picked={picked} monday={week?.monday} due={dueByDay}
-                locked={isLocked} onPick={(l) => !previewing && setPicked(picked?.code === l.code && picked.type === l.lessonType ? null : { code: l.code, type: l.lessonType })}
-                onAlternative={(l) => setClass(l.code, l.lessonType, l.classNo)} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} onAdd={addFromGrid} />
-            )}
-            {!mobile && mode === 'week' && <p className="tt-hint">{previewing ? 'Showing an arrangement Auto-arrange found. Use it, or close it to see your classes.' : picked ? (isLocked(picked.code, picked.type)
-              ? `${picked.code} ${picked.type} is locked. Unlock it in the list to switch class.`
-              : alternatives.length ? 'Pick one of the faint classes to switch to it, or press Escape.' : `${picked.code} ${picked.type} has no other class.`)
-              : `${mods.length ? 'Click a lesson to see its other classes. ' : ''}Click or drag across empty hours to add a commitment.`}</p>}
-            {mode === 'week' && ovTerms.length > 0 && <FreeList slots={free} names={ovTerms.map((t) => t.o.name)} week={week} />}
-          </section>
+          )}
+          {mode === 'exams' ? (
+            mods.length > 0 && <ExamList exams={exams} mods={mods} />
+          ) : mobile ? (
+            <DayList lessons={onGrid} colours={colours} clashIds={clashIds} monday={week?.monday} due={dueByDay} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} />
+          ) : (
+            <Grid flip={!!state.flip} chosen={onGrid} overlay={overlay} free={free} alternatives={alternatives} colours={colours} clashIds={clashIds} picked={picked} monday={week?.monday} due={dueByDay}
+              locked={isLocked} onPick={(l) => setPicked(picked?.code === l.code && picked.type === l.lessonType ? null : { code: l.code, type: l.lessonType })}
+              onAlternative={(l) => setClass(l.code, l.lessonType, l.classNo)} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} onAdd={addFromGrid} />
+          )}
+          {mode === 'week' && ovTerms.length > 0 && <FreeList slots={free} names={ovTerms.map((t) => t.o.name)} week={week} />}
+        </section>
 
-          <aside className="tt-card tt-side" aria-label="Modules this term">
-            <AddMod onAdd={addMod} here={termName(year, sem)} />
-            <Button look="line" icon="plus" className="tt-add-cm" onClick={() => setEditing({ isNew: true, c: blank() })}>Add commitment</Button>
-            {mods.length > 0 && (
-              <ArrangeBox prefs={prefs} onPref={setPref} onFind={findArrangement} disabled={!arrangeable.length} found={found}
-                onGo={(at) => found && setFound({ ...found, at })} onUse={useArrangement} onClose={() => setFound(null)}
-                applied={applied?.text} onUndo={applied ? undoArrange : undefined} />
-            )}
+        <section className="tt-side" aria-label="Modules this term">
+          <Warnings offline={offline.map((m) => m.code)} none={none.map((m) => m.code)} examClashes={examClash} />
+          <div className="tt-side-cards">
+            <div className="tt-adds">
+              <AddMod onAdd={addMod} here={termName(year, sem)} />
+              <Button look="line" icon="plus" className="tt-add-cm" onClick={() => setEditing({ isNew: true, c: blank() })}>Add commitment</Button>
+            </div>
             {mods.map((m) => (
               <ModPanel key={m.code} mod={m} load={loads[m.code]} lessons={lessons[m.code]} choice={choice[m.code]} colour={colours[m.code]}
                 hidden={!!saved[m.code]?.hidden} locked={saved[m.code]?.locked ?? []} clashIds={clashIds}
-                onClass={(t, c) => setClass(m.code, t, c)} onLock={(t) => toggleLock(m.code, t)} onHide={() => toggleHidden(m.code)} onRemove={() => removeMod(m.code)} />
+                onClass={(t, c) => setClass(m.code, t, c)} onLock={(t) => toggleLock(m.code, t)} onHide={() => toggleHidden(m.code)} onRemove={() => removeMod(m.code)}
+                onSection={(code) => save(updateChoice(state, view, m.code, (c) => ({ ...c, section: code, classes: undefined, locked: undefined })))} />
             ))}
             {soon.length > 0 && <DueSoon items={soon} />}
             {termCommitments.length > 0 && (
               <CommitmentList items={termCommitments} today={today} showPast={showPast} clashIds={clashIds} sessions={sessions}
                 onShowPast={(on) => save({ ...state, showPast: on || undefined })} onEdit={(c) => setEditing({ c, isNew: false })} />
             )}
-          </aside>
-        </div>
+          </div>
+        </section>
       </div>
       {editing && (
         <CommitmentForm key={editing.c.id} initial={editing.c} isNew={editing.isNew} here={{ ay, sem }} weeksOf={weeksOf}
@@ -345,22 +336,17 @@ export const TimetableApp = () => {
   );
 };
 
-/** What the student should know: offline, estimates, mods without lessons, clashes. */
-const Notes = ({ offline, kept, estimates, none, clashes: pairs, examClashes: examPairs, ay }: {
-  offline: string[]; kept: string[]; estimates: [string, string][]; none: string[];
-  clashes: [Lesson, Lesson][]; examClashes: [Exam, Exam][]; ay: string;
-}) => {
+/** Warnings, the first line of the tools: modules NUSMods can't be reached for, modules with no
+ * lessons this semester, and exam clashes. Lesson clashes show on the grid. */
+const Warnings = ({ offline, none, examClashes: examPairs }: { offline: string[]; none: string[]; examClashes: [Exam, Exam][] }) => {
   const list = (codes: string[]) => codes.join(', ');
-  const notes: { kind: 'bad' | 'warn' | 'info'; text: string }[] = [];
-  if (offline.length) notes.push({ kind: 'bad', text: `Offline: NUSMods can't be reached, and no lessons are kept on this device for ${list(offline)}. They appear once you're back online.` });
-  if (kept.length) notes.push({ kind: 'warn', text: `Offline: showing the lessons kept on this device for ${list(kept)}. They update once NUSMods can be reached.` });
-  if (estimates.length) notes.push({ kind: 'info', text: `Estimate: ${ayShort(ay)}'s timetable isn't published yet for ${list(estimates.map(([c]) => c))}, so these are ${list([...new Set(estimates.map(([, y]) => ayShort(y)))])}'s lessons. Times may change.` });
-  if (none.length) notes.push({ kind: 'info', text: `NUSMods lists no lessons this semester for ${list(none)}.` });
-  if (pairs.length) notes.push({ kind: 'bad', text: `${pairs.length === 1 ? 'Clash' : `${pairs.length} clashes`}: ${pairs.map(([a, b]) =>
-    `${who(a)} and ${who(b)} (${DAY_SHORT[a.day]} ${clock(Math.max(a.start, b.start))}–${clock(Math.min(a.end, b.end))})`).join('; ')}.` });
-  if (examPairs.length) notes.push({ kind: 'bad', text: `Exam ${examPairs.length === 1 ? 'clash' : 'clashes'}: ${examPairs.map(([a, b]) => `${a.code} and ${b.code} (${examLabel(a)})`).join('; ')}.` });
+  const notes = [
+    offline.length && `Offline: ${list(offline)}`,
+    none.length && `No lessons this semester: ${list(none)}`,
+    ...examPairs.map(([a, b]) => `Exam clash: ${a.code} and ${b.code}, ${examLabel(a)}`),
+  ].filter((x): x is string => !!x);
   if (!notes.length) return null;
-  return <ul className="tt-notes">{notes.map((n, i) => <li key={i} className={n.kind} role={n.kind === 'bad' ? 'alert' : undefined}>{n.text}</li>)}</ul>;
+  return <ul className="tt-notes">{notes.map((n) => <li key={n} role="alert"><Icon name="warn" /> {n}</li>)}</ul>;
 };
 
 const lessonLabel = (l: Lesson) => `${l.code} ${l.lessonType} ${l.classNo}, ${DAYS[l.day]} ${clock(l.start)}–${clock(l.end)}${l.venue ? `, ${l.venue}` : ''}, ${weeksLabel(l.weeks)}`;
@@ -368,7 +354,9 @@ const lessonLabel = (l: Lesson) => `${l.code} ${l.lessonType} ${l.classNo}, ${DA
 /** The week grid: a column a day, an hour a row. Each empty hour is a block: hovering (or tapping, on
  * a touch screen) shows "+ Add commitment"; clicking it, or dragging down across several, opens the
  * commitment form with that day and time. Arrow keys move between blocks and Enter opens the form. */
-const Grid = ({ chosen, overlay = [], free = [], alternatives, colours, clashIds, picked, locked, monday, due = {}, onPick, onAlternative, onSession, onAdd }: {
+const Grid = ({ flip = false, chosen, overlay = [], free = [], alternatives, colours, clashIds, picked, locked, monday, due = {}, onPick, onAlternative, onSession, onAdd }: {
+  /** days as rows and hours across */
+  flip?: boolean;
   chosen: Lesson[]; alternatives: Lesson[]; colours: Record<string, number>; clashIds: Set<string>;
   picked: { code: string; type: string } | null; locked: (code: string, type: string) => boolean;
   /** the Monday of the week on show (none: the typical week) */
@@ -386,6 +374,14 @@ const Grid = ({ chosen, overlay = [], free = [], alternatives, colours, clashIds
   const isFree = (d: number, h: number) => free.some((f) => f.day === d && f.start <= h * 60 && f.end >= (h + 1) * 60);
   const span = (shape.to - shape.from) * 60;
   const hours = Array.from({ length: shape.to - shape.from }, (_, i) => shape.from + i);
+  /** A box in a day's track: where it starts and how long it runs along the hours, and its lane across.
+   * Flipped, the hours run left to right and the lanes top to bottom. */
+  const place = (at: number, len: number, lane = 0, of = 1): CSSProperties => flip
+    ? { left: `${at}%`, width: `${len}%`, top: `${(lane / of) * 100}%`, height: `${100 / of}%` }
+    : { top: `${at}%`, height: `${len}%`, left: `${(lane / of) * 100}%`, width: `${100 / of}%` };
+  const at = (l: { start: number; end: number }) => [((l.start - shape.from * 60) / span) * 100, ((l.end - l.start) / span) * 100] as const;
+  // grid areas: unflipped, days are columns after the hours column; flipped, days are rows under the hours row
+  const cellAt = (row: number, col: number): CSSProperties => (flip ? { gridRow: col, gridColumn: row } : { gridRow: row, gridColumn: col });
   const filled = (d: number, h: number) => chosen.some((l) => l.day === d && l.start < (h + 1) * 60 && l.end > h * 60);
   const [drag, setDragState] = useState<{ day: number; from: number; to: number } | null>(null);
   // the drag as it is now, for the pointer being let go before the next render
@@ -424,23 +420,23 @@ const Grid = ({ chosen, overlay = [], free = [], alternatives, colours, clashIds
   };
   const inDrag = (d: number, h: number) => !!drag && drag.day === d && h >= Math.min(drag.from, drag.to) && h <= Math.max(drag.from, drag.to);
   return (
-    <div ref={ref} className="tt-grid" style={{ '--days': shape.days.length, '--hours': hours.length } as CSSProperties}>
-      <div className="tt-corner" />
-      {shape.days.map((d) => <div key={d} className="tt-day-head">{DAY_SHORT[d]}{monday && <small>{addDays(monday, d).slice(8)}/{addDays(monday, d).slice(5, 7)}</small>}
+    <div ref={ref} className={`tt-grid${flip ? ' flip' : ''}`} style={{ '--days': shape.days.length, '--hours': hours.length } as CSSProperties}>
+      <div className="tt-corner" style={cellAt(1, 1)} />
+      {shape.days.map((d, i) => <div key={d} className="tt-day-head" style={cellAt(1, i + 2)}>{DAY_SHORT[d]}{monday && <small>{addDays(monday, d).slice(8)}/{addDays(monday, d).slice(5, 7)}</small>}
         {due[d]?.map((x) => <span key={x.code + x.name} className="tt-due" title={`${x.code} ${x.name} due`}>Due: {x.code} {x.name}</span>)}</div>)}
-      <div className="tt-hours">{hours.map((h) => <span key={h}>{String(h).padStart(2, '0')}00</span>)}</div>
-      {shape.days.map((d) => {
+      <div className="tt-hours" style={cellAt(2, 1)}>{hours.map((h) => <span key={h}>{String(h).padStart(2, '0')}00</span>)}</div>
+      {shape.days.map((d, di) => {
         const items = [...chosen.filter((l) => l.day === d).map((l) => ({ l, alt: false })), ...alternatives.filter((l) => l.day === d).map((l) => ({ l, alt: true }))]
           .map((x) => ({ ...x, start: x.l.start, end: x.l.end }));
         return (
-          <div key={d} className="tt-col" aria-label={DAYS[d]}>
+          <div key={d} className="tt-col" aria-label={DAYS[d]} style={cellAt(2, di + 2)}>
             {hours.map((h, i) => {
               if (filled(d, h)) return null;
               const id = `${d}:${h}`;
               return (
                 <button key={id} type="button" data-cell={id} tabIndex={id === tabStop ? 0 : -1}
                   className={`tt-cell${armed === id ? ' armed' : ''}${inDrag(d, h) ? ' drag' : ''}${isFree(d, h) ? ' free' : ''}`}
-                  style={{ top: `${(i / hours.length) * 100}%`, height: `${100 / hours.length}%` }}
+                  style={place((i / hours.length) * 100, 100 / hours.length)}
                   aria-label={`Add commitment, ${DAYS[d]} ${clock(h * 60)}–${clock((h + 1) * 60)}`}
                   onPointerDown={(e) => {
                     pointer.current = e.pointerType;
@@ -452,7 +448,7 @@ const Grid = ({ chosen, overlay = [], free = [], alternatives, colours, clashIds
                     else if (pointer.current !== 'mouse') { if (armed === id) { setArmed(null); onAdd(d, h * 60, (h + 1) * 60); } else setArmed(id); }
                   }}
                   onKeyDown={(e) => {
-                    const step = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+                    const step = (flip ? { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] } : { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] })[e.key];
                     if (step) { e.preventDefault(); move(d, h, step[0], step[1]); }
                   }}>
                   <span>+ Add commitment</span>
@@ -461,14 +457,14 @@ const Grid = ({ chosen, overlay = [], free = [], alternatives, colours, clashIds
             })}
             {lanes(overlay.filter((x) => x.l.day === d).map((x) => ({ ...x, start: x.l.start, end: x.l.end }))).map(({ item: { l, who }, lane, of }) => (
               <div key={`${who}|${lessonId(l)}`} className={`tt-ov${isSession(l) ? ' cm' : ''}`}
-                style={{ top: `${((l.start - shape.from * 60) / span) * 100}%`, height: `${((l.end - l.start) / span) * 100}%`, left: `${(lane / of) * 100}%`, width: `${100 / of}%` }}
+                style={place(...at(l), lane, of)}
                 title={`${who}: ${isSession(l) ? l.commitment.name : `${l.code} ${l.lessonType} ${l.classNo}`}, ${clock(l.start)}–${clock(l.end)}`}>
                 <span>{who}</span> {isSession(l) ? l.commitment.name : `${l.code} ${typeShort(l.lessonType)}`}
               </div>
             ))}
             {lanes(items).map(({ item: { l, alt }, lane, of }) => {
               const on = picked?.code === l.code && picked.type === l.lessonType && !alt;
-              const box = { top: `${((l.start - shape.from * 60) / span) * 100}%`, height: `${((l.end - l.start) / span) * 100}%`, left: `${(lane / of) * 100}%`, width: `${100 / of}%` };
+              const box = place(...at(l), lane, of);
               if (isSession(l)) return (
                 <button key={lessonId(l)} type="button" className={`tt-lesson tt-cm${clashIds.has(lessonId(l)) ? ' clash' : ''}`} style={box}
                   aria-label={`${l.commitment.name}, ${typeLabel(l.commitment.type)}, ${DAYS[l.day]} ${clock(l.start)}–${clock(l.end)}${l.venue ? `, ${l.venue}` : ''}. Edit`}
@@ -544,19 +540,18 @@ const FreeList = ({ slots, names, week }: { slots: Slot[]; names: string[]; week
 );
 
 /** The typical week, or one week of the term (today's marked). */
-const WeekPicker = ({ weeks, value, thisWeek, estimate, onChange }: {
-  weeks: Week[]; value: string | null; thisWeek: string | null; estimate: boolean; onChange: (label: string | null) => void;
+const WeekPicker = ({ weeks, value, thisWeek, onChange }: {
+  weeks: Week[]; value: string | null; thisWeek: string | null; onChange: (label: string | null) => void;
 }) => (
   <div className="tt-weeks">
     <div role="group" aria-label="Week on show" className="ui-pills tt-weekpills">
-      <button type="button" aria-pressed={value === null} className={value === null ? 'on' : undefined} onClick={() => onChange(null)}>Typical week</button>
+      <button type="button" aria-pressed={value === null} className={value === null ? 'on' : undefined} onClick={() => onChange(null)}>Weekly</button>
       {weeks.map((w) => (
         <button key={w.label} type="button" aria-pressed={value === w.label} className={`${value === w.label ? 'on' : ''}${w.label === thisWeek ? ' now' : ''}`.trim() || undefined}
           title={`${bothForms(w.monday)}${w.label === thisWeek ? ' · this week' : ''}`} aria-current={w.label === thisWeek ? 'date' : undefined}
           onClick={() => onChange(w.label)}>{w.label}</button>
       ))}
     </div>
-    {value !== null && <p className="tt-mod-note">{bothForms(weeks.find((w) => w.label === value)!.monday)} to {bothForms(addDays(weeks.find((w) => w.label === value)!.monday, 6))}{estimate ? ' (estimated dates)' : ''}</p>}
   </div>
 );
 
@@ -598,10 +593,11 @@ const CommitmentList = ({ items, today, showPast, clashIds, sessions, onShowPast
 };
 
 /** A mod in the side list: its classes (a choice per lesson type, each lockable), exam, AU. */
-const ModPanel = ({ mod, load, lessons, choice, colour, hidden, locked, clashIds, onClass, onLock, onHide, onRemove }: {
+const ModPanel = ({ mod, load, lessons, choice, colour, hidden, locked, clashIds, onClass, onLock, onHide, onRemove, onSection }: {
   mod: SyncEntry; load: TimetableLoad | undefined; lessons: Lesson[]; choice: Record<string, string>; colour: number;
   hidden: boolean; locked: string[]; clashIds: Set<string>;
   onClass: (type: string, classNo: string) => void; onLock: (type: string) => void; onHide: () => void; onRemove: () => void;
+  onSection: (code: string) => void;
 }) => {
   const classes = classesOf(lessons);
   const ok = load?.status === 'ok' ? load.data : null;
@@ -609,7 +605,7 @@ const ModPanel = ({ mod, load, lessons, choice, colour, hidden, locked, clashIds
   return (
     <div className={`tt-mod${hidden ? ' is-hidden' : ''}`} style={{ '--c': `var(--mod-${colour})` } as CSSProperties} data-code={mod.code}>
       <div className="tt-mod-head">
-        <div className="nm"><b>{mod.code}</b>{clash && !hidden && <span className="tag bad">Clash</span>}{ok?.estimate && <span className="tag">Estimate · {ayShort(ok.acadYear)}</span>}
+        <div className="nm"><b>{ok?.code ?? mod.code}</b>{clash && !hidden && <span className="tag bad">Clash</span>}
           <small>{mod.title || ok?.title || ''} · {mod.units} AU</small></div>
         <IconButton kind={hidden ? 'show' : 'hide'} label={hidden ? `Show ${mod.code}` : `Hide ${mod.code}`} pressed={hidden} onClick={onHide} />
         <IconButton kind="remove" label={`Remove ${mod.code} from the plan`} onClick={onRemove} />
@@ -619,6 +615,14 @@ const ModPanel = ({ mod, load, lessons, choice, colour, hidden, locked, clashIds
           : load.status === 'none' ? <p className="tt-mod-note">No lessons this semester.</p>
             : (
               <ul className="tt-types">
+                {ok?.sections && ok.sections.length > 1 && (
+                  <li>
+                    <span className="ty">SEC</span>
+                    <select className={fieldClass()} aria-label={`${mod.code} section`} value={ok.code} onChange={(e) => onSection(e.target.value)}>
+                      {ok.sections.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </li>
+                )}
                 {[...classes].map(([type, byClass]) => {
                   const lock = locked.includes(type);
                   return (
@@ -694,46 +698,29 @@ const AddMod = ({ onAdd, here }: { onAdd: (code: string, title: string) => { mes
   );
 };
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** What an arrangement changes, in a sentence or two. */
-const arrangeReport = (r: ArrangeResult, prefs: ArrangePrefs) => {
-  const parts = [r.moves.length ? `${plural(r.moves.length, 'class', 'classes')} changed.` : 'Your classes as they are.'];
-  parts.push(r.clashes ? `${plural(r.clashes, 'clash', 'clashes')} can't be avoided (locked lessons, or no other class fits).` : 'No clashes.');
-  if (prefs.freeDay) parts.push(r.freeDay === null ? 'No weekday could be kept free.' : `${DAYS[r.freeDay]} is free.`);
-  if (prefs.noEarly) parts.push(r.early ? `${plural(r.early, 'lesson')} still start${r.early === 1 ? 's' : ''} before 9am.` : 'Nothing before 9am.');
-  return parts.join(' ');
-};
 
 /** Auto-arrange: the preferences (saved at once), the button, and the arrangements found. */
-const ArrangeBox = ({ prefs, onPref, onFind, disabled, found, onGo, onUse, onClose, applied, onUndo }: {
-  prefs: ArrangePrefs; onPref: (k: keyof ArrangePrefs, on: boolean) => void; onFind: () => void; disabled: boolean;
-  found: { list: ArrangeResult[]; at: number; none?: boolean } | null; onGo: (at: number) => void; onUse: () => void; onClose: () => void;
-  applied?: string; onUndo?: () => void;
+/** Auto-arrange, at the top right: each press uses a new arrangement; Add criteria opens the preferences. */
+const Arrange = ({ prefs, onPref, onArrange, disabled, onUndo }: {
+  prefs: ArrangePrefs; onPref: (k: keyof ArrangePrefs, on: boolean) => void; onArrange: () => void; disabled: boolean; onUndo?: () => void;
 }) => {
-  const r = found?.list[found.at];
+  const [open, setOpen] = useState(false);
   return (
     <div className="tt-arrange" role="group" aria-label="Auto-arrange">
-      <div className="tt-prefs">
-        <Toggle tone="dark" checked={!!prefs.noEarly} onChange={(on) => onPref('noEarly', on)}>No lessons before 9am</Toggle>
-        <Toggle tone="dark" checked={!!prefs.freeDay} onChange={(on) => onPref('freeDay', on)}>Keep a weekday free</Toggle>
-        <Toggle tone="dark" checked={!!prefs.compact} onChange={(on) => onPref('compact', on)}>Keep lessons close together</Toggle>
+      <Button look="pin" icon="wand" lift className="gen-plan" onClick={onArrange} disabled={disabled}>Auto-arrange</Button>
+      <div className="tt-arrange-row">
+        {onUndo && <Button look="tape" onClick={onUndo}>Undo</Button>}
+        <Button look="tape" icon="plus" aria-expanded={open} onClick={() => setOpen((o) => !o)}>Add criteria</Button>
       </div>
-      <Button look="ink" icon="wand" onClick={onFind} disabled={disabled || !!found?.none}>{found?.list.length ? 'Another arrangement' : 'Auto-arrange'}</Button>
-      <p className="tt-mod-note">Finds classes without clashes, a different set each time, as backups for CourseReg. Locked lessons and hidden modules stay as they are.</p>
-      {found && (
-        <div className="tt-found" role="status">
-          {r && <p><b>Arrangement {found.at + 1} of {found.list.length}</b> (shown on the timetable): {arrangeReport(r, prefs)}</p>}
-          {found.none && <p>{found.list.length ? `Found ${plural(found.list.length, 'arrangement')}; there are no others.` : 'No arrangement found.'}</p>}
-          <div className="tt-found-bar">
-            <Button look="line" onClick={() => onGo(found.at - 1)} disabled={found.at === 0} aria-label="Previous arrangement">‹ Back</Button>
-            <Button look="line" onClick={() => onGo(found.at + 1)} disabled={found.at >= found.list.length - 1} aria-label="Next arrangement">Forward ›</Button>
-            {r && <Button look="ink" onClick={onUse}>Use this</Button>}
-            <Button look="ghost" onClick={onClose}>Close</Button>
-          </div>
+      {open && (
+        <div className="tt-prefs" role="group" aria-label="Criteria">
+          <Toggle tone="dark" checked={!!prefs.noEarly} onChange={(on) => onPref('noEarly', on)}>No lessons before 9am</Toggle>
+          <Toggle tone="dark" checked={!!prefs.freeDay} onChange={(on) => onPref('freeDay', on)}>Keep a weekday free</Toggle>
+          <Toggle tone="dark" checked={!!prefs.compact} onChange={(on) => onPref('compact', on)}>Keep lessons close together</Toggle>
         </div>
       )}
-      {applied && <p className="tt-arranged" role="status">{applied}{onUndo && <Button look="line" className="tt-move" onClick={onUndo}>Undo</Button>}</p>}
     </div>
   );
 };

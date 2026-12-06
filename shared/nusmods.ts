@@ -246,7 +246,10 @@ export interface NusModsSemesterTimetable { semester: number; timetable?: NusMod
 interface CachedYear { t: number; none?: true; title?: string; units?: number; sems?: NusModsSemesterTimetable[] }
 
 export interface ModuleTimetable {
+  /** the code the lessons are listed under: the module's own, or the section taken ("ACC1701B") */
   code: string; title: string; units: number;
+  /** the sections with lessons this semester, when NUSMods lists the module's lessons under sections */
+  sections?: string[];
   /** the academic year the lessons come from */
   acadYear: string;
   /** that year's data for the semester asked for (lessons and exam) */
@@ -308,8 +311,27 @@ const yearOf = async (ay: string, code: string): Promise<{ year: CachedYear; off
   return { year: await fetchYear(ay, code), offline: false };
 };
 
-/** A mod's lessons and exam for a semester of an academic year. */
-export const loadTimetable = async (code: string, ay: string, semester: number): Promise<TimetableLoad> => {
+/** A section of a module: the code and one more letter ("ACC1701" → "ACC1701B"). Some modules list
+ * their lessons only under sections (one per lecturer). A section has the module's title, and is
+ * not a module of its own in the catalogue (ACC1701X is: another module with the same title). */
+const SECTION_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const sectionsIn = async (code: string, ay: string, semester: number, title: string, own: (code: string) => boolean) => {
+  const out: { code: string; year: CachedYear; sem: NusModsSemesterTimetable }[] = [];
+  for (const l of SECTION_LETTERS) {
+    const sc = code + l;
+    if (own(sc)) continue;
+    const { year } = await yearOf(ay, sc);
+    if (year.none) break; // sections run A, B, C… with no gaps
+    const sem = year.sems?.find((x) => x.semester === semester);
+    if (year.title === title && sem?.timetable?.length) out.push({ code: sc, year, sem });
+  }
+  return out;
+};
+
+/** A mod's lessons and exam for a semester of an academic year: its own, or those of the section
+ * taken (`section`, else the first) when NUSMods lists them under sections. `own` says which codes
+ * are modules of their own (the planner's catalogue). */
+export const loadTimetable = async (code: string, ay: string, semester: number, opts: { section?: string; own?: (code: string) => boolean } = {}): Promise<TimetableLoad> => {
   const c = code.trim().toUpperCase();
   let reached = false, offline = false, title: string | undefined, units: number | undefined;
   for (const year of nusmodsYears(ay)) {
@@ -319,8 +341,16 @@ export const loadTimetable = async (code: string, ay: string, semester: number):
     offline ||= got.offline;
     title ??= got.year.title; units ??= got.year.units;
     const sem = got.year.sems?.find((s) => s.semester === semester);
+    const base = { title: got.year.title ?? c, units: got.year.units ?? 0, acadYear: year, estimate: year !== ay, fetchedAt: got.year.t };
     if (sem && (sem.timetable?.length || sem.examDate)) {
-      return { status: 'ok', offline, data: { code: c, title: got.year.title ?? c, units: got.year.units ?? 0, acadYear: year, semester: sem, estimate: year !== ay, fetchedAt: got.year.t } };
+      if (sem.timetable?.length || !got.year.title) return { status: 'ok', offline, data: { code: c, semester: sem, ...base } };
+    }
+    if (got.year.title) {
+      let secs: Awaited<ReturnType<typeof sectionsIn>> = [];
+      try { secs = await sectionsIn(c, year, semester, got.year.title, opts.own ?? (() => false)); } catch (e) { if (!(e instanceof Offline)) throw e; offline = true; }
+      const pick = secs.find((x) => x.code === opts.section) ?? secs[0];
+      if (pick) return { status: 'ok', offline, data: { code: pick.code, sections: secs.map((x) => x.code), semester: { ...pick.sem, examDate: pick.sem.examDate ?? sem?.examDate, examDuration: pick.sem.examDuration ?? sem?.examDuration }, ...base } };
+      if (sem?.examDate) return { status: 'ok', offline, data: { code: c, semester: sem, ...base } };
     }
   }
   return reached ? { status: 'none', title, units } : { status: 'offline' };

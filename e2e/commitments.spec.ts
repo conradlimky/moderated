@@ -55,7 +55,7 @@ test('drag across empty hours to add a weekly commitment; it clashes with a less
   await edit.getByLabel('From', { exact: true }).fill('11:00');
   await edit.getByLabel('To', { exact: true }).fill('13:00');
   await edit.getByRole('button', { name: 'Done' }).click();
-  await expect(TT(page).locator('.tt-notes')).toContainText('Clash: CS2030S LEC 1 and Hall band (Mon 11:00–12:00)');
+  await expect(TT(page).locator('.tt-lesson.clash')).toHaveCount(2); // the lecture and the band
   expect((await stored(page))[0].entries[0]).toMatchObject({ day: 0, start: 660, end: 780 });
 
   // the calendar file has 13 lectures, 13 band practices and the exam
