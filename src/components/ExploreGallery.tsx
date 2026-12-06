@@ -191,10 +191,10 @@ export const ExploreGallery = ({
                       <button
                         type="button"
                         onClick={() => onRequestSwitchMajor(major.id)}
-                        aria-label={`Load a sample plan for ${major.label}`}
+                        aria-label={`Load a generated plan for ${major.label}`}
                         className="min-h-11 rounded-xl border border-ink/15 bg-canvas px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-paper"
                       >
-                        Load sample plan
+                        Load generated plan
                       </button>
                     )
                   }

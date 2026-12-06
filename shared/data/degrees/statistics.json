@@ -86,7 +86,7 @@
       "categoryId": "statistics-major"
     },
     {
-      "name": "Level-4000 ST mods (12 units)",
+      "name": "Level-4000 ST modules (12 units)",
       "fulfilledBy": [
         "ST4*"
       ],
@@ -94,7 +94,7 @@
       "categoryId": "statistics-major"
     },
     {
-      "name": "Level-3000 ST mods (12 units)",
+      "name": "Level-3000 ST modules (12 units)",
       "fulfilledBy": [
         "ST3*"
       ],
@@ -102,7 +102,7 @@
       "categoryId": "statistics-major"
     },
     {
-      "name": "Statistics major (60 units of ST or ST-recognised mods)",
+      "name": "Statistics major (60 units of ST or ST-recognised modules)",
       "fulfilledBy": [
         "ST1*",
         "ST2*",

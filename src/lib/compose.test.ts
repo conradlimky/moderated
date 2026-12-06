@@ -128,7 +128,7 @@ describe('residential colleges are modifiers like NUS College', () => {
       .toEqual(['capt', 'rc4', 'acacia', 'tembusu', 'rvrc']);
   });
   for (const college of colleges) {
-    it(`${college}: four college courses replace 16 units of the common curriculum`, () => {
+    it(`${college}: four college modules replace 16 units of the common curriculum`, () => {
       for (const d of listDegrees()) {
         const plain = targets(d.id), t = targets(d.id, college);
         // the four courses take the place of the GE pillars the faculty reads (Law reads three); a degree

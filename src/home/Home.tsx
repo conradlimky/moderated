@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { downloadFile, today } from '../lib/download';
 import { ayShort, ayStart } from '@shared/common';
-import { academicTerm, GENERATE_KEY, HOME_KEY } from '@shared/host';
+import { academicTerm, HOME_KEY } from '@shared/host';
 import * as storage from '@shared/storage';
 import { Found } from '../lib/found';
 import { HOME_DATA, type HomeDegree } from '../lib/home/data';
 import {
   ADMISSION, PATHWAYS, barcodeBars, blocked, degreeDataNote, degreeMatches, degreeOf, initials, loadProfile, nameSize,
-  plannedCount, saveProfile, secondMatches, secondSub, setDegree, setSecond, yearOf, type Profile,
+  saveProfile, secondMatches, secondSub, setDegree, setSecond, yearOf, type Profile,
 } from '../lib/home/profile';
 import { applySnapshot, copyText, isBlank, isSavedKey, isSnapshot, pack, pageURL, presetIn, snapshot, unpack, whoIn, type Snapshot } from '../lib/saveLink';
 import { navigate } from '../shell/route';
@@ -89,14 +89,6 @@ export const Home = () => {
     return <option key={p.id} value={p.id} disabled={!!why && !selected}>{p.label}{why && !selected ? ` (${why})` : ''}</option>;
   };
 
-  // ---- the plan is built by the planner from everything entered here ----
-  const generate = () => {
-    if (!P.degree) return;
-    if (plannedCount(P.majorId) && !confirm('Replace your current plan with a generated sample plan?')) return;
-    update(P);
-    storage.write(GENERATE_KEY, String(Date.now()));
-    navigate('planner');
-  };
 
   // ---- save link ----
   const [copied, setCopied] = useState(false);
@@ -217,10 +209,20 @@ export const Home = () => {
               </select>
             )}
           </div></div>
-          <label className="idf"><span>College</span>
-            <select id="h-col" aria-label="College" value={P.college ?? ''} onChange={(e) => update({ ...P, college: e.target.value || null })}>
+          <label className="idf"><span>Residence</span>
+            {/* a college is saved as `college` (it drives requirements, as before); a hall as `hall` */}
+            <select id="h-col" aria-label="Residence" value={P.hall ? `hall:${P.hall}` : P.college ?? ''}
+              onChange={(e) => {
+                const v = e.target.value;
+                update(v.startsWith('hall:') ? { ...P, college: null, hall: v.slice(5) } : { ...P, college: v || null, hall: null });
+              }}>
               <option value="">None</option>
-              {DATA.colleges.map((c) => <option key={c} value={c}>{c}</option>)}
+              <optgroup label="Residential Colleges">
+                {DATA.colleges.map((c) => <option key={c} value={c}>{c}</option>)}
+              </optgroup>
+              <optgroup label="Halls">
+                {DATA.halls.map((h) => <option key={h.id} value={`hall:${h.id}`}>{h.label}</option>)}
+              </optgroup>
             </select>
           </label>
           <div className="idf"><span>Global pathway</span>
@@ -241,7 +243,6 @@ export const Home = () => {
           </label>
         </div>
         <div className="id-foot">
-          <button type="button" className="gen" disabled={!P.degree} title={P.degree ? '' : 'Enter your degree first'} onClick={generate}>Generate sample plan</button>
           <button type="button" className="bc" title="Copy a link that holds everything you've entered" onClick={saveLink}>
             <span id="bc"><Barcode text={P.matricNo} /></span>
             <span className={`bc-cap${copied ? ' done' : ''}`} id="bc-cap">{copied ? 'Link copied' : 'Copy save link'}</span>

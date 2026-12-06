@@ -12,6 +12,7 @@ export interface HomeProfile {
   degree?: string;
   secondDegree?: string;    // the second degree's name as entered on Home
   college?: string | null; // as named on Home ("NUS College"); a modifier on the degree
+  hall?: string | null;     // a Hall of Residence's id (shared/data/halls): no academic effect
   doubleDegreeId?: string | null;
   secondMajorId?: string | null;
   minorIds?: string[];

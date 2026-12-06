@@ -53,7 +53,7 @@
       "categoryId": "history-major"
     },
     {
-      "name": "Level-4000 HY mods (20 units)",
+      "name": "Level-4000 HY modules (20 units)",
       "fulfilledBy": [
         "HY4*"
       ],
@@ -61,7 +61,7 @@
       "categoryId": "history-major"
     },
     {
-      "name": "Level-3000+ HY mods (36 units)",
+      "name": "Level-3000+ HY modules (36 units)",
       "fulfilledBy": [
         "HY3*",
         "HY4*"
@@ -70,7 +70,7 @@
       "categoryId": "history-major"
     },
     {
-      "name": "History major (60 units of HY or HY-recognised mods)",
+      "name": "History major (60 units of HY or HY-recognised modules)",
       "fulfilledBy": [
         "HY1*",
         "HY2*",

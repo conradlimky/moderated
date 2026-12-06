@@ -59,7 +59,7 @@ export const AddPanel = ({ S, ui, setUi, update }: {
 
   if (!ui.add) return (
     <div style={{ marginBottom: 12 }}>
-      <Button look="pin" onClick={() => { setUi({ add: true, custom: false, err: '', pre: null }); setQ(''); void loadModList(S.term.ay); }}>+ Add mod</Button>
+      <Button look="pin" onClick={() => { setUi({ add: true, custom: false, err: '', pre: null }); setQ(''); void loadModList(S.term.ay); }}>+ Add module</Button>
     </div>
   );
   const close = () => setUi(ADD_CLOSED);
@@ -86,7 +86,7 @@ export const AddPanel = ({ S, ui, setUi, update }: {
   const addCustom = () => {
     const c = cleanCode(form.code), title = form.title.trim(), units = String(form.units).trim();
     const pre = { code: c, title, units };
-    const err = (!CODE_RE.test(c) ? 'Enter a mod code, e.g. CS1010.' : '')
+    const err = (!CODE_RE.test(c) ? 'Enter a module code, e.g. CS1010.' : '')
       || (termMods(S.mods, S.term.ay, S.term.sem).some((x) => x.code === c) ? `${c} is already in ${termLabel(S.term.ay, S.term.sem)}.` : '')
       || (!/^\d{1,2}$/.test(units) ? 'Units must be a whole number, 0 or more.' : '');
     if (err) { setUi({ ...ui, err, pre }); return; }
@@ -101,7 +101,7 @@ export const AddPanel = ({ S, ui, setUi, update }: {
         <div className="search" style={{ flex: 1 }}>
           <Icon name="search" className="glass" />
           <input className="ui-field" id="q" ref={qRef} type="text" autoComplete="off" spellCheck={false} value={q} disabled={!!busy}
-            placeholder={busy ? `Fetching ${busy}…` : state === 'ok' ? 'Mod code or title' : 'Loading NUSMods…'}
+            placeholder={busy ? `Fetching ${busy}…` : state === 'ok' ? 'Module code or title' : 'Loading NUSMods…'}
             onChange={(e) => { setQ(e.target.value); setAcI(0); setAcOpen(!!e.target.value.trim()); }}
             onFocus={() => { if (q) { setAcI(0); setAcOpen(true); } }}
             onKeyDown={(e) => {
@@ -116,7 +116,7 @@ export const AddPanel = ({ S, ui, setUi, update }: {
                 onMouseDown={(e) => { e.preventDefault(); pick(m); }}><b>{m.c}</b><span>{m.t}</span></li>
             )) : state === 'loading' ? <li className="add">Loading…</li>
               : <li className="add on" onMouseDown={(e) => { e.preventDefault(); pick({ custom: code }); }}
-                dangerouslySetInnerHTML={{ __html: `Add <b>${esc(code)}</b> as a custom mod` }} />}
+                dangerouslySetInnerHTML={{ __html: `Add <b>${esc(code)}</b> as a custom module` }} />}
           </ul>
         </div>
         <Button look="line" onClick={() => { setUi({ add: true, custom: true, err: '', pre: { code: q.trim().toUpperCase() } }); setTimeout(() => document.getElementById('c_code')?.focus()); }}>Custom</Button>

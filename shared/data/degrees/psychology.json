@@ -95,7 +95,7 @@
       "categoryId": "psychology-major"
     },
     {
-      "name": "Research experience (PL3231 or a PL328x lab mod)",
+      "name": "Research experience (PL3231 or a PL328x lab module)",
       "fulfilledBy": [
         "PL3231",
         "PL328*"
@@ -103,7 +103,7 @@
       "categoryId": "psychology-major"
     },
     {
-      "name": "Level-4000 PL mods (16 units)",
+      "name": "Level-4000 PL modules (16 units)",
       "fulfilledBy": [
         "PL4*"
       ],
@@ -111,7 +111,7 @@
       "categoryId": "psychology-major"
     },
     {
-      "name": "Psychology major (60 units of PL or PL-recognised mods)",
+      "name": "Psychology major (60 units of PL or PL-recognised modules)",
       "fulfilledBy": [
         "PL1*",
         "PL2*",

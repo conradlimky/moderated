@@ -4,7 +4,7 @@
 // The pictures land in shots/<SHOTS>/; with BASE, each screen is compared with shots/<BASE>/.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test } from './helpers';
+import { generate, test } from './helpers';
 import { appBuild, compare, open, PHONE_STEPS, PROFILE, STEPS } from './screens';
 
 const SHOTS = process.env.SHOTS, BASE = process.env.BASE;
@@ -19,9 +19,9 @@ test('pictures of every tab and dialog', async ({ browser, page }, info) => {
   await page.goto(url);
   await page.evaluate((p) => { localStorage.clear(); localStorage.setItem('moderated.profile', JSON.stringify(p)); }, PROFILE);
   await page.reload();
-  await page.getByRole('button', { name: 'Generate sample plan' }).click();
-  await page.waitForTimeout(2500);
-  await page.locator('nav.tabs button', { hasText: 'Grade Predictor' }).click();
+  await generate(page);
+  await page.waitForTimeout(1000);
+  await page.locator('nav.tabs button', { hasText: 'Calculator' }).click();
   await page.waitForTimeout(2000);
   const fixed = join(import.meta.dirname, '..', 'shots', 'data.json');
   if (!existsSync(fixed)) writeFileSync(fixed, JSON.stringify(await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)!]))), null, 1));

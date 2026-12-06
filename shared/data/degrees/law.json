@@ -15,7 +15,7 @@
   "categories": [
     {
       "id": "law-core",
-      "label": "Law Compulsory Mods",
+      "label": "Law Compulsory Modules",
       "mcTarget": 100,
       "color": "#c8d2f6"
     },
@@ -147,7 +147,7 @@
       "categoryId": "law-core"
     },
     {
-      "name": "Law electives (LL mods)",
+      "name": "Law electives (LL modules)",
       "fulfilledBy": [
         "LL4*",
         "LL5*"

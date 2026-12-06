@@ -34,8 +34,8 @@ export const ImportModal = ({ payload, majorLabel, onConfirm, onReview, onCancel
             <span className="font-medium text-ink">{majorLabel}</span>?
           </p>
           <ul className="mt-4 flex flex-col gap-1 text-sm text-muted">
-            <li>{moduleCount} planned {moduleCount === 1 ? 'mod' : 'mods'}</li>
-            <li>{waivedCount} waived {waivedCount === 1 ? 'mod' : 'mods'}</li>
+            <li>{moduleCount} planned {moduleCount === 1 ? 'module' : 'modules'}</li>
+            <li>{waivedCount} waived {waivedCount === 1 ? 'module' : 'modules'}</li>
             {payload.profile.matricNumber?.trim() && <li>Matric number {payload.profile.matricNumber.trim()}</li>}
           </ul>
           <p className="mt-4 text-xs text-muted">

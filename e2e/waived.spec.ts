@@ -10,7 +10,7 @@ for (const [majorId, college] of [['data-science-economics', null], ['business-a
     expect(await waivedCodes(page)).toEqual([]);
     const cs = await codes(page);
     await removeMod(page, cs[cs.length - 1]);
-    await roundTrip(page, 'Grade Predictor');
+    await roundTrip(page, 'Calculator');
     expect(await waivedCodes(page), 'after switching tabs').toEqual([]);
     await page.reload();
     await planShown(page);

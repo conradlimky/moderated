@@ -17,15 +17,15 @@ test('add and edit dialogs', async ({ page }) => {
   await semester('Waived');
   await expect.poll(() => waivedCodes(page)).toContain('IS1108');
   // 2. a custom mod through the shared add dialog
-  await P.locator('[aria-label="Add mod to Y1S2"]').click();
+  await P.locator('[aria-label="Add module to Y1S2"]').click();
   await page.getByRole('button', { name: /NUSMods doesn/ }).click();
-  await page.getByLabel('Mod code', { exact: true }).fill('XX1234');
+  await page.getByLabel('Module code', { exact: true }).fill('XX1234');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(P.locator('[data-code="XX1234"]')).not.toHaveCount(0);
   // 3. the first semester's load cap
-  await P.locator('[aria-label="Add mod to Y1S1"]').click();
+  await P.locator('[aria-label="Add module to Y1S1"]').click();
   await page.getByRole('button', { name: /NUSMods doesn/ }).click();
-  await page.getByLabel('Mod code', { exact: true }).fill('YY1234');
+  await page.getByLabel('Module code', { exact: true }).fill('YY1234');
   await page.getByLabel('Units (AU)').fill('12');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByText('Y1S1 max is 26 AU.')).toBeVisible();
@@ -47,7 +47,7 @@ test('Escape closes the edit, add-waived and details dialogs; rows and columns l
   await P.getByRole('button', { name: /Columns/ }).click();
   for (const open of [
     async () => { await P.locator('[data-code="CS2040S"]').first().hover(); await P.locator('[aria-label="Edit CS2040S"]').first().click({ force: true }); },
-    async () => { await P.locator('[aria-label="Add waived mod"]').click(); },
+    async () => { await P.locator('[aria-label="Add waived module"]').click(); },
     async () => { await P.locator('[data-code="CS2040S"]').first().hover(); await P.locator('[aria-label="Details for CS2040S"]').first().click({ force: true }); },
   ]) {
     await page.evaluate(() => window.scrollTo(0, 400));
@@ -63,10 +63,10 @@ test('Escape closes the edit, add-waived and details dialogs; rows and columns l
 test('a dialog belongs to its tab: it hides when another tab opens and is there on return', async ({ page }) => {
   await withProfile(page, { majorId: 'computer-science' });
   await generate(page);
-  await planner(page).locator('[aria-label="Add mod to Y1S2"]').click();
+  await planner(page).locator('[aria-label="Add module to Y1S2"]').click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await page.locator('nav.tabs button', { hasText: 'Grade Predictor' }).click();
+  await page.locator('nav.tabs button', { hasText: 'Calculator' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
-  await page.locator('nav.tabs button', { hasText: 'Module Planner' }).click();
+  await page.locator('nav.tabs button', { hasText: 'Planner' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });

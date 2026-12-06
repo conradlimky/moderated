@@ -72,7 +72,7 @@
       "categoryId": "chemistry-major"
     },
     {
-      "name": "Level-4000 CM mods (12 units)",
+      "name": "Level-4000 CM modules (12 units)",
       "fulfilledBy": [
         "CM4*"
       ],
@@ -80,7 +80,7 @@
       "categoryId": "chemistry-major"
     },
     {
-      "name": "Level-3000 CM mods (16 units)",
+      "name": "Level-3000 CM modules (16 units)",
       "fulfilledBy": [
         "CM3*"
       ],
@@ -88,7 +88,7 @@
       "categoryId": "chemistry-major"
     },
     {
-      "name": "Chemistry major (60 units of CM or CM-recognised mods)",
+      "name": "Chemistry major (60 units of CM or CM-recognised modules)",
       "fulfilledBy": [
         "CM1*",
         "CM2*",

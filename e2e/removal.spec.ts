@@ -16,7 +16,7 @@ for (const blocked of [false, true]) for (const [majorId, college, pick] of CASE
       await typeProfile(page, majorId, college);
     } else await withProfile(page, { majorId, college });
     await generate(page);
-    await roundTrip(page, 'Grade Predictor');
+    await roundTrip(page, 'Calculator');
     const before = await codes(page);
     const gone = [...pick.filter((c) => before.includes(c)), ...before.filter((c) => !pick.includes(c))].slice(0, 3);
     for (const c of gone) await removeMod(page, c);
@@ -30,11 +30,11 @@ for (const blocked of [false, true]) for (const [majorId, college, pick] of CASE
       expect(waived.filter((c) => w.includes(c)), `waived came back ${when}`).toEqual([]);
     };
     await back('at once');
-    for (const via of ['Home', 'Grade Predictor', 'Explore', 'Progress'] as const) { await roundTrip(page, via); await back(`after ${via}`); }
+    for (const via of ['Home', 'Calculator', 'Explore', 'Progress'] as const) { await roundTrip(page, via); await back(`after ${via}`); }
     // a Home edit is applied to the planner, which keeps the student's removals
     await tab(page, 'Home');
     await page.locator('#h-name').fill('Tester');
-    await tab(page, 'Module Planner');
+    await tab(page, 'Planner');
     await planShown(page);
     await page.waitForTimeout(800);
     await back('after a Home edit');

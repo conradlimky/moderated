@@ -215,7 +215,7 @@ export const PrintView = ({
                 Year {sem.year} Semester {sem.sem}
               </h3>
               {sem.modules.length === 0 ? (
-                <p className="text-[10px] text-muted">No mods</p>
+                <p className="text-[10px] text-muted">No modules</p>
               ) : (
                 <ul className="flex flex-col gap-0.5">
                   {sem.modules.map((m) => (

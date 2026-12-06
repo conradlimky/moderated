@@ -46,7 +46,7 @@
       "categoryId": "english-language-and-linguistics-major"
     },
     {
-      "name": "Level-4000 EL mods (20 units)",
+      "name": "Level-4000 EL modules (20 units)",
       "fulfilledBy": [
         "EL4*"
       ],
@@ -54,7 +54,7 @@
       "categoryId": "english-language-and-linguistics-major"
     },
     {
-      "name": "Level-3000 EL mods (16 units)",
+      "name": "Level-3000 EL modules (16 units)",
       "fulfilledBy": [
         "EL3*"
       ],
@@ -62,7 +62,7 @@
       "categoryId": "english-language-and-linguistics-major"
     },
     {
-      "name": "English Language and Linguistics major (60 units of EL or EL-recognised mods)",
+      "name": "English Language and Linguistics major (60 units of EL or EL-recognised modules)",
       "fulfilledBy": [
         "EL1*",
         "EL2*",

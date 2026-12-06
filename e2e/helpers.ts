@@ -41,11 +41,14 @@ export const withProfile = async (page: Page, p: Profile) => {
 export const planner = (page: Page) => page.locator('#p-planner');
 /** Waits until the planner shows a plan. */
 export const planShown = async (page: Page) => expect.poll(() => planner(page).locator('[data-code]').count(), { timeout: 15_000 }).toBeGreaterThan(5);
+/** Generate Plan in the Planner's header (confirming the replace prompt when there is a plan). */
 export const generate = async (page: Page) => {
-  await page.getByRole('button', { name: 'Generate sample plan' }).click();
+  await page.locator('nav.tabs button', { hasText: 'Planner' }).click();
+  await planner(page).getByRole('button', { name: 'Generate Plan' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Generate Plan' }).click({ timeout: 1500 }).catch(() => {});
   await planShown(page);
 };
-export const tab = async (page: Page, name: 'Home' | 'Grade Predictor' | 'Module Planner' | 'Timetable' | 'Progress' | 'Explore') => {
+export const tab = async (page: Page, name: 'Home' | 'Calculator' | 'Planner' | 'Timetable' | 'Resume' | 'Progress' | 'Explore') => {
   if (name === 'Home') await page.locator('header.bar button.wordmark').click();
   else await page.locator('nav.tabs button', { hasText: name }).click();
 };
@@ -78,10 +81,10 @@ export const typeProfile = async (page: Page, majorId: string, college: string |
 };
 
 /** Leaves the planner for a tab and comes back. */
-export const roundTrip = async (page: Page, via: 'Home' | 'Grade Predictor' | 'Explore' | 'Progress') => {
+export const roundTrip = async (page: Page, via: 'Home' | 'Calculator' | 'Explore' | 'Progress') => {
   await tab(page, via);
-  await page.waitForTimeout(via === 'Grade Predictor' ? 1200 : 400);
-  await tab(page, 'Module Planner');
+  await page.waitForTimeout(via === 'Calculator' ? 1200 : 400);
+  await tab(page, 'Planner');
   await planShown(page);
   await page.waitForTimeout(400);
 };

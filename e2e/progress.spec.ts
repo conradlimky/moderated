@@ -6,7 +6,7 @@ test('Progress shows the three views and the river toggle works', async ({ page 
   await withProfile(page, { majorId: 'computer-science' });
   await generate(page);
   await tab(page, 'Progress');
-  const P = page.locator('#p-planner');
+  const P = page.locator('#p-progress');
   const sem = P.getByRole('button', { name: 'Semester', exact: true }), disc = P.getByRole('button', { name: 'Discipline', exact: true });
   await expect(sem).toHaveAttribute('aria-pressed', 'true');
   await expect(disc).toHaveAttribute('aria-pressed', 'false');

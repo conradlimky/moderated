@@ -60,7 +60,7 @@
       "categoryId": "anthropology-major"
     },
     {
-      "name": "Level-4000 AN mods (20 units)",
+      "name": "Level-4000 AN modules (20 units)",
       "fulfilledBy": [
         "AN4*"
       ],
@@ -68,7 +68,7 @@
       "categoryId": "anthropology-major"
     },
     {
-      "name": "Level-3000 AN mods (16 units)",
+      "name": "Level-3000 AN modules (16 units)",
       "fulfilledBy": [
         "AN3*"
       ],
@@ -76,7 +76,7 @@
       "categoryId": "anthropology-major"
     },
     {
-      "name": "Anthropology major (60 units of AN or AN-recognised mods)",
+      "name": "Anthropology major (60 units of AN or AN-recognised modules)",
       "fulfilledBy": [
         "AN1*",
         "AN2*",

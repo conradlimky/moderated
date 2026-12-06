@@ -13,12 +13,12 @@ describe('the generator reproduces the sample plans it replaced', () => {
   for (const [degree, byCollege] of Object.entries(PRESETS)) {
     for (const [college, preset] of Object.entries(byCollege)) {
       if (!preset.length) continue;
-      it(`${degree} (${college}): same courses, same buckets, same number of electives`, () => {
+      it(`${degree} (${college}): same modules, same buckets, same number of electives`, () => {
         const plan = composeMajor(degree, college === 'plain' ? null : college)!.defaultPlan;
         expect(bag(plan)).toEqual(bag(preset));
         expect(ue(plan)).toBe(ue(preset));
       });
-      it(`${degree} (${college}): the programme's courses keep their semesters`, () => {
+      it(`${degree} (${college}): the programme's modules keep their semesters`, () => {
         const plan = composeMajor(degree, college === 'plain' ? null : college)!.defaultPlan;
         const got = terms(plan), want = terms(preset);
         // the programme's own courses (common-curriculum and college courses are scheduled around them)
@@ -38,7 +38,7 @@ describe('the generator reproduces the sample plans it replaced', () => {
         const own = preset.filter((e) => !/-common$|^nus-college$|^unrestricted-electives$/.test(e.categoryId) && !moved.has(e.moduleCode)).map((e) => e.moduleCode);
         expect(own.filter((c) => got[c] !== want[c]).map((c) => `${c} ${got[c]}≠${want[c]}`)).toEqual([]);
       });
-      it(`${degree} (${college}): 160 units, no semester above 26, college courses two a semester from Y1S1`, () => {
+      it(`${degree} (${college}): 160 units, no semester above 26, college modules two a semester from Y1S1`, () => {
         const major = composeMajor(degree, college === 'plain' ? null : college)!;
         const load: Record<string, number> = {};
         for (const e of major.defaultPlan) load[`${e.year}.${e.sem}`] = (load[`${e.year}.${e.sem}`] ?? 0) + (major.moduleCatalog[e.moduleCode]?.mcs ?? 4);

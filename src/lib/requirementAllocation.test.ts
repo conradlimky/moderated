@@ -25,7 +25,7 @@ const minor = (id: string, courses: string[], count = 5): SecondaryProgramme => 
 const used = (report: ReturnType<typeof allocateRequirements>, id: string) => report.programmes.find(p => p.id === id)!;
 
 describe('joint requirement allocation', () => {
-  it('uses just two shared electives instead of reporting every eligible course as shared', () => {
+  it('uses just two shared electives instead of reporting every eligible module as shared', () => {
     const modules = ['A', 'B', 'C'].map(code => course(code));
     const extras = ['D', 'E', 'F'].map(code => course(code, 'unrestricted-electives'));
     const secondary = minor('minor', ['A', 'B', 'C', 'D', 'E', 'F']);
@@ -37,7 +37,7 @@ describe('joint requirement allocation', () => {
     expect(report.courseUses['C'].length + report.courseUses['B'].length + report.courseUses['A'].length).toBe(5);
   });
 
-  it('prefers a dedicated eligible course over unnecessary sharing', () => {
+  it('prefers a dedicated eligible module over unnecessary sharing', () => {
     const secondary = minor('minor', ['A', 'D', 'E', 'F', 'G', 'H']);
     const report = allocateRequirements(primary, [secondary], plan([
       ...['A', 'B', 'C'].map(code => course(code)), ...['D', 'E', 'F', 'G', 'H'].map(code => course(code, 'unrestricted-electives')),
@@ -47,7 +47,7 @@ describe('joint requirement allocation', () => {
     expect(used(report, 'minor').usedCodes).not.toContain('A');
   });
 
-  it('detects primary usage from a named requirement even when the course is tagged UE', () => {
+  it('detects primary usage from a named requirement even when the module is tagged UE', () => {
     const main = { ...primary, requirements: [{ name: 'Required A', fulfilledBy: ['A'] }] };
     const secondary = minor('minor', ['A', 'D', 'E', 'F', 'G']);
     const report = allocateRequirements(main, [secondary], plan([
@@ -58,7 +58,7 @@ describe('joint requirement allocation', () => {
     expect(report.courseUses.A[0].rows).toContain('Required A');
   });
 
-  it('chooses alternatives jointly to avoid using a primary course in two minors', () => {
+  it('chooses alternatives jointly to avoid using a primary module in two minors', () => {
     const one = minor('one', ['A', 'D', 'E', 'F', 'G']);
     const two = minor('two', ['A', 'H', 'I', 'J', 'K', 'L']);
     const report = allocateRequirements(primary, [one, two], plan([
@@ -80,7 +80,7 @@ describe('joint requirement allocation', () => {
     expect(report.courseUses.X).toHaveLength(2);
   });
 
-  it('shows honest requirement gaps when courses cannot fit the sharing cap', () => {
+  it('shows honest requirement gaps when modules cannot fit the sharing cap', () => {
     const secondary = minor('minor', ['A', 'B', 'C', 'D', 'E']);
     const report = allocateRequirements(primary, [secondary], plan([
       ...['A', 'B', 'C'].map(code => course(code)), ...['D', 'E'].map(code => course(code, 'unrestricted-electives')),
@@ -100,11 +100,11 @@ describe('joint requirement allocation', () => {
     expect(used(report, 'minor').usedCodes).toEqual(['A', 'B', 'C', 'D', 'E']);
   });
 
-  it('keeps alternatives, equivalent courses, and allocation groups consistent', () => {
+  it('keeps alternatives, equivalent modules, and allocation groups consistent', () => {
     const secondary: SecondaryProgramme = { ...minor('minor', []), mcTarget: 12, requirements: [
       { name: 'Capstone', fulfilledBy: ['Z'], altGroups: [['D', 'E']], allocationGroup: 'exclusive' },
       { name: 'Other', fulfilledBy: ['D', 'F'], allocationGroup: 'exclusive' },
-      { name: 'Equivalent courses', fulfilledBy: ['D', 'D1', 'F'], count: 2, equivalentGroups: [['D', 'D1']] },
+      { name: 'Equivalent modules', fulfilledBy: ['D', 'D1', 'F'], count: 2, equivalentGroups: [['D', 'D1']] },
     ] };
     const report = allocateRequirements(primary, [secondary], plan([...['A', 'B', 'C'].map(code => course(code)),
       ...['D', 'D1', 'E', 'F'].map(code => course(code, 'unrestricted-electives'))]));
@@ -112,7 +112,7 @@ describe('joint requirement allocation', () => {
     expect(report.complete).toBe(true);
     expect(rows.find(r => r.name === 'Capstone')?.codes).toEqual(['D', 'E']);
     expect(rows.find(r => r.name === 'Other')?.codes).toEqual(['F']);
-    expect(rows.find(r => r.name === 'Equivalent courses')?.codes).toContain('F');
+    expect(rows.find(r => r.name === 'Equivalent modules')?.codes).toContain('F');
   });
 
   it('evaluates conditional rows against the full plan rather than hiding their trigger', () => {
@@ -133,7 +133,7 @@ describe('joint requirement allocation', () => {
     expect(used(report, 'minor').usedCodes).not.toContain('D');
   });
 
-  it('counts repeated primary-credit slots but deduplicates secondary course usage', () => {
+  it('counts repeated primary-credit slots but deduplicates secondary module usage', () => {
     const main = { ...primary, categories: [{ ...primary.categories[0], mcTarget: 8 }] };
     const report = allocateRequirements(main, [], [{ year: 1, sem: 1, modules: [course('NEP2001A', 'foundation', 2)] },
       { year: 1, sem: 2, modules: [course('NEP2001A', 'foundation', 2)] },
@@ -151,7 +151,7 @@ describe('joint requirement allocation', () => {
     expect(report.searchLimited).toBe(true);
   });
 
-  it('is deterministic under semester and course reordering', () => {
+  it('is deterministic under semester and module reordering', () => {
     const secondary = minor('minor', ['A', 'B', 'C', 'D', 'E', 'F']);
     const modules = [...['A', 'B', 'C'].map(code => course(code)), ...['D', 'E', 'F'].map(code => course(code, 'unrestricted-electives'))];
     expect(allocateRequirements(primary, [secondary], plan(modules)).programmes)
@@ -202,7 +202,7 @@ describe('sharing across secondary programmes', () => {
     expect(used(report, 'one').rows.some(r => !r.fulfilled) || used(report, 'two').rows.some(r => !r.fulfilled)).toBe(true);
   });
 
-  it('reports triple use explicitly when manual choices pin a primary course in two minors', () => {
+  it('reports triple use explicitly when manual choices pin a primary module in two minors', () => {
     const one = minor('one', ['A', 'D', 'E', 'F', 'G']);
     const two = minor('two', ['A', 'H', 'I', 'J', 'K']);
     let a = withAllocationChoice(course('A'), allocationKey(one), 'requirement:Electives', 'include');

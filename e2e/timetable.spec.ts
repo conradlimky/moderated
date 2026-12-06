@@ -42,7 +42,7 @@ test('choose classes: clashes, alternatives, locking, hiding, saved at once', as
   await start(page, ['CS2030S', 'MA1521']);
   const notes = TT(page).locator('.tt-notes');
   await expect(notes).toContainText('Clash: CS2030S LEC 1 and MA1521 LEC 1 (Mon 11:00–12:00)');
-  await expect(TT(page).locator('.tt-sum')).toContainText('2 mods · 8 AU');
+  await expect(TT(page).locator('.tt-sum')).toContainText('2 modules · 8 AU');
 
   // a lesson's other classes show faintly; picking one switches to it and is saved
   await lesson(page, 'MA1521 Lecture 1,').click();
@@ -69,38 +69,52 @@ test('choose classes: clashes, alternatives, locking, hiding, saved at once', as
   await expect(lesson(page, 'MA1521 Lecture 2,')).toBeVisible();
 });
 
-test('Auto-arrange removes clashes, keeps locked lessons, saves the preferences, and can be undone', async ({ page }) => {
+test('Auto-arrange shows arrangements one by one, keeps locked lessons, and applies only the one picked', async ({ page }) => {
   await answer(page);
   await start(page, ['CS2030S', 'MA1521']);
-  const notes = TT(page).locator('.tt-notes');
+  const notes = TT(page).locator('.tt-notes'), box = TT(page).getByRole('group', { name: 'Auto-arrange' });
+  const classes = async () => JSON.parse((await saved(page))['moderated.timetable']).terms[`1-${SEM}`];
   await expect(notes).toContainText('Clash: CS2030S LEC 1 and MA1521 LEC 1');
   await TT(page).getByRole('button', { name: 'Lock CS2030S Laboratory' }).click();
-  await TT(page).getByRole('switch', { name: 'Keep a weekday free' }).check();
-  await TT(page).getByRole('button', { name: 'Auto-arrange' }).click();
-  await expect(TT(page).getByRole('status')).toContainText('No clashes.');
-  await expect(notes).toHaveCount(0);
-  const tt = JSON.parse((await saved(page))['moderated.timetable']);
-  expect(tt.prefs.freeDay).toBe(true);
-  expect(tt.terms[`1-${SEM}`].MA1521.classes.Lecture).toBe('2');
-  expect(tt.terms[`1-${SEM}`].CS2030S.classes.Laboratory).toBe('10A');
+  await box.getByRole('switch', { name: 'Keep a weekday free' }).check();
 
-  await TT(page).getByRole('button', { name: 'Undo' }).click();
+  // the first arrangement is shown on the grid, not saved
+  await box.getByRole('button', { name: 'Auto-arrange' }).click();
+  await expect(box.locator('.tt-found')).toContainText('Arrangement 1 of 1');
+  await expect(box.locator('.tt-found')).toContainText('No clashes. Wednesday is free.');
+  await expect(notes).toHaveCount(0);
+  await expect(lesson(page, 'MA1521 Lecture 2,')).toBeVisible();
+  expect((await classes()).MA1521.classes?.Lecture).toBeUndefined();
+
+  // with Wednesday's recitation there is no free day, so there's no other arrangement as good
+  await box.getByRole('button', { name: 'Another arrangement' }).click();
+  await expect(box.locator('.tt-found')).toContainText('Found 1 arrangement; there are no others.');
+  await expect(box.getByRole('button', { name: 'Previous arrangement' })).toBeDisabled();
+
+  await box.getByRole('button', { name: 'Use this' }).click();
+  const t = await classes();
+  expect(t.MA1521.classes.Lecture).toBe('2');
+  expect(t.CS2030S.classes.Recitation).toBe('02');
+  expect(t.CS2030S.classes.Laboratory).toBe('10A');
+  expect(JSON.parse((await saved(page))['moderated.timetable']).prefs.freeDay).toBe(true);
+
+  await box.getByRole('button', { name: 'Undo' }).click();
   await expect(notes).toContainText('Clash: CS2030S LEC 1 and MA1521 LEC 1');
   await page.reload();
   await expect(TT(page).getByRole('switch', { name: 'Keep a weekday free' })).toBeChecked();
 });
 
-test('adding and removing a mod here changes the plan, and the other way round', async ({ page }) => {
+test('adding and removing a module here changes the plan, and the other way round', async ({ page }) => {
   await answer(page);
   await start(page, ['CS2030S']);
-  const search = TT(page).getByRole('combobox', { name: 'Add a mod to this term' });
+  const search = TT(page).getByRole('combobox', { name: 'Add a module to this term' });
   await search.fill('GEA1000');
   await TT(page).getByRole('listbox').getByRole('option').first().click();
   await expect(TT(page).locator('.tt-mod[data-code="GEA1000"]')).toBeVisible();
   // the two exams are at the same time
   await expect(TT(page).locator('.tt-notes')).toContainText('Exam clash: CS2030S and GEA1000');
 
-  await tab(page, 'Module Planner');
+  await tab(page, 'Planner');
   await planShown(page).catch(() => {});
   await expect(planner(page).locator('[data-code="GEA1000"]').first()).toBeVisible();
 
@@ -112,7 +126,7 @@ test('adding and removing a mod here changes the plan, and the other way round',
 
   await TT(page).getByRole('button', { name: 'Remove GEA1000 from the plan' }).click();
   await expect(TT(page).locator('.tt-mod[data-code="GEA1000"]')).toHaveCount(0);
-  await tab(page, 'Module Planner');
+  await tab(page, 'Planner');
   await expect(planner(page).locator('[data-code="GEA1000"]')).toHaveCount(0);
 
   // removed in the planner: gone from the Timetable

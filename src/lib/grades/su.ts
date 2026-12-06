@@ -11,7 +11,7 @@ export const levelOf = (m: Pick<GradeMod, 'code'>) => +((m.code.match(/\d/) || [
 
 /** Why a mod can't be S/U'd, or ''. */
 export const suBlock = (m: GradeMod) => {
-  if (m.mode !== 'letter') return 'CS/CU mods can’t be S/U’d';
+  if (m.mode !== 'letter') return 'CS/CU modules can’t be S/U’d';
   if (m.suEligible === true) return '';
   if (m.suEligible === false) return 'not S/U-eligible';
   if (levelOf(m) >= 3) return `Level ${levelOf(m)}000 can’t be S/U’d`;

@@ -67,7 +67,7 @@
       "categoryId": "social-work-major"
     },
     {
-      "name": "Level-4000 SW mods (20 units)",
+      "name": "Level-4000 SW modules (20 units)",
       "fulfilledBy": [
         "SW4*"
       ],
@@ -75,7 +75,7 @@
       "categoryId": "social-work-major"
     },
     {
-      "name": "Level-3000 SW mods (16 units)",
+      "name": "Level-3000 SW modules (16 units)",
       "fulfilledBy": [
         "SW3*"
       ],
@@ -83,7 +83,7 @@
       "categoryId": "social-work-major"
     },
     {
-      "name": "Social Work major (60 units of SW or SW-recognised mods)",
+      "name": "Social Work major (60 units of SW or SW-recognised modules)",
       "fulfilledBy": [
         "SW1*",
         "SW2*",

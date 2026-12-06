@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Foundation Business mods, 16 AU (choose 4)",
+      "name": "Foundation Business modules, 16 AU (choose 4)",
       "fulfilledBy": [
         "MNO1706X",
         "PL3239",
@@ -65,7 +65,7 @@
       "categoryId": "major"
     },
     {
-      "name": "Advanced Business electives, 24 AU (6 mods total)",
+      "name": "Advanced Business electives, 24 AU (6 modules total)",
       "fulfilledBy": [
         "ACC27*",
         "DAO27*",

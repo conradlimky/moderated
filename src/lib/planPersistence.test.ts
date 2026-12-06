@@ -49,9 +49,9 @@ describe('plan persistence across browser sessions', () => {
     },
   );
 
-  it('keeps custom courses outside the primary catalogue and second-major categories', () => {
+  it('keeps custom modules outside the primary catalogue and second-major categories', () => {
     const current = state();
-    const custom = { code: 'CUSTOM1234', name: 'My custom course', mcs: 3, categoryId: 'second-major-economics' };
+    const custom = { code: 'CUSTOM1234', name: 'My custom module', mcs: 3, categoryId: 'second-major-economics' };
     current.semesters.push({ year: 3, sem: 4, modules: [] });
     current.semesters = upsertModule(current.semesters, 3, 4, custom);
     writeSavedPlan(major.id, current);
@@ -59,7 +59,7 @@ describe('plan persistence across browser sessions', () => {
     expect(loadSavedPlan(major)?.semesters.find(s => s.year === 3 && s.sem === 4)?.modules[0]).toMatchObject(custom);
   });
 
-  it('persists edits and deletion instead of restoring the previous course on restart', () => {
+  it('persists edits and deletion instead of restoring the previous module on restart', () => {
     const current = state();
     current.semesters = upsertModule(current.semesters, 2, 1, module);
     writeSavedPlan(major.id, current);

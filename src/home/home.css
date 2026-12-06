@@ -53,9 +53,6 @@
 .home .ac li.on, .home .ac li:hover { background:rgb(var(--canvas)) }
 .home .chips { display:flex;flex-wrap:wrap;gap:5px }
 .home .id-foot { display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px 22px;padding:14px 16px 16px;border-top:1px solid rgb(var(--line));margin-top:6px }
-.home .gen { border:0;background:rgb(var(--pin));color:#fff;font:700 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:11px 14px 10px;border-radius:2px;cursor:pointer;box-shadow:0 2px 0 rgb(var(--pin-d)) }
-.home .gen:hover { background:rgb(var(--pin-d)) }
-.home .gen:disabled { background:rgb(var(--line));color:rgb(var(--muted));box-shadow:none;cursor:not-allowed }
 .home .id-foot .bc { align-items:center;max-width:100% }
 .home .id-foot #bc svg { max-width:100% }
 .home .id-foot .ay { font-family:var(--mono);font-size:11px;color:rgb(var(--muted));letter-spacing:.08em;text-transform:uppercase }

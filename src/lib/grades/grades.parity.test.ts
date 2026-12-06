@@ -67,8 +67,6 @@ const legacy = (S: GradesState, width = 900) => {
 
 /** Removes the id fields, which are random in the legacy code. */
 const noIds = (x: unknown): unknown => JSON.parse(JSON.stringify(x, (k, v) => (k === 'id' ? undefined : v)));
-/** The legacy text in the glossary's words (CLAUDE.md: "mod", not "module"), which the app now uses. */
-const glossary = <T,>(x: T): T => JSON.parse(JSON.stringify(x).replace(/\bmodules\b/g, 'mods').replace(/\bmodule\b/g, 'mod'));
 const ctxOf = (S: GradesState) => { const su = suCheck(S, nowTerm().ay); return { su, ctx: { rho: S.rho, valid: su.valid } }; };
 
 describe('curve maths match the legacy code', () => {
@@ -90,7 +88,7 @@ describe('the model, S/U, GPA and AU match the legacy code', () => {
       L.refreshSU();
       const { su, ctx } = ctxOf(S);
       const lsu = L.suCheck() as { valid: Set<string> } & Record<string, unknown>;
-      expect({ ...su, valid: [...su.valid] }).toEqual(glossary({ ...lsu, valid: [...lsu.valid] }));
+      expect({ ...su, valid: [...su.valid] }).toEqual({ ...lsu, valid: [...lsu.valid] });
       for (const m of S.mods) {
         const mine = stats(m, S.rho), theirs = L.stats(m) as ReturnType<typeof stats>;
         if (!mine || !theirs) expect(mine).toBe(theirs);

@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Communications & New Media mods, 8 AU (choose 2)",
+      "name": "Communications & New Media modules, 8 AU (choose 2)",
       "fulfilledBy": [
         "NM2207",
         "NM3217",
@@ -30,7 +30,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "Computer Science mods, 8 AU (choose 2)",
+      "name": "Computer Science modules, 8 AU (choose 2)",
       "fulfilledBy": [
         "CS1010",
         "CS1010S",
@@ -48,7 +48,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "Elective IMD mod, 4 AU (choose 1)",
+      "name": "Elective IMD module, 4 AU (choose 1)",
       "fulfilledBy": [
         "NM2207",
         "NM3217",

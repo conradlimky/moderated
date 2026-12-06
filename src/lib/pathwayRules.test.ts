@@ -19,7 +19,7 @@ describe('Global Pathways and the graph requirement count', () => {
     const missing = computeRequirements(major, defaultPlanToSemesters(major), waivers(major)).filter(r => !r.fulfilled);
     expect(missing.map(r => r.name)).toEqual([]);
   });
-  it('counts a placed GEx course once without a selection bonus', () => {
+  it('counts a placed GEx module once without a selection bonus', () => {
     const result = computeRequirements(mce, courses(['NHS2001', 'NHS2002', 'NST2001', 'NST2002', 'NHT2001', 'NEX3001']), [], {}, ['gex', 'sep'])[0];
     expect(result).toMatchObject({ fulfilled: true, have: 6, need: 6 });
     expect(computeRequirements(mce, courses(['NEX3001', 'NEX3002']), [], {}, ['gex'])[0].have).toBe(1);
@@ -29,7 +29,7 @@ describe('Global Pathways and the graph requirement count', () => {
     expect(result.fulfilled).toBe(false);
     expect(result.info).toContain('2 HSS & 2 ST');
   });
-  it('limits SEP mappings to two per semester without rejecting extra courses', () => {
+  it('limits SEP mappings to two per semester without rejecting extra modules', () => {
     const codes = ['NHS2001', 'NHS2002', 'NST2001', 'NST2002', 'NFB2001', 'NFB2002', 'NFC2001'];
     expect(computeRequirements(mce, courses(codes), [], {}, ['sep'])[0]).toMatchObject({ fulfilled: true, have: 6 });
   });
@@ -44,7 +44,7 @@ describe('Global Pathways and the graph requirement count', () => {
     expect(result).toMatchObject({ fulfilled: true, have: 4, need: 4 });
     expect(computeRequirements(adjusted, courses([]), [], {}, ['noc-6-month', 'sep', 'gex']).find(r => r.name === 'Making Connections')).toMatchObject({ fulfilled: false, have: 0, need: 4 });
   });
-  it('requires a taught NUSC course alongside the remaining domain minimum for one-year NOC', () => {
+  it('requires a taught NUSC module alongside the remaining domain minimum for one-year NOC', () => {
     const major = applyNocAdjustment(majors[0], '1-year');
     const result = computeRequirements(major, courses(['NFB2001', 'NFC2001']), [], {}, ['noc-1-year', 'sep']).find(r => r.name === 'Making Connections');
     expect(result?.fulfilled).toBe(false);

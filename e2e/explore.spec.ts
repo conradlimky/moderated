@@ -4,7 +4,7 @@ import { expect, test } from './helpers';
 
 test('every programme type is sorted A to Z', async ({ page }) => {
   await page.goto('/#explore');
-  const P = page.locator('#p-planner');
+  const P = page.locator('#p-explore');
   const kinds = P.locator('[role="group"][aria-label="Programme type"] button');
   await expect(kinds.first()).toBeVisible();
   const n = await kinds.count();
@@ -22,7 +22,7 @@ test('every programme type is sorted A to Z', async ({ page }) => {
 
 test('Global pathways: details open and close; the NOC card has no waiver line', async ({ page }) => {
   await page.goto('/#explore');
-  const P = page.locator('#p-planner');
+  const P = page.locator('#p-explore');
   await P.getByRole('button', { name: /Global pathways/ }).click();
   const cards = P.locator('ul[role="list"] > li');
   await expect(cards).not.toHaveCount(0);

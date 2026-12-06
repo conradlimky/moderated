@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Level-3000+ Arabic language mods (4 units)",
+      "name": "Level-3000+ Arabic language modules (4 units)",
       "fulfilledBy": [
         "LAR3*",
         "LAR4*"
@@ -25,7 +25,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "20 units of Arabic language mods (LAR)",
+      "name": "20 units of Arabic language modules (LAR)",
       "fulfilledBy": [
         "LAR1*",
         "LAR2*",

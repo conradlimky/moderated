@@ -1,11 +1,12 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { AddOrMoveModule, UpdateModule } from './CourseDialogs';
 import type { Major, StudentSemester, WaivedModule, SecondaryProgramme, NocDuration, SpecialProgramme } from '@shared/types';
 import type { RequirementStatus, Stats } from '../lib/studyPlan';
 import { rowWaivers } from '../lib/studyPlan';
 import { allocateRequirements, doubleCountCap } from '../lib/requirementAllocation';
-import type { AppDestination } from '../lib/navigation';
 import { ExploreGallery } from './ExploreGallery';
+import { GeneratePlan } from './GeneratePlan';
 import { StatsSummary } from './StatsSummary';
 import { SemesterGrid } from './SemesterGrid';
 import { doubleCountCourses, doubleCountedUnits } from './DoubleCountPanel';
@@ -15,7 +16,7 @@ import { CompetencyExplorer } from './competency/CompetencyExplorer';
 import { Found } from '../lib/found';
 import { readHomeProfile, writeHomeProfile, GENERATE_KEY } from '@shared/host';
 import * as storage from '@shared/storage';
-import { plannerPageOf, useRoute } from '../shell/route';
+import { useRoute, type Tab } from '../shell/route';
 
 interface Props {
   majors: Major[];
@@ -97,11 +98,11 @@ export const StudyPlan = ({
   doubleDegreeProgramme = null,
   toggleDoubleCount,
 }: Props) => {
-  // the site's top tabs (Module Planner / Progress / Explore) pick the page; there is no sidebar here.
-  // On another tab the planner keeps the page it last showed.
+  // Progress and Explore are tabs of their own, drawn here (they read and change this plan) into
+  // their panes once first opened
   const route = useRoute();
-  const [activePage, setActivePage] = useState<AppDestination>(() => plannerPageOf(route) ?? 'home');
-  useEffect(() => { const page = plannerPageOf(route); if (page) setActivePage(page); }, [route]);
+  const [seen, setSeen] = useState<Set<Tab>>(() => new Set([route]));
+  useEffect(() => { setSeen((s) => (s.has(route) ? s : new Set(s).add(route))); }, [route]);
   const [pendingMajorId, setPendingMajorId] = useState<string | null>(null);
 
   const reviewLabel = reviewOwnerName?.trim() || 'Shared plan';
@@ -144,7 +145,7 @@ export const StudyPlan = ({
 
   return (
     <>
-      <div data-page={activePage} className={`planner-shell min-h-screen bg-canvas print:hidden`}>
+      <div data-page="home" className={`planner-shell min-h-screen bg-canvas print:hidden`}>
         <div className="app-frame flex min-h-screen min-w-0">
           <div className="flex min-w-0 flex-1 flex-col">
 
@@ -170,11 +171,12 @@ export const StudyPlan = ({
 
             <div className="relative flex min-h-0 flex-1 min-w-0">
               <main className="flex min-w-0 flex-1 flex-col">
-                {activePage === 'home' && (
-                  <>
                     <div className="plan-top px-6 pt-10 pb-6">
                       <div className="max-w-[2560px] mx-auto w-full">
-                        <div className="bookmark" aria-label="Planner"><span className="bm-body"><Found text="PLanner" salt="plan" scr={['w', 'k', 'w']} /></span></div>
+                        <div className="plan-head">
+                          <div className="bookmark" aria-label="Planner"><span className="bm-body"><Found text="PLanner" salt="plan" scr={['w', 'k', 'w']} /></span></div>
+                          {!isReviewMode && <div className="plan-gen"><GeneratePlan /></div>}
+                        </div>
                         <StatsSummary
                           major={major}
                           stats={stats}
@@ -213,41 +215,7 @@ export const StudyPlan = ({
                         />
                       </div>
                     </div>
-                  </>
-                )}
 
-                {activePage === 'visualise' && (
-                  <div className="felt-page max-w-[2560px] mx-auto px-4 sm:px-6 pt-10 pb-10 w-full">
-                    <div className="sticky-note" aria-label="Progress"><Found text="Progress" salt="prog" scr={['w', 'o', 'k']} /></div>
-                    <CompetencyExplorer
-                      major={major}
-                      semesters={semesters}
-                      waivedModules={waivedModules}
-                      studentYear={studentYear}
-                    />
-                  </div>
-                )}
-
-                {activePage === 'explore' && (
-                  <div className="felt-page max-w-[2560px] mx-auto px-4 sm:px-6 pt-10 pb-10 w-full">
-                    <div className="ship-tag" aria-label="Explore"><span className="ship-tag__body"><Found text="Explore" salt="expl" scr={['w', 'k', 'w']} /></span></div>
-                    <ExploreGallery
-                      majors={majors}
-                      majorId={majorId}
-                      secondMajors={secondMajors}
-                      minors={minors}
-                      secondMajorId={secondMajorId}
-                      minorIds={minorIds}
-                      specialProgrammes={specialProgrammes}
-                      semesters={semesters}
-                      waivedModules={waivedModules}
-                      onRequestSwitchMajor={handleSwitchMajor}
-                      setSecondMajorId={setSecondMajorId}
-                      toggleMinorId={toggleMinorId}
-                      togglePathway={togglePathway}
-                    />
-                  </div>
-                )}
               </main>
 
             </div>
@@ -257,18 +225,54 @@ export const StudyPlan = ({
 
 
         {pendingMajorId && (
-          <Dialog size="sm" title="Load sample plan?" onClose={() => setPendingMajorId(null)}
+          <Dialog size="sm" title="Load generated plan?" onClose={() => setPendingMajorId(null)}
             actions={[
               { label: 'Keep my plan', onClick: () => setPendingMajorId(null), variant: 'primary' },
-              { label: 'Load sample plan', onClick: confirmSwitchMajor, variant: 'danger' },
+              { label: 'Load generated plan', onClick: confirmSwitchMajor, variant: 'danger' },
             ]}>
             <p className="text-sm leading-relaxed text-muted">
-              This replaces your plan with a sample plan for {majors.find((m) => m.id === pendingMajorId)?.label ?? 'this degree'} as a single degree.
+              This replaces your plan with a generated plan for {majors.find((m) => m.id === pendingMajorId)?.label ?? 'this degree'} as a single degree.
             </p>
           </Dialog>
         )}
 
       </div>
+
+      {seen.has('progress') && (
+        <PaneOf tab="progress">
+          <div className="felt-page max-w-[2560px] mx-auto px-4 sm:px-6 pt-10 pb-10 w-full">
+            <div className="sticky-note" aria-label="Progress"><Found text="Progress" salt="prog" scr={['w', 'o', 'k']} /></div>
+            <CompetencyExplorer
+              major={major}
+              semesters={semesters}
+              waivedModules={waivedModules}
+              studentYear={studentYear}
+            />
+          </div>
+        </PaneOf>
+      )}
+      {seen.has('explore') && (
+        <PaneOf tab="explore">
+          <div className="felt-page max-w-[2560px] mx-auto px-4 sm:px-6 pt-10 pb-10 w-full">
+            <div className="ship-tag" aria-label="Explore"><span className="ship-tag__body"><Found text="Explore" salt="expl" scr={['w', 'k', 'w']} /></span></div>
+            <ExploreGallery
+              majors={majors}
+              majorId={majorId}
+              secondMajors={secondMajors}
+              minors={minors}
+              secondMajorId={secondMajorId}
+              minorIds={minorIds}
+              specialProgrammes={specialProgrammes}
+              semesters={semesters}
+              waivedModules={waivedModules}
+              onRequestSwitchMajor={handleSwitchMajor}
+              setSecondMajorId={setSecondMajorId}
+              toggleMinorId={toggleMinorId}
+              togglePathway={togglePathway}
+            />
+          </div>
+        </PaneOf>
+      )}
       <PrintView
         studentName={studentName}
         matricNumber={matricNumber}
@@ -292,3 +296,13 @@ export const StudyPlan = ({
   );
 };
 
+
+/** Draws into another tab's pane (Progress, Explore) on the same felt board as the Planner. */
+const PaneOf = ({ tab, children }: { tab: Tab; children: ReactNode }) => {
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => { setHost(document.getElementById(`p-${tab}`)); }, [tab]);
+  return host ? createPortal(
+    <div data-page={tab} className="planner-shell min-h-screen bg-canvas print:hidden"><div className="app-frame flex min-h-screen min-w-0"><div className="flex min-w-0 flex-1 flex-col">{children}</div></div></div>,
+    host,
+  ) : null;
+};

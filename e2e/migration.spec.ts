@@ -15,8 +15,8 @@ test('an old Home profile (an NUS College-bound degree, a pairing id) is brought
   const disabled = await page.locator('#h-mi option:disabled').allInnerTexts();
   expect(disabled.length).toBeGreaterThan(0);
   expect(disabled.every((t) => /\(|·|—|–/.test(t))).toBe(true);
-  await tab(page, 'Grade Predictor');
-  await expect(page.locator('#p-grades .pencil')).toBeVisible();
+  await tab(page, 'Calculator');
+  await expect(page.locator('#p-calculator .pencil')).toBeVisible();
 });
 
 for (const hash of ['#planner', '#grades', '#home']) {
@@ -31,7 +31,7 @@ for (const hash of ['#planner', '#grades', '#home']) {
     expect(s['studyplan:lastMajorId']).toBe('computer-science');
     expect(s['moderated.focusAreas:computer-science']).toBe('["ai"]');
     expect(JSON.parse(s['moderated.profile'])).toMatchObject({ majorId: 'computer-science', college: 'NUS College', doubleDegreeId: 'business-administration' });
-    if (hash !== '#planner') await tab(page, 'Module Planner');
+    if (hash !== '#planner') await tab(page, 'Planner');
     await expect(page.locator('#p-planner [data-code="CS1101S"]').first()).toBeVisible();
     await expect(page.locator('#p-planner [data-code="UE0001"]').first()).toBeVisible();
     await expect.poll(async () => JSON.parse((await saved(page))['studyplan:computer-science'])).toMatchObject({ majorId: 'computer-science', collegeId: 'nus-college', doubleDegreeId: 'business-administration' });

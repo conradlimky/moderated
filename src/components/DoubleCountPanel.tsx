@@ -85,10 +85,10 @@ export const DoubleCountPanel = ({ allocation, info, modules, programmes, primar
               {codes.length
                 ? <>Counting for both: <b className="dc-codes">{codes.join(', ')}</b>. </>
                 : 'Nothing counts for both yet. '}
-              {source.doubleCountCodes ? `Eligible mods: ${source.doubleCountCodes.join(', ')}. ` : ''}
-              Use the switch on a mod block to count it once instead.
+              {source.doubleCountCodes ? `Eligible modules: ${source.doubleCountCodes.join(', ')}. ` : ''}
+              Use the switch on a module block to count it once instead.
             </p>
-            {over && <p className="dc-warn">⚠ Over the {cap} AU limit: switch some mods off, or plan extra units.</p>}
+            {over && <p className="dc-warn">⚠ Over the {cap} AU limit: switch some modules off, or plan extra units.</p>}
           </div>
         );
       })}

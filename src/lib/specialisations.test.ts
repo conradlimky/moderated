@@ -17,12 +17,12 @@ describe('focus areas', () => {
 
 describe('business majors', () => {
   const specs = fromBusinessMajors(['finance', 'marketing']);
-  it('need every compulsory course and each level group', () => {
+  it('need every compulsory module and each level group', () => {
     const fin = status(specs, ['MNO2705', 'FIN3701', 'FIN3702', 'FIN3703', 'BSP4701']).find((s) => s.spec.id === 'finance')!;
     expect(fin.compulsoryDone).toHaveLength(5);
     expect(fin.complete).toBe(fin.spec.groups.every((g) => g.count === 0));
   });
-  it('a course every major lists (MNO2705) starts none of them', () => {
+  it('a module every major lists (MNO2705) starts none of them', () => {
     expect(status(specs, ['MNO2705', 'BSP4701']).every((s) => !s.started)).toBe(true);
     expect(status(specs, ['MKT3701'])[0].spec.id).toBe('marketing');
   });

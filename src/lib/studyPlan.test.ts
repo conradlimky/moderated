@@ -62,7 +62,7 @@ describe('matchesFulfiller', () => {
 });
 
 describe('courseLevel', () => {
-  it('derives the thousand-level from a course code', () => {
+  it('derives the thousand-level from a module code', () => {
     expect(courseLevel('CS4231')).toBe(4000);
     expect(courseLevel('CS2103T')).toBe(2000);
     expect(courseLevel('MA1521')).toBe(1000);
@@ -129,7 +129,7 @@ describe('computeRequirements', () => {
     expect(mce.fulfilled).toBe(false);
   });
 
-  it('counts only approved placed courses when SEP is selected', () => {
+  it('counts only approved placed modules when SEP is selected', () => {
     const mceSource = {
       requirements: [
         {
@@ -317,7 +317,7 @@ describe('autoCategoryId', () => {
     defaultPlan: [{ year: 1, sem: 1, moduleCode: 'CS1101S', categoryId: 'cs-foundation' }],
   };
 
-  it('prefers the default-plan category for a fixed course', () => {
+  it('prefers the default-plan category for a fixed module', () => {
     expect(autoCategoryId(major, 'CS1101S')).toBe('cs-foundation');
   });
 
@@ -329,7 +329,7 @@ describe('autoCategoryId', () => {
     expect(autoCategoryId(major, 'GET1234')).toBe('unrestricted-electives');
   });
 
-  it('routes a programme-electives course to its configured category', () => {
+  it('routes a programme-electives module to its configured category', () => {
     const withPe: Major = {
       ...major,
       categories: [...major.categories, { id: 'ba-electives', label: 'Programme Electives', color: '#fff' }],
@@ -368,7 +368,7 @@ describe('computeProgrammeElectives', () => {
     expect(computeProgrammeElectives({ ...major, programmeElectives: undefined }, [])).toBeNull();
   });
 
-  it('is not fulfilled below the required course count', () => {
+  it('is not fulfilled below the required module count', () => {
     const sems = semesters([
       { code: 'BT4013', name: 'x', mcs: 4, categoryId: 'ba-electives', year: 3, sem: 1 },
       { code: 'BT4221', name: 'y', mcs: 4, categoryId: 'ba-electives', year: 3, sem: 2 },
@@ -377,7 +377,7 @@ describe('computeProgrammeElectives', () => {
     expect(result?.constraints.find((c) => c.id === 'course-count')?.fulfilled).toBe(false);
   });
 
-  it('flags the BT-prefix constraint once enough BT-coded courses are placed', () => {
+  it('flags the BT-prefix constraint once enough BT-coded modules are placed', () => {
     const sems = semesters([
       { code: 'BT4013', name: 'a', mcs: 4, categoryId: 'ba-electives', year: 3, sem: 1 },
       { code: 'BT4016', name: 'b', mcs: 4, categoryId: 'ba-electives', year: 3, sem: 1 },
@@ -564,8 +564,8 @@ describe('defaultPlanToSemesters', () => {
       categories: [], requirements: [],
       moduleCatalog: {
         CS1101S: { code: 'CS1101S', name: 'Programming', mcs: 4 },
-        NHS2030: { code: 'NHS2030', name: 'NHS Course', mcs: 4 },
-        NST2015: { code: 'NST2015', name: 'NST Course', mcs: 4 },
+        NHS2030: { code: 'NHS2030', name: 'NHS Module', mcs: 4 },
+        NST2015: { code: 'NST2015', name: 'NST Module', mcs: 4 },
       },
       defaultPlan: [
         { year: 1, sem: 1, moduleCode: 'CS1101S', categoryId: 'cs-foundation' },
@@ -772,7 +772,7 @@ describe('getCompletedCodesUpTo', () => {
 });
 
 
-describe('secondary course assignments', () => {
+describe('secondary module assignments', () => {
   const programme: SecondaryProgramme = {
     id: 'statistics', label: 'Statistics', kind: 'minor', mcTarget: 20,
     requirements: [{ name: 'Statistics credits', fulfilledBy: ['ST*'], minUnits: 12 }], moduleCatalog: {},
@@ -781,7 +781,7 @@ describe('secondary course assignments', () => {
     code, name: code, mcs: 4, categoryId: 'math-sciences', excludedProgrammeIds,
   });
 
-  it('a course left out of one programme still counts for the others', () => {
+  it('a module left out of one programme still counts for the others', () => {
     const other = { ...programme, id: 'other' };
     const plan = [{ year: 2, sem: 1, modules: [shared('ST2001')] }];
     plan[0].modules[0].excludedProgrammeIds = ['other'];
@@ -790,14 +790,14 @@ describe('secondary course assignments', () => {
     expect(computeRequirements({ requirements: programme.requirements }, plan)[0].have).toBe(4);
   });
 
-  it('honors waived course assignments and restores automatic eligibility when cleared', () => {
+  it('honors waived module assignments and restores automatic eligibility when cleared', () => {
     const waived = [shared('ST2001', ['statistics'])];
     expect(computeRequirements(programme, [], waived)[0].have).toBe(0);
     waived[0].excludedProgrammeIds = [];
     expect(computeRequirements(programme, [], waived)[0].have).toBe(4);
   });
 
-  it('preserves assignments when a course is edited, moved, and serialized', () => {
+  it('preserves assignments when a module is edited, moved, and serialized', () => {
     const plan = [{ year: 2, sem: 1, modules: [shared('ST2001', ['statistics'])] }, { year: 2, sem: 2, modules: [] }];
     const renamed = renameModule(plan, 'ST2001', { code: 'ST2002', name: 'Updated', mcs: 4, categoryId: 'unrestricted-electives' });
     const moved = upsertModule(renamed, 2, 2, renamed[0].modules[0]);

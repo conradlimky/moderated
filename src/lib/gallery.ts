@@ -105,7 +105,7 @@ export const buildMajorRequirementGroups = (major: Major): MajorRequirementGroup
       requirement.minUnits !== undefined
         ? `${requirement.minUnits} units`
         : (requirement.count ?? 1) > 1
-          ? `${requirement.count} mods`
+          ? `${requirement.count} modules`
           : undefined;
     group.requirements.push({
       name: requirement.name,
@@ -319,7 +319,7 @@ const EXPERIENCE_LINKS: PathwayLink[] = [
 const NOC_LINKS: PathwayLink[] = [
   { label: 'NUSC academic information', url: NUSC_ACADEMIC_INFO_URL },
   { label: 'NUSC Programme-With-Waivers curriculum', url: NUSC_PWW_CURRICULUM_URL },
-  { label: 'NOC internship mods', url: NOC_INTERNSHIP_URL },
+  { label: 'NOC internship modules', url: NOC_INTERNSHIP_URL },
 ];
 
 const experienceEffects = (selection: string): string[] => [
@@ -367,7 +367,7 @@ export const PATHWAY_INFO: PathwayInfo[] = [
     effects: [
       'Selecting NOC satisfies the planned Global Pathway requirement in your plan.',
       'A 3-month NOC waives no Making Connections electives (MCEs).',
-      'Industry Experience credit needs an approved internship mod placed on the plan.',
+      'Industry Experience credit needs an approved internship module placed on the plan.',
     ],
     links: NOC_LINKS,
   },
@@ -378,7 +378,7 @@ export const PATHWAY_INFO: PathwayInfo[] = [
     effects: [
       'Selecting NOC satisfies the planned Global Pathway requirement in your plan.',
       'A 6-month NOC reduces Making Connections from 6 to 4 MCEs.',
-      'HSS/ST domain and taught-mod minimums still apply; approved internship mods are needed for industry credit.',
+      'HSS/ST domain and taught-module minimums still apply; approved internship modules are needed for industry credit.',
     ],
     links: NOC_LINKS,
   },
@@ -389,7 +389,7 @@ export const PATHWAY_INFO: PathwayInfo[] = [
     effects: [
       'Selecting NOC satisfies the planned Global Pathway requirement in your plan.',
       'A 12-month NOC reduces Making Connections from 6 to 2 MCEs.',
-      'HSS/ST domain and taught-mod minimums still apply; approved internship mods are needed for industry credit.',
+      'HSS/ST domain and taught-module minimums still apply; approved internship modules are needed for industry credit.',
     ],
     links: NOC_LINKS,
   },

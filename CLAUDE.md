@@ -1,6 +1,6 @@
 # Moderated — project guide
 
-Moderated is a planning site for NUS students. It has three parts today: **Home** (profile and degree setup), the **Grade Predictor** and the **Module Planner**. A fourth tab, **Timetable**, is being added. Until now it was delivered as one self-contained HTML file. It is being turned into a TypeScript + React app that runs on localhost. The new app lives at the top level of this folder.
+Moderated is a planning site for NUS students: **Home** (profile and degree setup, opened from the wordmark) and the tabs **Calculator** (was the Grade Predictor), **Planner** (was the Module Planner), **Timetable**, **Resume**, **Progress** and **Explore**. `NEXT.md` lists the work in progress and `PROGRESS.md` logs it. Until now it was delivered as one self-contained HTML file. It is being turned into a TypeScript + React app that runs on localhost. The new app lives at the top level of this folder.
 
 ## Folders
 
@@ -28,16 +28,18 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - If you are told the user's weekly usage is near its limit (95%), stop at a clean point, commit, and say where you stopped.
 
 ## Wording (glossary)
-- Use **mod** / **mods** for modules. Write "module" only in the name **Module Planner**.
+- Say **module** / **modules** in full everywhere the app shows text. Never "mod" / "mods" (as whole words: "Moderated" and "NUSMods" are other words).
 - Use **AU** (Academic Units), as in "4 AU". Use **GPA** (Grade Point Average).
-- Never show the words **course**, **MC** or **CAP** in text the app shows. Text that comes from NUSMods (mod titles and descriptions) is left as NUS wrote it.
-- Keep these names: **Moderated**, **Home**, **Grade Predictor**, **Module Planner**, **Timetable**.
-- Internal code names (for example `CourseDialogs`, `waivedModules`) and saved-data keys do **not** have to follow the glossary. Don't rename saved-data keys.
+- Never show the words **course**, **MC** (or "Modular Credits") or **CAP** in text the app shows. Text that comes from NUSMods (module titles and descriptions) is left as NUS wrote it.
+- Keep these names: **Moderated**, **Home**, **Calculator** (was Grade Predictor), **Planner** (was Module Planner), **Timetable**, **Resume**, **Progress**, **Explore**.
+- `npm run check-terms` enforces this (part of `npm run build`); `npm run check-terms -- --fix` rewrites the flagged strings with `inGlossaryWords` (`shared/glossary.ts`).
+- Internal code names (for example `CourseDialogs`, `waivedModules`, `GradesApp`) and saved-data keys do **not** have to follow the glossary. Don't rename saved-data keys.
 
 ## Saved data: never rename or drop these keys
-- `moderated.profile`: the Home profile (`HOME_KEY` in `shared/host.ts`)
-- `moderated.modules`: the Grade Predictor's mods and grades, synced with the planner by a three-way merge (`shared/moduleSync.ts`, and `syncModules` in the Grade Predictor)
-- `moderated.generate`: a one-time, expiring request for a sample plan
+- `moderated.profile`: the Home profile (`HOME_KEY` in `shared/host.ts`). `college` drives requirements; `hall` (a Hall of Residence id) has no academic effect.
+- `moderated.modules`: the Calculator's modules and grades, synced with the planner by a three-way merge (`shared/moduleSync.ts`, and `syncModules` in the Grade Predictor)
+- `moderated.generate`: a one-time, expiring request for a generated plan
+- `moderated.timetable`: the Timetable's classes, locks, hidden modules, Auto-arrange preferences, view and week-1 dates (`src/timetable/state.ts`)
 - `moderated.migrated`, `moderated.appliedV…`, `moderated.autoWaived:<major>:<mod>`, `moderated.bridgeRemoved:<major>:<mod>`
 - `studyplan:<majorId>`: one plan per major. Also `studyplan:lastMajorId` and `studyplan:profile`.
 
@@ -63,41 +65,47 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 **Home**
 - Name, matric number and matriculated term
 - Degree, with its sub-option; second degree; second major; up to 3 minors
-- College, admission pathway, global pathways
+- Residence (Residential Colleges and Halls, in two groups), admission pathway, global pathways
 - Programmes that can't be taken are disabled, with the reason shown
-- "Generate sample plan", and the "Load it / Keep mine" prompt shown when a save link meets existing data
+- The "Load it / Keep mine" prompt shown when a save link meets existing data
+- A note under the degree when its requirements may not cover the student's cohort or this academic year
 - Copy save link, with a manual-copy box as fallback
 - The Moderated wordmark (label-maker style), the initials badge, and the `found()` full-stop logo styling, where `.` becomes `fl dot`
 - The degree list is built from the planner's degree files (each has a `school`) plus `rules/home-only-degrees.json`
 
-**Grade Predictor**
-- Mods grouped by academic year and term, with drag and drop between terms
-- Add a mod through NUSMods search with autocomplete, or as a custom mod; edit; remove
+**Calculator** (was the Grade Predictor)
+- Modules grouped by academic year and term, with drag and drop between terms
+- Add a module through NUSMods search with autocomplete, or as a custom module; edit; remove
 - Assessment scheme guessed from the NUSMods description (`guessScheme`), with "Reset scheme"
 - Raw scores and weights
 - Cohort mean and SD variables; predicted grade from the normal distribution (`erf` / `PhiInv`); target grade (what score is needed)
 - S/U eligibility checks and warnings
 - GPA per term and cumulative, with AU totals
-- Syncs with the Home profile and with the planner's mods (three-way merge)
+- Syncs with the Home profile and with the planner's modules (three-way merge)
 - "Go home" link
 - Pencil and eraser controls on the board
 
-**Module Planner**
+**Planner** (was the Module Planner)
 - Plan grid in column and row layouts, drag and drop (`@dnd-kit`)
-- Add and edit dialogs, including waived mods; bridging and automatic waivers, with remove flags
-- Prerequisite warnings and highlighting; mod details dialog (prerequisites, corequisites, preclusions, offered in, faculty, description)
+- **Generate Plan** at the top right of the header (disabled, with the reason, until Home has a degree; asks before replacing a plan)
+- Add and edit dialogs, including waived modules; bridging and automatic waivers, with remove flags
+- Prerequisite warnings and highlighting; module details dialog (prerequisites, corequisites, preclusions, offered in, faculty, description)
 - Requirement buckets and allocation, double counting, double-degree panel
-- Specialisation panel; suggestions; sample plan generator; import of shared plans; print view
+- Specialisation panel; suggestions; plan generator; import of shared plans; print view
 - Semester load limits; programme restrictions; migration of legacy ids; mobile layout
-- **Explore:** gallery of minors, second majors and global pathways (NOC, GEx, SEP, SIIP, regional IEx), with a detail dialog. SEP and SIIP have no faculty; the NOC card has no waiver line.
-- **Progress:** spider, river and network graph. The network has zoom, node spread and cluster gravity sliders, search, a semester timeline scrubber, and "Unlocked in your plan".
+
+**Explore** (its own tab, drawn by the Planner)
+- Gallery of minors, second majors and global pathways (NOC, GEx, SEP, SIIP, regional IEx), with a detail dialog. SEP and SIIP have no faculty; the NOC card has no waiver line.
+
+**Progress** (its own tab, drawn by the Planner)
+- Spider, river and network graph. The network has zoom, node spread and cluster gravity sliders, search, a semester timeline scrubber, and "Unlocked in your plan".
+
+**Timetable**
+- The plan's modules for one term, with NUSMods lessons (kept a day; last year's as a labelled estimate; offline said plainly)
+- One class per lesson type, other classes faint on click; lock lessons, hide modules; clashes by shared weeks; exam clashes; AU and contact hours; a list per day on phones
+- Auto-arrange (preferences; a different arrangement each press, Back / Forward, applied only when picked; Undo)
+- Week / Exams view; calendar file (.ics) with week 1's date
 
 ## Open items that are NOT part of the current job (keep, don't do)
 - **Disciplines rework.** The plan is to set disciplines per degree. For CS: Theory & Algorithms, Systems & Networks, Software & Craft, AI & Data Science, Mathematics & Science. College mods go to Inquiry & Society. UEs are decided later. "General & Electives" is to be removed.
-- **Known wrong tags in `EXACT_DISCIPLINE`:**
-  - CS4352 should be Systems
-  - CS4235 and CS4261 should be Theory
-  - CS4277 and CS4278 should be AI
-  - CS4240 should be Software
-  - ST2334 and ST2131 are split between disciplines
-  - 8 retired codes are still listed
+- **`EXACT_DISCIPLINE`:** ST2334 and ST2131 are split between disciplines (the other known wrong tags and the retired codes were fixed in NEXT.md Phase 0).

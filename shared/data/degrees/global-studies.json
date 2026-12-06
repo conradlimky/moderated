@@ -60,7 +60,7 @@
       "categoryId": "global-studies-major"
     },
     {
-      "name": "Level-4000 GL mods (20 units)",
+      "name": "Level-4000 GL modules (20 units)",
       "fulfilledBy": [
         "GL4*"
       ],
@@ -68,7 +68,7 @@
       "categoryId": "global-studies-major"
     },
     {
-      "name": "Level-3000 GL mods (16 units)",
+      "name": "Level-3000 GL modules (16 units)",
       "fulfilledBy": [
         "GL3*"
       ],
@@ -76,7 +76,7 @@
       "categoryId": "global-studies-major"
     },
     {
-      "name": "Global Studies major (60 units of GL or GL-recognised mods)",
+      "name": "Global Studies major (60 units of GL or GL-recognised modules)",
       "fulfilledBy": [
         "GL1*",
         "GL2*",

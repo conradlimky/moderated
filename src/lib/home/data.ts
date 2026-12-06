@@ -2,6 +2,7 @@
  * build time): every degree the planner has plus the few it doesn't, the official double-degree
  * pairs, second majors, minors, colleges and the ids older saved profiles may hold. */
 import officialDdps from '@shared/data/rules/double-degree-programmes.json';
+import halls from '../../../shared/data/halls/halls.json';
 import homeOnly from '@shared/data/rules/home-only-degrees.json';
 import legacyIds from '@shared/data/rules/legacy-ids.json';
 import university from '@shared/data/rules/university.json';
@@ -55,6 +56,8 @@ export const HOME_DATA = {
   secondMajors: progs(import.meta.glob('../../../shared/data/second-majors/*.json', { eager: true })),
   minors: progs(import.meta.glob('../../../shared/data/minors/*.json', { eager: true })),
   colleges: collegeFiles.map((c) => c.label),
+  /** Halls of Residence, A to Z (no academic effect) */
+  halls: [...halls.halls].sort(byLabel((h) => h.label)),
   maxMinors: university.maxMinors as number,
   // ids older saved profiles may hold (the planner reads the same files)
   legacy: {

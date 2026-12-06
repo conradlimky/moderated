@@ -254,7 +254,7 @@ export const ModuleCard = ({
           }}
           onPointerDown={(e) => e.stopPropagation()}
           aria-label={`Details for ${module.code}`}
-          title="Mod details"
+          title="Module details"
         >
           i
         </button>
@@ -304,7 +304,7 @@ export const ModuleCard = ({
       {!isOverlay && onEditModule && (
         <button type="button" onClick={e => { e.stopPropagation(); openEditor(); }} onPointerDown={e => e.stopPropagation()}
           className={`absolute z-40 bottom-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-ink/75 text-canvas hover:bg-ink ${controlVisibility} ${FOCUS_RING}`}
-          aria-label={`Edit ${module.code}`} title="Edit mod">
+          aria-label={`Edit ${module.code}`} title="Edit module">
           <EditIcon className="h-3 w-3" />
         </button>
       )}

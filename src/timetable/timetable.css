@@ -103,3 +103,7 @@
 .tt-exams li.clash { box-shadow:inset 0 0 0 2px rgb(var(--bad)) }
 .tt-exams li small { display:block; color:rgb(var(--bad)); font-size:12px }
 .tt-exams .t { font-family:var(--mono); font-size:12px }
+.tt-found { display:grid; gap:6px; padding:8px; border-radius:var(--r); background:rgb(var(--canvas)); font-size:13px }
+.tt-found p { margin:0 }
+.tt-found-bar { display:flex; flex-wrap:wrap; gap:6px }
+.tt-found-bar .ui-btn { padding:3px 9px; font-size:12.5px }

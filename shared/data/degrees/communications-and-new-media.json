@@ -67,7 +67,7 @@
       "categoryId": "communications-and-new-media-major"
     },
     {
-      "name": "Level-4000 NM mods (20 units)",
+      "name": "Level-4000 NM modules (20 units)",
       "fulfilledBy": [
         "NM4*"
       ],
@@ -75,7 +75,7 @@
       "categoryId": "communications-and-new-media-major"
     },
     {
-      "name": "Level-3000 NM mods (16 units)",
+      "name": "Level-3000 NM modules (16 units)",
       "fulfilledBy": [
         "NM3*"
       ],
@@ -83,7 +83,7 @@
       "categoryId": "communications-and-new-media-major"
     },
     {
-      "name": "Communications and New Media major (60 units of NM or NM-recognised mods)",
+      "name": "Communications and New Media major (60 units of NM or NM-recognised modules)",
       "fulfilledBy": [
         "NM1*",
         "NM2*",

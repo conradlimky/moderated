@@ -79,8 +79,6 @@ const TYPE_SHORT: Record<string, string> = {
   'Design Lecture': 'DLEC', 'Tutorial Type 2': 'TUT2', 'Tutorial Type 3': 'TUT3', 'Mini-Project': 'PROJ',
 };
 export const typeShort = (t: string) => TYPE_SHORT[t] ?? t.split(/\s+/).map((w) => w[0]).join('').toUpperCase();
-/** A lesson type's display name, in the app's words (NUSMods' "Seminar-Style … Class" says mod). */
-export const typeName = (t: string) => t.replace(/\bModule\b/g, 'Mod');
 
 /** Lesson type → class number → its sessions, in display order. */
 export const classesOf = (lessons: Lesson[]): Map<string, Map<string, Lesson[]>> => {
@@ -237,6 +235,19 @@ export interface ArrangeResult {
   early: number;
   /** the first weekday without lessons, or null */
   freeDay: number | null;
+  /** the arrangement by its lesson times (classes at the same times count as one arrangement) */
+  key: string;
+  /** what it costs in clashes and preferences, before gaps and changes: a later arrangement is
+   * only offered when it is as good as the first */
+  tier: number;
+}
+export interface ArrangeOptions {
+  /** search steps at most (the best found so far is kept) */
+  budget?: number;
+  /** arrangements already shown (their `key`s), not to be found again */
+  exclude?: ReadonlySet<string>;
+  /** the worst `tier` to accept */
+  maxTier?: number;
 }
 
 const EARLY = 9 * 60;
@@ -261,33 +272,34 @@ const sameTimes = (ls: Lesson[]) => ls.map((l) => `${l.day}.${l.start}.${l.end}.
  * Picks a class for every lesson type that isn't locked, so that nothing clashes and the goals
  * are met as far as they can be. Locked lesson types (and types with one class) keep their class.
  * A branch-and-bound search: lesson types with the fewest choices first, cheapest classes first,
- * classes at the same times tried once; `budget` caps the steps (the best found so far is kept).
- * With "a free day", each weekday is tried as the free one.
+ * classes at the same times tried once; with "a free day", each weekday is tried as the free one.
+ * Returns null when every arrangement within `maxTier` is in `exclude` (or none was reached).
  */
 export const arrange = (
   mods: Record<string, Lesson[]>, current: Record<string, Record<string, string>>, locked: Record<string, string[]>,
-  goals: ArrangeGoals = {}, budget = 60_000,
-): ArrangeResult => {
+  goals: ArrangeGoals = {}, { budget = 60_000, exclude = new Set(), maxTier = Infinity }: ArrangeOptions = {},
+): ArrangeResult | null => {
   const fixed: Lesson[] = [];
   const choice: Record<string, Record<string, string>> = {};
-  const slots: { code: string; type: string; now: string; options: { classNo: string; lessons: Lesson[] }[] }[] = [];
+  const slots: { code: string; type: string; now: string; options: { classNo: string; lessons: Lesson[]; times: string }[] }[] = [];
   for (const [code, lessons] of Object.entries(mods)) {
     const now = resolveChoice(lessons, current[code]);
     choice[code] = { ...now };
     for (const [type, byClass] of classesOf(lessons)) {
       if (byClass.size === 1 || locked[code]?.includes(type)) { fixed.push(...byClass.get(now[type])!); continue; }
-      const seen = new Map<string, { classNo: string; lessons: Lesson[] }>();
+      const seen = new Map<string, { classNo: string; lessons: Lesson[]; times: string }>();
       // the class the student has comes first, so it stands for any class at the same times
       for (const [classNo, ls] of [...byClass].sort(([a], [b]) => +(b === now[type]) - +(a === now[type]))) {
-        const key = sameTimes(ls);
-        if (!seen.has(key)) seen.set(key, { classNo, lessons: ls });
+        const times = sameTimes(ls);
+        if (!seen.has(times)) seen.set(times, { classNo, lessons: ls, times });
       }
       slots.push({ code, type, now: now[type], options: [...seen.values()] });
     }
   }
-  slots.sort((a, b) => a.options.length - b.options.length);
+  slots.sort((a, b) => a.options.length - b.options.length || a.code.localeCompare(b.code) || a.type.localeCompare(b.type));
+  const keyOf = (picks: number[]) => slots.map((s, i) => `${s.code} ${s.type} ${s.options[picks[i]].times}`).join('\n');
 
-  const lessonCost = (ls: Lesson[], placed: Lesson[], free: number) => {
+  const tierCost = (ls: Lesson[], placed: Lesson[], free: number) => {
     let c = 0;
     for (const l of ls) {
       for (const p of placed) if (overlaps(l, p)) c += COST.clash;
@@ -296,35 +308,38 @@ export const arrange = (
     }
     return c;
   };
-  const leafCost = (placed: Lesson[]) => (goals.compact ? Math.round((gapMinutes(placed) / 60) * COST.gapHour) : 0);
+  const gapCost = (placed: Lesson[]) => (goals.compact ? Math.round((gapMinutes(placed) / 60) * COST.gapHour) : 0);
 
-  let best = { cost: Infinity, picks: slots.map((s) => s.now) };
+  let best: { cost: number; tier: number; picks: number[] } | null = null;
   const search = (free: number, steps: number) => {
-    const picks: string[] = [];
+    const picks: number[] = [];
     let left = steps;
-    const fixedCost = fixed.reduce((c, l, i) => c + lessonCost([l], fixed.slice(0, i), free), 0);
-    const go = (i: number, placed: Lesson[], cost: number) => {
-      if (cost >= best.cost || left-- <= 0) return;
+    const fixedTier = fixed.reduce((c, l, i) => c + tierCost([l], fixed.slice(0, i), free), 0);
+    const go = (i: number, placed: Lesson[], tier: number, moves: number) => {
+      if (tier > maxTier || tier + moves >= (best?.cost ?? Infinity) || left-- <= 0) return;
       if (i === slots.length) {
-        const total = cost + leafCost(placed);
-        if (total < best.cost) best = { cost: total, picks: [...picks] };
+        const total = tier + moves + gapCost(placed);
+        if (total < (best?.cost ?? Infinity) && !exclude.has(keyOf(picks))) best = { cost: total, tier, picks: [...picks] };
         return;
       }
       const s = slots[i];
-      const tries = s.options.map((o) => ({ o, c: lessonCost(o.lessons, placed, free) + (o.classNo === s.now ? 0 : COST.move) })).sort((a, b) => a.c - b.c);
-      for (const { o, c } of tries) {
-        picks[i] = o.classNo;
-        go(i + 1, placed.concat(o.lessons), cost + c);
+      const tries = s.options.map((o, k) => ({ k, o, t: tierCost(o.lessons, placed, free), m: o.classNo === s.now ? 0 : COST.move }))
+        .sort((a, b) => a.t + a.m - (b.t + b.m));
+      for (const { k, o, t, m } of tries) {
+        picks[i] = k;
+        go(i + 1, placed.concat(o.lessons), tier + t, moves + m);
       }
     };
-    go(0, fixed, fixedCost);
+    go(0, fixed, fixedTier, 0);
   };
   const frees = goals.freeDay ? [0, 1, 2, 3, 4] : [-1];
   for (const d of frees) search(d, Math.ceil(budget / frees.length));
+  if (!best) return null;
+  const found = best as { cost: number; tier: number; picks: number[] };
 
   const moves: ArrangeResult['moves'] = [];
   slots.forEach((s, i) => {
-    const to = best.picks[i] ?? s.now;
+    const to = s.options[found.picks[i]].classNo;
     if (to !== s.now) moves.push({ code: s.code, type: s.type, from: s.now, to });
     choice[s.code][s.type] = to;
   });
@@ -332,6 +347,7 @@ export const arrange = (
   return {
     choice, moves, clashes: clashes(result).length,
     early: result.filter((l) => l.start < EARLY).length, freeDay: firstFreeWeekday(result),
+    key: keyOf(found.picks), tier: found.tier,
   };
 };
 
@@ -381,7 +397,7 @@ export const toIcs = (mods: IcsMod[], weekOne: string, sem: number, now = Date.n
   for (const m of mods) {
     for (const l of m.lessons) for (const date of lessonDates(l, weekOne, sem)) {
       event(`${m.code}-${l.lessonType}-${l.classNo}-${date}-${l.start}`.replace(/\s+/g, ''), sgt(date, l.start), sgt(date, l.end),
-        `${m.code} ${typeName(l.lessonType)} ${l.classNo}`, l.venue, m.title);
+        `${m.code} ${l.lessonType} ${l.classNo}`, l.venue, m.title);
     }
     if (m.exam) {
       const start = Date.parse(m.exam.date);

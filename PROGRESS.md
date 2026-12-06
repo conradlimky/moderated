@@ -1,7 +1,10 @@
 # Progress
 
 ## Waiting for you
-Nothing yet.
+- **Residential houses as halls?** OSA lists four newer houses (Pioneer House, LightHouse, Helix House,
+  Valour House; [OSA's 2025 student-group list](https://osa.nus.edu.sg/wp-content/uploads/2025/04/participating_student_groups.pdf),
+  [ORL housing FAQ](https://uci.nus.edu.sg/resources/faqs/housing-student-and-faculty)). Should they appear
+  under Halls in Home's Residence field (or a third "Houses" group)? Only the six halls are listed for now.
 
 ## Original prompt, Phase 2: Timetable (commit 70899ef)
 Reported in the session. In short: the Timetable tab (between Module Planner and Progress) shows
@@ -46,3 +49,43 @@ by hand on real NUSMods data.
 
 **Look at**: the Home note's wording, and whether Auto-arrange's priorities (free day over
 no-early over compact) match what you want.
+
+## NEXT.md Phase 0: Fixes to existing
+**What changed**
+1. **Names and glossary.** Grade Predictor → Calculator, Module Planner → Planner. The app now says
+   "module" / "modules" everywhere (this reverses the earlier "mod" rule, as NEXT.md asks).
+   `check-terms` bans "mod(s)" as whole words (not "Moderated" or "NUSMods"), "course", "MC",
+   "Modular Credits", "CAP" and the old tab names. New: `npm run check-terms -- --fix` rewrites the
+   flagged strings with one rule (`inGlossaryWords` in `shared/glossary.ts`); it reworded about 375
+   places in code and data. File names and paths (`courses.json`, `/modules/`) are left alone.
+   Saved requirement mappings under older row names ("…courses", "…mods") are read under the new names.
+2. **Tab bar:** Calculator, Planner, Timetable, Resume, Progress, Explore. Home opens from the wordmark.
+   Addresses `#home #calculator #planner #timetable #resume #progress #explore`; `#grades`, `#visualise`
+   and `#plan` are rewritten to the new ones; save-link hashes still work. Progress and Explore have
+   their own panes, drawn by the Planner (one plan state, so Explore's "Load generated plan" still
+   loads into the Planner). Resume is a placeholder.
+3. **Generate Plan** is at the top right of the Planner's header, disabled with "Enter your degree on
+   Home first" until Home has a degree; it asks before replacing a plan with modules in it (a dialog
+   instead of the browser's confirm box). Removed from Home. "Sample plan" now reads "generated plan"
+   (Explore's buttons and labels, the load dialog).
+4. **Residence** replaces College on Home: two groups, Residential Colleges (from
+   `shared/data/colleges/`) and Halls (`shared/data/halls/halls.json`, six halls from OSA's
+   [2026/27 hall rates](https://osa.nus.edu.sg/wp-content/uploads/2026/07/Halls-of-Residence-Hostel-Rates-for-Undergraduates-as-at-17-July-2026-2.pdf)).
+   A hall is saved in a new profile field `hall`; `college` and everything that reads it are unchanged.
+   Picking one clears the other (a student lives in one place).
+5. **Discipline tags:** CS4352 Systems; CS4235, CS4261 Theory; CS4277, CS4278 AI & Data; CS4240 Software;
+   the 8 retired codes removed. Tests cover each.
+6. **Auto-arrange again:** each press finds a different clash-free arrangement that is as good on
+   clashes and preferences as the first, never one already shown; Back / Forward go through them;
+   it says how many there were when none are left. The arrangement on show is previewed on the grid,
+   and only applied (and saved) with "Use this" (Undo afterwards).
+
+**Checked:** vitest 1,318 passed; Playwright 87 passed (2 skipped, as before), with a new
+`e2e/shell.spec.ts` (tab order, old addresses, Residence, Generate Plan); check-terms, check-unused, build.
+
+**Decided**
+- Arrangements count as different when their lesson *times* differ; classes at the same times are one
+  arrangement (otherwise a module with 20 identical tutorial slots would give 20 "different" answers).
+- The phone tab bar uses short labels (Calc, Time, Prog) so six tabs fit.
+
+**Look at:** the Planner header's Generate Plan button, and the wording now that it says "module".

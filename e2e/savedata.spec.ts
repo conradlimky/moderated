@@ -10,7 +10,7 @@ const carried = (s: Record<string, string>) => Object.fromEntries(Object.entries
 const setUp = async (page: import('@playwright/test').Page) => {
   await withProfile(page, { majorId: 'computer-science', name: 'Tester', minorIds: ['statistics'] });
   await generate(page);
-  await tab(page, 'Grade Predictor');
+  await tab(page, 'Calculator');
   await expect.poll(async () => (await saved(page))['moderated.v1']).toBeTruthy();
   await tab(page, 'Home');
   await page.waitForTimeout(500);

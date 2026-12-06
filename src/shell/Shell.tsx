@@ -7,27 +7,34 @@ import { navigate, useRoute, type Tab } from './route';
 import { useGeneration } from './session';
 import './shell.css';
 
-/** Each pane of the site. Progress and Explore are pages of the Module Planner. */
-type Pane = 'home' | 'grades' | 'planner' | 'timetable';
-const paneOf = (tab: Tab): Pane => (tab === 'progress' || tab === 'explore' ? 'planner' : tab);
+/** Each tab has its own pane. Progress and Explore are drawn by the Planner (they read and change its
+ * plan), into their own panes, so the Planner is built whenever either is opened. */
+type Pane = Tab;
+const DRAWN_BY_PLANNER: Pane[] = ['progress', 'explore'];
+const needs = (pane: Pane): Pane[] => (DRAWN_BY_PLANNER.includes(pane) ? [pane, 'planner'] : [pane]);
 
 /** Tab bar buttons after the wordmark (which is Home): the long label, and the short one for phones. */
 const BUTTONS: { tab: Tab; label: string; short?: string }[] = [
-  { tab: 'grades', label: 'Grade Predictor', short: 'Grades' },
-  { tab: 'planner', label: 'Module Planner', short: 'Planner' },
-  { tab: 'timetable', label: 'Timetable' },
-  { tab: 'progress', label: 'Progress' },
+  { tab: 'calculator', label: 'Calculator', short: 'Calc' },
+  { tab: 'planner', label: 'Planner' },
+  { tab: 'timetable', label: 'Timetable', short: 'Time' },
+  { tab: 'resume', label: 'Resume' },
+  { tab: 'progress', label: 'Progress', short: 'Prog' },
   { tab: 'explore', label: 'Explore' },
 ];
+
+const Placeholder = ({ children }: { children: ReactNode }) => (
+  <div style={{ padding: '48px 20px', color: '#dfe6ff', fontFamily: 'var(--mono)', textAlign: 'center' }}>{children}</div>
+);
 
 export const Shell = () => {
   const tab = useRoute();
   const generation = useGeneration();
-  const pane = paneOf(tab);
+  const pane: Pane = tab;
   // a pane is built the first time it is opened and then stays, so nothing the student did in it
   // is lost by switching tabs; the planner is also built in the background while Home is open
-  const [opened, setOpened] = useState<Set<Pane>>(() => new Set([pane]));
-  useEffect(() => { setOpened((s) => (s.has(pane) ? s : new Set(s).add(pane))); }, [pane]);
+  const [opened, setOpened] = useState<Set<Pane>>(() => new Set(needs(pane)));
+  useEffect(() => { setOpened((s) => (needs(pane).every((p) => s.has(p)) ? s : new Set([...s, ...needs(pane)]))); }, [pane]);
   useEffect(() => {
     const idle = (window as Window & { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback ?? ((f: () => void) => f());
     const t = setTimeout(() => idle(() => setOpened((s) => (s.has('planner') ? s : new Set(s).add('planner')))), 1200);
@@ -36,9 +43,12 @@ export const Shell = () => {
 
   const panes: Record<Pane, () => ReactNode> = {
     home: () => <Home />,
-    grades: () => <GradesApp />,
+    calculator: () => <GradesApp />,
     planner: () => <PlannerApp />,
     timetable: () => <TimetableApp />,
+    resume: () => <Placeholder>The Resume tab is coming.</Placeholder>,
+    progress: () => null,
+    explore: () => null,
   };
 
   return (
@@ -57,8 +67,8 @@ export const Shell = () => {
           ))}
         </nav>
       </header>
-      {(Object.keys(panes) as Pane[]).map((p) => opened.has(p) && (
-        <section key={`${p}:${generation}`} className="pane" id={`p-${p}`} hidden={p !== pane}>{panes[p]()}</section>
+      {(Object.keys(panes) as Pane[]).map((p) => (opened.has(p) || DRAWN_BY_PLANNER.includes(p)) && (
+        <section key={`${p}:${generation}`} className="pane" id={`p-${p}`} hidden={p !== pane}>{opened.has(p) && panes[p]()}</section>
       ))}
     </>
   );

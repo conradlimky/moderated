@@ -222,7 +222,7 @@
       "double-degree",
       "xdp"
     ],
-    "hint": "Programme with waiver: {waived} of {total} are waived. Read at least one taught NHS (HSS) and one taught NST (ST) mod; at most one can be mapped from overseas."
+    "hint": "Programme with waiver: {waived} of {total} are waived. Read at least one taught NHS (HSS) and one taught NST (ST) module; at most one can be mapped from overseas."
   },
   "recommended": [
     "NSW2001A",

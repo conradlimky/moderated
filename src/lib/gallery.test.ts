@@ -105,7 +105,7 @@ describe('secondary programme coverage', () => {
     expect(coverage.rows.every((row) => row.status === 'covered')).toBe(true);
   });
 
-  it('every listed programme has its checklist, except those listed without course rules', () => {
+  it('every listed programme has its checklist, except those listed without module rules', () => {
     for (const p of [...secondMajors, ...minors]) {
       const basic = p.requirementStatus === 'review-needed' && p.requirements.length === 0;
       expect([p.id, buildProgrammeCoverage(p, planned([])).authored]).toEqual([p.id, !basic]);
@@ -124,7 +124,7 @@ describe('primary major requirements', () => {
 
     const college = groups.find((group) => group.id === 'nus-college')!;
     expect(college.requirements.find((requirement) => requirement.name === 'Making Connections')).toMatchObject({
-      amount: '6 mods',
+      amount: '6 modules',
       nonCourse: false,
     });
     expect(college.requirements.find((requirement) => requirement.globalPathway)).toMatchObject({
@@ -194,16 +194,16 @@ describe('Explore gallery rendering', () => {
     expect(markup).not.toContain('Completed');
   });
 
-  it('renders real primary-major course requirements instead of implementation statistics', () => {
+  it('renders real primary-major module requirements instead of implementation statistics', () => {
     const cs = majors.find((major) => major.id === 'computer-science')!;
     const markup = renderToStaticMarkup(createElement(ExploreDetailDialog, {
       ...detailProps,
       target: { kind: 'major', major: cs },
     }));
-    expect(markup).toContain('Mod requirements');
+    expect(markup).toContain('Module requirements');
     expect(markup).toContain('Programming Methodology (CS1101S)');
     expect(markup).toContain('Global Pathways');
-    expect(markup).toContain('Non-mod requirement');
+    expect(markup).toContain('Non-module requirement');
     expect(markup).not.toContain('Sample plan entries');
     expect(markup).not.toContain('Requirement rows');
     expect(markup).not.toContain('Authored categories');
@@ -217,7 +217,7 @@ describe('Explore gallery rendering', () => {
       semesters: planned(['EC1101E', 'EC2101']),
       target: { kind: 'secondary', programme: economics },
     }));
-    expect(authored).toContain('mod requirements covered by your current plan');
+    expect(authored).toContain('module requirements covered by your current plan');
     expect(authored).toContain('Partly covered');
     expect(authored).toContain('need manual review');
 

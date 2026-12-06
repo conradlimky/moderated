@@ -32,7 +32,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "At least 8 AU of electives at Level-3000 and above (2 mods)",
+      "name": "At least 8 AU of electives at Level-3000 and above (2 modules)",
       "fulfilledBy": [
         "SPH3001",
         "SPH3101",
@@ -61,7 +61,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "At least 8 AU of SPH-coded mods, incl. cores (4 mods)",
+      "name": "At least 8 AU of SPH-coded modules, incl. cores (4 modules)",
       "fulfilledBy": [
         "SPH*",
         "GEC1015"
@@ -70,7 +70,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "Elective and core mods toward 20 AU total (5 mods)",
+      "name": "Elective and core modules toward 20 AU total (5 modules)",
       "fulfilledBy": [
         "SPH*",
         "GEC1015",

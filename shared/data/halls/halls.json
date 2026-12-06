@@ -1,0 +1,13 @@
+{
+  "about": "NUS's Halls of Residence, for Home's Residence field. Halls have no modules: a hall never changes plan generation or requirements. It decides which CCAs are listed first and which points calculator is shown. The newer residential houses (Pioneer House, LightHouse, Helix House, Valour House) are not listed yet (see PROGRESS.md).",
+  "sourceUrl": "https://osa.nus.edu.sg/wp-content/uploads/2026/07/Halls-of-Residence-Hostel-Rates-for-Undergraduates-as-at-17-July-2026-2.pdf",
+  "reviewedOn": "2026-12-07",
+  "halls": [
+    { "id": "eusoff", "label": "Eusoff Hall", "url": "https://eusoff.nus.edu.sg/" },
+    { "id": "kent-ridge", "label": "Kent Ridge Hall", "url": "https://kentridgehall.nus.edu.sg/" },
+    { "id": "king-edward-vii", "label": "King Edward VII Hall", "url": "https://kevii.nus.edu.sg/" },
+    { "id": "raffles", "label": "Raffles Hall", "url": "https://raffles.nus.edu.sg/" },
+    { "id": "sheares", "label": "Sheares Hall", "url": "https://sheares.nus.edu.sg/" },
+    { "id": "temasek", "label": "Temasek Hall", "url": "https://temasek.nus.edu.sg/" }
+  ]
+}

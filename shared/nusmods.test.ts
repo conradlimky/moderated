@@ -122,7 +122,7 @@ describe('fetchNusModsModuleDetail', () => {
   });
 
   it('throws synchronously without calling fetch when the module code is empty or whitespace-only', async () => {
-    await expect(fetchNusModsModuleDetail('   ')).rejects.toThrow('Mod code is required');
+    await expect(fetchNusModsModuleDetail('   ')).rejects.toThrow('Module code is required');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -165,7 +165,7 @@ describe('checkSemesterAvailability', () => {
     expect(res.warning).toBeNull();
   });
 
-  it('flags warning when placed in a semester where the course is not offered', () => {
+  it('flags warning when placed in a semester where the module is not offered', () => {
     const detail: NusModsModuleDetail = {
       moduleCode: 'CS4234',
       title: 'Optimisation Algorithms',

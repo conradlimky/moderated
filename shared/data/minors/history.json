@@ -23,7 +23,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "Level-2000 HY mods (8 units)",
+      "name": "Level-2000 HY modules (8 units)",
       "fulfilledBy": [
         "HY2*"
       ],
@@ -31,7 +31,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "Level-3000 HY mods (4 units)",
+      "name": "Level-3000 HY modules (4 units)",
       "fulfilledBy": [
         "HY3*"
       ],
@@ -39,7 +39,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "20 units of HY or HY-recognised mods",
+      "name": "20 units of HY or HY-recognised modules",
       "fulfilledBy": [
         "HY1*",
         "HY2*",

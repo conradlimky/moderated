@@ -60,7 +60,7 @@
       "categoryId": "japanese-studies-major"
     },
     {
-      "name": "Level-4000 JS mods (20 units)",
+      "name": "Level-4000 JS modules (20 units)",
       "fulfilledBy": [
         "JS4*"
       ],
@@ -68,7 +68,7 @@
       "categoryId": "japanese-studies-major"
     },
     {
-      "name": "Level-3000 JS mods (16 units)",
+      "name": "Level-3000 JS modules (16 units)",
       "fulfilledBy": [
         "JS3*"
       ],
@@ -76,7 +76,7 @@
       "categoryId": "japanese-studies-major"
     },
     {
-      "name": "Japanese Studies major (60 units of JS or JS-recognised mods)",
+      "name": "Japanese Studies major (60 units of JS or JS-recognised modules)",
       "fulfilledBy": [
         "JS1*",
         "JS2*",

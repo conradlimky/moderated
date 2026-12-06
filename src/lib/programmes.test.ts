@@ -40,7 +40,7 @@ describe('programme catalogue', () => {
   });
 });
 
-describe('sourced secondary course rules', () => {
+describe('sourced secondary module rules', () => {
   it('uses actual units and does not count a repeated code twice', () => {
     const rules = [{ name: '8 units', fulfilledBy: ['MA*'], minUnits: 8 }];
     expect(check(rules, [['MA1513', 2], ['MA1513', 2], ['MA1522', 4]])[0]).toMatchObject({ fulfilled: false, have: 6, need: 8 });
@@ -65,7 +65,7 @@ describe('sourced secondary course rules', () => {
     expect(check([row], [['CS3244', 4], ['CS3264', 4]])[0]).toMatchObject({ fulfilled: false, have: 4 });
     expect(check([row], [['CS3264', 4], ['DSA4211', 4]])[0].fulfilled).toBe(true);
   });
-  it('does not accept excluded Mathematics projects or unapproved MA3xxx courses', () => {
+  it('does not accept excluded Mathematics projects or unapproved MA3xxx modules', () => {
     const row = mathematics.requirements[2];
     expect(check([row], [['MA3288', 4], ['MA3311', 4]])[0].fulfilled).toBe(false);
     expect(check([row], [['PC3274A', 4]])[0].fulfilled).toBe(true);

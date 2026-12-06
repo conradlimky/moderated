@@ -12,7 +12,7 @@ export const DoubleDegreePanel = ({ id, majorId, totalUnits }: { id: string; maj
       <li>Fulfil both degrees’ major and faculty requirements. Unrestricted electives are not required under the DDP framework.</li>
       <li>Residency: at least 50% of the minimum units must be read at NUS.</li>
       <li>Student-initiated admission: minimum GPA 3.75 and written approval from both faculties. Continuation: GPA 3.5 in each degree from the second active semester; the continuation rule ends after 140 cumulative units.</li>
-      <li>Mods counted towards both degrees’ major requirements cannot also count towards a minor.</li>
+      <li>Modules counted towards both degrees’ major requirements cannot also count towards a minor.</li>
     </ul>
     <a className="mt-3 inline-block py-2 underline underline-offset-2" href={DDP_FRAMEWORK} target="_blank" rel="noreferrer">Check the NUS DDP framework and faculty requirements ↗</a>
   </section>;

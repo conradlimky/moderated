@@ -52,7 +52,7 @@ describe('terms', () => {
     expect(nowTerm(new Date(2027, 3, 10))).toEqual({ ay: '2026-2027', sem: 2 });
     expect(nowTerm(new Date(2027, 6, 1))).toEqual({ ay: '2026-2027', sem: 3 });
   });
-  it('lists four years from matriculation plus years holding mods', () => {
+  it('lists four years from matriculation plus years holding modules', () => {
     expect(ayList({ matric: '2025-2026', mods: [{ ay: '2030-2031' }] })).toEqual(['2025-2026', '2026-2027', '2027-2028', '2028-2029', '2030-2031']);
   });
 });
@@ -62,7 +62,7 @@ describe('scheme', () => {
     expect(guessScheme({ description: 'Class participation 20%, Group project (30%), Final exam - 50%' }, 'ACC1701', true))
       .toEqual([{ name: 'Class participation', w: 20 }, { name: 'Group project', w: 30 }, { name: 'Final exam', w: 50 }]);
   });
-  it('else guesses by kind of mod, adding to 100 in steps of 5', () => {
+  it('else guesses by kind of module, adding to 100 in steps of 5', () => {
     for (const code of ['CS1010', 'ACC1701', 'GEA1000']) for (const exam of [true, false]) {
       const s = guessScheme(null, code, exam);
       expect(s.reduce((a, b) => a + b.w, 0)).toBe(100);
@@ -79,7 +79,7 @@ describe('scheme', () => {
     expect(cohortOf({ cohort: '', semInfo: info, sem: 2 })).toBe(33);
     expect(cohortOf({ cohort: 80, semInfo: info, sem: 2 })).toBe(80);
   });
-  it('builds CS/CU mods and custom units', () => {
+  it('builds CS/CU modules and custom units', () => {
     expect(buildModule('X1', { gradingBasisDescription: 'Completed Satisfactory' }, { ay: '2025-2026', sem: 1 }, null).mode).toBe('cscu');
     expect(buildModule('X1', null, { ay: '2025-2026', sem: 1 }, { title: 'Mine', units: '6' })).toMatchObject({ title: 'Mine', units: 6, suEligible: null });
   });
@@ -105,7 +105,7 @@ describe('the model', () => {
 });
 
 describe('S/U', () => {
-  it('blocks CS/CU, ineligible and Level 3000+ mods', () => {
+  it('blocks CS/CU, ineligible and Level 3000+ modules', () => {
     expect(suBlock(mod({ mode: 'cscu' }))).toMatch(/CS\/CU/);
     expect(suBlock(mod({ suEligible: false }))).toBe('not S/U-eligible');
     expect(suBlock(mod({ code: 'CS3230' }))).toBe('Level 3000 can’t be S/U’d');
@@ -125,7 +125,7 @@ describe('S/U', () => {
 });
 
 describe('GPA and AU', () => {
-  it('leaves S/U\'d mods out of the GPA unless asked for the GPA before S/U', () => {
+  it('leaves S/U\'d modules out of the GPA unless asked for the GPA before S/U', () => {
     const a = mod({ id: 'a', code: 'A1000', actual: 'A' }), b = mod({ id: 'b', code: 'B1000', actual: 'C', su: true });
     expect(gpaOf([a, b], false, ctx(['b']))).toEqual({ v: 5, u: 4, su: 4 });
     expect(gpaOf([a, b], true, ctx(['b']))).toEqual({ v: 3.5, u: 8, su: 0 });
@@ -157,7 +157,7 @@ describe('state and sync', () => {
     expect('ay' in S).toBe(false);
   });
 
-  it('takes in a mod the planner added, and publishes its own', () => {
+  it('takes in a module the planner added, and publishes its own', () => {
     disk.set('moderated.modules', JSON.stringify({ MA1521: { code: 'MA1521', title: 'Calculus', units: 4, year: 1, sem: 2 } }));
     const S = loadState(null, { ay: '2025-2026', sem: 1 });
     S.matric = '2025-2026';

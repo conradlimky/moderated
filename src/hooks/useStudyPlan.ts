@@ -794,7 +794,7 @@ export const useStudyPlan = () => {
       destination?: { year: number; sem: number },
     ): { ok: true } | { ok: false; error: string } => {
       const code = updates.code.trim().toUpperCase();
-      if (!code) return { ok: false, error: 'Mod code is required.' };
+      if (!code) return { ok: false, error: 'Module code is required.' };
       const existing = [...semesters.flatMap((s) => s.modules), ...waivedModules].find((m) => m.code === oldCode);
       const name = updates.name.trim() || code;
       // whole units only; 0 is allowed (STR1000, STR2000)
@@ -805,7 +805,7 @@ export const useStudyPlan = () => {
         const codeTaken =
           semesters.some((s) => s.modules.some((m) => m.code === code)) ||
           waivedModules.some((m) => m.code === code);
-        if (codeTaken) return { ok: false, error: 'Mod already in your plan.' };
+        if (codeTaken) return { ok: false, error: 'Module already in your plan.' };
       }
 
       if (destination) {

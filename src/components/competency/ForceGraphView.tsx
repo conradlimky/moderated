@@ -1074,7 +1074,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
         ref={canvasRef}
         className="absolute inset-0 h-full w-full touch-none"
         role="img"
-        aria-label={`Graph of ${graph.nodes.length} mods connected by ${graph.links.length} prerequisite links.`}
+        aria-label={`Graph of ${graph.nodes.length} modules connected by ${graph.links.length} prerequisite links.`}
       />
 
       {/* Top Search & Filter Toolbar */}
@@ -1092,8 +1092,8 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
                   if (event.key === 'Enter') focusFirstMatch();
                   if (event.key === 'Escape') setSearch('');
                 }}
-                placeholder="Find a mod…"
-                aria-label="Search mods in the graph"
+                placeholder="Find a module…"
+                aria-label="Search modules in the graph"
                 className="w-36 rounded-xl border border-ink/15 bg-canvas py-1 pl-7 pr-2 text-[11px] text-ink placeholder:text-muted/80 focus:outline-none focus:ring-1 focus:ring-ink/30 sm:w-44"
               />
             </label>

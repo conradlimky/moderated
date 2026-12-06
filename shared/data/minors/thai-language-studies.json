@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Level-3000+ Thai language mods (4 units)",
+      "name": "Level-3000+ Thai language modules (4 units)",
       "fulfilledBy": [
         "LAT3*",
         "LAT4*"
@@ -25,7 +25,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "20 units of Thai language mods (LAT)",
+      "name": "20 units of Thai language modules (LAT)",
       "fulfilledBy": [
         "LAT1*",
         "LAT2*",

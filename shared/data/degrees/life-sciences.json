@@ -76,7 +76,7 @@
       "categoryId": "life-sciences-major"
     },
     {
-      "name": "Level-4000 LSM mods (12 units)",
+      "name": "Level-4000 LSM modules (12 units)",
       "fulfilledBy": [
         "LSM4*"
       ],
@@ -84,7 +84,7 @@
       "categoryId": "life-sciences-major"
     },
     {
-      "name": "Level-3000 LSM mods (16 units)",
+      "name": "Level-3000 LSM modules (16 units)",
       "fulfilledBy": [
         "LSM3*"
       ],
@@ -92,7 +92,7 @@
       "categoryId": "life-sciences-major"
     },
     {
-      "name": "Life Sciences major (60 units of LSM or LSM-recognised mods)",
+      "name": "Life Sciences major (60 units of LSM or LSM-recognised modules)",
       "fulfilledBy": [
         "LSM1*",
         "LSM2*",

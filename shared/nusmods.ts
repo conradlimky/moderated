@@ -67,10 +67,10 @@ const loadModuleListForAcadYear = async (acadYear: string): Promise<NusModsModul
   if (cached) return cached;
 
   const response = await fetch(`${API_BASE}/${acadYear}/moduleList.json`);
-  if (!response.ok) throw new Error(`Unable to load NUSMods mod list for ${acadYear}`);
+  if (!response.ok) throw new Error(`Unable to load NUSMods module list for ${acadYear}`);
 
   const payload: unknown = await response.json();
-  if (!Array.isArray(payload)) throw new Error(`Unexpected mod list payload for ${acadYear}`);
+  if (!Array.isArray(payload)) throw new Error(`Unexpected module list payload for ${acadYear}`);
 
   const list = payload
     .filter(isModuleSummary)
@@ -153,7 +153,7 @@ export const fetchNusModsModuleDetail = async (
   preferredAcadYear?: string,
 ): Promise<{ acadYear: string; detail: NusModsModuleDetail }> => {
   const normalizedCode = moduleCode.trim().toUpperCase();
-  if (!normalizedCode) throw new Error('Mod code is required');
+  if (!normalizedCode) throw new Error('Module code is required');
 
   const cached = detailCache.get(normalizedCode);
   if (cached && (!preferredAcadYear || cached.acadYear === preferredAcadYear)) {
@@ -181,7 +181,7 @@ export const fetchNusModsModuleDetail = async (
     }
   }
 
-  throw lastError instanceof Error ? lastError : new Error(`Mod ${normalizedCode} not found in NUSMods`);
+  throw lastError instanceof Error ? lastError : new Error(`Module ${normalizedCode} not found in NUSMods`);
 };
 
 export interface NusModsSemesterAvailability {

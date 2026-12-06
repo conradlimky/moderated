@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Level-3000+ Korean language mods (4 units)",
+      "name": "Level-3000+ Korean language modules (4 units)",
       "fulfilledBy": [
         "LAK3*",
         "LAK4*"
@@ -25,7 +25,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "20 units of Korean language mods (LAK)",
+      "name": "20 units of Korean language modules (LAK)",
       "fulfilledBy": [
         "LAK1*",
         "LAK2*",

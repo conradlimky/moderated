@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   assignColours, chosenLessons, classesOf, clashes, clock, contactHours, examClashes, examLabel, gridShape, lanes,
-  lessonsOf, overlaps, resolveChoice, shareWeek, termName, typeName, typeShort, weeksLabel, weeksOf, acadYearOf,
+  lessonsOf, overlaps, resolveChoice, shareWeek, termName, typeShort, weeksLabel, weeksOf, acadYearOf,
   type Lesson, type RawLesson,
 } from './timetable';
 
@@ -41,10 +41,9 @@ describe('lessons and classes', () => {
       .toEqual(['Lecture 1', 'Lecture 1', 'Recitation 10', 'Laboratory 12D']);
   });
 
-  it("names lesson types the way NUSMods shortens them, in the app's words", () => {
+  it('names lesson types the way NUSMods shortens them', () => {
     expect(typeShort('Tutorial')).toBe('TUT');
     expect(typeShort('Some New Kind')).toBe('SNK');
-    expect(typeName('Seminar-Style Module Class')).toBe('Seminar-Style Mod Class'); // check-terms: NUSMods
   });
 });
 
@@ -102,7 +101,7 @@ describe('the grid', () => {
     expect(lanes(items).map((x) => [x.item.start, x.lane, x.of])).toEqual([[600, 0, 2], [660, 1, 2], [720, 0, 2], [900, 0, 1]]);
   });
 
-  it('keeps each mod its colour, and gives a new mod the first free one', () => {
+  it('keeps each module its colour, and gives a new module the first free one', () => {
     expect(assignColours(['A', 'B', 'C'], { B: 0 })).toEqual({ B: 0, A: 1, C: 2 });
     expect(assignColours(Array.from({ length: 10 }, (_, i) => `M${i}`), {})).toMatchObject({ M7: 7, M8: 0, M9: 1 });
   });

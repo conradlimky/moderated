@@ -16,7 +16,7 @@
   ],
   "requirements": [
     {
-      "name": "Level-3000+ Hindi language mods (4 units)",
+      "name": "Level-3000+ Hindi language modules (4 units)",
       "fulfilledBy": [
         "LAH3*",
         "LAH4*"
@@ -25,7 +25,7 @@
       "categoryId": "minor"
     },
     {
-      "name": "20 units of Hindi language mods (LAH)",
+      "name": "20 units of Hindi language modules (LAH)",
       "fulfilledBy": [
         "LAH1*",
         "LAH2*",

@@ -48,7 +48,7 @@ export const fromFocusAreas = (areas: FocusArea[] = []): Specialisation[] => are
 /** Programme elective tracks (Business Analytics' Financial Analytics): N of a list. */
 export const fromElectiveTracks = (tracks: ElectiveTrack[] = []): Specialisation[] => tracks.map((t) => ({
   id: t.id, label: t.label, compulsory: [],
-  groups: [{ label: 'Mods', count: t.minCourses ?? t.courses.length, courses: t.courses }],
+  groups: [{ label: 'Modules', count: t.minCourses ?? t.courses.length, courses: t.courses }],
 }));
 
 interface BbaMajor { id: string; label: string; compulsory: string[]; alternatives?: Record<string, string[]>; groups: { level: number; count: number; courses: string[] }[] }

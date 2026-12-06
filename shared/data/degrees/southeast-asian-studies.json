@@ -53,7 +53,7 @@
       "categoryId": "southeast-asian-studies-major"
     },
     {
-      "name": "Level-4000 SE mods (20 units)",
+      "name": "Level-4000 SE modules (20 units)",
       "fulfilledBy": [
         "SE4*"
       ],
@@ -61,7 +61,7 @@
       "categoryId": "southeast-asian-studies-major"
     },
     {
-      "name": "Level-3000 SE mods (16 units)",
+      "name": "Level-3000 SE modules (16 units)",
       "fulfilledBy": [
         "SE3*"
       ],
@@ -69,7 +69,7 @@
       "categoryId": "southeast-asian-studies-major"
     },
     {
-      "name": "Southeast Asian Studies major (60 units of SE or SE-recognised mods)",
+      "name": "Southeast Asian Studies major (60 units of SE or SE-recognised modules)",
       "fulfilledBy": [
         "SE1*",
         "SE2*",

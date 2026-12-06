@@ -297,7 +297,7 @@ describe('readImportFromHash', () => {
 });
 
 describe('allocation choices in shared plans', () => {
-  it('keeps row choices and programme exclusions in compact links, including waived courses', () => {
+  it('keeps row choices and programme exclusions in compact links, including waived modules', () => {
     const module = {
       ...basePayload.plan.semesters[0].modules[0],
       excludedProgrammeIds: ['statistics'],

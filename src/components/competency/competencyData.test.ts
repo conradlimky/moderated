@@ -123,8 +123,21 @@ describe('getDiscipline', () => {
     ['GEN2001', 'general'],
     ['CP3107', 'general'],
     ['TR3202', 'general'],
+    // corrected tags
+    ['CS4352', 'systems'],
+    ['CS4235', 'theory'],
+    ['CS4261', 'theory'],
+    ['CS4277', 'ai_data'],
+    ['CS4278', 'ai_data'],
+    ['CS4240', 'software'],
   ])('maps %s to %s', (code, discipline) => {
     expect(getDiscipline(code).id).toBe(discipline);
+  });
+
+  it('keeps no retired codes in its exact list (variants are matched by their base code)', () => {
+    // the retired codes now fall to the prefix rules, like any other code of their subject
+    expect(getDiscipline('PC1141').id).toBe(getDiscipline('PC1999').id);
+    expect(getDiscipline('MA3110').id).toBe(getDiscipline('MA3999').id);
   });
 
   it('falls back to the planner category when the code is unfamiliar', () => {

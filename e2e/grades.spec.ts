@@ -4,22 +4,22 @@ import { expect, generate, planner, saved, tab, test, withProfile } from './help
 
 test('add, drag between terms, and sync with the planner', async ({ page }) => {
   await withProfile(page, { majorId: 'computer-science' });
-  await tab(page, 'Grade Predictor');
-  const G = page.locator('#p-grades');
+  await tab(page, 'Calculator');
+  const G = page.locator('#p-calculator');
   // the term the board opens on, and an empty one to drag into
   await G.locator('.ui-seg button', { hasText: 'ST1' }).click();
   await expect(G.locator('.ui-empty')).toBeVisible();
   await G.locator('.ui-seg button', { hasText: 'Sem 1' }).click();
   // NUSMods search, then a custom mod
-  await G.getByRole('button', { name: '+ Add mod' }).click();
+  await G.getByRole('button', { name: '+ Add module' }).click();
   await G.locator('#q').fill('CS2030S');
   await expect(G.locator('#ac li').first()).toContainText('CS2030S');
   await G.locator('#q').press('Enter');
   await expect(G.locator('.mod .code', { hasText: 'CS2030S' })).toBeVisible();
-  await G.getByRole('button', { name: '+ Add mod' }).click();
+  await G.getByRole('button', { name: '+ Add module' }).click();
   await G.getByRole('button', { name: 'Custom' }).click();
   await G.locator('#c_code').fill('XX9999');
-  await G.locator('#c_title').fill('My own mod');
+  await G.locator('#c_title').fill('My own module');
   await G.locator('#c_units').fill('2');
   await G.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(G.locator('.mod .code', { hasText: 'XX9999' })).toBeVisible();
@@ -40,12 +40,12 @@ test('add, drag between terms, and sync with the planner', async ({ page }) => {
   const grades = JSON.parse((await saved(page))['moderated.v1'] ?? 'null');
   expect(grades?.mods?.find((m: { code: string }) => m.code === 'CS2030S')?.sem).toBe(3);
   // the planner shows both; then the planner's sample plan reaches the Grade Predictor
-  await tab(page, 'Module Planner');
+  await tab(page, 'Planner');
   await expect(planner(page).locator('[data-code="CS2030S"]').first()).toBeVisible();
   await expect(planner(page).locator('[data-code="XX9999"]').first()).toBeVisible();
   await tab(page, 'Home');
   await generate(page);
-  await tab(page, 'Grade Predictor');
+  await tab(page, 'Calculator');
   await expect.poll(() => G.locator('.aytabs button.has').count()).toBeGreaterThan(0);
   await expect.poll(async () => (JSON.parse((await saved(page))['moderated.v1']).mods as unknown[]).length).toBeGreaterThan(10);
 });
