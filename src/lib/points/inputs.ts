@@ -57,13 +57,23 @@ export const changeChoices = (id: string, fn: (c: SchemeChoices) => SchemeChoice
   writePoints({ ...all, [id]: fn(all[id] ?? {}) });
 };
 
+/** How many weeks a commitment spans: a weekly time runs all term; one-time dates span first to last.
+ * Null when it has no times. */
+export const weeksOf = (c: Commitment) => {
+  const span = (a: string, b: string) => Math.floor((Date.parse(b) - Date.parse(a)) / 864e5 / 7) + 1;
+  const once = c.entries.flatMap((e) => (e.kind === 'once' ? [e.date] : [])).sort();
+  const spans = c.entries.map((e) => (e.kind === 'once' ? span(once[0], once[once.length - 1])
+    : e.repeat.mode === 'range' ? span(e.repeat.from, e.repeat.to) : e.repeat.mode === 'chosen' ? e.repeat.weeks.length : 13));
+  return spans.length ? Math.max(...spans) : null;
+};
+
 /** Entries made from commitments for a part: one per commitment of its types per academic year it runs. */
 export const fromCommitments = (p: EntriesPart, commitments: Commitment[]): (Entry & { commitment: string })[] =>
   commitments.filter((c) => p.from?.includes(c.type)).flatMap((c) =>
     [...new Set(c.terms.map((t) => t.slice(0, 9)))].sort().slice(p.per === 'commitment' ? -1 : 0).map((ay) => ({
       id: p.per === 'commitment' ? c.id : `${c.id}@${ay}`, commitment: c.id, ay,
       label: `${c.name || 'Untitled'}${c.role ? ` (${c.role})` : ''}`,
-      level: levelFor(c.role, p.levels),
+      level: levelFor(c.role, p.levels), weeks: weeksOf(c),
     })));
 
 /** Every entry a part has: from commitments (unless switched off) and by hand, with chosen levels.

@@ -1,6 +1,6 @@
 {
   "id": "hall-template",
-  "label": "Hall points (template)",
+  "label": "Hall points",
   "status": "template",
   "appliesTo": { "halls": ["eusoff", "kent-ridge", "king-edward-vii", "raffles", "sheares", "temasek"] },
   "total": "sum",

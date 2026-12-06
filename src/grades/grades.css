@@ -96,7 +96,7 @@ body.is-dragging, body.is-dragging * { cursor:grabbing!important;user-select:non
 @media (max-width:620px) {
   .grades .sucell { justify-content:flex-start }
 }
-.grades .suplan { border-collapse:collapse;font-family:var(--mono);font-size:13.5px;width:100%;max-width:300px }
+.grades .suplan { border-collapse:collapse;font-family:var(--mono);font-size:13.5px;width:100% }
 .grades .suplan th, .grades .suplan td { padding:5px 6px;text-align:right;border-bottom:1px solid rgb(var(--line)) }
 .grades .suplan thead th { font-size:10.5px;color:rgb(var(--muted));text-transform:uppercase;letter-spacing:.06em;font-weight:500 }
 .grades .suplan tbody th { text-align:left;font-weight:600 }
@@ -104,12 +104,11 @@ body.is-dragging, body.is-dragging * { cursor:grabbing!important;user-select:non
 .grades .suplan td small { color:rgb(var(--muted));font-size:11px }
 .grades .suplan input.ui-field { width:64px;padding:4px 6px }
 .grades .card.tab { margin-top:48px;padding-top:40px }
-.grades .card.sutab { max-width:620px;margin-left:auto;margin-right:auto }
 .grades .pencil { position:absolute;top:-26px;left:18px;display:flex;align-items:center;height:52px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));z-index:2 }
 .grades .pencil .pend { width:8px;height:52px;background:rgb(var(--pin));border-radius:2px 0 0 2px }
 .grades .pencil .barrel { height:52px;display:flex;align-items:center;padding:0 20px 0 14px;font-size:32px;white-space:nowrap;background:#1a1c23 }
 .grades .pencil .ptip { width:60px;height:52px;display:block }
-.grades .eraser { position:absolute;top:-27px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;height:54px;z-index:2 }
+.grades .eraser { position:absolute;top:-27px;left:18px;display:flex;align-items:stretch;height:54px;z-index:2 }
 .grades .eraser .rub, .grades .eraser .sleeve { box-shadow:0 2px 4px rgba(0,0,0,.14) }
 .grades .eraser .rub { background:#fbfbfd }
 .grades .eraser .rub.l { width:12px;border-radius:5px 2px 2px 5px }
@@ -189,32 +188,36 @@ body.is-dragging, body.is-dragging * { cursor:grabbing!important;user-select:non
 .grades .arow .duec--open .ui-date { flex:1; max-width:380px }
 .grades .arow .due-set { color:rgb(var(--ink)); font-weight:600 }
 
-/* points calculators */
-.grades .card.points { margin-top:28px }
-.grades .pt-lede { margin:0 0 12px;font-size:13px;color:rgb(var(--muted)) }
-.grades .pt-scheme { border-top:1px solid rgb(var(--line));padding:14px 0 6px }
-.grades .pt-scheme header { display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px }
-.grades .pt-scheme h3 { margin:0;font-size:16px;font-weight:700 }
-.grades .pt-status { font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:#e7eaf2;color:rgb(var(--ink)) }
-.grades .pt-status.partial { background:#fff0c9 }
-.grades .pt-status.template { background:#ffe1d6;color:rgb(var(--pin-d)) }
-.grades .pt-about { margin:4px 0 10px;font-size:12.5px;color:rgb(var(--muted)) }
-.grades .pt-about a { color:rgb(var(--pin-d));text-decoration:underline }
+/* points calculators: Hall (a highlighter) then SEP (a rubber stamp) */
+.grades .card.points { margin-top:48px }
+.grades .pt-scheme + .pt-scheme { border-top:1px solid rgb(var(--line));margin-top:10px;padding-top:12px }
+.grades .pt-scheme h3 { margin:0 0 4px;font-size:15px;font-weight:700 }
 .grades .pt-part { padding:8px 0;border-top:1px dashed rgb(var(--line)) }
-.grades .pt-part-h { display:flex;align-items:baseline;gap:8px;font-size:13.5px }
-.grades .pt-part-h small { font-family:var(--mono);color:rgb(var(--muted)) }
+.grades .pt-scheme > .pt-part:first-of-type { border-top:0 }
+.grades .pt-part-h { display:flex;align-items:center;gap:10px;font-size:14px;min-height:30px }
+.grades .pt-part-h input { width:84px;padding:3px 8px }
 .grades .pt-pts { margin-left:auto;font-family:var(--mono);font-weight:600 }
 .grades .pt-row { display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px }
-.grades .pt-row small { color:rgb(var(--muted)) }
 .grades .pt-row input { width:80px }
-.grades .pt-note { margin:4px 0;font-size:12px;color:rgb(var(--muted)) }
 .grades .pt-entries { list-style:none;margin:6px 0;padding:0;display:grid;gap:5px }
+.grades .pt-entries:empty { display:none }
 .grades .pt-entries li { display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px }
 .grades .pt-entries li.out > :not(.pt-why):not(button):not(select) { opacity:.55 }
 .grades .pt-entries select { width:auto;padding:3px 6px;font-size:12.5px }
 .grades .pt-on { display:flex;align-items:center;gap:6px;flex:1;min-width:160px }
 .grades .pt-name { flex:1;min-width:160px;padding:3px 6px;font-size:13px }
-.grades .pt-why { flex-basis:100%;color:rgb(var(--pin-d));font-size:11.5px }
+.grades .pt-why { flex-basis:100%;display:flex;align-items:center;gap:5px;color:rgb(var(--pin-d));font-size:12px;font-weight:600 }
 .grades .pt-values { display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px }
-.grades .pt-total { margin-top:8px;padding:8px 10px;background:rgb(var(--ink));color:#fff;border-radius:3px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline }
-.grades .pt-total small { flex-basis:100%;color:#cdd3e4;font-size:12px }
+.grades .pt-total { margin-top:8px;padding:8px 10px;background:rgb(var(--ink));color:#fff;border-radius:3px;font-size:14px;display:flex;gap:10px;align-items:baseline }
+.grades .hilite { position:absolute;top:-26px;left:18px;display:flex;align-items:center;height:52px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));z-index:2 }
+.grades .hilite .cap { width:30px;height:52px;background:#1a1c23;border-radius:8px 3px 3px 8px }
+.grades .hilite .barrel { height:52px;display:flex;align-items:center;padding:0 18px;font-size:32px;white-space:nowrap;background:#ffe14d;border-left:4px solid #e6c400 }
+.grades .hilite .nib { width:0;height:0;border-top:14px solid transparent;border-bottom:14px solid transparent;border-left:26px solid #ffe14d;margin-left:-1px;filter:brightness(.92) }
+.grades .stamp { position:absolute;top:-26px;left:18px;display:flex;align-items:center;height:52px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));z-index:2 }
+.grades .stamp .knob { width:34px;height:40px;background:radial-gradient(circle at 35% 35%,#b77c4a,#7a4a24);border-radius:50% }
+.grades .stamp .neck { width:16px;height:16px;background:#8a5a30 }
+.grades .stamp .base { height:52px;display:flex;align-items:center;padding:0 18px;font-size:32px;background:#5b3a22;border-right:8px solid rgb(var(--pin));border-radius:3px }
+@media (max-width:640px) {
+  .grades .hilite, .grades .stamp { height:42px;top:-21px }
+  .grades .hilite .cap { height:42px } .grades .hilite .barrel, .grades .stamp .base { height:42px;font-size:25px;padding:0 12px }
+}

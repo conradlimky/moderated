@@ -10,7 +10,7 @@
   "parts": [
     { "id": "gpa", "label": "GPA", "kind": "gpa", "outOf": 5, "points": 60,
       "note": "NUS publishes only \"max 60 points\" (minimum GPA 3.0). Moderated assumes GPA ÷ 5 × 60." },
-    { "id": "cca", "label": "CCA participation", "kind": "entries", "from": ["cca"], "per": "commitment", "best": 2, "cap": 10,
+    { "id": "cca", "label": "CCA participation", "kind": "entries", "from": ["cca"], "per": "commitment", "best": 2, "cap": 10, "minWeeks": 2,
       "note": "Up to 5 points a CCA, from at most 2 CCAs (NUS or outside). In BIZAD Club, NUSSU, halls and colleges a sport and a non-sport activity are two CCAs. Long-term means more than 2 weeks.",
       "levels": [
         { "id": "short1", "label": "1 short-term activity", "points": 1 },

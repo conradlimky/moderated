@@ -27,6 +27,8 @@ export interface GpaPart extends Base { kind: 'gpa'; outOf: number; points?: num
 /** Entries (CCAs, roles, achievements), each at a level, counted by rules. */
 export interface EntriesPart extends Base {
   kind: 'entries';
+  /** an entry that runs fewer weeks than this gets a warning */
+  minWeeks?: number;
   /** commitment types that fill it (the student can add others by hand) */
   from?: string[];
   levels: Level[];
@@ -62,7 +64,7 @@ export interface Scheme {
 }
 
 /** An entry in a part: a CCA in one academic year, at a level. */
-export interface Entry { id: string; label: string; ay: string; level: string | null }
+export interface Entry { id: string; label: string; ay: string; level: string | null; weeks?: number | null }
 
 export interface Inputs {
   gpa: number | null;
@@ -132,7 +134,9 @@ const entriesScore = (p: EntriesPart, list: Entry[], values: Inputs['values'], m
   }
   const sum = keep.reduce((t, s) => t + s.pts, 0);
   const hasNull = scored.some((s) => s.pts === null);
-  return { id: p.id, label: p.label, points: hasNull ? null : round(p.cap !== undefined ? Math.min(sum, p.cap) : sum), max: p.cap ?? null, counted: keep.map((s) => s.e.id), dropped };
+  return { id: p.id, label: p.label, points: hasNull ? null : round(p.cap !== undefined ? Math.min(sum, p.cap) : sum), max: p.cap ?? null, counted: keep.map((s) => s.e.id),
+    // leaving out an entry worth nothing loses nothing, so it isn't reported
+    dropped: dropped.filter((d) => (scored.find((s) => s.e.id === d.id)?.pts ?? 0) > 0) };
 };
 
 /** A scheme's result for these inputs. Anything the student still has to fill in makes the parts it

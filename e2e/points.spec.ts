@@ -1,5 +1,5 @@
-// Points calculators in the Calculator: shown only to the students they apply to, worked out from
-// their GPA and commitments, never as official, every choice saved at once.
+// Points calculators in the Calculator: Hall then SEP, shown only to the students they apply to,
+// worked out from their GPA and commitments, every choice saved at once, with no notes.
 import type { Page } from '@playwright/test';
 import { DEG, expect, saved, seed, test } from './helpers';
 
@@ -15,13 +15,14 @@ const start = async (page: Page, profile: Record<string, unknown>) => {
 };
 const points = async (page: Page) => JSON.parse((await saved(page))['moderated.points']).schemes;
 
-test('a Business School student sees the exchange points, marked as partly published, from their commitments', async ({ page }) => {
+test('a Business School student sees the exchange points from their commitments, with no notes', async ({ page }) => {
   await start(page, { degree: DEG['business-administration'], majorId: 'business-administration' });
-  const P = page.getByRole('region', { name: 'Points calculators' });
+  const P = page.getByRole('region', { name: 'SEP points' });
   const s = P.getByRole('article', { name: 'Business School exchange (SEP) points' });
-  await expect(s).toContainText('Partly published');
-  await expect(P).toContainText('The official calculation may differ.');
-  await expect(s.getByRole('link', { name: 'Source' })).toHaveAttribute('href', /bba\.nus\.edu\.sg/);
+  await expect(P).not.toContainText('published');
+  await expect(P).not.toContainText('Long-term means');
+  await expect(P.getByRole('link')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Hall points' })).toHaveCount(0);
   await s.getByLabel('GPA for Business School exchange (SEP) points').fill('4');
   // GPA 48 + CCA 3 + leadership 5 (President) + achievement 5 (Champion) = 61
   await expect(s.getByRole('status')).toContainText('61 / 100');
@@ -37,31 +38,46 @@ test('a Business School student sees the exchange points, marked as partly publi
   expect(c.manual.community[0].label).toBe('Food bank');
 });
 
-test('a hall resident gets a template to fill in; a student it does not apply to sees none', async ({ page }) => {
+test('a hall resident gets Hall points first, to fill in; a student it does not apply to sees none', async ({ page }) => {
   await start(page, { degree: DEG['computer-science'], majorId: 'computer-science', hall: 'sheares' });
-  const P = page.getByRole('region', { name: 'Points calculators' });
-  const hall = P.getByRole('article', { name: 'Hall points (template)' });
-  await expect(hall).toContainText('Template: fill in the values');
-  await expect(hall.getByRole('status')).toContainText('needs the values below');
+  const hall = page.getByRole('region', { name: 'Hall points' }).getByRole('article', { name: 'Hall points' });
+  await expect(page.locator('section.points').first()).toHaveAttribute('aria-label', 'Hall points');
+  await expect(hall.getByRole('status')).toHaveText('Total –');
   await hall.getByLabel('Points for Head, captain or chair').fill('10');
   await hall.getByLabel('Major hall events attended: how many').fill('4');
   await hall.getByLabel('Major hall events attended: points each').fill('1');
-  await expect(hall.getByRole('status')).toContainText('24 points') // Jazz Band in two academic years, 10 each, plus 4 events;
+  await expect(hall.getByRole('status')).toHaveText('Total 24') // Jazz Band in two academic years, 10 each, plus 4 events;
   // Computing's scheme shows too, as a template
-  await expect(P.getByRole('article', { name: 'Computing exchange (SEP) CCA points' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'SEP points' }).getByRole('article', { name: 'Computing exchange (SEP) CCA points' })).toBeVisible();
   await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('moderated.profile')!); localStorage.setItem('moderated.profile', JSON.stringify({ ...p, hall: null, degree: 'Mechanical Engineering', majorId: 'mechanical-engineering' })); });
   await page.reload();
   await expect(page.locator('#p-calculator')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Points calculators' })).toHaveCount(0);
+  await expect(page.locator('section.points')).toHaveCount(0);
 });
 
 test('an Arts and Social Sciences student sees the exchange ranking, with seniority from their matriculation term', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-20T10:00:00+08:00'));
   await start(page, { degree: DEG['psychology'], majorId: 'psychology' });
-  const s = page.getByRole('region', { name: 'Points calculators' }).getByRole('article', { name: 'Arts and Social Sciences exchange (SEP) ranking' });
-  await expect(s).toContainText('Partly published');
+  const s = page.getByRole('region', { name: 'SEP points' }).getByRole('article', { name: 'Arts and Social Sciences exchange (SEP) ranking' });
   await expect(s.getByLabel('Seniority: semesters completed')).toHaveAttribute('placeholder', '3');
   await s.getByLabel('GPA for Arts and Social Sciences exchange (SEP) ranking').fill('4');
   await s.getByLabel('Personal statement: your own rating (0–10)').fill('7');
   await expect(s.getByRole('status')).toContainText('69 / 100'); // 40 + 3/6 × 30 + 7/10 × 20
+});
+
+test('a CCA under 2 weeks, and every CCA past the second, gets a warning', async ({ page }) => {
+  await page.route(/api\.nusmods\.com/, (r) => r.abort());
+  const cca = (id: string, extra: Record<string, unknown> = {}) => ({ id, name: id, type: 'cca', terms: ['2026-2027:1'], entries: [], ...extra });
+  await seed(page, {
+    'moderated.profile': { v: 1, name: 'Tester', matric: '2025-2026', minorIds: [], pathways: [], degree: DEG['business-administration'], majorId: 'business-administration' },
+    'moderated.commitments': { v: 1, items: [
+      cca('Choir', { entries: [{ id: 'w', kind: 'weekly', day: 1, start: 1080, end: 1200, repeat: { mode: 'teaching' } }] }),
+      cca('Dance', { entries: [{ id: 'w', kind: 'weekly', day: 2, start: 1080, end: 1200, repeat: { mode: 'teaching' } }] }),
+      cca('Camp', { entries: [{ id: 'a', kind: 'once', date: '2026-09-01', start: 540, end: 1020 }, { id: 'b', kind: 'once', date: '2026-09-03', start: 540, end: 1020 }] }),
+    ] },
+  }, '#calculator');
+  const s = page.getByRole('region', { name: 'SEP points' });
+  await expect(s.getByRole('alert')).toHaveCount(1);
+  await expect(s.getByRole('listitem').filter({ hasText: 'Camp' }).getByRole('alert')).toBeVisible();
+  await expect(s.getByRole('listitem').filter({ hasText: 'Choir' }).getByRole('alert')).toHaveCount(0);
 });
