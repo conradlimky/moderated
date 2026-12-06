@@ -44,7 +44,7 @@ const SuCard = ({ g }: { g: Grades }) => {
       <div className="eraser" aria-label="S/U"><span className="rub l" /><span className="sleeve"><Found text="S/U" salt="eraser" scr={['w', 'k', 'w']} /></span>
         <span className="rub r" style={{ width: worn }} /><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: shavings }} /></div>
       <div className="subox">
-        <div className="sul"><div className="ring"><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: ringSvg(R) }} />
+        <div className="sul"><div className="su-ring"><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: ringSvg(R) }} />
           <div className={`rnum ${over ? 'over' : ''}`}><b>{used + R.planned}</b><span className="of32">/ {SU_Y1}</span></div></div></div>
         <table className="suplan"><thead><tr><th /><th>S/U’d</th><th>Plan</th><th>Left</th></tr></thead><tbody>
           {R.rows.map((r) => (

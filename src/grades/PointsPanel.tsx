@@ -26,12 +26,13 @@ const useSchemes = () => {
   return state;
 };
 
-/** A highlighter (Hall) and a rubber stamp (SEP), hanging over each card's top left like the pencil and eraser. */
+/** A highlighter (Hall) and a binder clip holding a tag (SEP), hanging over each card's top left like
+ * the pencil and eraser, in the site's black, white and orange. */
 const Highlighter = () => (
-  <div className="hilite" aria-hidden="true"><span className="cap" /><span className="barrel"><Found text="Hall" salt="hilite" scr={['k', 'w', 'k']} /></span><span className="nib" /></div>
+  <div className="hilite" aria-hidden="true"><span className="cap" /><span className="barrel"><Found text="Hall" salt="hilite" scr={['w', 'k', 'w']} /></span><span className="nib" /></div>
 );
-const Stamp = () => (
-  <div className="stamp" aria-hidden="true"><span className="knob" /><span className="neck" /><span className="base"><Found text="SEP" salt="stamp" scr={['w', 'k', 'w']} /></span></div>
+const Clip = () => (
+  <div className="clip" aria-hidden="true"><span className="wires" /><span className="jaw" /><span className="tag"><Found text="SEP" salt="clip" scr={['w', 'k', 'w']} /></span></div>
 );
 
 /** Hall points first, then exchange (SEP) points: each a card of its own. */
@@ -39,7 +40,7 @@ export const PointsPanel = ({ gpa }: { gpa: number | null }) => {
   const { schemes, commitments, choices, matric } = useSchemes();
   const groups = [
     { id: 'hall', label: 'Hall points', head: <Highlighter />, list: schemes.filter((s) => s.appliesTo.halls?.length) },
-    { id: 'sep', label: 'SEP points', head: <Stamp />, list: schemes.filter((s) => !s.appliesTo.halls?.length) },
+    { id: 'sep', label: 'SEP points', head: <Clip />, list: schemes.filter((s) => !s.appliesTo.halls?.length) },
   ];
   return (<>{groups.filter((g) => g.list.length).map((g) => (
     <section key={g.id} className={`card tab points ${g.id}`} aria-label={g.label}>
@@ -60,7 +61,11 @@ const SchemeCard = ({ s, titled, c, gpa, commitments, matric }: { s: Scheme; tit
   );
   return (
     <article className="pt-scheme" aria-label={s.label}>
-      {titled && <h3>{s.label}</h3>}
+      <div className="pt-top">
+        {titled && <h3>{s.label}</h3>}
+        <div className="pt-big" role="status" aria-label={`Total for ${s.label}`}>
+          <Found text={r.total === null ? '–' : String(r.total)} salt={s.id} scr={['o', 'k', 'o']} />{r.max !== null && <small>/{r.max}</small>}</div>
+      </div>
       {s.parts.map((p, i) => {
         const pr = r.parts[i];
         const pts = <span className="pt-pts">{pr.points === null ? '–' : pr.points}{pr.max !== null ? ` / ${pr.max}` : ''}</span>;
@@ -80,7 +85,6 @@ const SchemeCard = ({ s, titled, c, gpa, commitments, matric }: { s: Scheme; tit
         );
         return <EntriesBlock key={p.id} p={p} head={head()} c={c} commitments={commitments} dropped={pr.dropped} years={years} set={set} />;
       })}
-      <div className="pt-total" role="status"><b>Total</b> {r.total === null ? '–' : `${r.total}${r.max !== null ? ` / ${r.max}` : ''}`}</div>
     </article>
   );
 };

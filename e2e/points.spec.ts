@@ -25,12 +25,12 @@ test('a Business School student sees the exchange points from their commitments,
   await expect(page.getByRole('region', { name: 'Hall points' })).toHaveCount(0);
   await s.getByLabel('GPA for Business School exchange (SEP) points').fill('4');
   // GPA 48 + CCA 3 + leadership 5 (President) + achievement 5 (Champion) = 61
-  await expect(s.getByRole('status')).toContainText('61 / 100');
+  await expect(s.getByRole('status')).toHaveText('61/100');
   await s.getByLabel('Level of Jazz Band (President), AY26/27').first().selectOption({ label: '2+ long-term activities' });
-  await expect(s.getByRole('status')).toContainText('63 / 100');
+  await expect(s.getByRole('status')).toHaveText('63/100');
   await s.getByRole('button', { name: 'Add to Caring for Community' }).click();
   await s.getByLabel('Entry name').fill('Food bank');
-  await expect(s.getByRole('status')).toContainText('64 / 100');
+  await expect(s.getByRole('status')).toHaveText('64/100');
   await page.screenshot({ path: '/private/tmp/claude-501/s/483679998764/scratchpad/p5.png', fullPage: true });
   const c = (await points(page))['bba-sep'];
   expect(c.gpa).toBe(4);
@@ -42,11 +42,11 @@ test('a hall resident gets Hall points first, to fill in; a student it does not 
   await start(page, { degree: DEG['computer-science'], majorId: 'computer-science', hall: 'sheares' });
   const hall = page.getByRole('region', { name: 'Hall points' }).getByRole('article', { name: 'Hall points' });
   await expect(page.locator('section.points').first()).toHaveAttribute('aria-label', 'Hall points');
-  await expect(hall.getByRole('status')).toHaveText('Total –');
+  await expect(hall.getByRole('status')).toHaveText('–');
   await hall.getByLabel('Points for Head, captain or chair').fill('10');
   await hall.getByLabel('Major hall events attended: how many').fill('4');
   await hall.getByLabel('Major hall events attended: points each').fill('1');
-  await expect(hall.getByRole('status')).toHaveText('Total 24') // Jazz Band in two academic years, 10 each, plus 4 events;
+  await expect(hall.getByRole('status')).toHaveText('24') // Jazz Band in two academic years, 10 each, plus 4 events;
   // Computing's scheme shows too, as a template
   await expect(page.getByRole('region', { name: 'SEP points' }).getByRole('article', { name: 'Computing exchange (SEP) CCA points' })).toBeVisible();
   await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('moderated.profile')!); localStorage.setItem('moderated.profile', JSON.stringify({ ...p, hall: null, degree: 'Mechanical Engineering', majorId: 'mechanical-engineering' })); });
@@ -62,7 +62,7 @@ test('an Arts and Social Sciences student sees the exchange ranking, with senior
   await expect(s.getByLabel('Seniority: semesters completed')).toHaveAttribute('placeholder', '3');
   await s.getByLabel('GPA for Arts and Social Sciences exchange (SEP) ranking').fill('4');
   await s.getByLabel('Personal statement: your own rating (0–10)').fill('7');
-  await expect(s.getByRole('status')).toContainText('69 / 100'); // 40 + 3/6 × 30 + 7/10 × 20
+  await expect(s.getByRole('status')).toHaveText('69/100'); // 40 + 3/6 × 30 + 7/10 × 20
 });
 
 test('a CCA under 2 weeks, and every CCA past the second, gets a warning', async ({ page }) => {

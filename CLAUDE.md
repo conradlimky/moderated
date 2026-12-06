@@ -22,6 +22,8 @@ Moderated is a planning site for NUS students: **Home** (profile and degree setu
 Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's tools: vitest, `tsconfig`, Tailwind `content` and Playwright. Otherwise tests run twice and old files get scanned.
 
 ## The user's standing rules (apply them everywhere)
+- No notes, earmarks, disclaimers, sources or long instructions in the product; only short warnings about what the student entered. See README "Design rules".
+- Every design element uses black, white and orange (`--pin`) only.
 - Write general rules, not special cases: one rule that covers every case, not a list of if/else exceptions.
 - **The user's action is final.** Never override it or go back to an earlier saved state. Save immediately after every user action.
 - Never remove a detail or feature that exists in `legacy/` unless the user asks.
@@ -91,7 +93,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Syncs with the Home profile and with the planner's modules (three-way merge)
 - "Go home" link
 - Pencil and eraser controls on the board
-- Points calculators under the board (`src/lib/points/`, schemes in `shared/data/points/`), shown only when a scheme applies (hall or degree's school), each with its status (published / partly published / template) and source, never as official
+- Points calculators under the board (`src/lib/points/`, schemes in `shared/data/points/`): a Hall card (highlighter header) then a SEP card (binder-clip header), shown only when a scheme applies (hall or degree's school), the total big at the top, no notes
 - An optional due date on each assessment (Date or Week/Day); deadlines show in the Timetable week view, its Due soon list and Progress's week load
 
 **Planner** (was the Module Planner)
