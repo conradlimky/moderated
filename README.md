@@ -1,22 +1,79 @@
-# Module Planner
+# Moderated
 
-The Module Planner of the Moderated site: React 19 + TypeScript + Vite + Tailwind, no backend.
-A plan is saved in the browser (`localStorage`); old `#i=` share links still open.
+A planning site for NUS students, run on your own computer: **Home** (profile and degree),
+the **Grade Predictor**, the **Module Planner** (with Progress and Explore) and the
+**Timetable**. React 19 + TypeScript + Vite + Tailwind, no backend: everything is saved in
+the browser's storage.
 
-- `src/lib/`: the planner's rules, no UI. `compose.ts` builds a degree from the data layers,
-  `generate.ts` makes sample plans, `prereqs.ts` holds the prerequisite and bridging rules,
-  `requirementAllocation.ts` decides which row each course fills, `specialisations.ts` the
-  focus areas / business majors / elective tracks, `studyPlan.ts` the plan utilities.
-- `src/hooks/useStudyPlan.ts`: the plan's state and every action on it, saved as it changes.
-- `src/components/`: the screens. `Dialog.tsx` is the one dialog shell, `CourseDialogs.tsx` the
-  add and edit course forms, `SemesterGrid.tsx` the semesters, `StatsSummary.tsx` the cards.
-- `shared/`: types, the NUSMods client, the sync with the Grade Predictor, and `data/`
-  (see `shared/data/README.md` for how degrees and programmes are written).
-- `scripts/update-data.ts` (`npm run update-data`): rebuilds `shared/data/courses.json` from an NUSMods dump.
+## Setup
+
+You need [Node.js](https://nodejs.org) 20 or newer (`node -v` to check).
 
 ```bash
 npm install
-npm run dev      # local development
-npm test         # every degree, college and programme is checked end to end
-npm run build    # the site in dist/; `npm run preview` serves it on port 5173
+npm run dev
 ```
+
+Then open <http://localhost:5173/>.
+
+The site always runs on port **5173**. The browser keeps saved data per address, so the
+port never changes: if 5173 is taken, `npm run dev` stops with an error instead of
+opening on another port with nothing saved. Close whatever else is using it and run it again.
+
+To move your data to another browser or computer, use **Copy save link** or **Download save
+file** on Home, and open the link or **Load save file** there. Links copied from the old
+single-file build (`#preset=`) and the planner's share links (`#i=`, `#import=`) open too.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | The site at http://localhost:5173/, reloading as files change |
+| `npm run build` | Type-checks, then builds the site into `dist/` |
+| `npm run preview` | Serves the built `dist/` at http://localhost:5173/ (stop `npm run dev` first) |
+| `npm test` | The unit tests (vitest): every degree, college and programme is checked end to end |
+| `npm run test:e2e` | The browser checks (Playwright), on their own server at port 5181 |
+| `npm run update-data` | Rebuilds `shared/data/courses.json` from NUSMods (see below) |
+| `npm run check-unused` | Fails on dead code: a file nothing imports, or an export used nowhere |
+
+### Browser checks
+
+`npm run test:e2e` uses Google Chrome if it is installed. Without Chrome, install
+Playwright's own browser once:
+
+```bash
+npx playwright install chromium
+```
+
+The checks answer NUSMods requests from `courses.json`, so they run offline.
+
+### Updating the mod data
+
+`npm run update-data` downloads this academic year's mod list from NUSMods and rewrites
+`shared/data/courses.json` (titles, units, semesters, prerequisites, bridging mods). It
+reports any code the data files name that NUSMods doesn't have. To pick the year, or to use a
+dump you already have:
+
+```bash
+npm run update-data -- 2025-2026
+npm run update-data -- path/to/moduleInfo.json
+```
+
+## Layout
+
+- `src/shell/`: the tab bar and hash addresses (`#home`, `#grades`, `#planner`,
+  `#timetable`, `#progress`, `#explore`), so a refresh keeps you on the same tab.
+- `src/home/`, `src/lib/home/`: Home and its rules.
+- `src/grades/`, `src/lib/grades/`: the Grade Predictor; its maths (curve, predictions,
+  targets, S/U, GPA) are pure functions in `src/lib/grades/`.
+- `src/App.tsx`, `src/components/`, `src/hooks/useStudyPlan.ts`, `src/lib/`: the Module
+  Planner. `compose.ts` builds a degree from the data layers, `generate.ts` makes sample
+  plans, `prereqs.ts` holds the prerequisite and bridging rules, `requirementAllocation.ts`
+  decides which row each mod fills, `specialisations.ts` the focus areas / business majors /
+  elective tracks, `studyPlan.ts` the plan utilities. `Dialog.tsx` is the one dialog shell.
+- `shared/`: types, the storage helper (`storage.ts`, which keeps data in memory when the
+  browser blocks storage), the NUSMods client, the sync between the planner and the Grade
+  Predictor (`moduleSync.ts`), save links (`share.ts`), and `data/` (see
+  `shared/data/README.md` for how degrees and programmes are written).
+- `scripts/`: `update-data.ts` and `check-unused.ts`.
+- `e2e/`: the Playwright checks.
