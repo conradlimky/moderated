@@ -3,6 +3,7 @@ import PlannerApp from '../App';
 import { GradesApp } from '../grades/GradesApp';
 import { Home } from '../home/Home';
 import { TimetableApp } from '../timetable/TimetableApp';
+import { ResumeApp } from '../resume/ResumeApp';
 import { navigate, useRoute, type Tab } from './route';
 import { useGeneration } from './session';
 import './shell.css';
@@ -23,10 +24,6 @@ const BUTTONS: { tab: Tab; label: string; short?: string }[] = [
   { tab: 'explore', label: 'Explore' },
 ];
 
-const Placeholder = ({ children }: { children: ReactNode }) => (
-  <div style={{ padding: '48px 20px', color: '#dfe6ff', fontFamily: 'var(--mono)', textAlign: 'center' }}>{children}</div>
-);
-
 export const Shell = () => {
   const tab = useRoute();
   const generation = useGeneration();
@@ -46,7 +43,7 @@ export const Shell = () => {
     calculator: () => <GradesApp />,
     planner: () => <PlannerApp />,
     timetable: () => <TimetableApp />,
-    resume: () => <Placeholder>The Resume tab is coming.</Placeholder>,
+    resume: () => <ResumeApp />,
     progress: () => null,
     explore: () => null,
   };

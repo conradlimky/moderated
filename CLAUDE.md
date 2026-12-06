@@ -42,6 +42,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - `moderated.commitments`: commitments (CCAs, committees, work, personal plans) and their one-time and recurring times (`src/lib/commitments.ts`), shared by the Timetable and the Planner
 - `moderated.journal`: the semester journal (goals and dated entries per term); private, never in a share link
 - `moderated.load`: the hours-per-AU rate for Progress's Load section
+- `moderated.resume`: the Resume's contact details, edited text (`edits`, `added`), own entries, layout (`sections`, and per section `order`, `enabled`, `seen`), options, relevant modules and skills (`src/lib/resume.ts`); private
 - `moderated.points`: the points calculators' choices per scheme (own GPA figure, entries added by hand, levels, entries switched off, counts, filled-in values; `src/lib/points/inputs.ts`); private
 - `moderated.overlays`: other people's plans opened as overlays (`src/lib/overlays.ts`): name, on/off, their link's data; private, never in a share link
 - `moderated.timetable`: the Timetable's classes, locks, hidden modules, Auto-arrange preferences, view and week-1 dates (`src/timetable/state.ts`)
@@ -119,6 +120,12 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Week / Exams view; calendar file (.ics) with week 1's date
 - Commitments: added from the "Add commitment" button or the grid (hover, drag, tap, keyboard); one-time and recurring times; Typical week and a week picker (today's week marked); past one-time events hidden with "Show past"; clashes with lessons; fixed for Auto-arrange; in the calendar file
 - Dates entered as DD/MM/YY or as a week and day (`W2 Thu`), from NUS's calendar files in `shared/data/calendar/` (`src/lib/calendar.ts`); Home warns when this or next academic year has no file
+
+**Resume**
+- Built from Home, the plan, released grades and commitments (work → Experience; CCAs and committees → Leadership & Activities; competitions → Awards); Projects and skills added by the student; the matric number never appears
+- An A4 page in the Jake's Resume style (MIT, credited), edited in place; edited text is kept over the app's data and marked, with "Reset to Moderated data" per entry
+- Side panel (below on phones): contact, GPA (off by default), relevant modules, planned items (off by default), suggested and own skills, sections and entries dragged or moved, switched on and off, added and deleted
+- Download PDF (print stylesheet, A4) and .tex (escaped)
 
 ## Open items that are NOT part of the current job (keep, don't do)
 - **Disciplines rework.** The plan is to set disciplines per degree. For CS: Theory & Algorithms, Systems & Networks, Software & Craft, AI & Data Science, Mathematics & Science. College mods go to Inquiry & Society. UEs are decided later. "General & Electives" is to be removed.

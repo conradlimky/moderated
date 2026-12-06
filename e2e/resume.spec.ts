@@ -1,0 +1,98 @@
+// The Resume tab: built from the app's data, edited in place (edits kept when the data changes, until
+// reset), reordered, entries switched off, downloaded as PDF (print) and .tex.
+import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
+import { DEG, expect, saved, seed, test } from './helpers';
+
+const BAND = { id: 'band', name: 'NUS Jazz Band', type: 'cca', role: 'President', terms: ['2025-2026:1', '2026-2027:2'], notes: 'Led 40 members', entries: [] };
+const start = async (page: Page) => {
+  await page.clock.setFixedTime(new Date('2026-12-07T10:00:00+08:00'));
+  await page.route(/api\.nusmods\.com/, (r) => r.abort());
+  await seed(page, {
+    'moderated.profile': { v: 1, name: 'Tan Ah Kow', matricNo: 'A0123456X', matric: '2025-2026', degree: DEG['computer-science'], majorId: 'computer-science', minorIds: ['statistics'], pathways: [] },
+    'moderated.modules': { CS3244: { code: 'CS3244', title: 'Machine Learning', units: 4, year: 1, sem: 2 }, CS2040S: { code: 'CS2040S', title: 'Data Structures and Algorithms', units: 4, year: 1, sem: 1 } },
+    'moderated.commitments': { v: 1, items: [BAND,
+      { id: 'tutor', name: 'Tutoring club', type: 'committee', role: 'Treasurer', terms: ['2025-2026:2'], entries: [] },
+      { id: 'job', name: 'Shopee', type: 'work', role: 'Intern', terms: ['2027-2028:mayjul'], entries: [] }] },
+  }, '#resume');
+};
+const resume = async (page: Page) => JSON.parse((await saved(page))['moderated.resume'] ?? '{}');
+
+test('the resume is built from the app, edited in place, reordered, switched and downloaded', async ({ page }) => {
+  await start(page);
+  const R = page.locator('#p-resume');
+  const doc = R.getByRole('article', { name: 'Resume page' });
+  await expect(doc.getByRole('textbox', { name: 'Name' })).toHaveText('Tan Ah Kow');
+  await expect(doc).toContainText('National University of Singapore');
+  await expect(doc).toContainText('Minor in Statistics');
+  await expect(doc).not.toContainText('A0123456X');
+  const lead = doc.getByRole('region', { name: 'Leadership & Activities' });
+  await expect(lead).toContainText('President');
+  await expect(lead).toContainText('Aug 2025 – Present');
+  await expect(doc).not.toContainText('Intern'); // planned: not begun
+
+  // edit a bullet in place; then the commitment changes: the edit stays, marked
+  const point = lead.getByRole('textbox', { name: 'President: point' });
+  await point.click();
+  await point.evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection()!; s.removeAllRanges(); s.addRange(r); });
+  await page.keyboard.type(' in two concerts');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await resume(page)).edits?.['c:band.b.n0']).toBe('Led 40 members in two concerts');
+  await page.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem('moderated.commitments')!);
+    c.items = c.items.map((x: { id: string }) => (x.id === 'band' ? { ...x, role: 'Vice President', notes: 'Led 50 members' } : x));
+    localStorage.setItem('moderated.commitments', JSON.stringify(c));
+  });
+  await page.reload();
+  await expect(lead.getByRole('textbox', { name: 'Vice President: point' })).toHaveText('Led 40 members in two concerts');
+  await expect(lead.getByText('edited')).toBeVisible();
+  await lead.getByRole('button', { name: 'Reset to Moderated data' }).click();
+  await expect(lead.getByRole('textbox', { name: 'Vice President: point' })).toHaveText('Led 50 members');
+
+  // the panel: planned items, reorder sections, switch an entry off, pick a skill
+  const P = R.getByRole('complementary', { name: 'Resume sections' });
+  await P.getByText('Planned modules and commitments').click();
+  await expect(doc.getByRole('region', { name: 'Experience' })).toContainText('Intern');
+  await P.getByRole('button', { name: 'Move Leadership & Activities up' }).click();
+  await P.getByRole('button', { name: 'Move Leadership & Activities up' }).click();
+  await expect(doc.locator('.rs-sec h2').first()).toHaveText('Leadership & Activities');
+  await P.getByRole('checkbox', { name: 'Show Intern' }).uncheck();
+  await expect(doc.getByRole('region', { name: 'Experience' })).toHaveCount(0);
+  await P.getByRole('group', { name: 'Suggested skills' }).getByRole('button', { name: 'Machine Learning' }).click();
+  await expect(doc.getByRole('region', { name: 'Skills' })).toContainText('Machine Learning');
+  await P.getByRole('button', { name: '+ Add to Projects' }).click();
+  await doc.getByRole('region', { name: 'Projects' }).getByRole('textbox', { name: 'Projects: title' }).fill('Timetable app');
+  const s = await resume(page);
+  expect(s.layout.sections.slice(0, 2)).toEqual(['leadership', 'education']);
+  expect(s.layout.enabled.experience).toEqual([]);
+  expect(s.own.projects[0].title).toBe('Timetable app');
+  await page.screenshot({ path: '/private/tmp/claude-501/s/483679998764/scratchpad/p6.png', fullPage: true });
+
+  // downloads: PDF is the browser's print of the page; .tex in the Jake's Resume style
+  await page.evaluate(() => { (window as unknown as { printed: number }).printed = 0; window.print = () => { (window as unknown as { printed: number }).printed++; }; });
+  await R.getByRole('button', { name: 'Download PDF' }).click();
+  expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
+  const [dl] = await Promise.all([page.waitForEvent('download'), R.getByRole('button', { name: 'Download .tex' }).click()]);
+  expect(dl.suggestedFilename()).toMatch(/^resume-.*\.tex$/);
+  const tex = readFileSync((await dl.path())!, 'utf8');
+  expect(tex).toContain('\\textbf{\\Huge \\scshape Tan Ah Kow}');
+  expect(tex).toContain('{Timetable app}');
+  expect(tex).not.toContain('Intern');
+});
+
+test('entries can be dragged into a new order', async ({ page }) => {
+  await start(page);
+  const P = page.locator('#p-resume').getByRole('complementary', { name: 'Resume sections' });
+  const rows = P.locator('.rs-section').filter({ hasText: 'Leadership & Activities' }).locator('.rs-entries > li');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('President');
+  await rows.nth(1).scrollIntoViewIfNeeded();
+  const from = await rows.nth(1).locator('.rs-handle').boundingBox(), to = await rows.nth(0).boundingBox();
+  await page.mouse.move(from!.x + 4, from!.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(from!.x + 4, from!.y - 4, { steps: 3 });
+  await page.mouse.move(to!.x + 40, to!.y + to!.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(rows.first()).toContainText('Treasurer');
+  expect((await resume(page)).layout.order.leadership).toEqual(['c:tutor', 'c:band']);
+});

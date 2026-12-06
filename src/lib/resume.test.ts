@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import type { Commitment } from './commitments';
+import {
+  blankResume, build, isEdited, isOn, moveEntry, moveSection, normalizeResume, ordered, resetEntry, setOn, suggestSkills, termDates, termRange, texEscape, toTex, type ResumeState, type Sources,
+} from './resume';
+
+const cm = (id: string, type: Commitment['type'], o: Partial<Commitment> = {}): Commitment => ({ id, name: id, type, terms: ['2025-2026:1'], entries: [], ...o });
+const SRC: Sources = {
+  name: 'Tan Ah Kow', degree: { name: 'BComp (Hons)', label: 'Computer Science' }, minors: ['Statistics', 'Economics'], college: 'NUS College', matric: '2025-2026', secondMajor: 'Mathematics',
+  modules: [
+    { code: 'CS2040S', title: 'Data Structures and Algorithms', units: 4, year: 1, sem: 2 },
+    { code: 'CS3244', title: 'Machine Learning', units: 4, year: 3, sem: 1 },
+  ],
+  commitments: [
+    cm('band', 'cca', { name: 'NUS Jazz Band', role: 'President', terms: ['2025-2026:1', '2025-2026:2', '2026-2027:1', '2026-2027:dec'], notes: '- Led 40 members\n- Ran two concerts' }),
+    cm('intern', 'work', { name: 'Shopee', role: 'Software Engineering Intern', org: 'Shopee', terms: ['2026-2027:mayjul'] }),
+    cm('future', 'committee', { name: 'Orientation', terms: ['2027-2028:1'] }),
+    cm('hack', 'competition', { name: 'Hack&Roll 2026', role: 'Winner', terms: ['2025-2026:2'] }),
+  ],
+  gpa: 4.237, today: '2026-12-07',
+};
+const section = (r: ReturnType<typeof build>, id: string) => r.find((s) => s.id === id)!;
+
+describe('resume', () => {
+  it('turns terms into date ranges from the calendar files', () => {
+    expect(termDates('2026-2027:1').from < termDates('2026-2027:1').to).toBe(true);
+    expect(termRange(['2025-2026:1', '2026-2027:1'], '2026-12-07')).toBe('Aug 2025 – Dec 2026'); // that semester's exams are over
+    expect(termRange(['2025-2026:1', '2026-2027:2'], '2026-12-07')).toBe('Aug 2025 – Present'); // carries on next semester
+    expect(termRange(['2025-2026:1', '2026-2027:1'], '2026-11-02')).toBe('Aug 2025 – Present');
+    expect(termRange(['2025-2026:2'], '2026-12-07')).toBe('Jan 2026 – May 2026');
+    expect(termRange(['2026-2027:mayjul'], '2026-12-07')).toBe('May 2027 – Jul 2027');
+    expect(termRange(['2026-2027:dec'], '2026-12-07')).toBe('Dec 2026 – Present');
+  });
+  it('builds each section from the app\'s data; planned items only when asked', () => {
+    let r = build(SRC, blankResume());
+    const edu = section(r, 'education').entries[0];
+    expect(edu.fields.subtitle).toBe('BComp (Hons) in Computer Science, Second Major in Mathematics, Minors in Statistics and Economics; NUS College');
+    expect(edu.fields.dates).toMatch(/^Aug 2025 – May 2029 \(expected\)$/); // the plan ends in Y3, but a degree takes 4 years
+    const longer = build({ ...SRC, modules: [...SRC.modules, { code: 'CS4248', title: 'NLP', units: 4, year: 5, sem: 1 }] }, blankResume());
+    expect(section(longer, 'education').entries[0].fields.dates).toMatch(/– Dec 2029 \(expected\)$/);
+    expect(edu.bullets).toEqual([]); // GPA is off by default
+    const lead = section(r, 'leadership').entries;
+    expect(lead.map((e) => e.id)).toEqual(['c:band']);
+    expect(lead[0].fields).toMatchObject({ title: 'President', subtitle: 'NUS Jazz Band', dates: 'Aug 2025 – Present' });
+    expect(lead[0].bullets.map((b) => b.text)).toEqual(['Led 40 members', 'Ran two concerts']);
+    expect(section(r, 'experience').entries).toEqual([]); // the internship hasn't begun
+    expect(section(r, 'awards').entries[0].fields.title).toBe('Winner');
+    r = build(SRC, { ...blankResume(), options: { gpa: true, relevant: true, planned: true }, relevant: ['CS2040S', 'CS3244'] });
+    expect(section(r, 'experience').entries[0].fields).toMatchObject({ title: 'Software Engineering Intern', subtitle: 'Shopee', dates: 'May 2027 – Jul 2027' });
+    expect(section(r, 'leadership').entries.map((e) => e.id)).toEqual(['c:future', 'c:band']);
+    expect(section(r, 'education').entries[0].bullets.map((b) => b.text)).toEqual(['GPA: 4.24 / 5.00', 'Relevant modules: CS2040S Data Structures and Algorithms, CS3244 Machine Learning']);
+  });
+  it('keeps the student\'s edits when the source changes, until they reset that entry', () => {
+    let s: ResumeState = { ...blankResume(), edits: { 'c:band.title': 'Band President', 'c:band.b.n1': '' }, added: { 'c:band': [{ id: 'x', text: 'Raised $5k' }] } };
+    const changed = { ...SRC, commitments: SRC.commitments.map((c) => (c.id === 'band' ? { ...c, role: 'Vice President', notes: 'Led 50 members\nRan three concerts' } : c)) };
+    let e = section(build(changed, s), 'leadership').entries[0];
+    expect(e.fields.title).toBe('Band President');
+    expect(e.edited).toEqual(['title']);
+    expect(e.bullets.map((b) => b.text)).toEqual(['Led 50 members', 'Raised $5k']);
+    expect(isEdited('c:band', s)).toBe(true);
+    s = resetEntry(s, 'c:band');
+    expect(isEdited('c:band', s)).toBe(false);
+    e = section(build(changed, s), 'leadership').entries[0];
+    expect(e.fields.title).toBe('Vice President');
+    expect(e.bullets.map((b) => b.text)).toEqual(['Led 50 members', 'Ran three concerts']);
+  });
+  it('orders and switches entries without touching the content; new entries are on', () => {
+    expect(ordered(['a', 'b', 'c'], ['c', 'x'])).toEqual(['c', 'a', 'b']);
+    let s = { ...blankResume(), options: { gpa: false, relevant: false, planned: true } };
+    s = moveEntry(s, 'leadership', ['c:future', 'c:band'], 'c:band', 0);
+    s = setOn(s, 'leadership', 'c:future', false);
+    expect(isOn(s, 'leadership', 'c:future')).toBe(false);
+    expect(isOn(s, 'leadership', 'c:new')).toBe(true);
+    s = moveSection(s, 'skills', 1);
+    const r = build(SRC, s);
+    expect(r.map((x) => x.id)).toEqual(['education', 'skills', 'experience', 'leadership', 'awards', 'projects']);
+    expect(section(r, 'leadership').entries.map((e) => [e.id, e.on])).toEqual([['c:band', true], ['c:future', false]]);
+    expect(s.edits).toEqual({});
+  });
+  it('suggests skills from module titles', () => {
+    expect(suggestSkills(SRC.modules)).toEqual(['Data Structures & Algorithms', 'Machine Learning']);
+  });
+  it('reads saved data, leaving out anything malformed', () => {
+    const s = normalizeResume({ contact: { email: 'a@b.c', phone: 3 }, layout: { sections: ['skills', 'nope'], order: { education: ['x', 1] } }, own: { projects: [{ id: 'p', title: 'App', bullets: [{ id: 'b', text: 'Built' }, 2] }] } });
+    expect(s.contact).toEqual({ email: 'a@b.c', phone: '', links: '' });
+    expect(s.layout.sections[0]).toBe('skills');
+    expect(s.layout.sections).toHaveLength(6);
+    expect(s.layout.order.education).toEqual(['x']);
+    expect(s.own.projects[0]).toEqual({ id: 'p', title: 'App', subtitle: '', dates: '', location: '', bullets: [{ id: 'b', text: 'Built' }] });
+  });
+  it('escapes text for LaTeX and writes the Jake\'s Resume structure', () => {
+    expect(texEscape('R&D 50% $5 #1 a_b {x} ~ ^ \\ Aug – May')).toBe('R\\&D 50\\% \\$5 \\#1 a\\_b \\{x\\} \\textasciitilde{} \\textasciicircum{} \\textbackslash{} Aug -- May');
+    const tex = toTex('Tan & Co', { email: 'a@b.c', phone: '9123 4567', links: 'linkedin.com/in/tan' }, build(SRC, { ...blankResume(), skills: ['C++', 'R&D'] }));
+    expect(tex).toContain('\\textbf{\\Huge \\scshape Tan \\& Co}');
+    expect(tex).toContain('9123 4567 $|$ a@b.c $|$ linkedin.com/in/tan');
+    expect(tex).toContain('\\resumeSubheading\n    {President}{Aug 2025 -- Present}\n    {NUS Jazz Band}{}');
+    expect(tex).toContain('\\resumeItem{Led 40 members}');
+    expect(tex).toContain('\\section{Skills}');
+    expect(tex).toContain('C++, R\\&D');
+    expect(tex).not.toContain('\\section{Projects}'); // empty sections are left out
+    expect(tex).toContain('jakegut/resume');
+  });
+});

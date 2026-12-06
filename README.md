@@ -1,8 +1,8 @@
 # Moderated
 
 A planning site for NUS students, run on your own computer: **Home** (profile and degree),
-the **Grade Predictor**, the **Module Planner** (with Progress and Explore) and the
-**Timetable**. React 19 + TypeScript + Vite + Tailwind, no backend: everything is saved in
+the **Calculator**, the **Planner** (with Progress and Explore), the **Timetable** and the
+**Resume**. React 19 + TypeScript + Vite + Tailwind, no backend: everything is saved in
 the browser's storage.
 
 ## Setup
@@ -93,6 +93,9 @@ new academic year from NUS's calendar (a rule estimates years that aren't there)
 - `src/lib/points/`, `shared/data/points/`: the Calculator's points calculators. One engine
   (`engine.ts`: parts with weights, caps, best-N, per-year and latest-years rules) reads each scheme's
   data file, with its status, source and `reviewedOn`; `inputs.ts` turns commitments into entries.
+- `src/resume/`, `src/lib/resume.ts`: the Resume tab. Pure functions build each entry from the app's
+  data, lay the student's edits over it and keep the layout apart from the content; `toTex` writes the
+  .tex file. Skill suggestions come from `shared/data/resume/skills.json`.
 - `src/lib/calendar.ts`, `shared/data/calendar/`: NUS's academic calendar, one file per year from
   the Registrar's PDFs, and the rule that turns a date into a week and day (`W2 Thu`) and back.
   `src/ui/DateInput.tsx` is the one date field, in either form.

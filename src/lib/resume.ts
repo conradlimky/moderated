@@ -1,0 +1,355 @@
+/**
+ * The Resume, as pure functions. It is built from what the student already entered (Home, the plan,
+ * the Calculator, commitments) and kept under `moderated.resume` with their edits:
+ *  - content: every entry has a stable id, fields and an array of bullets. Generated text is worked
+ *    out afresh each time; any text the student edited is kept in `edits` and wins over it, until
+ *    they reset that entry;
+ *  - layout: the order of the sections, and for each section an `order` and an `enabled` array of
+ *    entry ids. Reordering or switching entries never touches the content.
+ * Private: in save files and backup links, never in a share link.
+ */
+import * as storage from '@shared/storage';
+import type { SyncEntry } from '@shared/moduleSync';
+import { addDays, weeksFor } from './calendar';
+import type { Commitment } from './commitments';
+import { termStart } from './timetable';
+import skillData from '../../shared/data/resume/skills.json';
+import university from '../../shared/data/rules/university.json';
+
+/** A degree's usual length in years: its units at a normal load of 40 a year (160 → 4). */
+const USUAL_YEARS = Math.ceil(university.degreeUnits / 40);
+
+export const RESUME_KEY = 'moderated.resume';
+
+export const SECTIONS = ['education', 'experience', 'leadership', 'awards', 'projects', 'skills'] as const;
+export type SectionId = (typeof SECTIONS)[number];
+export const SECTION_TITLES: Record<SectionId, string> = {
+  education: 'Education', experience: 'Experience', leadership: 'Leadership & Activities', awards: 'Awards & Competitions', projects: 'Projects', skills: 'Skills',
+};
+/** Which commitment types fill which section. */
+const FROM: Partial<Record<SectionId, Commitment['type'][]>> = { experience: ['work'], leadership: ['cca', 'committee'], awards: ['competition'] };
+
+export const FIELDS = ['title', 'dates', 'subtitle', 'location'] as const;
+export type Field = (typeof FIELDS)[number];
+export interface Bullet { id: string; text: string }
+/** An entry as the student made it (Projects, or anything added by hand). */
+export interface OwnEntry { id: string; title: string; subtitle: string; dates: string; location: string; bullets: Bullet[] }
+
+export interface ResumeState {
+  contact: { email: string; phone: string; links: string };
+  /** text the student edited in a generated entry: `<entry>.<field>` or `<entry>.b.<bullet>` ('' removes a bullet) */
+  edits: Record<string, string>;
+  /** bullets the student added to a generated entry */
+  added: Record<string, Bullet[]>;
+  /** entries the student added, by section */
+  own: Record<SectionId, OwnEntry[]>;
+  layout: {
+    sections: SectionId[];
+    order: Record<SectionId, string[]>;
+    enabled: Record<SectionId, string[]>;
+    /** ids the student switched on or off at least once (any other entry is on: a new commitment shows up) */
+    seen: Record<SectionId, string[]>;
+  };
+  options: { gpa: boolean; relevant: boolean; planned: boolean };
+  /** module codes picked for the Relevant modules line */
+  relevant: string[];
+  /** skills on the resume: picked suggestions and the student's own */
+  skills: string[];
+}
+
+const bySection = <T>(f: () => T) => Object.fromEntries(SECTIONS.map((s) => [s, f()])) as Record<SectionId, T>;
+export const blankResume = (): ResumeState => ({
+  contact: { email: '', phone: '', links: '' }, edits: {}, added: {}, own: bySection(() => []),
+  layout: { sections: [...SECTIONS], order: bySection(() => []), enabled: bySection(() => []), seen: bySection(() => []) },
+  options: { gpa: false, relevant: false, planned: false }, relevant: [], skills: [],
+});
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
+const strs = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+const bullets = (v: unknown): Bullet[] => (Array.isArray(v) ? v.filter(isObj).filter((b) => typeof b.id === 'string').map((b) => ({ id: b.id as string, text: str(b.text) })) : []);
+const ids = (v: unknown) => Object.fromEntries(SECTIONS.map((s) => [s, isObj(v) ? strs(v[s]) : []])) as Record<SectionId, string[]>;
+
+export const normalizeResume = (v: unknown): ResumeState => {
+  const out = blankResume();
+  if (!isObj(v)) return out;
+  if (isObj(v.contact)) out.contact = { email: str(v.contact.email), phone: str(v.contact.phone), links: str(v.contact.links) };
+  if (isObj(v.edits)) out.edits = Object.fromEntries(Object.entries(v.edits).filter((e): e is [string, string] => typeof e[1] === 'string'));
+  if (isObj(v.added)) out.added = Object.fromEntries(Object.entries(v.added).map(([k, b]) => [k, bullets(b)]));
+  if (isObj(v.own)) for (const s of SECTIONS) out.own[s] = (Array.isArray(v.own[s]) ? v.own[s] as unknown[] : []).filter(isObj).filter((e) => typeof e.id === 'string')
+    .map((e) => ({ id: e.id as string, title: str(e.title), subtitle: str(e.subtitle), dates: str(e.dates), location: str(e.location), bullets: bullets(e.bullets) }));
+  if (isObj(v.layout)) {
+    const secs = strs(v.layout.sections).filter((s): s is SectionId => (SECTIONS as readonly string[]).includes(s));
+    out.layout = { sections: [...new Set([...secs, ...SECTIONS])], order: ids(v.layout.order), enabled: ids(v.layout.enabled), seen: ids(v.layout.seen) };
+  }
+  if (isObj(v.options)) out.options = { gpa: v.options.gpa === true, relevant: v.options.relevant === true, planned: v.options.planned === true };
+  out.relevant = strs(v.relevant);
+  out.skills = strs(v.skills);
+  return out;
+};
+export const readResume = () => normalizeResume(storage.readJSON<unknown>(RESUME_KEY, null));
+export const writeResume = (s: ResumeState) => { storage.writeJSON(RESUME_KEY, s); };
+
+// ── dates ───────────────────────────────────────────────────────────────────────────────────────
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "Aug 2026" */
+export const monthYear = (iso: string) => `${MONTHS[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
+
+/** The first and last day of a term ("2026-2027:1"; the breaks ":dec" and ":mayjul" too), from NUS's
+ * calendar files, or the usual pattern for a year without one. */
+export const termDates = (term: string): { from: string; to: string } => {
+  const ay = term.slice(0, 9), part = term.slice(10), y = +ay.slice(0, 4);
+  if (part === 'dec') return { from: `${y}-12-01`, to: `${y}-12-31` };
+  if (part === 'mayjul') return { from: `${y + 1}-05-01`, to: `${y + 1}-07-31` };
+  const sem = +part;
+  const weeks = weeksFor(ay, sem);
+  if (weeks.length) return { from: weeks[0].monday, to: addDays(weeks[weeks.length - 1].monday, 6) };
+  const from = termStart(ay, sem).date;
+  return { from, to: addDays(from, (sem <= 2 ? 17 : 6) * 7 - 1) };
+};
+
+/** A date range for a set of terms: "Aug 2025 – Present", "Jan 2026 – Apr 2026", "May 2027". */
+export const termRange = (terms: string[], today: string) => {
+  if (!terms.length) return '';
+  const spans = terms.map(termDates);
+  const from = spans.reduce((a, s) => (s.from < a ? s.from : a), spans[0].from);
+  const to = spans.reduce((a, s) => (s.to > a ? s.to : a), spans[0].to);
+  if (from <= today && to >= today) return `${monthYear(from)} – Present`;
+  return monthYear(from) === monthYear(to) ? monthYear(from) : `${monthYear(from)} – ${monthYear(to)}`;
+};
+/** Whether a set of terms has begun by today (a resume describes what has been done). */
+export const begun = (terms: string[], today: string) => terms.some((t) => termDates(t).from <= today);
+
+// ── content ─────────────────────────────────────────────────────────────────────────────────────
+
+/** What the Resume reads from the rest of the app. */
+export interface Sources {
+  name: string;
+  /** the degree's name and its label on Home ("BComp (Hons)", "Computer Science") */
+  degree?: { name: string; label: string } | null;
+  secondDegree?: string;
+  secondMajor?: string;
+  minors: string[];
+  college?: string | null;
+  matric?: string;
+  /** the plan's modules (year of study, semester) */
+  modules: SyncEntry[];
+  commitments: Commitment[];
+  /** GPA over released grades, if any */
+  gpa: number | null;
+  today: string;
+}
+
+/** A generated entry, before the student's edits. */
+export interface Generated { id: string; fields: Record<Field, string>; bullets: Bullet[] }
+
+const ayOf = (matric: string, year: number) => { const a = +matric.slice(0, 4) + year - 1; return `${a}-${a + 1}`; };
+const termOfModule = (m: SyncEntry, matric: string) => `${ayOf(matric, m.year)}:${m.sem}`;
+
+/** Modules done or under way (or every planned one, when the student wants planned items too). */
+export const modulesSoFar = (src: Sources, planned: boolean) =>
+  !src.matric ? [] : src.modules.filter((m) => planned || termDates(termOfModule(m, src.matric!)).from <= src.today).sort((a, b) => a.year - b.year || a.sem - b.sem || a.code.localeCompare(b.code));
+
+/** Skills suggested by module titles (one rule: a skill's word appears in a title), A to Z. */
+export const suggestSkills = (mods: SyncEntry[]) => skillData.skills
+  .filter((s) => mods.some((m) => s.words.some((w) => m.title.toLowerCase().includes(w))))
+  .map((s) => s.skill).sort();
+
+const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+/** The education entry: NUS, the degree with its second major, minors and college, and the years. */
+const education = (src: Sources, r: ResumeState): Generated[] => {
+  if (!src.degree && !src.matric) return [];
+  const deg = src.degree ? `${src.degree.name} in ${src.degree.label}` : '';
+  const parts = [
+    [deg, src.secondDegree && `${src.secondDegree} (double degree)`].filter(Boolean).join(' and '),
+    src.secondMajor && `Second Major in ${src.secondMajor}`,
+    src.minors.length && `${src.minors.length > 1 ? 'Minors' : 'Minor'} in ${and(src.minors)}`,
+  ].filter(Boolean) as string[];
+  let dates = '';
+  if (src.matric) {
+    const start = termDates(`${src.matric}:1`).from;
+    // expected graduation: the plan's last term, but never before the degree's usual length
+    const last = src.modules.reduce((a, m) => Math.max(a, m.year * 10 + Math.min(m.sem, 2)), USUAL_YEARS * 10 + 2);
+    const endTerm = `${ayOf(src.matric, Math.floor(last / 10))}:${last % 10}`;
+    const end = termDates(endTerm).to;
+    dates = `${monthYear(start)} – ${monthYear(end)}${end >= src.today ? ' (expected)' : ''}`;
+  }
+  const bl: Bullet[] = [];
+  if (r.options.gpa && src.gpa !== null) bl.push({ id: 'gpa', text: `GPA: ${src.gpa.toFixed(2)} / 5.00` });
+  if (r.options.relevant) {
+    const mods = modulesSoFar(src, r.options.planned).filter((m) => r.relevant.includes(m.code));
+    if (mods.length) bl.push({ id: 'relevant', text: `Relevant modules: ${mods.map((m) => `${m.code} ${m.title}`).join(', ')}` });
+  }
+  return [{ id: 'edu:nus', fields: { title: 'National University of Singapore', dates, subtitle: [parts.join(', '), src.college].filter(Boolean).join('; '), location: 'Singapore' }, bullets: bl }];
+};
+
+/** A commitment's entry: its role and organisation, its terms as dates, its notes as bullets. */
+const fromCommitment = (c: Commitment, today: string): Generated => ({
+  id: `c:${c.id}`,
+  fields: {
+    title: c.role || c.name,
+    dates: termRange(c.terms, today),
+    subtitle: c.role ? [c.org, c.name].find((x) => x && x !== c.role) ?? '' : c.org ?? '',
+    location: '',
+  },
+  bullets: (c.notes ?? '').split('\n').map((t) => t.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean).map((text, i) => ({ id: `n${i}`, text })),
+});
+
+/** The last day of a set of terms (newest entries first). */
+const latest = (terms: string[]) => terms.map((t) => termDates(t).to).sort().pop() ?? '';
+
+/** Every generated entry, by section: what the app's data says, before edits and layout. */
+export const generate = (src: Sources, r: ResumeState): Record<SectionId, Generated[]> => {
+  const out = bySection<Generated[]>(() => []);
+  out.education = education(src, r);
+  for (const s of SECTIONS) {
+    const types = FROM[s];
+    if (types) out[s] = src.commitments.filter((c) => types.includes(c.type) && (r.options.planned || begun(c.terms, src.today)))
+      .sort((a, b) => latest(b.terms).localeCompare(latest(a.terms)) || a.name.localeCompare(b.name))
+      .map((c) => fromCommitment(c, src.today));
+  }
+  if (r.skills.length) out.skills = [{ id: 'skills', fields: { title: 'Skills', dates: '', subtitle: r.skills.join(', '), location: '' }, bullets: [] }];
+  return out;
+};
+
+/** An entry as the page shows it: the student's edits over the generated text. */
+export interface Shown {
+  id: string;
+  own: boolean;
+  fields: Record<Field, string>;
+  bullets: (Bullet & { edited: boolean; added: boolean })[];
+  /** fields the student edited */
+  edited: Field[];
+  on: boolean;
+}
+
+export const applyEdits = (g: Generated, r: ResumeState): Shown => {
+  const fields = { ...g.fields }, edited: Field[] = [];
+  for (const f of FIELDS) { const e = r.edits[`${g.id}.${f}`]; if (e !== undefined) { fields[f] = e; edited.push(f); } }
+  const gen = g.bullets.flatMap((b) => {
+    const e = r.edits[`${g.id}.b.${b.id}`];
+    return e === '' ? [] : [{ id: b.id, text: e ?? b.text, edited: e !== undefined, added: false }];
+  });
+  return { id: g.id, own: false, fields, bullets: [...gen, ...(r.added[g.id] ?? []).map((b) => ({ ...b, edited: false, added: true }))], edited, on: true };
+};
+
+/** Whether the student changed anything in a generated entry (what "Reset to Moderated data" undoes). */
+export const isEdited = (id: string, r: ResumeState) => Object.keys(r.edits).some((k) => k.startsWith(`${id}.`)) || !!r.added[id]?.length;
+/** "Reset to Moderated data": the generated text comes back, for this entry only. */
+export const resetEntry = (r: ResumeState, id: string): ResumeState => ({
+  ...r, edits: Object.fromEntries(Object.entries(r.edits).filter(([k]) => !k.startsWith(`${id}.`))), added: Object.fromEntries(Object.entries(r.added).filter(([k]) => k !== id)),
+});
+
+/** Ids in the order the student set; entries they never placed follow in their natural order. */
+export const ordered = (ids: string[], order: string[]) => [...order.filter((x) => ids.includes(x)), ...ids.filter((x) => !order.includes(x))];
+/** Whether an entry is on: as the student set it, else on (so a new commitment shows up). */
+export const isOn = (r: ResumeState, s: SectionId, id: string) => !r.layout.seen[s].includes(id) || r.layout.enabled[s].includes(id);
+
+export const setOn = (r: ResumeState, s: SectionId, id: string, on: boolean): ResumeState => ({
+  ...r, layout: {
+    ...r.layout,
+    enabled: { ...r.layout.enabled, [s]: on ? [...new Set([...r.layout.enabled[s], id])] : r.layout.enabled[s].filter((x) => x !== id) },
+    seen: { ...r.layout.seen, [s]: [...new Set([...r.layout.seen[s], id])] },
+  },
+});
+/** Moves an entry to another place among those shown (`to` is its new index). */
+export const moveEntry = (r: ResumeState, s: SectionId, all: string[], id: string, to: number): ResumeState => {
+  const list = ordered(all, r.layout.order[s]).filter((x) => x !== id);
+  list.splice(Math.max(0, Math.min(to, list.length)), 0, id);
+  return { ...r, layout: { ...r.layout, order: { ...r.layout.order, [s]: list } } };
+};
+export const moveSection = (r: ResumeState, s: SectionId, to: number): ResumeState => {
+  const list = r.layout.sections.filter((x) => x !== s);
+  list.splice(Math.max(0, Math.min(to, list.length)), 0, s);
+  return { ...r, layout: { ...r.layout, sections: list } };
+};
+
+/** The resume as shown: each section's entries, edited, in order, with whether each is on. */
+export const build = (src: Sources, r: ResumeState) => {
+  const gen = generate(src, r);
+  return r.layout.sections.map((s) => {
+    const all: Shown[] = [
+      ...gen[s].map((g) => applyEdits(g, r)),
+      ...r.own[s].map((e): Shown => ({ id: e.id, own: true, fields: { title: e.title, dates: e.dates, subtitle: e.subtitle, location: e.location }, bullets: e.bullets.map((b) => ({ ...b, edited: false, added: true })), edited: [], on: true })),
+    ];
+    const order = ordered(all.map((e) => e.id), r.layout.order[s]);
+    return { id: s, title: SECTION_TITLES[s], entries: order.map((id) => all.find((e) => e.id === id)!).map((e) => ({ ...e, on: isOn(r, s, e.id) })) };
+  });
+};
+
+// ── LaTeX ───────────────────────────────────────────────────────────────────────────────────────
+
+/** Text made safe for LaTeX: its special characters written as commands. */
+export const texEscape = (t: string) => t
+  .replace(/\\/g, '\u0000')
+  .replace(/([&%$#_{}])/g, '\\$1')
+  .replace(/~/g, '\\textasciitilde{}')
+  .replace(/\^/g, '\\textasciicircum{}')
+  .replace(/\u0000/g, '\\textbackslash{}')
+  .replace(/–/g, '--').replace(/—/g, '---');
+
+/** The resume as a LaTeX file in the style of Jake's Resume (MIT licence, github.com/jakegut/resume). */
+export const toTex = (name: string, contact: ResumeState['contact'], sections: ReturnType<typeof build>) => {
+  const e = texEscape;
+  const head = [contact.phone, contact.email, ...contact.links.split(/[,\n]/).map((x) => x.trim())].filter(Boolean).map(e).join(' $|$ ');
+  const body = sections.map((s) => {
+    const entries = s.entries.filter((x) => x.on);
+    if (!entries.length) return '';
+    if (s.id === 'skills') return `\\section{${e(s.title)}}\n\\begin{itemize}[leftmargin=0.15in, label={}]\n  \\small{\\item{${entries.map((x) => e(x.fields.subtitle || x.fields.title)).join(' \\\\ ')}}}\n\\end{itemize}\n`;
+    const items = entries.map((x) => {
+      const bl = x.bullets.filter((b) => b.text.trim());
+      return `  \\resumeSubheading\n    {${e(x.fields.title)}}{${e(x.fields.dates)}}\n    {${e(x.fields.subtitle)}}{${e(x.fields.location)}}\n${bl.length ? `    \\resumeItemListStart\n${bl.map((b) => `      \\resumeItem{${e(b.text)}}`).join('\n')}\n    \\resumeItemListEnd\n` : ''}`;
+    }).join('');
+    return `\\section{${e(s.title)}}\n  \\resumeSubHeadingListStart\n${items}  \\resumeSubHeadingListEnd\n`;
+  }).filter(Boolean).join('\n');
+  return `%-------------------------
+% Resume in LaTeX, made by Moderated
+% Layout after Jake's Resume by Jake Gutierrez (MIT licence): https://github.com/jakegut/resume
+%-------------------------
+\\documentclass[a4paper,11pt]{article}
+\\usepackage{latexsym}
+\\usepackage[a4paper,margin=0.5in]{geometry}
+\\usepackage{titlesec}
+\\usepackage{marvosym}
+\\usepackage[usenames,dvipsnames]{color}
+\\usepackage{enumitem}
+\\usepackage[hidelinks]{hyperref}
+\\usepackage{fancyhdr}
+\\usepackage[english]{babel}
+\\usepackage{tabularx}
+\\pagestyle{fancy}
+\\fancyhf{}
+\\renewcommand{\\headrulewidth}{0pt}
+\\renewcommand{\\footrulewidth}{0pt}
+\\urlstyle{same}
+\\raggedbottom
+\\raggedright
+\\setlength{\\tabcolsep}{0in}
+\\titleformat{\\section}{\\vspace{-4pt}\\scshape\\raggedright\\large}{}{0em}{}[\\color{black}\\titlerule \\vspace{-5pt}]
+\\newcommand{\\resumeItem}[1]{\\item\\small{{#1 \\vspace{-2pt}}}}
+\\newcommand{\\resumeSubheading}[4]{
+  \\vspace{-2pt}\\item
+    \\begin{tabular*}{0.97\\textwidth}[t]{l@{\\extracolsep{\\fill}}r}
+      \\textbf{#1} & #2 \\\\
+      \\textit{\\small#3} & \\textit{\\small #4} \\\\
+    \\end{tabular*}\\vspace{-7pt}
+}
+\\renewcommand\\labelitemii{$\\vcenter{\\hbox{\\tiny$\\bullet$}}$}
+\\newcommand{\\resumeSubHeadingListStart}{\\begin{itemize}[leftmargin=0.15in, label={}]}
+\\newcommand{\\resumeSubHeadingListEnd}{\\end{itemize}}
+\\newcommand{\\resumeItemListStart}{\\begin{itemize}}
+\\newcommand{\\resumeItemListEnd}{\\end{itemize}\\vspace{-5pt}}
+
+\\begin{document}
+
+\\begin{center}
+    \\textbf{\\Huge \\scshape ${e(name)}} \\\\ \\vspace{1pt}
+    \\small ${head}
+\\end{center}
+
+${body}
+\\end{document}
+`;
+};
