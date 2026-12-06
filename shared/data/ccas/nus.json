@@ -39,6 +39,16 @@
   ],
   "groups": [
     {
+      "name": "180 Degrees Consulting NUS",
+      "categories": [
+        "Business"
+      ],
+      "tags": [
+        "business"
+      ],
+      "about": "The NUS branch of 180 Degrees Consulting, which runs consulting projects for non-profits and social enterprises (seen in search results; not confirmed on an official page)."
+    },
+    {
       "name": "Art Groups (Managed by Centre for the Arts)",
       "categories": [
         "Arts"
@@ -685,6 +695,16 @@
       ]
     },
     {
+      "name": "NUS Management Consulting Club",
+      "categories": [
+        "Business"
+      ],
+      "tags": [
+        "business"
+      ],
+      "about": "A student club for those interested in management consulting (seen in search results; not confirmed on an official page)."
+    },
+    {
       "name": "NUS Marketing Interactive",
       "categories": [
         "Business"
@@ -794,6 +814,16 @@
       "tags": [
         "ras"
       ]
+    },
+    {
+      "name": "NUS Real Estate Fund Management Club",
+      "categories": [
+        "Finance"
+      ],
+      "tags": [
+        "business"
+      ],
+      "about": "A student club for those interested in real estate and fund management (seen in search results; not confirmed on an official page)."
     },
     {
       "name": "NUS Road Race (Varsity)",

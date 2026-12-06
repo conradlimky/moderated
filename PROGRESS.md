@@ -60,7 +60,6 @@ the checks after each fix. When you say testing is done, I'll do the final clean
 
 ## Waiting for you
 - **NUSync's directory needs your sign-in.** NUSync lists groups only to signed-in students (anonymous visits show "Groups (0)"), so `npm run update-ccas` can't fetch it. To add NUSync's groups and categories: sign in at nusync.nus.edu.sg, open the group list (club_signup?view=all, every group shown), save it (File → Save Page As…, HTML only), then run `npm run update-ccas -- <saved file>`. The reader is tested on sample markup only; if it finds no groups, send me the saved page.
-- **Business clubs to confirm:** NUS Management Consulting Club, 180 Degrees Consulting NUS and NUS Real Estate Fund Management Club were seen only in search snippets, so they're left out. Say if they should go in.
 - **Points (Phase 5):** the Business School GPA-to-points rule is assumed (GPA ÷ 5 × 60); the FASS seniority rule is Moderated's estimate (see below).
 
 ## Original prompt, Phase 2: Timetable (commit 70899ef)
@@ -424,3 +423,5 @@ skill suggestion list; the panel's look on phones.
   OSA names recreational (Cross-Country, Floorball, Football).
 
 **Checked:** vitest 1,365; Playwright 101 passed, 2 skipped; check-terms, check-unused, build.
+- **Business clubs:** NUS Management Consulting Club, 180 Degrees Consulting NUS and NUS Real Estate Fund
+  Management Club added at your request (their descriptions say they weren't confirmed on an official page).
