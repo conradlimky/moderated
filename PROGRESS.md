@@ -205,3 +205,49 @@ switching Date ↔ Week/Day could clear the first thing typed (seen once under l
 
 **To look at:** the Load bars' colours; the journal's layout; "+ Due date" under each assessment row.
 
+
+## NEXT.md Phase 4: Save links for sharing, and overlays (commit c30c839)
+**What changed**
+1. **Two links from Home's barcode.** The barcode is centred with **Backup** and **Share** under it (the
+   "Copy save link" caption is gone); clicking the barcode copies the backup link. The pressed button turns
+   into "Link copied" in the old style; the manual-copy box is the fallback for both.
+   - A share link holds the name and academic setup from the profile, the plan, timetable and commitments.
+     It never holds the matric number, hall, grades, journal, load rate, resume or overlays. It records
+     `"$kind":"share"`; a link without that (every link made before) opens as a full backup.
+   - Every saved key falls in one group by its name (`keyGroup` in `src/lib/saveLink.ts`): profile,
+     academic, timetable, commitments, site, or private. Any new key is private until it is given a group.
+2. **Opening any link or save file always asks** (even on a blank device):
+   - **Load entire plan** (backups only), **Load academic plan** (modules, waivers, degree, majors, minors,
+     matriculation term; your name, matric number, residence, commitments, timetable, grades and journal
+     stay), **Overlay plan**, **Keep mine**.
+   - Each load says exactly what it replaces ("Replaces your plan (1 module) and waivers, your Home
+     profile, your timetable, your journal.").
+   - The same link can be opened again in the same tab and is asked about again.
+3. **Overlays** (`src/lib/overlays.ts`, new key `moderated.overlays`):
+   - Saved under the person's name; several allowed. A newer link with the same name refreshes the
+     overlay and keeps your name for it and whether it is on.
+   - Home lists them: rename, Show on/off, delete.
+   - Timetable: an Overlays row of on/off chips; their chosen classes and commitments for the week on show
+     drawn striped and faint behind yours (by academic year, so a friend in another year lines up);
+     hours everyone is free are tinted, with a "Free for you and …" list (weekdays 08:00–22:00).
+   - Planner: under each term, each overlay's modules in that academic year, with shared ones marked.
+   - Overlays are only drawn: never in clashes, Auto-arrange, contact hours, AU, requirements or load.
+
+**Checked:** vitest 1,349 (new `overlays.test.ts`: key groups, share contents, academic load, refresh,
+free hours); Playwright 96 passed, 2 skipped (new `e2e/share-overlay.spec.ts`; `savedata.spec.ts` now
+clicks "Load entire plan"); check-terms, check-unused, build. Looked at the prompt, both overlays and the
+Home list in screenshots.
+
+**Decisions**
+- "Always asks" replaced the old automatic load on a blank device, as NEXT.md says; save files ask too.
+- Load academic plan keeps the profile's name, matric number and residence; everything academic in the
+  profile (including minors and pathways) comes from the link, so nothing from the old plan lingers.
+- A share link keeps the matriculation term (needed to line overlays up by academic year) and the
+  planner profile's name and year, with its matric number blanked.
+- Overlay commitments show their names, since the friend chose to share them.
+- The phone Timetable shows the free-hours list but not the striped overlay blocks.
+- The Planner's term columns no longer force full height (`h-full`), so the overlay box sits under the
+  term instead of being clipped; the columns still stretch to the tallest.
+
+**To look at:** the prompt's wording; the striped overlay blocks and green free-hour tint; the overlay box
+under each Planner term.
