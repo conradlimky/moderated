@@ -48,7 +48,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - `moderated.resume`: the Resume's contact details, edited text (`edits`, `added`), own entries, layout (`sections`, and per section `order`, `enabled`, `seen`), options, relevant modules and skills (`src/lib/resume.ts`); private
 - `moderated.points`: the points calculators' choices per scheme (own GPA figure, entries added by hand, levels, entries switched off, counts, filled-in values; `src/lib/points/inputs.ts`); private
 - `moderated.overlays`: other people's plans opened as overlays (`src/lib/overlays.ts`): name, on/off, their link's data; private, never in a share link
-- `moderated.planGoals`: Generate Plan's criteria (`load`, `share`, `lightFinal`; `goalsOf` in `src/lib/generate.ts`)
+- `moderated.planGoals`: Generate Plan's criteria (`load`, `share`, `lightTerm`, `lightFinal`; `goalsOf` in `src/lib/generate.ts`)
 - `moderated.timetable`: the Timetable's classes, locks, hidden modules, Auto-arrange preferences, view and week-1 dates (`src/timetable/state.ts`)
 - `moderated.migrated`, `moderated.appliedV…`, `moderated.autoWaived:<major>:<mod>`, `moderated.bridgeRemoved:<major>:<mod>`
 - `studyplan:<majorId>`: one plan per major. Also `studyplan:lastMajorId` and `studyplan:profile`.
@@ -100,7 +100,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 
 **Planner** (was the Module Planner)
 - Plan grid in column and row layouts, drag and drop (`@dnd-kit`)
-- **Generate Plan** at the top right of the header (disabled, with the reason, until Home has a degree; asks before replacing a plan), an orange `GenerateBlock` (`src/ui/controls.tsx`) like Generate Timetable's: Undo inside it steps back one generated plan at a time, Add criteria opens a dialog (aim for N AU a semester, most double counting, lighter final year)
+- **Generate Plan** at the top right of the header (disabled, with the reason, until Home has a degree; replaces the plan at once, no prompt), an orange `GenerateBlock` (`src/ui/controls.tsx`) like Generate Timetable's: Undo inside it steps back one generated plan at a time (a press that changes nothing adds no step), Add criteria opens a dialog (aim for N AU a semester, most double counting, a lighter semester such as Y3S1, lighter final year)
 - NUS College's Impact Experience Project is NEP3002 by default: a NEP module is 8 AU over four semesters, 2 AU in each (`spanOf`, `termUnits` in `lib/studyPlan.ts`)
 - Add and edit dialogs, including waived modules; bridging and automatic waivers, with remove flags
 - Prerequisite warnings and highlighting; module details dialog (prerequisites, corequisites, preclusions, offered in, faculty, description)
@@ -111,8 +111,8 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 
 **Explore** (its own tab, drawn by the Planner)
 - One list of everything: primary majors (each with an orange Generate plan), second majors, minors, global pathways (NOC, GEx, SEP, SIIP, regional IEx) and CCAs, each with a detail dialog. SEP and SIIP have no faculty; the NOC card has no waiver line.
-- A search box and a filter button: Show (Modules, Extracurriculars; none picked: both), then each one's own filters (programme type and faculty; CCA category, with Business clubs, and residence, NUS-wide included). The student's residence comes first; a CCA's dialog adds it to commitments for a term
-- The CCA directory (`shared/data/ccas/`) holds only groups a student joins: no halls, houses, colleges, faculties or offices (`isCca` in `scripts/update-ccas.ts`)
+- A search box and a filter button: Show (Modules, Extracurriculars; none picked: both), Faculty chips for both (a CCA has a faculty too; "BizAd Club" right after NUS Business School is the BizAd Club's groups), then each one's own filters (programme type; CCA category and residence, NUS-wide included). A CCA's tags: its faculty, then Varsity / Recreational / BizAd Club (no Business or RAS tags). The student's residence comes first; a CCA's dialog adds it to commitments for a term
+- The CCA directory (`shared/data/ccas/`) holds only groups a student joins: no halls, houses, colleges, faculties or offices (`isCca` in `scripts/update-ccas.ts`). Names say NUS, never the full name (`shortName`: "X of NUS" is "NUS X"). Faculties and the BizAd Club's groups are hand-kept in `ccas/faculties.json` (NUS publishes no list of clubs under the BizAd Club). Regenerate with `npm run update-ccas -- <saved NUSync page>`
 
 **Progress** (its own tab, drawn by the Planner)
 - Spider, river and network graph. The network has zoom, node spread and cluster gravity sliders, search, a semester timeline scrubber, and "Unlocked in your plan".

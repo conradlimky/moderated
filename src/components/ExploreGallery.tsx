@@ -54,18 +54,18 @@ export const ExploreGallery = ({
   togglePathway,
   query,
   kinds,
-  school,
-}: Props & { query: string; kinds: GalleryKind[]; school: string }) => {
+  schools,
+}: Props & { query: string; kinds: GalleryKind[]; schools: string[] }) => {
   const [detail, setDetail] = useState<ExploreDetail | null>(null);
   const shows = (k: GalleryKind) => !kinds.length || kinds.includes(k);
 
-  const visibleMajors = shows('major') ? filterProgrammes(majors.filter((m) => m.id !== 'your-degree'), query, school) : [];
+  const visibleMajors = shows('major') ? filterProgrammes(majors.filter((m) => m.id !== 'your-degree'), query, schools) : [];
   const visibleSecondary = [
-    ...(shows('second-major') ? filterProgrammes(secondMajors, query, school) : []),
-    ...(shows('minor') ? filterProgrammes(minors, query, school) : []),
+    ...(shows('second-major') ? filterProgrammes(secondMajors, query, schools) : []),
+    ...(shows('minor') ? filterProgrammes(minors, query, schools) : []),
   ];
   // pathways have no faculty: a faculty filter leaves them out
-  const pathwaysOn = shows('overseas') && !school;
+  const pathwaysOn = shows('overseas') && !schools.length;
   const visiblePathways = useMemo(
     () => (pathwaysOn ? PATHWAY_INFO.filter((info) => info.kind !== 'noc' && matchesPathwayQuery(info, query)) : []),
     [pathwaysOn, query],

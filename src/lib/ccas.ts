@@ -5,12 +5,14 @@
  */
 import type { HomeProfile } from '@shared/host';
 
-export type CcaTag = 'varsity' | 'recreational' | 'ras' | 'business';
+export type CcaTag = 'varsity' | 'recreational' | 'bizad';
 export interface Cca {
   id: string;
   name: string;
   categories: string[];
   tags: CcaTag[];
+  /** the faculty or school it belongs to (named as the degree files name it) */
+  faculty?: string;
   about?: string;
   url?: string;
   /** the residence it belongs to (a college or hall id), for residence groups */
@@ -49,10 +51,18 @@ export const residencesOf = (list: Cca[], mine: string | null) =>
   [...new Map(list.filter((c) => c.residence).map((c) => [c.residence!, c.residenceName ?? c.residence!])).entries()]
     .sort(([a, x], [b, y]) => Number(b === mine) - Number(a === mine) || x.localeCompare(y));
 
-/** "Business clubs" is a category of its own in Explore: every group tagged business. */
-export const BUSINESS = 'Business clubs';
 export const categoriesOf = (list: Cca[]) => [...new Set(list.flatMap((c) => c.categories))].sort();
-export const inCategory = (c: Cca, category: string | null) => !category || (category === BUSINESS ? c.tags.includes('business') : c.categories.includes(category));
+export const inCategory = (c: Cca, category: string | null) => !category || c.categories.includes(category);
+
+/** The faculty filter's value for the BizAd Club's groups (they are the Business School's too). */
+export const BIZAD = 'BizAd Club';
+export const BIZAD_FACULTY = 'NUS Business School';
+export const facultiesOf = (list: Cca[]) => [...new Set(list.flatMap((c) => c.faculty ?? []))].sort();
+/** Whether a group is in any of the faculties picked (BizAd Club: its own groups); none picked: all. */
+export const inFaculties = (c: Cca, picked: string[]) => !picked.length
+  || picked.some((f) => (f === BIZAD ? c.tags.includes('bizad') : c.faculty === f));
+/** A group's tags as shown: its faculty first, then its own. */
+export const tagsOf = (c: Cca) => [...(c.faculty ? [c.faculty] : []), ...c.tags.map((t) => TAG_LABELS[t])];
 
 /** The student's residence id: their hall, else their college (named on Home). */
 export const residenceOf = (p: HomeProfile | null) => p?.hall
@@ -76,4 +86,4 @@ export const directoryAgeNote = (reviewedOn: string | null, today: string) => {
   return days > 26 * 7 ? `The CCA directory was last updated on ${reviewedOn}, more than a semester ago. Groups may have changed.` : null;
 };
 
-export const TAG_LABELS: Record<CcaTag, string> = { varsity: 'Varsity', recreational: 'Recreational', ras: 'RAS', business: 'Business' };
+export const TAG_LABELS: Record<CcaTag, string> = { varsity: 'Varsity', recreational: 'Recreational', bizad: BIZAD };

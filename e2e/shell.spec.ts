@@ -39,8 +39,12 @@ test('Generate Plan is in the Planner: disabled with its reason until Home has a
   await page.locator('#h-deg').fill(DEG['computer-science']);
   await page.locator('#h-deg').press('Escape');
   await generate(page);
-  // a second time asks before replacing the plan
+  // a second press replaces the plan at once, no prompt; the same plan again adds no step to undo, so one
+  // Undo goes back to the empty plan, and then Undo goes
+  const undo = planner(page).getByRole('group', { name: 'Generate Plan' }).getByRole('button', { name: 'Undo' });
   await planner(page).getByRole('button', { name: 'Generate Plan' }).click();
-  await expect(page.getByRole('dialog')).toContainText('This replaces your current plan with a generated plan.');
-  await page.getByRole('dialog').getByRole('button', { name: 'Keep my plan' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await undo.click();
+  await expect(undo).toHaveCount(0);
+  await expect(planner(page).locator('[data-code]')).toHaveCount(0);
 });

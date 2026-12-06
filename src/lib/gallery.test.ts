@@ -68,7 +68,7 @@ describe('Explore gallery catalogue', () => {
     expect(filterProgrammes(secondMajors, '  SCHOOL OF COMPUTING ').map((programme) => programme.id)).toContain('computer-science');
     expect(filterProgrammes(secondMajors, 'zzzz-no-match')).toEqual([]);
 
-    const science = filterProgrammes(secondMajors, '', 'Faculty of Science');
+    const science = filterProgrammes(secondMajors, '', ['Faculty of Science']);
     expect(science.length).toBeGreaterThan(0);
     expect(science.every((programme) => programme.school === 'Faculty of Science')).toBe(true);
     expect(collectFaculties(secondMajors).find((faculty) => faculty.value === 'Faculty of Science')?.count).toBe(science.length);
@@ -187,7 +187,7 @@ describe('NOC preview', () => {
 
 describe('Explore gallery rendering', () => {
   it('renders the primary-major landing view without fake completion states', () => {
-    const markup = renderToStaticMarkup(createElement(ExploreGallery, { ...galleryProps, query: '', kinds: ['major'], school: '' }));
+    const markup = renderToStaticMarkup(createElement(ExploreGallery, { ...galleryProps, query: '', kinds: ['major'], schools: [] }));
     expect(markup).toContain('Primary major');
     expect(markup).toContain('Generate plan');
     expect(markup).toContain('Current plan');

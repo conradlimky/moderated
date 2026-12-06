@@ -232,6 +232,8 @@ export const TimetableApp = () => {
       next = updateChoice(next, view, code, (x) => (section && section !== (x.section ?? loadedSection(code))
         ? { ...x, section, classes: c } : { ...x, classes: { ...x.classes, ...c } }));
     }
+    // an arrangement that changes nothing is no step to undo
+    if (JSON.stringify(next.terms?.[view]) === JSON.stringify(saved)) return;
     setApplied([...applied, saved]);
     save(next);
     setPicked(null);

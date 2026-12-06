@@ -7,13 +7,14 @@
     "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf",
     "https://www.eventbrite.sg/o/nus-investment-society-12987351504",
     "https://fintechsociety.comp.nus.edu.sg/about",
-    "https://mba.nus.edu.sg/onboarding-portal/wp-content/uploads/sites/106/2026/07/The-NUS-MBA-Student-Life-5-July-Presentation.pdf"
+    "https://mba.nus.edu.sg/onboarding-portal/wp-content/uploads/sites/106/2026/07/The-NUS-MBA-Student-Life-5-July-Presentation.pdf",
+    "https://sg.linkedin.com/company/nus-students-business-club"
   ],
   "reviewedOn": "2026-12-07",
-  "note": "Hand-kept list. NUS Business School undergraduate clubs come from the BBA Office's SEP allocation criteria (effective 15 Oct 2025), which name BIZAD Club, NUS Investment Society, NUS Asset & Wealth Management Club, NUS Human Capital Society and NUS Marketing Interactive, and from the NUS BBA 2026 brochure (Bizad Club). NUS Entrepreneurship Society and Business Analytics Consulting Team come from OSA's RAS list of 27 Mar 2026. Consulting Club, Entrepreneurship Club and Finance Club are core clubs of the NUS MBA Students' Council (NUS MBA Student Life presentation, Jul 2026); the same slide also lists a Technology Club, a Sports and Wellness Club and a CSC Club, left out as not business-focused. NUSync was not used. NUS Management Consulting Club, 180 Degrees Consulting NUS and NUS Real Estate Fund Management Club were seen only in search snippets and on LinkedIn (no readable public page confirmed them); they are included at the student's request, with short descriptions only. nusinvest.com no longer belongs to the society and is not used.",
+  "note": "Hand-kept list. NUS Business School undergraduate clubs come from the BBA Office's SEP allocation criteria (effective 15 Oct 2025), which name BIZAD Club, NUS Investment Society, NUS Asset & Wealth Management Club, NUS Human Capital Society and NUS Marketing Interactive, and from the NUS BBA 2026 brochure (Bizad Club). NUS Entrepreneurship Society and Business Analytics Consulting Team come from OSA's RAS list of 27 Mar 2026. Consulting Club, Entrepreneurship Club and Finance Club are core clubs of the NUS MBA Students' Council (NUS MBA Student Life presentation, Jul 2026); the same slide also lists a Technology Club, a Sports and Wellness Club and a CSC Club, left out as not business-focused. NUSync was not used. NUS Management Consulting Club, 180 Degrees Consulting NUS and NUS Real Estate Fund Management Club were seen only in search snippets and on LinkedIn (no readable public page confirmed them); they are included at the student's request, with short descriptions only. nusinvest.com no longer belongs to the society and is not used. BizCare and BREN are the BizAd Club's own bodies (nusbizadclub.com; its LinkedIn page). The faculty and the BizAd Club tag come from faculties.json.",
   "groups": [
     {
-      "name": "NUS Students' Business Club (Bizad Club)",
+      "name": "NUS Students' Business Club",
       "category": "Faculty Clubs",
       "focus": [
         "business"
@@ -127,6 +128,15 @@
         "finance"
       ],
       "about": "A student club for those interested in real estate and fund management (seen in search results; not confirmed on an official page)."
+    },
+    {
+      "name": "Business Career Development Committee (BizCare)",
+      "category": "Business",
+      "url": "https://bizcare.wixsite.com/home"
+    },
+    {
+      "name": "Business Real Estate Network (BREN)",
+      "category": "Business"
     }
   ]
 }

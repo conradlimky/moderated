@@ -478,3 +478,18 @@ skill suggestion list; the panel's look on phones.
   its four semesters, wherever it is added (saved plans are corrected on load).
 - **Home:** the icon buttons' hover text is drawn by the page (the browser's own tooltip wasn't showing).
 - **Calculator:** a double degree's SEP switch sits at the card's top right.
+
+## Fourth fix round
+- **CCAs:** names say NUS ("The National University of Singapore History Society" → "NUS History Society",
+  "… of NUS" → "NUS …"), which also merged groups NUSync listed under both spellings (271 groups). The
+  Business and RAS tags and the Business clubs filter are gone. Each group tied to a faculty has it as a
+  tag (CDE -, FoS -, FASS - prefixes, and a hand-kept list in `faculties.json`); the Business School has
+  BizAd Club, MINT, NUS Women in Business, the consulting and finance clubs and more. NUS publishes no
+  list of clubs under the BizAd Club, so the BizAd Club tag is on the club itself and its own bodies
+  (BizCare, BREN).
+- **Explore:** Faculty is chips like the other filters, shown for programmes and CCAs alike, with BizAd
+  Club right after NUS Business School.
+- **Generate Plan:** no "Replace your plan?" prompt (Undo brings a plan back); a "Lighter" criterion
+  with a semester (Y3S1 by default).
+- **Undo (both):** a Generate press that changes nothing no longer adds a step, so Undo goes once every
+  real change is undone.

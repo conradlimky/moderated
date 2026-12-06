@@ -51,16 +51,19 @@ export interface PlanContext {
   share?: boolean;
   /** electives go to the earlier years, so the final year is lighter */
   lightFinal?: boolean;
+  /** a semester kept lighter ("3.1": Y3S1), for an internship or exchange */
+  lightTerm?: string;
 }
 
 /** The student's criteria for Generate Plan (saved under PLAN_GOALS_KEY). */
-export interface PlanGoals { load?: number; share?: boolean; lightFinal?: boolean }
+export interface PlanGoals { load?: number; share?: boolean; lightFinal?: boolean; lightTerm?: string }
 export const PLAN_GOALS_KEY = 'moderated.planGoals';
 /** Only the criteria a plan can use, each within its limits. */
 export const goalsOf = (raw: unknown): PlanGoals => {
   const g = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const load = typeof g.load === 'number' && Number.isFinite(g.load) ? Math.round(Math.min(LOAD.max, Math.max(LOAD.underload - 6, g.load))) : undefined;
-  return { ...(load !== undefined ? { load } : {}), ...(g.share === true ? { share: true } : {}), ...(g.lightFinal === true ? { lightFinal: true } : {}) };
+  const lightTerm = typeof g.lightTerm === 'string' && /^[1-6]\.[12]$/.test(g.lightTerm) ? g.lightTerm : undefined;
+  return { ...(load !== undefined ? { load } : {}), ...(g.share === true ? { share: true } : {}), ...(g.lightFinal === true ? { lightFinal: true } : {}), ...(lightTerm ? { lightTerm } : {}) };
 };
 
 const UE = 'unrestricted-electives';
@@ -466,17 +469,20 @@ export const generatePlan = (major: Major, ctx: PlanContext): DefaultPlanEntry[]
     if (!done) break;
   }
   // even the load out again, without putting any course before what it needs
+  // (a semester the student wants lighter counts as two modules heavier, the final year as one)
   const avg = Math.ceil([...load.values()].reduce((a, b) => a + b, 0) / terms.length);
-  for (let guard = 0; guard < 30; guard++) {
-    const heavy = [...terms].sort((a, b) => (load.get(key(b)) ?? 0) - (load.get(key(a)) ?? 0))[0];
-    if ((load.get(key(heavy)) ?? 0) <= Math.max(avg + 3, cap)) break;
+  const bias = (t: Term) => (ctx.lightFinal && t[0] === years ? RULES_UNITS : 0) + (ctx.lightTerm === key(t) ? 2 * RULES_UNITS : 0);
+  const felt = (t: Term) => (load.get(key(t)) ?? 0) + bias(t);
+  for (let guard = 0; guard < 40; guard++) {
+    const heavy = [...terms].sort((a, b) => felt(b) - felt(a))[0];
+    if (felt(heavy) <= Math.max(avg + 3, cap)) break;
     const before = violations();
     let moved = false;
     // (a college's courses keep their early place, and recommended terms stay)
     for (const e of plan.filter((x) => at(x) === index(heavy) && !fixed(x) && !hard(x.moduleCode) && x.categoryId !== college).sort((a, b) => ctx.units(a.moduleCode) - ctx.units(b.moduleCode))) {
       const u = ctx.units(e.moduleCode);
-      for (const t of [...terms].sort((a, b) => (load.get(key(a)) ?? 0) - (load.get(key(b)) ?? 0))) {
-        if (index(t) < Math.min(levelFrom(e.moduleCode), terms.length - 1) || (load.get(key(t)) ?? 0) + u >= (load.get(key(heavy)) ?? 0)) continue;
+      for (const t of [...terms].sort((a, b) => felt(a) - felt(b))) {
+        if (index(t) < Math.min(levelFrom(e.moduleCode), terms.length - 1) || felt(t) + u >= felt(heavy)) continue;
         if (index(t) === 0 && (load.get(key(t)) ?? 0) + u > Y1S1_MAX) continue;
         const from: Term = [e.year, e.sem];
         shift(e, t);
@@ -491,7 +497,7 @@ export const generatePlan = (major: Major, ctx: PlanContext): DefaultPlanEntry[]
   // final year counted a module heavier, for a lighter final year)
   const placedUnits = [...load.values()].reduce((a, b) => a + b, 0);
   let ue = Math.max(0, ctx.ueUnits ?? major.totalMcTarget - placedUnits - (ctx.credited ?? 0)), n = 0;
-  const weight = (t: Term) => (load.get(t.join('.')) ?? 0) + (ctx.lightFinal && t[0] === years ? RULES_UNITS : 0);
+  const weight = felt;
   while (ue > 0) {
     const slot = (ctx.lightFinal ? terms : [...terms].reverse()).reduce((a, b) => (weight(b) < weight(a) ? b : a));
     // a remainder under 4 units (programmes with 6-unit courses) is a 2-unit elective

@@ -1,25 +1,26 @@
 /** Explore's extracurriculars: the CCA directory in the same card and dialog style as programmes,
- * the student's residence first, filtered by the search, the categories picked (Business clubs is
- * every group tagged business) and the residences picked (none picked: all). A group can be added
+ * the student's residence first, filtered by the search and the categories, residences and faculties
+ * picked (none picked: all; BizAd Club: its own groups). A group can be added
  * straight to the student's commitments for a chosen term. */
 import { useState } from 'react';
 import type { StudentSemester } from '@shared/types';
 import { academicTerm, readHomeProfile } from '@shared/host';
-import { DIRECTORY, inCategory, NUS_WIDE, pickList, residenceOf, TAG_LABELS, type Cca } from '../lib/ccas';
+import { DIRECTORY, inCategory, inFaculties, NUS_WIDE, pickList, residenceOf, tagsOf, type Cca } from '../lib/ccas';
 import { newId, saveCommitment, termIdLabel } from '../lib/commitments';
 import { Button, Dialog, fieldClass } from '../ui';
 import { commitmentColumns } from './CommitmentPlan';
 import { GalleryCard } from './ExploreGallery';
 
-export const CcaGallery = ({ semesters, query, categories, residences, list = DIRECTORY }: {
-  semesters: StudentSemester[]; query: string; categories: string[]; residences: string[]; list?: Cca[];
+export const CcaGallery = ({ semesters, query, categories, residences, faculties = [], list = DIRECTORY }: {
+  semesters: StudentSemester[]; query: string; categories: string[]; residences: string[]; faculties?: string[]; list?: Cca[];
 }) => {
   const [open, setOpen] = useState<Cca | null>(null);
   const home = readHomeProfile();
   const residence = residenceOf(home);
   const shown = pickList(list, { residence, query })
     .filter((c) => !categories.length || categories.some((k) => inCategory(c, k)))
-    .filter((c) => !residences.length || residences.includes(c.residence ?? NUS_WIDE));
+    .filter((c) => !residences.length || residences.includes(c.residence ?? NUS_WIDE))
+    .filter((c) => inFaculties(c, faculties));
   return (
     <>
       <ul role="list" aria-label="CCAs" className="explore-list">
@@ -27,7 +28,7 @@ export const CcaGallery = ({ semesters, query, categories, residences, list = DI
           <li key={c.id} className="min-w-0">
             <GalleryCard title={c.name} typeLabel={c.categories[0] ?? 'Group'} selected={c.residence === residence && !!residence}
               faculty={c.residenceName} selectedLabel="Your residence"
-              meta={c.tags.map((t) => TAG_LABELS[t]).join(' · ') || undefined} onDetails={() => setOpen(c)} />
+              meta={tagsOf(c).join(' · ') || undefined} onDetails={() => setOpen(c)} />
           </li>
         ))}
       </ul>
@@ -49,7 +50,7 @@ const CcaDetails = ({ cca, semesters, matric, onClose }: { cca: Cca; semesters: 
   };
   return (
     <Dialog title={cca.name} subtitle={[cca.residenceName, ...cca.categories].filter(Boolean).join(' · ')} onClose={onClose}
-      header={cca.tags.length > 0 && <div className="flex flex-wrap gap-1.5">{cca.tags.map((t) => <span key={t} className="rounded-full bg-ink/[0.07] px-2 py-0.5 text-xs font-semibold">{TAG_LABELS[t]}</span>)}</div>}>
+      header={tagsOf(cca).length > 0 && <div className="flex flex-wrap gap-1.5">{tagsOf(cca).map((t) => <span key={t} className="rounded-full bg-ink/[0.07] px-2 py-0.5 text-xs font-semibold">{t}</span>)}</div>}>
       <div className="flex flex-col gap-3 text-sm">
         {cca.about && <p className="leading-relaxed">{cca.about}</p>}
         {cca.url && <a className="underline" href={cca.url} target="_blank" rel="noreferrer">Visit its page</a>}

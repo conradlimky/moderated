@@ -147,12 +147,6 @@ export const barcodeBars = (text?: string) => {
   return { bars, width: x };
 };
 
-/** How many mods the saved plan for a degree holds (Generate asks before replacing them). */
-export const plannedCount = (majorId: string | null | undefined): number => {
-  const p = storage.readJSON<{ semesters?: { modules?: unknown[] }[] } | null>(`studyplan:${majorId}`, null);
-  try { return p?.semesters ? p.semesters.reduce((n, s) => n + (s.modules || []).length, 0) : 0; } catch { return 0; }
-};
-
 /** When a degree's requirements in Moderated may be out of date for this student: they are written
  * for other cohorts (its `batches` leave out the year the student matriculated), or they were last
  * checked before the current academic year began. Null when they're current, or for degrees the

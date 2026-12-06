@@ -1,0 +1,45 @@
+{
+  "reviewedOn": "2026-12-07",
+  "note": "Hand-kept: the faculty or school each student group belongs to, by name (matched as `key` in scripts/update-ccas.ts matches, so \"NUS \" in front doesn't matter) or by the prefix NUSync puts on a faculty's own groups (\"CDE - \"). Faculty names are the ones the degree files use. bizad lists the BizAd Club (NUS Students' Business Club) and its own bodies named on nusbizadclub.com and its LinkedIn page; NUS publishes no list of clubs under it (the BBA SEP criteria name BizAd Club and NUS Investment Society as separate clubs).",
+  "faculties": [
+    {
+      "name": "NUS Business School",
+      "groups": ["NUS Students' Business Club", "Business Career Development Committee (BizCare)", "Business Real Estate Network (BREN)",
+        "NUS Investment Society", "NUS Asset & Wealth Management Club", "NUS Human Capital Society", "NUS Marketing Interactive", "NUS Women In Business",
+        "NUS Management Consulting Club", "180 Degrees Consulting NUS", "YN Consulting Group", "NUS Thrive Social Consulting", "Consulting Club", "Entrepreneurship Club", "Finance Club",
+        "NUS Real Estate Fund Management Club", "NUS Sustainable Finance Club"],
+      "bizad": ["NUS Students' Business Club", "Business Career Development Committee (BizCare)", "Business Real Estate Network (BREN)"]
+    },
+    {
+      "name": "College of Design and Engineering",
+      "prefixes": ["CDE - "],
+      "groups": ["NUS Students' College of Design And Engineering Club", "American Society of Mechanical Engineers NUS Student Section", "Chemical Engineering Students' Society",
+        "Electrical and Computer Engineering Club", "NUS Society of Mechanical Engineering", "IEEE NUS Student Branch", "IEEE Student Branch NUS",
+        "NUS Innovation and Design Programme Students' Club", "Building and Estate Management Society NUS"]
+    },
+    {
+      "name": "School of Computing",
+      "prefixes": ["SoC - "],
+      "groups": ["NUS Students' Computing Club", "Computing for Voluntary Welfare Organisations", "NUS Fintech Society"]
+    },
+    {
+      "name": "Faculty of Science",
+      "prefixes": ["FoS - "],
+      "groups": ["NUS Students' Science Club", "Chemical Sciences Society", "Life Sciences Society", "Mathematics Society", "Physics Society", "Statistics and Data Science Society",
+        "Pharmaceutical Society", "NUS Students' Food Science and Technology Society"]
+    },
+    {
+      "name": "Faculty of Arts & Social Sciences",
+      "prefixes": ["FASS - "],
+      "groups": ["NUS Students' Arts & Social Sciences Club", "Chinese Studies Students' Society", "Department of Chinese Studies Students' Society", "History Society",
+        "Malay Studies Society (Persatuan Pengajian Melayu)", "Psychology Society", "Economics Society", "Japanese Studies Society", "Political Science Society",
+        "Sociology-Anthropology Society", "Southeast Asian Studies Students' Society", "Geographical Society", "NUS Students' Communication and New Media Society",
+        "Society of Social Work Students", "Society of Social Work Students NUS"]
+    },
+    { "name": "Yong Loo Lin School of Medicine", "groups": ["Medical Society", "NUS Students' Medical Club"] },
+    { "name": "Faculty of Dentistry", "groups": ["Dental Society", "NUS Students' Dental Club"] },
+    { "name": "Faculty of Law", "groups": ["NUS Students' Law Club"] },
+    { "name": "Saw Swee Hock School of Public Health", "groups": ["NUS Public Health Club"] },
+    { "name": "Yong Siew Toh Conservatory of Music", "groups": ["NUS Students' Conservatory Club"] }
+  ]
+}

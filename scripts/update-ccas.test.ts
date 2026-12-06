@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCca, key, merge, parseNusync } from './update-ccas';
+import { isCca, key, merge, parseNusync, shortName, withFaculties } from './update-ccas';
 
 const item = (id: number, href: string, name: string, line: string) => `<li class="list-group-item" id="club_${id}"><div class="media"><div class="media-body">
 <h2 class="media-heading header-cg--h4"><a href="${href}">${name}</a></h2><p class="h5 media-heading grey-element"> ${line} </p>
@@ -24,18 +24,40 @@ describe('update-ccas', () => {
 
   it('leaves out residences, offices and test groups', () => {
     expect(parseNusync(PAGE).filter(isCca).map((x) => x.name)).toEqual(["NUS Students' Business Club", 'NUS Dragon Boat', 'AIESEC in NUS']);
-    expect(isCca({ name: 'Pioneer House', categories: ['Houses'], tags: ['ras'] })).toBe(false);
+    expect(isCca({ name: 'Pioneer House', categories: ['Houses'], tags: [] })).toBe(false);
   });
 
   it('merges the lists by name, adding tags, keeping NUSync\'s categories', () => {
     expect(key("NUS Students' Business Club")).toBe(key('Students Business Club'));
+    expect(key('NUS Comics & Animation Society')).toBe(key('NUS Comics and Animation Society'));
     const out = merge([{ name: 'NUS Dragon Boat', categories: ['Sports'], tags: [] }], [
       { tag: 'varsity', groups: [{ name: 'Dragon Boat', category: 'Sports' }] },
-      { tag: 'ras', groups: [{ name: 'NUS Dragon Boat' }, { name: 'NUS Symphony Orchestra', category: 'Performance' }] },
+      { groups: [{ name: 'NUS Dragon Boat', category: 'Other' }, { name: 'NUS Symphony Orchestra', category: 'Performance' }] },
     ]);
     expect(out).toEqual([
-      { name: 'NUS Dragon Boat', categories: ['Sports'], tags: ['varsity', 'ras'] },
-      { name: 'NUS Symphony Orchestra', categories: ['Performance'], tags: ['ras'] },
+      { name: 'NUS Dragon Boat', categories: ['Sports'], tags: ['varsity'] },
+      { name: 'NUS Symphony Orchestra', categories: ['Performance'], tags: [] },
     ]);
+  });
+
+  it('says NUS for the National University of Singapore', () => {
+    expect(shortName('The National University of Singapore History Society')).toBe('NUS History Society');
+    expect(shortName('National University of Singapore Medical Society')).toBe('NUS Medical Society');
+    expect(shortName('The Photographic Society of the National University of Singapore')).toBe('NUS Photographic Society');
+    expect(shortName('Rotaract Club of NUS')).toBe('NUS Rotaract Club');
+    expect(shortName('IEEE National University of Singapore Student Branch')).toBe('IEEE NUS Student Branch');
+    // two spellings of one group become one
+    expect(merge([{ name: 'National University of Singapore Physics Society', categories: ['Academic'], tags: [] }, { name: 'NUS Physics Society', categories: ['Academic'], tags: [] }], [])).toHaveLength(1);
+  });
+
+  it('gives a group its faculty (by name or prefix) and the BizAd Club tag', () => {
+    const f = [{ name: 'College of Design and Engineering', prefixes: ['CDE - '], groups: ['Electrical and Computer Engineering Club'] },
+      { name: 'NUS Business School', groups: ["NUS Students' Business Club", 'NUS Women In Business'], bizad: ["NUS Students' Business Club"] }];
+    const out = withFaculties([
+      { name: 'CDE - Civil Engineering Club', categories: [], tags: [] }, { name: 'NUS Electrical and Computer Engineering Club', categories: [], tags: [] },
+      { name: "NUS Students' Business Club", categories: [], tags: [] }, { name: 'NUS Women In Business', categories: [], tags: [] }, { name: 'NUS Chess', categories: [], tags: [] },
+    ], f);
+    expect(out.map((g) => [g.faculty ?? null, g.tags])).toEqual([['College of Design and Engineering', []], ['College of Design and Engineering', []],
+      ['NUS Business School', ['bizad']], ['NUS Business School', []], [null, []]]);
   });
 });

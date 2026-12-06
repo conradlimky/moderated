@@ -61,12 +61,14 @@ test('Explore lists CCAs, residence first, and adds one to commitments', async (
   const E = page.locator('#p-explore');
   await E.getByRole('button', { name: 'Filters' }).click();
   await E.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Extracurriculars' }).click();
-  const cats = E.getByRole('group', { name: 'Category' });
+  const faculty = E.getByRole('group', { name: 'Faculty' });
   const cards = E.locator('ul[aria-label="CCAs"] > li');
   await expect(cards).not.toHaveCount(0);
-  await cats.getByRole('button', { name: 'Business clubs' }).click();
+  // a CCA's faculty is a filter too; BizAd Club is the club's own groups
+  await faculty.getByRole('button', { name: 'BizAd Club' }).click();
   await expect(cards).not.toHaveCount(0);
-  await cats.getByRole('button', { name: 'Business clubs' }).click();
+  for (const t of await cards.allInnerTexts()) expect(t).toContain('BizAd Club');
+  await faculty.getByRole('button', { name: 'BizAd Club' }).click();
   const first = cards.first();
   const name = (await first.locator('h2').innerText()).trim();
   await first.getByRole('button', { name: /^View details for/ }).click();

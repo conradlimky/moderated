@@ -41,11 +41,10 @@ export const withProfile = async (page: Page, p: Profile) => {
 export const planner = (page: Page) => page.locator('#p-planner');
 /** Waits until the planner shows a plan. */
 export const planShown = async (page: Page) => expect.poll(() => planner(page).locator('[data-code]').count(), { timeout: 15_000 }).toBeGreaterThan(5);
-/** Generate Plan in the Planner's header (confirming the replace prompt when there is a plan). */
+/** Generate Plan in the Planner's header. */
 export const generate = async (page: Page) => {
   await page.locator('nav.tabs button', { hasText: 'Planner' }).click();
   await planner(page).getByRole('button', { name: 'Generate Plan' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Generate Plan' }).click({ timeout: 1500 }).catch(() => {});
   await planShown(page);
 };
 export const tab = async (page: Page, name: 'Home' | 'Calculator' | 'Planner' | 'Timetable' | 'Resume' | 'Progress' | 'Explore') => {

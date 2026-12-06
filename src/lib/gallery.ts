@@ -40,12 +40,12 @@ export const byLabel = (a: string, b: string) => a.localeCompare(b, 'en', { sens
 export const filterProgrammes = <T extends SearchableProgramme>(
   programmes: T[],
   query: string,
-  school = '',
+  schools: string[] = [],
 ): T[] => {
   const needle = query.trim().toLowerCase();
-  // Explore lists every section alphabetically
+  // Explore lists every section alphabetically; a programme of two faculties ("A / B") is in each
   return programmes.filter((programme) => {
-    if (school && programme.school !== school) return false;
+    if (schools.length && !(programme.school ?? '').split(' / ').some((s) => schools.includes(s))) return false;
     if (!needle) return true;
     return `${programme.label} ${programme.school ?? ''}`.toLowerCase().includes(needle);
   }).sort((a, b) => byLabel(a.label, b.label));

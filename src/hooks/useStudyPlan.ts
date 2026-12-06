@@ -685,7 +685,7 @@ export const useStudyPlan = () => {
   const canUndoGenerate = planHistory.length > 0 && planHistory[planHistory.length - 1].majorId === rawMajor.id;
 
   const generateSamplePlan = useCallback((template: PlanTemplate = 'standard') => {
-    setPlanHistory((h) => [...h.filter((x) => x.majorId === rawMajor.id), { majorId: rawMajor.id, ...latest.current }]);
+    const before = latest.current;
     const goals = goalsOf(storage.readJSON(PLAN_GOALS_KEY, {}));
     const ddp = doubleDegreeProgramme;
     const ddpWaived = (ddp?.waivedModules ?? []).map(({ reason: _r, ...w }) => ({ ...w, categoryId: ddpCategoryOf(ddp!, w.code), autoSource: `ddp:${ddp!.id}` }));
@@ -711,7 +711,10 @@ export const useStudyPlan = () => {
     if (fromSecond.units) planned = generate(fromSecond);
     // a new plan starts over: bridging courses removed from the old one may be listed again
     storage.removeWhere(`moderated.bridgeRemoved:${rawMajor.id}:`);
-    setSemesters(defaultPlanToSemesters(planned, { template }));
+    const next = defaultPlanToSemesters(planned, { template });
+    // a plan the same as the one shown is no step to undo
+    if (JSON.stringify(next) !== JSON.stringify(before.semesters)) setPlanHistory((h) => [...h.filter((x) => x.majorId === rawMajor.id), { majorId: rawMajor.id, ...before }]);
+    setSemesters(next);
     // waivers the finished plan calls for (MA1301 before an added second major's MA1521)
     const planWaived = (planned.defaultWaivedModules ?? []).filter((w) => ![...waived, ...extra].some((x) => x.code === w.code));
     setWaivedModules(normalizeWaivedModules(planned, [...waived, ...extra, ...planWaived]));
