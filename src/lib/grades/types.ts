@@ -1,7 +1,11 @@
 import type { Num } from './util';
 
 /** One assessment of a mod: weight %, score out of max, the class mean and SD (blank: estimated). */
-export interface Assessment { id: string; name: string; w: Num; s: Num; max: Num; mean: Num; sd: Num; _m?: number }
+export interface Assessment {
+  id: string; name: string; w: Num; s: Num; max: Num; mean: Num; sd: Num; _m?: number;
+  /** when it is due ("2027-02-12"), if the student set it */
+  due?: string;
+}
 /** What NUSMods says about one semester of a mod: its class size and whether it has an exam. */
 export interface SemInfo { sem: number; n: number | null; exam: boolean }
 

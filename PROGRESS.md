@@ -174,3 +174,34 @@ keyboard); check-terms, check-unused, build.
 
 **To look at:** the Commitments columns; Explore's CCA tabs (many categories); the picker in the form.
 
+## NEXT.md Phase 3: Progress (load and journal), and deadlines
+**What changed**
+1. **Load** in Progress, below the graphs (`src/components/progress/LoadSection.tsx`, `src/lib/load.ts`):
+   - Semester load: a bar per term (and per break with commitments), modules at AU × hours per AU plus
+     commitment hours. The rate defaults to NUS's guideline, 2.5 h per AU (about 10 h a week for a 4-AU
+     module; `shared/data/rules/workload.json`, from the Registrar's grade legend), and can be changed
+     (saved under the new key `moderated.load`). The AU limits are untouched.
+   - Week by week: for a chosen term, a bar for each week W0 to Exam2: lesson hours (the Timetable's
+     classes, from NUSMods), commitment sessions (past ones included) and a count of deadlines.
+     A week is outlined as busy when it has two or more deadlines or a quarter more hours than the
+     term's usual teaching week.
+2. **Journal** in Progress (`src/components/progress/Journal.tsx`, `src/lib/journal.ts`, new key
+   `moderated.journal`): pick a term; goals can be added, edited, marked done, dropped, reopened or
+   deleted; dated entries (Date or Week/Day) are listed newest first and edited in place. Past terms stay
+   readable. Marked private; Phase 4 keeps it out of share links.
+3. **Deadlines:** each Calculator assessment has "+ Due date" (the same Date / Week-Day field), shown under
+   the row as "Due W3 Wed · 26/08/26". The Timetable shows them on the day headings of the week on show
+   (and in the phone list), and lists the next two weeks' under "Due soon"; the week load counts them.
+
+**Checked:** vitest 1,344 (new `load.test.ts`: rate, deadlines, week sums, journal); Playwright 94 passed,
+2 skipped (new `e2e/load-journal.spec.ts`); check-terms, check-unused, build. Fixed a race in the date field:
+switching Date ↔ Week/Day could clear the first thing typed (seen once under load).
+
+**Decisions**
+- Deadlines count in the week load as a number and in the busy-week rule, not as hours: an hour estimate
+  per assessment would double-count the module's study hours.
+- Commitment hours in the semester load are the hours the student gave, else their weekly times.
+- Entries and goals can be deleted by the student (nothing is deleted otherwise).
+
+**To look at:** the Load bars' colours; the journal's layout; "+ Due date" under each assessment row.
+

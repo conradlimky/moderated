@@ -21,6 +21,8 @@ import {
   termId, termSpan, typeLabel, type Commitment, type Session,
 } from '../lib/commitments';
 import { CommitmentForm, entryLabel } from '../components/CommitmentForm';
+import { deadlinesOf, dueSoon, type Deadline } from '../lib/load';
+import { GRADES_KEY, loadState } from '../lib/grades/state';
 import { downloadFile } from '../lib/download';
 import { dropChoice, readTimetable, TIMETABLE_KEY, updateChoice, writeTimetable, type ArrangePrefs, type ModChoice, type TimetableState } from './state';
 import './timetable.css';
@@ -48,7 +50,9 @@ export const TimetableApp = () => {
   const [home, setHome] = useState(readHomeProfile);
   const [cacheTick, setCacheTick] = useState(0);
   const [commitments, setCommitments] = useState(readCommitments);
+  const [deadlines, setDeadlines] = useState(() => deadlinesOf(loadState()));
   useEffect(() => storage.subscribe((k) => {
+    if (k === null || k === GRADES_KEY) setDeadlines(deadlinesOf(loadState()));
     if (k === null || k === COMMITMENTS_KEY) setCommitments(readCommitments());
     if (k === null || k === TIMETABLE_KEY) setState(readTimetable());
     if (k === null || k === LEDGER_KEY) setBook(readLedger());
@@ -113,6 +117,10 @@ export const TimetableApp = () => {
   const termCommitments = commitments.filter((c) => c.terms.includes(here)
     || (span && c.entries.some((e) => entryDates(e, c, weeksOf).some((d) => d >= span.from && d <= span.to))));
   const inWeek = (l: Lesson) => !week || meetsInWeek(l, week);
+  // the Calculator's deadlines: by day in the week on show, and the next two weeks' in the side list
+  const dueByDay: Record<number, Deadline[]> = {};
+  if (week) for (const d of deadlines) if (d.date >= week.monday && d.date <= addDays(week.monday, 6)) (dueByDay[(Date.parse(d.date) - Date.parse(week.monday)) / 864e5] ??= []).push(d);
+  const soon = dueSoon(deadlines, today);
   const dated = (ls: Lesson[]) => ls.map((l) => datedLesson(l, weeks)).filter(inWeek);
 
   // Auto-arrange: each press finds another arrangement of the shown mods' unlocked lessons, as good
@@ -274,9 +282,9 @@ export const TimetableApp = () => {
             {mode === 'exams' ? (
               mods.length > 0 && <ExamList exams={exams} mods={mods} />
             ) : mobile ? (
-              <DayList lessons={onGrid} colours={colours} clashIds={clashIds} monday={week?.monday} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} />
+              <DayList lessons={onGrid} colours={colours} clashIds={clashIds} monday={week?.monday} due={dueByDay} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} />
             ) : (
-              <Grid chosen={onGrid} alternatives={alternatives} colours={colours} clashIds={clashIds} picked={picked} monday={week?.monday}
+              <Grid chosen={onGrid} alternatives={alternatives} colours={colours} clashIds={clashIds} picked={picked} monday={week?.monday} due={dueByDay}
                 locked={isLocked} onPick={(l) => !previewing && setPicked(picked?.code === l.code && picked.type === l.lessonType ? null : { code: l.code, type: l.lessonType })}
                 onAlternative={(l) => setClass(l.code, l.lessonType, l.classNo)} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} onAdd={addFromGrid} />
             )}
@@ -299,6 +307,7 @@ export const TimetableApp = () => {
                 hidden={!!saved[m.code]?.hidden} locked={saved[m.code]?.locked ?? []} clashIds={clashIds}
                 onClass={(t, c) => setClass(m.code, t, c)} onLock={(t) => toggleLock(m.code, t)} onHide={() => toggleHidden(m.code)} onRemove={() => removeMod(m.code)} />
             ))}
+            {soon.length > 0 && <DueSoon items={soon} />}
             {termCommitments.length > 0 && (
               <CommitmentList items={termCommitments} today={today} showPast={showPast} clashIds={clashIds} sessions={sessions}
                 onShowPast={(on) => save({ ...state, showPast: on || undefined })} onEdit={(c) => setEditing({ c, isNew: false })} />
@@ -341,11 +350,13 @@ const lessonLabel = (l: Lesson) => `${l.code} ${l.lessonType} ${l.classNo}, ${DA
 /** The week grid: a column a day, an hour a row. Each empty hour is a block: hovering (or tapping, on
  * a touch screen) shows "+ Add commitment"; clicking it, or dragging down across several, opens the
  * commitment form with that day and time. Arrow keys move between blocks and Enter opens the form. */
-const Grid = ({ chosen, alternatives, colours, clashIds, picked, locked, monday, onPick, onAlternative, onSession, onAdd }: {
+const Grid = ({ chosen, alternatives, colours, clashIds, picked, locked, monday, due = {}, onPick, onAlternative, onSession, onAdd }: {
   chosen: Lesson[]; alternatives: Lesson[]; colours: Record<string, number>; clashIds: Set<string>;
   picked: { code: string; type: string } | null; locked: (code: string, type: string) => boolean;
   /** the Monday of the week on show (none: the typical week) */
   monday?: string;
+  /** deadlines by day of the week on show */
+  due?: Record<number, Deadline[]>;
   onPick: (l: Lesson) => void; onAlternative: (l: Lesson) => void; onSession: (s: Session) => void;
   onAdd: (day: number, from: number, to: number) => void;
 }) => {
@@ -392,7 +403,8 @@ const Grid = ({ chosen, alternatives, colours, clashIds, picked, locked, monday,
   return (
     <div ref={ref} className="tt-grid" style={{ '--days': shape.days.length, '--hours': hours.length } as CSSProperties}>
       <div className="tt-corner" />
-      {shape.days.map((d) => <div key={d} className="tt-day-head">{DAY_SHORT[d]}{monday && <small>{addDays(monday, d).slice(8)}/{addDays(monday, d).slice(5, 7)}</small>}</div>)}
+      {shape.days.map((d) => <div key={d} className="tt-day-head">{DAY_SHORT[d]}{monday && <small>{addDays(monday, d).slice(8)}/{addDays(monday, d).slice(5, 7)}</small>}
+        {due[d]?.map((x) => <span key={x.code + x.name} className="tt-due" title={`${x.code} ${x.name} due`}>Due: {x.code} {x.name}</span>)}</div>)}
       <div className="tt-hours">{hours.map((h) => <span key={h}>{String(h).padStart(2, '0')}00</span>)}</div>
       {shape.days.map((d) => {
         const items = [...chosen.filter((l) => l.day === d).map((l) => ({ l, alt: false })), ...alternatives.filter((l) => l.day === d).map((l) => ({ l, alt: true }))]
@@ -457,16 +469,17 @@ const Grid = ({ chosen, alternatives, colours, clashIds, picked, locked, monday,
 };
 
 /** Phones: the week as a list per day. */
-const DayList = ({ lessons, colours, clashIds, monday, onSession }: {
-  lessons: Lesson[]; colours: Record<string, number>; clashIds: Set<string>; monday?: string; onSession: (s: Session) => void;
+const DayList = ({ lessons, colours, clashIds, monday, due = {}, onSession }: {
+  lessons: Lesson[]; colours: Record<string, number>; clashIds: Set<string>; monday?: string; due?: Record<number, Deadline[]>; onSession: (s: Session) => void;
 }) => {
-  const days = [...new Set(lessons.map((l) => l.day))].sort();
+  const days = [...new Set([...lessons.map((l) => l.day), ...Object.keys(due).map(Number)])].sort();
   if (!days.length) return <EmptyState look="quiet">Nothing to show this week.</EmptyState>;
   return (
     <div className="tt-days">
       {days.map((d) => (
         <section key={d} aria-label={DAYS[d]}>
           <h3>{DAYS[d]}{monday && <small> {bothForms(addDays(monday, d))}</small>}</h3>
+          {due[d]?.map((x) => <p key={x.code + x.name} className="tt-due">Due: {x.code} {x.name}</p>)}
           <ul>
             {lessons.filter((l) => l.day === d).sort((a, b) => a.start - b.start).map((l) => isSession(l) ? (
               <li key={lessonId(l)} className={`cm${clashIds.has(lessonId(l)) ? ' clash' : ''}`}>
@@ -502,6 +515,14 @@ const WeekPicker = ({ weeks, value, thisWeek, estimate, onChange }: {
     </div>
     {value !== null && <p className="tt-mod-note">{bothForms(weeks.find((w) => w.label === value)!.monday)} to {bothForms(addDays(weeks.find((w) => w.label === value)!.monday, 6))}{estimate ? ' (estimated dates)' : ''}</p>}
   </div>
+);
+
+/** The Calculator's deadlines in the next two weeks. */
+const DueSoon = ({ items }: { items: Deadline[] }) => (
+  <section className="tt-cms tt-soon" aria-label="Due soon">
+    <div className="tt-cms-head"><h3>Due soon</h3></div>
+    <ul className="tt-cm-times">{items.map((d) => <li key={d.code + d.name + d.date}><b>{d.code}</b> {d.name}{d.weight ? ` (${d.weight}%)` : ''} · {bothForms(d.date)}</li>)}</ul>
+  </section>
 );
 
 /** This term's commitments in the side list: each time, past one-time events hidden unless asked for. */

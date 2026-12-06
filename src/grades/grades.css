@@ -182,3 +182,9 @@ body.is-dragging, body.is-dragging * { cursor:grabbing!important;user-select:non
   .grades .bigg .g { font-size:52px }
   .grades .semgpa { margin-left:0 }
 }
+/* an assessment's due date, under its row */
+.grades .arow .duec { grid-column:1/-1; display:flex; align-items:center; gap:6px; font-size:12px; color:rgb(var(--muted)) }
+.grades .arow .duec .ui-btn { padding:1px 6px; font-size:12px }
+.grades .arow .duec--open { align-items:flex-end; color:inherit }
+.grades .arow .duec--open .ui-date { flex:1; max-width:380px }
+.grades .arow .due-set { color:rgb(var(--ink)); font-weight:600 }

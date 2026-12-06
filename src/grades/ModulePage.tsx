@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Found } from '../lib/found';
 import { GRADES, LAST, PASS, S_OK } from '../lib/grades/curve';
 import { curveSvg } from '../lib/grades/draw';
@@ -13,9 +13,30 @@ import { Field } from './Field';
 import { SuWarnings, TermOptions } from './TermBoard';
 import { SvgBox } from './SvgBox';
 import type { Grades } from './useGrades';
-import { Button, IconButton, Toggle, segClass } from '../ui';
+import { Button, DateInput, IconButton, Toggle, segClass } from '../ui';
+import { bothForms } from '../lib/calendar';
 
 type Up = (fn: (S: GradesState, m: GradeMod) => void) => void;
+
+/** An assessment's due date (optional), as a date or a week and day of the module's term. */
+const DueDate = ({ m, a, onDue }: { m: GradeMod; a: Assessment; onDue: (d: string | null) => void }) => {
+  const [open, setOpen] = useState(false);
+  const sem = m.sem <= 2 ? m.sem : 3;
+  if (!open) return (
+    <div className="duec">
+      {a.due ? <><span className="due-set">Due {bothForms(a.due)}</span>
+        <Button look="ghost" onClick={() => setOpen(true)} aria-label={`Change when ${a.name || 'this assessment'} is due`}>Change</Button>
+        <Button look="ghost" onClick={() => onDue(null)} aria-label={`Clear when ${a.name || 'this assessment'} is due`}>Clear</Button></>
+        : <Button look="ghost" onClick={() => setOpen(true)} aria-label={`Add when ${a.name || 'this assessment'} is due`}>+ Due date</Button>}
+    </div>
+  );
+  return (
+    <div className="duec duec--open">
+      <DateInput label={`${a.name || 'Assessment'} due`} value={a.due ?? ''} term={{ ay: m.ay, sem }} onChange={(d) => onDue(d)} />
+      <Button look="ghost" onClick={() => setOpen(false)}>Done</Button>
+    </div>
+  );
+};
 
 const ARow = ({ m, a, i, wt, upm }: { m: GradeMod; a: Assessment; i: number; wt: boolean; upm: Up }) => {
   const mx = maxOf(a), w = +a.w! || 0;
@@ -40,6 +61,7 @@ const ARow = ({ m, a, i, wt, upm }: { m: GradeMod; a: Assessment; i: number; wt:
       <div className="mc"><span className="mlabel">Mean</span><div className="pair" style={{ gridTemplateColumns: '1fr auto' }}><Field className="ui-field ui-field--num" inputMode="decimal" placeholder={String(ph)} value={show(a.mean)} onValue={set('mean')} /><span className="of">&nbsp;/ {wt ? w : mx}</span></div></div>
       <div className="sdc"><span className="mlabel">SD</span><Field className="ui-field ui-field--num" inputMode="decimal" placeholder={String(r1(m.sd * mx / 100))} value={a.sd} onValue={set('sd')} /></div>
       <div className="xc"><IconButton kind="remove" label="Remove" onClick={() => upm((_, m2) => { m2.assess.splice(i, 1); })} /></div>
+      <DueDate m={m} a={a} onDue={(d) => upm((_, m2) => { if (d) m2.assess[i].due = d; else delete m2.assess[i].due; })} />
     </div>
   );
 };

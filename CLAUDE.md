@@ -40,6 +40,8 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - `moderated.modules`: the Calculator's modules and grades, synced with the planner by a three-way merge (`shared/moduleSync.ts`, and `syncModules` in the Grade Predictor)
 - `moderated.generate`: a one-time, expiring request for a generated plan
 - `moderated.commitments`: commitments (CCAs, committees, work, personal plans) and their one-time and recurring times (`src/lib/commitments.ts`), shared by the Timetable and the Planner
+- `moderated.journal`: the semester journal (goals and dated entries per term); private, never in a share link
+- `moderated.load`: the hours-per-AU rate for Progress's Load section
 - `moderated.timetable`: the Timetable's classes, locks, hidden modules, Auto-arrange preferences, view and week-1 dates (`src/timetable/state.ts`)
 - `moderated.migrated`, `moderated.appliedV…`, `moderated.autoWaived:<major>:<mod>`, `moderated.bridgeRemoved:<major>:<mod>`
 - `studyplan:<majorId>`: one plan per major. Also `studyplan:lastMajorId` and `studyplan:profile`.
@@ -85,6 +87,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Syncs with the Home profile and with the planner's modules (three-way merge)
 - "Go home" link
 - Pencil and eraser controls on the board
+- An optional due date on each assessment (Date or Week/Day); deadlines show in the Timetable week view, its Due soon list and Progress's week load
 
 **Planner** (was the Module Planner)
 - Plan grid in column and row layouts, drag and drop (`@dnd-kit`)
@@ -102,6 +105,8 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 
 **Progress** (its own tab, drawn by the Planner)
 - Spider, river and network graph. The network has zoom, node spread and cluster gravity sliders, search, a semester timeline scrubber, and "Unlocked in your plan".
+- Load: each term's hours a week (AU × hours per AU, NUS's 2.5 by default, plus commitments) and one term's weeks W0 to the exams (lessons, commitments, deadlines; busy weeks outlined)
+- Journal: goals (done, dropped, reopened) and dated entries per term; private
 
 **Timetable**
 - The plan's modules for one term, with NUSMods lessons (kept a day; last year's as a labelled estimate; offline said plainly)

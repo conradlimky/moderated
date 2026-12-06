@@ -1,7 +1,7 @@
 /** A date, typed or picked in either of two forms that always convert into each other: a date
  * ("21/01/27") or a week and day of NUS's calendar ("W2 Thu"). Switching keeps the same day. The
  * date is always shown in both forms; a date in a vacation has no week and day. */
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { bothForms, CALENDARS, DAY_NAMES, parseDate, parseWeekDay, shortDate, termOf, termWeeks, weekDayLabel, type Parsed } from '../lib/calendar';
 import { fieldClass, Segmented } from './controls';
 
@@ -25,11 +25,15 @@ export const DateInput = ({ label, value, onChange, term, id }: {
   const where = (value && termOf(value)) || term;
   const parse = (t: string): Parsed => (mode === 'date' ? parseDate(t)
     : where ? parseWeekDay(t, where.ay, where.sem) : { ok: false, error: 'Pick a date first: there is no term to read the week in.' });
-  // the value changed from outside (or the mode switched): show it in this form
+  // the value changed from outside: show it, unless the text already says it
+  const textNow = useRef(text);
+  textNow.current = text;
   useEffect(() => {
-    const p = parse(text);
+    const p = parse(textNow.current);
     if (!(p.ok && p.date === value)) { setText(formOf(mode, value)); setTouched(false); }
-  }, [value, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  // switching form keeps the same day
+  const switchMode = (m: Mode) => { setMode(m); setText(formOf(m, value)); setTouched(false); };
 
   const p = text.trim() ? parse(text) : null;
   const weeks = where && CALENDARS[where.ay] ? termWeeks(CALENDARS[where.ay], where.sem) : [];
@@ -43,7 +47,7 @@ export const DateInput = ({ label, value, onChange, term, id }: {
     <div className="ui-date" role="group" aria-label={label}>
       <div className="ui-date-top">
         <label className="ui-label" htmlFor={field}>{label}</label>
-        <Segmented label={`${label}: enter as`} value={mode} onChange={setMode}
+        <Segmented label={`${label}: enter as`} value={mode} onChange={switchMode}
           options={[{ id: 'date', label: 'Date' }, { id: 'week', label: 'Week/Day' }]} />
       </div>
       <div className="ui-date-row">

@@ -141,3 +141,6 @@
 .tt-cm-times .past { color:rgb(var(--muted)); text-decoration:line-through }
 .tt-days li.cm .w { background:none; border:0; padding:0; text-align:left; font:inherit; cursor:pointer }
 .tt-days li.cm { background:rgb(var(--paper)); box-shadow:inset 0 0 0 1.5px rgb(var(--ink) / .5) }
+.tt-due { display:block; margin:2px 3px 0; padding:1px 4px; border-radius:3px; background:rgb(var(--pin)); color:#fff; font-size:9.5px; letter-spacing:0; text-transform:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.tt-days .tt-due { display:inline-block; margin:0 0 6px; font-size:11px }
+.tt-grid:has(.tt-due) { grid-template-rows:auto calc(var(--hours) * 46px) }

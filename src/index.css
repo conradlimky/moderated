@@ -396,3 +396,44 @@ button, a, [role="button"] { touch-action: manipulation; }
 .cca-pick-list button:hover, .cca-pick-list button:focus-visible { background:rgb(var(--ink) / .05) }
 .cca-pick-list small { font-size:11.5px; color:rgb(var(--muted)) }
 .explore-show { margin:0 0 14px }
+
+/* Progress: Load and Journal */
+.progress-extra { display:grid; gap:18px; margin-top:24px }
+.load, .journal { background:#fff; border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:10px }
+.load-h { margin:0; font-family:var(--mono); font-size:13px; letter-spacing:.14em; text-transform:uppercase }
+.load h3, .journal h3 { margin:6px 0 0; font-size:13px; font-weight:700 }
+.load-note { margin:0; font-size:12.5px; color:rgb(var(--muted)) }
+.load-rate { display:flex; align-items:center; gap:8px; font-size:13px }
+.load-rate input { width:80px }
+.load-terms { list-style:none; margin:0; padding:0; display:grid; gap:5px }
+.load-terms li { display:grid; grid-template-columns:130px 1fr 160px; gap:10px; align-items:center; font-size:12.5px }
+.load-term { font-family:var(--mono); font-size:11.5px }
+.load-bar { display:flex; height:12px; background:rgb(var(--ink) / .05); border-radius:3px; overflow:hidden }
+.load-bar .m, .load-bars .m, .load-key .m { background:rgb(var(--ink)) }
+.load-bar .c, .load-bars .c, .load-key .c { background:rgb(var(--pin)) }
+.load-num { font-size:12px; color:rgb(var(--muted)) }
+.load-num b { color:rgb(var(--ink)) }
+.load-week-head, .journal-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.load-week-head select, .journal-head select { width:auto }
+.load-bars { list-style:none; margin:0; padding:0; display:flex; gap:4px; align-items:flex-end; height:170px; overflow-x:auto }
+.load-bars li { flex:1 0 30px; display:flex; flex-direction:column; align-items:center; gap:3px; height:100%; justify-content:flex-end; position:relative }
+.load-bars .lw { flex:1; width:100%; display:flex; flex-direction:column; justify-content:flex-end; border-radius:3px 3px 0 0; overflow:hidden; background:rgb(var(--ink) / .04) }
+.load-bars li.crunch .lw { outline:2px solid rgb(var(--bad)); outline-offset:1px }
+.load-bars .due, .load-key .d { position:absolute; top:-2px; min-width:16px; height:16px; border-radius:8px; background:rgb(var(--bad)); color:#fff; font-size:10px; font-weight:700; display:grid; place-items:center }
+.load-bars .lab { font-family:var(--mono); font-size:9.5px }
+.load-key { margin:0; font-size:11.5px; color:rgb(var(--muted)); display:flex; align-items:center; gap:5px; flex-wrap:wrap }
+.load-key .m, .load-key .c { display:inline-block; width:10px; height:10px; border-radius:2px }
+.load-key .d { position:static; display:inline-grid }
+.journal-goals, .journal-entries { list-style:none; margin:0; padding:0; display:grid; gap:6px }
+.journal-goals li { display:flex; gap:6px; align-items:center }
+.journal-goals li.done input { text-decoration:line-through; color:rgb(var(--muted)) }
+.journal-goals li.dropped input { color:rgb(var(--muted)); font-style:italic }
+.journal-status { font-size:12px; color:rgb(var(--muted)) }
+.journal-add { display:flex; gap:6px }
+.journal-entry-add { display:grid; gap:6px; max-width:620px }
+.journal-entry-add > .ui-btn { justify-self:start }
+.journal-entry-head { display:flex; justify-content:space-between; align-items:center; font-size:12.5px }
+@media (max-width:640px) { .load-terms li { grid-template-columns:90px 1fr; } .load-num { grid-column:1/-1 } }
+.load-bars .lw > span, .load-bar > span { display:block; flex:none }
+.load-bars .lw > span { width:100% }
+.load-bar > span { height:100% }
