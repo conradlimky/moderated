@@ -15,11 +15,21 @@ import {
   gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, typeShort, weeksLabel, type ArrangeResult, type Exam, type Lesson,
 } from '../lib/timetable';
 import { Button, Dialog, EmptyState, Icon, IconButton, Segmented, Toggle, fieldClass } from '../ui';
+import { addDays, bothForms, mondayOf, weeksFor, type Week } from '../lib/calendar';
+import {
+  COMMITMENTS_KEY, datedLesson, deleteCommitment, entryDates, isPast, isSession, meetsInWeek, newId, readCommitments, saveCommitment, sessionsIn,
+  termId, termSpan, typeLabel, type Commitment, type Session,
+} from '../lib/commitments';
+import { CommitmentForm, entryLabel } from '../components/CommitmentForm';
 import { downloadFile } from '../lib/download';
 import { dropChoice, readTimetable, TIMETABLE_KEY, updateChoice, writeTimetable, type ArrangePrefs, type ModChoice, type TimetableState } from './state';
 import './timetable.css';
 
 const lessonId = (l: Lesson) => `${l.code}|${l.lessonType}|${l.classNo}|${l.day}|${l.start}`;
+/** A lesson or a commitment's session, as the student knows it: "CS2030S TUT 2", "Hall band". */
+const who = (l: Lesson) => (isSession(l) ? l.commitment.name : `${l.code} ${typeShort(l.lessonType)} ${l.classNo}`);
+/** Today in Singapore, "2026-12-07". */
+const todayIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Singapore' });
 const hoursLabel = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
 
 /** The terms to choose from: four years of two semesters (more when the plan has later years),
@@ -37,7 +47,9 @@ export const TimetableApp = () => {
   const [book, setBook] = useState(readLedger);
   const [home, setHome] = useState(readHomeProfile);
   const [cacheTick, setCacheTick] = useState(0);
+  const [commitments, setCommitments] = useState(readCommitments);
   useEffect(() => storage.subscribe((k) => {
+    if (k === null || k === COMMITMENTS_KEY) setCommitments(readCommitments());
     if (k === null || k === TIMETABLE_KEY) setState(readTimetable());
     if (k === null || k === LEDGER_KEY) setBook(readLedger());
     if (k === null || k === HOME_KEY) setHome(readHomeProfile());
@@ -84,6 +96,25 @@ export const TimetableApp = () => {
 
   const shown = mods.filter((m) => !saved[m.code]?.hidden);
 
+  // the term's weeks (NUS's calendar, or the pattern from week 1's Monday), the week on show, and
+  // commitments: recurring ones in the typical week, every one that happens in a chosen week
+  const known = termStart(ay, sem);
+  const start = { date: state.weekOne?.[view] ?? known.date, estimate: !state.weekOne?.[view] && known.estimate };
+  const weeks = useMemo(() => weeksFor(ay, sem, start.date), [ay, sem, start.date]);
+  const here = termId(ay, sem);
+  const weeksOf = (t: string) => (t === here ? weeks : weeksFor(t.slice(0, 9), +t.slice(10)));
+  const today = todayIso();
+  const thisWeek = weeks.find((w) => w.monday === mondayOf(today)) ?? null;
+  const week: Week | null = weeks.find((w) => w.label === state.week?.[view]) ?? null;
+  const showPast = !!state.showPast;
+  const sessions = sessionsIn(commitments, weeks, weeksOf, { week, today, showPast });
+  const recurring = week ? sessionsIn(commitments, weeks, weeksOf, { today }) : sessions;
+  const span = termSpan(weeks);
+  const termCommitments = commitments.filter((c) => c.terms.includes(here)
+    || (span && c.entries.some((e) => entryDates(e, c, weeksOf).some((d) => d >= span.from && d <= span.to))));
+  const inWeek = (l: Lesson) => !week || meetsInWeek(l, week);
+  const dated = (ls: Lesson[]) => ls.map((l) => datedLesson(l, weeks)).filter(inWeek);
+
   // Auto-arrange: each press finds another arrangement of the shown mods' unlocked lessons, as good
   // as the first (no more clashes, preferences met as well), never one already found. It is shown
   // on the grid; Back and Forward go through those found; only the one picked is applied and saved.
@@ -92,12 +123,13 @@ export const TimetableApp = () => {
   const arrangeable = shown.filter((m) => lessons[m.code]?.length);
   const lockedOf = Object.fromEntries(arrangeable.map((m) => [m.code, saved[m.code]?.locked ?? []]));
   const [found, setFound] = useState<{ list: ArrangeResult[]; at: number; none?: boolean } | null>(null);
-  const basis = JSON.stringify([view, lockedOf, prefs, arrangeable.map((m) => m.code)]);
+  const basis = JSON.stringify([view, lockedOf, prefs, arrangeable.map((m) => m.code), commitments]);
   useEffect(() => setFound(null), [basis]);
   const previewing = found?.list[found.at] ?? null;
   const shownChoice = previewing ? { ...choice, ...previewing.choice } : choice;
-  const chosen = shown.flatMap((m) => chosenLessons(lessons[m.code], shownChoice[m.code]));
-  const clashing = clashes(chosen);
+  const chosen = dated(shown.flatMap((m) => chosenLessons(lessons[m.code], shownChoice[m.code])));
+  const onGrid: Lesson[] = [...chosen, ...sessions];
+  const clashing = clashes(onGrid);
   const clashIds = new Set(clashing.flatMap(([a, b]) => [lessonId(a), lessonId(b)]));
   const exams: Exam[] = mods.flatMap((m) => {
     const r = loads[m.code];
@@ -111,7 +143,7 @@ export const TimetableApp = () => {
   useEffect(() => setPicked(null), [view]);
   const isLocked = (code: string, type: string) => !!saved[code]?.locked?.includes(type);
   const alternatives = picked && !isLocked(picked.code, picked.type)
-    ? lessons[picked.code]?.filter((l) => l.lessonType === picked.type && l.classNo !== choice[picked.code]?.[picked.type]) ?? []
+    ? dated(lessons[picked.code]?.filter((l) => l.lessonType === picked.type && l.classNo !== choice[picked.code]?.[picked.type]) ?? [])
     : [];
 
   const setClass = (code: string, type: string, classNo: string) => {
@@ -131,7 +163,10 @@ export const TimetableApp = () => {
   const setPref = (k: keyof ArrangePrefs, on: boolean) => save({ ...state, prefs: { ...prefs, [k]: on } });
   const findArrangement = () => {
     const list = found?.list ?? [];
-    const r = arrange(Object.fromEntries(arrangeable.map((m) => [m.code, lessons[m.code]])), choice, lockedOf, prefs,
+    // commitments go in as modules with one class each, which Auto-arrange never moves
+    const fixed: Record<string, Lesson[]> = {};
+    for (const x of recurring) (fixed[x.code] ??= []).push(x);
+    const r = arrange({ ...Object.fromEntries(arrangeable.map((m) => [m.code, lessons[m.code].map((l) => datedLesson(l, weeks))])), ...fixed }, choice, lockedOf, prefs,
       { exclude: new Set(list.map((x) => x.key)), maxTier: list[0]?.tier });
     setFound(r ? { list: [...list, r], at: list.length } : { list, at: found?.at ?? 0, none: true });
     setPicked(null);
@@ -141,7 +176,7 @@ export const TimetableApp = () => {
   const useArrangement = () => {
     if (!previewing) return;
     let next = state;
-    for (const [code, c] of Object.entries(previewing.choice)) next = updateChoice(next, view, code, (x) => ({ ...x, classes: { ...x.classes, ...c } }));
+    for (const [code, c] of Object.entries(previewing.choice)) if (!code.startsWith('@')) next = updateChoice(next, view, code, (x) => ({ ...x, classes: { ...x.classes, ...c } }));
     save(next);
     setApplied({ text: `Applied: ${arrangeReport(previewing, prefs)}`, before: saved });
     setFound(null);
@@ -156,12 +191,15 @@ export const TimetableApp = () => {
   // the exams view and the calendar file
   const mode = state.mode ?? 'week';
   const [exporting, setExporting] = useState(false);
-  const known = termStart(ay, sem);
-  const start = { date: state.weekOne?.[view] ?? known.date, estimate: !state.weekOne?.[view] && known.estimate };
   const downloadIcs = () => {
+    // every commitment time in the term, past ones included
+    const others = span ? termCommitments.flatMap((c) => c.entries.flatMap((e) => entryDates(e, c, weeksOf).filter((d) => d >= span.from && d <= span.to).map((date) => ({
+      uid: `${c.id}-${e.id}-${date}`, date, start: e.start, end: e.end, summary: c.role ? `${c.name} (${c.role})` : c.name, location: e.venue,
+      description: [typeLabel(c.type), c.org, c.notes].filter(Boolean).join('\n'),
+    })))) : [];
     const ics = toIcs(shown.map((m) => ({
       code: m.code, title: m.title, lessons: chosenLessons(lessons[m.code], choice[m.code]), exam: exams.find((e) => e.code === m.code),
-    })), start.date, sem);
+    })), start.date, sem, Date.now(), others);
     downloadFile(`moderated-${termName(year, sem)}-${ay}.ics`, ics, 'text/calendar');
     setExporting(false);
   };
@@ -177,6 +215,16 @@ export const TimetableApp = () => {
     changeLedger((b) => ({ ...b, [code]: { code, title, units: listedUnits(code) ?? 4, year, sem } }));
     return null;
   };
+
+  // the commitment form: a new one (from the button or the grid) or one already saved
+  const [editing, setEditing] = useState<{ c: Commitment; isNew: boolean } | null>(null);
+  const termChoices = terms.map((t) => { const p = parseTerm(t), a = acadYearOf(p.year, matric); return { id: termId(a, p.sem), label: `${termName(p.year, p.sem)} · ${ayShort(a)}` }; });
+  const blank = (entries: Commitment['entries'] = []): Commitment => ({ id: newId(), name: '', type: 'cca', terms: [here], entries });
+  /** From the grid: in the typical week a weekly time on that day, in a chosen week a one-time event on that date. */
+  const addFromGrid = (day: number, from: number, to: number) => setEditing({ isNew: true, c: blank([week
+    ? { id: newId(), kind: 'once', date: addDays(week.monday, day), start: from, end: to }
+    : { id: newId(), kind: 'weekly', day, start: from, end: to, repeat: { mode: 'teaching' } }]) });
+  const commitmentHours = recurring.reduce((n, x) => n + (x.end - x.start), 0) / 60;
 
   const offline = mods.filter((m) => loads[m.code]?.status === 'offline');
   const kept = mods.filter((m) => { const r = loads[m.code]; return r?.status === 'ok' && r.offline; });
@@ -204,6 +252,7 @@ export const TimetableApp = () => {
           </div>
           <p className="tt-sum" aria-live="polite">
             <b>{termName(year, sem)}</b> · {ayShort(ay)} · {mods.length} {mods.length === 1 ? 'module' : 'modules'} · {au} AU · {hoursLabel(contactHours(chosen))} of class a week
+            {commitmentHours > 0 && <> · {hoursLabel(commitmentHours)} of commitments</>}
           </p>
         </div>
 
@@ -212,32 +261,34 @@ export const TimetableApp = () => {
 
         <div className="tt-main">
           <section className="tt-card tt-grid-card" aria-label={`Timetable for ${termName(year, sem)}`}>
-            {mods.length > 0 && (
-              <div className="tt-tools">
-                <Segmented label="Show" value={mode} onChange={(m) => save({ ...state, mode: m })}
-                  options={[{ id: 'week', label: 'Week' }, { id: 'exams', label: `Exams${exams.length ? ` (${exams.length})` : ''}` }]} />
-                <Button look="line" icon="calendar" onClick={() => setExporting(true)}>Calendar file</Button>
-              </div>
+            <div className="tt-tools">
+              <Segmented label="Show" value={mode} onChange={(m) => save({ ...state, mode: m })}
+                options={[{ id: 'week', label: 'Week' }, { id: 'exams', label: `Exams${exams.length ? ` (${exams.length})` : ''}` }]} />
+              <Button look="line" icon="calendar" onClick={() => setExporting(true)} disabled={!mods.length && !termCommitments.length}>Calendar file</Button>
+            </div>
+            {mode === 'week' && (
+              <WeekPicker weeks={weeks} value={week?.label ?? null} thisWeek={thisWeek?.label ?? null} estimate={start.estimate}
+                onChange={(l) => { const w = { ...state.week }; if (l) w[view] = l; else delete w[view]; save({ ...state, week: w }); }} />
             )}
-            {!mods.length ? (
-              <EmptyState>No modules in {termName(year, sem)} yet. Add one here or in the Planner.</EmptyState>
-            ) : mode === 'exams' ? (
-              <ExamList exams={exams} mods={mods} />
+            {!mods.length && <EmptyState look={mode === 'week' ? 'quiet' : 'box'}>No modules in {termName(year, sem)} yet. Add one here or in the Planner.</EmptyState>}
+            {mode === 'exams' ? (
+              mods.length > 0 && <ExamList exams={exams} mods={mods} />
             ) : mobile ? (
-              <DayList lessons={chosen} colours={colours} clashIds={clashIds} />
+              <DayList lessons={onGrid} colours={colours} clashIds={clashIds} monday={week?.monday} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} />
             ) : (
-              <Grid chosen={chosen} alternatives={alternatives} colours={colours} clashIds={clashIds} picked={picked}
+              <Grid chosen={onGrid} alternatives={alternatives} colours={colours} clashIds={clashIds} picked={picked} monday={week?.monday}
                 locked={isLocked} onPick={(l) => !previewing && setPicked(picked?.code === l.code && picked.type === l.lessonType ? null : { code: l.code, type: l.lessonType })}
-                onAlternative={(l) => setClass(l.code, l.lessonType, l.classNo)} />
+                onAlternative={(l) => setClass(l.code, l.lessonType, l.classNo)} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} onAdd={addFromGrid} />
             )}
-            {!mobile && mode === 'week' && mods.length > 0 && <p className="tt-hint">{previewing ? 'Showing an arrangement Auto-arrange found. Use it, or close it to see your classes.' : picked ? (isLocked(picked.code, picked.type)
+            {!mobile && mode === 'week' && <p className="tt-hint">{previewing ? 'Showing an arrangement Auto-arrange found. Use it, or close it to see your classes.' : picked ? (isLocked(picked.code, picked.type)
               ? `${picked.code} ${picked.type} is locked. Unlock it in the list to switch class.`
               : alternatives.length ? 'Pick one of the faint classes to switch to it, or press Escape.' : `${picked.code} ${picked.type} has no other class.`)
-              : 'Click a lesson to see its other classes.'}</p>}
+              : `${mods.length ? 'Click a lesson to see its other classes. ' : ''}Click or drag across empty hours to add a commitment.`}</p>}
           </section>
 
           <aside className="tt-card tt-side" aria-label="Modules this term">
             <AddMod onAdd={addMod} here={termName(year, sem)} />
+            <Button look="line" icon="plus" className="tt-add-cm" onClick={() => setEditing({ isNew: true, c: blank() })}>Add commitment</Button>
             {mods.length > 0 && (
               <ArrangeBox prefs={prefs} onPref={setPref} onFind={findArrangement} disabled={!arrangeable.length} found={found}
                 onGo={(at) => found && setFound({ ...found, at })} onUse={useArrangement} onClose={() => setFound(null)}
@@ -248,9 +299,17 @@ export const TimetableApp = () => {
                 hidden={!!saved[m.code]?.hidden} locked={saved[m.code]?.locked ?? []} clashIds={clashIds}
                 onClass={(t, c) => setClass(m.code, t, c)} onLock={(t) => toggleLock(m.code, t)} onHide={() => toggleHidden(m.code)} onRemove={() => removeMod(m.code)} />
             ))}
+            {termCommitments.length > 0 && (
+              <CommitmentList items={termCommitments} today={today} showPast={showPast} clashIds={clashIds} sessions={sessions}
+                onShowPast={(on) => save({ ...state, showPast: on || undefined })} onEdit={(c) => setEditing({ c, isNew: false })} />
+            )}
           </aside>
         </div>
       </div>
+      {editing && (
+        <CommitmentForm key={editing.c.id} initial={editing.c} isNew={editing.isNew} terms={termChoices} here={{ ay, sem }} weeksOf={weeksOf}
+          onSave={saveCommitment} onDelete={() => { deleteCommitment(editing.c.id); setEditing(null); }} onClose={() => setEditing(null)} />
+      )}
       {exporting && (
         <ExportDialog term={termName(year, sem)} start={start} onStart={(d) => save({ ...state, weekOne: { ...state.weekOne, [view]: d } })}
           onClose={() => setExporting(false)} onDownload={downloadIcs} />
@@ -271,7 +330,7 @@ const Notes = ({ offline, kept, estimates, none, clashes: pairs, examClashes: ex
   if (estimates.length) notes.push({ kind: 'info', text: `Estimate: ${ayShort(ay)}'s timetable isn't published yet for ${list(estimates.map(([c]) => c))}, so these are ${list([...new Set(estimates.map(([, y]) => ayShort(y)))])}'s lessons. Times may change.` });
   if (none.length) notes.push({ kind: 'info', text: `NUSMods lists no lessons this semester for ${list(none)}.` });
   if (pairs.length) notes.push({ kind: 'bad', text: `${pairs.length === 1 ? 'Clash' : `${pairs.length} clashes`}: ${pairs.map(([a, b]) =>
-    `${a.code} ${typeShort(a.lessonType)} ${a.classNo} and ${b.code} ${typeShort(b.lessonType)} ${b.classNo} (${DAY_SHORT[a.day]} ${clock(Math.max(a.start, b.start))}–${clock(Math.min(a.end, b.end))})`).join('; ')}.` });
+    `${who(a)} and ${who(b)} (${DAY_SHORT[a.day]} ${clock(Math.max(a.start, b.start))}–${clock(Math.min(a.end, b.end))})`).join('; ')}.` });
   if (examPairs.length) notes.push({ kind: 'bad', text: `Exam ${examPairs.length === 1 ? 'clash' : 'clashes'}: ${examPairs.map(([a, b]) => `${a.code} and ${b.code} (${examLabel(a)})`).join('; ')}.` });
   if (!notes.length) return null;
   return <ul className="tt-notes">{notes.map((n, i) => <li key={i} className={n.kind} role={n.kind === 'bad' ? 'alert' : undefined}>{n.text}</li>)}</ul>;
@@ -279,32 +338,108 @@ const Notes = ({ offline, kept, estimates, none, clashes: pairs, examClashes: ex
 
 const lessonLabel = (l: Lesson) => `${l.code} ${l.lessonType} ${l.classNo}, ${DAYS[l.day]} ${clock(l.start)}–${clock(l.end)}${l.venue ? `, ${l.venue}` : ''}, ${weeksLabel(l.weeks)}`;
 
-/** The week grid: a column a day, an hour a row. */
-const Grid = ({ chosen, alternatives, colours, clashIds, picked, locked, onPick, onAlternative }: {
+/** The week grid: a column a day, an hour a row. Each empty hour is a block: hovering (or tapping, on
+ * a touch screen) shows "+ Add commitment"; clicking it, or dragging down across several, opens the
+ * commitment form with that day and time. Arrow keys move between blocks and Enter opens the form. */
+const Grid = ({ chosen, alternatives, colours, clashIds, picked, locked, monday, onPick, onAlternative, onSession, onAdd }: {
   chosen: Lesson[]; alternatives: Lesson[]; colours: Record<string, number>; clashIds: Set<string>;
   picked: { code: string; type: string } | null; locked: (code: string, type: string) => boolean;
-  onPick: (l: Lesson) => void; onAlternative: (l: Lesson) => void;
+  /** the Monday of the week on show (none: the typical week) */
+  monday?: string;
+  onPick: (l: Lesson) => void; onAlternative: (l: Lesson) => void; onSession: (s: Session) => void;
+  onAdd: (day: number, from: number, to: number) => void;
 }) => {
   const shape = gridShape([...chosen, ...alternatives]);
   const span = (shape.to - shape.from) * 60;
   const hours = Array.from({ length: shape.to - shape.from }, (_, i) => shape.from + i);
+  const filled = (d: number, h: number) => chosen.some((l) => l.day === d && l.start < (h + 1) * 60 && l.end > h * 60);
+  const [drag, setDragState] = useState<{ day: number; from: number; to: number } | null>(null);
+  // the drag as it is now, for the pointer being let go before the next render
+  const dragNow = useRef(drag);
+  const setDrag = (d: typeof drag) => { dragNow.current = d; setDragState(d); };
+  const [armed, setArmed] = useState<string | null>(null);
+  const [focus, setFocus] = useState<string | null>(null);
+  const pointer = useRef('mouse');
+  const ref = useRef<HTMLDivElement>(null);
+  // a drag ends wherever the pointer is let go
+  const dragging = !!drag;
+  useEffect(() => {
+    if (!dragging) return;
+    // the hour under the pointer, in the column the drag started in
+    const over = (e: PointerEvent) => {
+      const now = dragNow.current, cell = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>('[data-cell]');
+      const [d, h] = (cell?.dataset.cell ?? '').split(':').map(Number);
+      if (now && cell && d === now.day && h !== now.to) setDrag({ ...now, to: h });
+    };
+    const up = (e: PointerEvent) => {
+      over(e);
+      const d = dragNow.current;
+      setDrag(null);
+      if (d) onAdd(d.day, Math.min(d.from, d.to) * 60, (Math.max(d.from, d.to) + 1) * 60);
+    };
+    window.addEventListener('pointermove', over);
+    window.addEventListener('pointerup', up);
+    return () => { window.removeEventListener('pointermove', over); window.removeEventListener('pointerup', up); };
+  }, [dragging]); // eslint-disable-line react-hooks/exhaustive-deps
+  const empty = shape.days.flatMap((d) => hours.filter((h) => !filled(d, h)).map((h) => `${d}:${h}`));
+  const tabStop = focus && empty.includes(focus) ? focus : empty[0];
+  const move = (d: number, h: number, dd: number, dh: number) => {
+    for (let x = d + dd, y = h + dh; shape.days.includes(x) && y >= shape.from && y < shape.to; x += dd, y += dh) {
+      if (!filled(x, y)) { setFocus(`${x}:${y}`); ref.current?.querySelector<HTMLButtonElement>(`[data-cell="${x}:${y}"]`)?.focus(); return; }
+    }
+  };
+  const inDrag = (d: number, h: number) => !!drag && drag.day === d && h >= Math.min(drag.from, drag.to) && h <= Math.max(drag.from, drag.to);
   return (
-    <div className="tt-grid" style={{ '--days': shape.days.length, '--hours': hours.length } as CSSProperties}>
+    <div ref={ref} className="tt-grid" style={{ '--days': shape.days.length, '--hours': hours.length } as CSSProperties}>
       <div className="tt-corner" />
-      {shape.days.map((d) => <div key={d} className="tt-day-head">{DAY_SHORT[d]}</div>)}
+      {shape.days.map((d) => <div key={d} className="tt-day-head">{DAY_SHORT[d]}{monday && <small>{addDays(monday, d).slice(8)}/{addDays(monday, d).slice(5, 7)}</small>}</div>)}
       <div className="tt-hours">{hours.map((h) => <span key={h}>{String(h).padStart(2, '0')}00</span>)}</div>
       {shape.days.map((d) => {
         const items = [...chosen.filter((l) => l.day === d).map((l) => ({ l, alt: false })), ...alternatives.filter((l) => l.day === d).map((l) => ({ l, alt: true }))]
           .map((x) => ({ ...x, start: x.l.start, end: x.l.end }));
         return (
           <div key={d} className="tt-col" aria-label={DAYS[d]}>
+            {hours.map((h, i) => {
+              if (filled(d, h)) return null;
+              const id = `${d}:${h}`;
+              return (
+                <button key={id} type="button" data-cell={id} tabIndex={id === tabStop ? 0 : -1}
+                  className={`tt-cell${armed === id ? ' armed' : ''}${inDrag(d, h) ? ' drag' : ''}`}
+                  style={{ top: `${(i / hours.length) * 100}%`, height: `${100 / hours.length}%` }}
+                  aria-label={`Add commitment, ${DAYS[d]} ${clock(h * 60)}–${clock((h + 1) * 60)}`}
+                  onPointerDown={(e) => {
+                    pointer.current = e.pointerType;
+                    if (e.pointerType === 'mouse' && e.button === 0) { e.preventDefault(); setDrag({ day: d, from: h, to: h }); }
+                  }}
+                  onFocus={() => setFocus(id)}
+                  onClick={(e) => {
+                    if (e.detail === 0) onAdd(d, h * 60, (h + 1) * 60); // keyboard
+                    else if (pointer.current !== 'mouse') { if (armed === id) { setArmed(null); onAdd(d, h * 60, (h + 1) * 60); } else setArmed(id); }
+                  }}
+                  onKeyDown={(e) => {
+                    const step = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+                    if (step) { e.preventDefault(); move(d, h, step[0], step[1]); }
+                  }}>
+                  <span>+ Add commitment</span>
+                </button>
+              );
+            })}
             {lanes(items).map(({ item: { l, alt }, lane, of }) => {
               const on = picked?.code === l.code && picked.type === l.lessonType && !alt;
+              const box = { top: `${((l.start - shape.from * 60) / span) * 100}%`, height: `${((l.end - l.start) / span) * 100}%`, left: `${(lane / of) * 100}%`, width: `${100 / of}%` };
+              if (isSession(l)) return (
+                <button key={lessonId(l)} type="button" className={`tt-lesson tt-cm${clashIds.has(lessonId(l)) ? ' clash' : ''}`} style={box}
+                  aria-label={`${l.commitment.name}, ${typeLabel(l.commitment.type)}, ${DAYS[l.day]} ${clock(l.start)}–${clock(l.end)}${l.venue ? `, ${l.venue}` : ''}. Edit`}
+                  onClick={() => onSession(l)}>
+                  <b>{l.commitment.name}</b>
+                  <span>{l.commitment.role ?? typeLabel(l.commitment.type)}</span>
+                  <span className="v">{l.venue}</span>
+                </button>
+              );
               return (
                 <button key={lessonId(l) + (alt ? ':alt' : '')} type="button"
                   className={`tt-lesson${alt ? ' alt' : ''}${on ? ' on' : ''}${clashIds.has(lessonId(l)) && !alt ? ' clash' : ''}`}
-                  style={{ top: `${((l.start - shape.from * 60) / span) * 100}%`, height: `${((l.end - l.start) / span) * 100}%`,
-                    left: `${(lane / of) * 100}%`, width: `${100 / of}%`, '--c': `var(--mod-${colours[l.code] ?? 0})` } as CSSProperties}
+                  style={{ ...box, '--c': `var(--mod-${colours[l.code] ?? 0})` } as CSSProperties}
                   aria-label={alt ? `Switch to ${lessonLabel(l)}` : `${lessonLabel(l)}${locked(l.code, l.lessonType) ? ', locked' : ''}`}
                   aria-pressed={alt ? undefined : on}
                   onClick={() => (alt ? onAlternative(l) : onPick(l))}>
@@ -322,16 +457,24 @@ const Grid = ({ chosen, alternatives, colours, clashIds, picked, locked, onPick,
 };
 
 /** Phones: the week as a list per day. */
-const DayList = ({ lessons, colours, clashIds }: { lessons: Lesson[]; colours: Record<string, number>; clashIds: Set<string> }) => {
+const DayList = ({ lessons, colours, clashIds, monday, onSession }: {
+  lessons: Lesson[]; colours: Record<string, number>; clashIds: Set<string>; monday?: string; onSession: (s: Session) => void;
+}) => {
   const days = [...new Set(lessons.map((l) => l.day))].sort();
-  if (!days.length) return <EmptyState look="quiet">No lessons to show.</EmptyState>;
+  if (!days.length) return <EmptyState look="quiet">Nothing to show this week.</EmptyState>;
   return (
     <div className="tt-days">
       {days.map((d) => (
         <section key={d} aria-label={DAYS[d]}>
-          <h3>{DAYS[d]}</h3>
+          <h3>{DAYS[d]}{monday && <small> {bothForms(addDays(monday, d))}</small>}</h3>
           <ul>
-            {lessons.filter((l) => l.day === d).sort((a, b) => a.start - b.start).map((l) => (
+            {lessons.filter((l) => l.day === d).sort((a, b) => a.start - b.start).map((l) => isSession(l) ? (
+              <li key={lessonId(l)} className={`cm${clashIds.has(lessonId(l)) ? ' clash' : ''}`}>
+                <span className="t">{clock(l.start)}–{clock(l.end)}</span>
+                <button type="button" className="w" onClick={() => onSession(l)}><b>{l.commitment.name}</b> {l.commitment.role ?? typeLabel(l.commitment.type)}
+                  <small>{[l.venue, weeksLabel(l.weeks)].filter(Boolean).join(' · ')}</small></button>
+              </li>
+            ) : (
               <li key={lessonId(l)} className={clashIds.has(lessonId(l)) ? 'clash' : undefined} style={{ '--c': `var(--mod-${colours[l.code] ?? 0})` } as CSSProperties}>
                 <span className="t">{clock(l.start)}–{clock(l.end)}</span>
                 <span className="w"><b>{l.code}</b> {l.lessonType} {l.classNo}<small>{[l.venue, weeksLabel(l.weeks)].filter(Boolean).join(' · ')}</small></span>
@@ -341,6 +484,52 @@ const DayList = ({ lessons, colours, clashIds }: { lessons: Lesson[]; colours: R
         </section>
       ))}
     </div>
+  );
+};
+
+/** The typical week, or one week of the term (today's marked). */
+const WeekPicker = ({ weeks, value, thisWeek, estimate, onChange }: {
+  weeks: Week[]; value: string | null; thisWeek: string | null; estimate: boolean; onChange: (label: string | null) => void;
+}) => (
+  <div className="tt-weeks">
+    <div role="group" aria-label="Week on show" className="ui-pills tt-weekpills">
+      <button type="button" aria-pressed={value === null} className={value === null ? 'on' : undefined} onClick={() => onChange(null)}>Typical week</button>
+      {weeks.map((w) => (
+        <button key={w.label} type="button" aria-pressed={value === w.label} className={`${value === w.label ? 'on' : ''}${w.label === thisWeek ? ' now' : ''}`.trim() || undefined}
+          title={`${bothForms(w.monday)}${w.label === thisWeek ? ' · this week' : ''}`} aria-current={w.label === thisWeek ? 'date' : undefined}
+          onClick={() => onChange(w.label)}>{w.label}</button>
+      ))}
+    </div>
+    {value !== null && <p className="tt-mod-note">{bothForms(weeks.find((w) => w.label === value)!.monday)} to {bothForms(addDays(weeks.find((w) => w.label === value)!.monday, 6))}{estimate ? ' (estimated dates)' : ''}</p>}
+  </div>
+);
+
+/** This term's commitments in the side list: each time, past one-time events hidden unless asked for. */
+const CommitmentList = ({ items, today, showPast, clashIds, sessions, onShowPast, onEdit }: {
+  items: Commitment[]; today: string; showPast: boolean; clashIds: Set<string>; sessions: Session[];
+  onShowPast: (on: boolean) => void; onEdit: (c: Commitment) => void;
+}) => {
+  const past = items.reduce((n, c) => n + c.entries.filter((e) => isPast(e, today)).length, 0);
+  return (
+    <section className="tt-cms" aria-label="Commitments this term">
+      <div className="tt-cms-head"><h3>Commitments</h3>
+        {past > 0 && <Toggle checked={showPast} onChange={onShowPast}>Show past ({past})</Toggle>}</div>
+      {items.map((c) => {
+        const clash = sessions.some((x) => x.commitment.id === c.id && clashIds.has(lessonId(x)));
+        const entries = c.entries.filter((e) => showPast || !isPast(e, today));
+        return (
+          <div key={c.id} className="tt-mod tt-cm-item" data-commitment={c.id}>
+            <div className="tt-mod-head">
+              <div className="nm"><b>{c.name}</b>{clash && <span className="tag bad">Clash</span>}
+                <small>{[typeLabel(c.type), c.org, c.role].filter(Boolean).join(' · ')}</small></div>
+              <IconButton kind="edit" label={`Edit ${c.name}`} onClick={() => onEdit(c)} />
+            </div>
+            {entries.length ? <ul className="tt-cm-times">{entries.map((e) => <li key={e.id} className={isPast(e, today) ? 'past' : undefined}>{entryLabel(e, bothForms)}</li>)}</ul>
+              : <p className="tt-mod-note">{c.entries.length ? 'Only past times.' : 'No times yet.'}</p>}
+          </div>
+        );
+      })}
+    </section>
   );
 };
 
@@ -525,6 +714,6 @@ const ExportDialog = ({ term, start, onStart, onClose, onDownload }: {
     <input id="tt-week1" type="date" className={fieldClass()} value={start.date} onChange={(e) => { if (e.target.value) onStart(e.target.value); }} />
     <p className="tt-mod-note">{start.estimate
       ? "Estimated: NUS's calendar for this term isn't in Moderated. Check it against NUS's academic calendar."
-      : 'From NUS\'s academic calendar.'} Recess week (after week 6) is skipped. Hidden modules are left out.</p>
+      : 'From NUS\'s academic calendar.'} Recess week (after week 6) is skipped. Hidden modules are left out; commitments are put in.</p>
   </Dialog>
 );

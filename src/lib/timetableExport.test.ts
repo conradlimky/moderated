@@ -10,10 +10,13 @@ const CS = lessonsOf('CS2030S', { semester: 1, timetable: [
 
 describe('term dates', () => {
   it('uses NUS calendar dates it knows, and a rule (marked as an estimate) for the rest', () => {
-    expect(termStart('2025-2026', 1)).toEqual({ date: '2025-08-11', estimate: false });
-    expect(termStart('2025-2026', 2)).toEqual({ date: '2026-01-12', estimate: false });
+    expect(termStart('2026-2027', 1)).toEqual({ date: '2026-08-10', estimate: false });
+    expect(termStart('2026-2027', 2)).toEqual({ date: '2027-01-11', estimate: false });
+    expect(termStart('2026-2027', 3)).toEqual({ date: '2027-05-10', estimate: false });
+    expect(termStart('2027-2028', 4)).toEqual({ date: '2028-06-19', estimate: false });
     // the rule matches the years it knows where it applies…
-    expect(termStart('2024-2025', 1).date).toBe('2024-08-12');
+    expect(termStart('2028-2029', 1)).toEqual({ date: '2028-08-14', estimate: true });
+    expect(termStart('2025-2026', 1)).toEqual({ date: '2025-08-11', estimate: true });
     // …and gives Mondays for later years
     for (const s of [1, 2, 3, 4]) expect(new Date(termStart('2030-2031', s).date).getUTCDay()).toBe(1);
     expect(termStart('2030-2031', 1)).toMatchObject({ estimate: true });

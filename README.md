@@ -64,7 +64,7 @@ npm run update-data -- path/to/moduleInfo.json
 NUSMods for the next academic year's data first and falls back to earlier years until it is
 published (`nusmodsYears` in `shared/nusmods.ts`). Home warns when a degree's requirements are
 for other cohorts (`batches`) or weren't checked since the academic year began (`reviewedOn`).
-Week 1 dates for calendar export are in `shared/data/rules/academic-calendar.json`; add each
+Week 1 dates for calendar export come from the NUS calendar files in `shared/data/calendar/`; add each
 new academic year from NUS's calendar (a rule estimates years that aren't there).
 
 ## Layout
@@ -86,6 +86,13 @@ new academic year from NUS's calendar (a rule estimates years that aren't there)
   clash-free classes that meets the preferences and never moves locked lessons), the calendar
   file (.ics) and the exam schedule; the choices (classes, locks, hidden mods) are saved
   under `moderated.timetable`, so they travel in save links and save files.
+- `src/lib/calendar.ts`, `shared/data/calendar/`: NUS's academic calendar, one file per year from
+  the Registrar's PDFs, and the rule that turns a date into a week and day (`W2 Thu`) and back.
+  `src/ui/DateInput.tsx` is the one date field, in either form.
+- `src/lib/commitments.ts`, `src/components/CommitmentForm.tsx`: commitments (CCAs, committees,
+  work, personal plans) with one-time and recurring times, saved under `moderated.commitments`.
+  The Timetable shows them as sessions beside the lessons, for clashes, Auto-arrange and the
+  calendar file.
 - `src/App.tsx`, `src/components/`, `src/hooks/useStudyPlan.ts`, `src/lib/`: the Module
   Planner. `compose.ts` builds a degree from the data layers, `generate.ts` makes sample
   plans, `prereqs.ts` holds the prerequisite and bridging rules, `requirementAllocation.ts`

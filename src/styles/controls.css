@@ -109,3 +109,14 @@
 .ui-empty { border:1.5px dashed rgb(var(--line));border-radius:var(--r);padding:22px;text-align:center;color:rgb(var(--muted)) }
 .ui-empty--quiet { border:0;padding:24px 4px;font-size:10px;line-height:1.375 }
 .ui-empty--row { display:flex;align-items:center;justify-content:center;width:100%;padding:12px 0;border:1px dashed rgb(var(--ink) / .15);border-radius:var(--r-lg);font-size:10px }
+
+/* DateInput: a date as DD/MM/YY or a week and day */
+.ui-date { display:flex;flex-direction:column;gap:4px;min-width:0 }
+.ui-date-top { display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap }
+.ui-date-top .ui-label { margin:0 }
+.ui-date-top .ui-seg button { padding:2px 8px;font-size:11.5px }
+.ui-date-row { display:flex;gap:6px }
+.ui-date-row > .ui-field { flex:1;min-width:0 }
+.ui-date-row > .ui-date-pick { flex:0 0 auto;width:auto }
+.ui-date-both { margin:0;min-height:1.3em;font-size:12px;color:rgb(var(--muted)) }
+.ui-date-both.bad { color:rgb(var(--pin-d)) }

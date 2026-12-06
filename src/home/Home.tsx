@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { downloadFile, today } from '../lib/download';
 import { ayShort, ayStart } from '@shared/common';
 import { academicTerm, HOME_KEY } from '@shared/host';
+import { missingCalendars } from '../lib/calendar';
 import * as storage from '@shared/storage';
 import { Found } from '../lib/found';
 import { HOME_DATA, type HomeDegree } from '../lib/home/data';
@@ -45,6 +46,8 @@ export const Home = () => {
   const nowAy = academicTerm().year, currentAy = `${nowAy}-${nowAy + 1}`;
   const stale = [deg, DATA.degrees.find((d) => d.l === P.secondDegree)].map((d) => degreeDataNote(d, P.matric, currentAy));
   const sub2 = secondSub(P);
+  // NUS calendars the app should have (this academic year and the next) but doesn't
+  const noCalendar = missingCalendars([currentAy, `${nowAy + 1}-${nowAy + 2}`]);
 
   // ---- the name box grows with its text ----
   const nameRef = useRef<HTMLTextAreaElement>(null);
@@ -260,6 +263,12 @@ export const Home = () => {
           onChange={(e) => { void loadSave(e.target.files?.[0]); e.target.value = ''; }} />
       </div>
       {fileError && <div className="savefile-err" role="alert">{fileError}</div>}
+      {noCalendar.length > 0 && (
+        <p className="calnote" role="note">
+          Moderated doesn't have NUS's academic calendar for {noCalendar.map((y) => `AY${y.slice(2, 4)}/${y.slice(7, 9)}`).join(' or ')} yet,
+          so week numbers and dates for {noCalendar.length > 1 ? 'those years' : 'that year'} are estimates.
+        </p>
+      )}
     </div>
   );
 };

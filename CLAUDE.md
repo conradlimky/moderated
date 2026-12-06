@@ -39,6 +39,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - `moderated.profile`: the Home profile (`HOME_KEY` in `shared/host.ts`). `college` drives requirements; `hall` (a Hall of Residence id) has no academic effect.
 - `moderated.modules`: the Calculator's modules and grades, synced with the planner by a three-way merge (`shared/moduleSync.ts`, and `syncModules` in the Grade Predictor)
 - `moderated.generate`: a one-time, expiring request for a generated plan
+- `moderated.commitments`: commitments (CCAs, committees, work, personal plans) and their one-time and recurring times (`src/lib/commitments.ts`), shared by the Timetable and the Planner
 - `moderated.timetable`: the Timetable's classes, locks, hidden modules, Auto-arrange preferences, view and week-1 dates (`src/timetable/state.ts`)
 - `moderated.migrated`, `moderated.appliedV…`, `moderated.autoWaived:<major>:<mod>`, `moderated.bridgeRemoved:<major>:<mod>`
 - `studyplan:<majorId>`: one plan per major. Also `studyplan:lastMajorId` and `studyplan:profile`.
@@ -105,6 +106,8 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - One class per lesson type, other classes faint on click; lock lessons, hide modules; clashes by shared weeks; exam clashes; AU and contact hours; a list per day on phones
 - Auto-arrange (preferences; a different arrangement each press, Back / Forward, applied only when picked; Undo)
 - Week / Exams view; calendar file (.ics) with week 1's date
+- Commitments: added from the "Add commitment" button or the grid (hover, drag, tap, keyboard); one-time and recurring times; Typical week and a week picker (today's week marked); past one-time events hidden with "Show past"; clashes with lessons; fixed for Auto-arrange; in the calendar file
+- Dates entered as DD/MM/YY or as a week and day (`W2 Thu`), from NUS's calendar files in `shared/data/calendar/` (`src/lib/calendar.ts`); Home warns when this or next academic year has no file
 
 ## Open items that are NOT part of the current job (keep, don't do)
 - **Disciplines rework.** The plan is to set disciplines per degree. For CS: Theory & Algorithms, Systems & Networks, Software & Craft, AI & Data Science, Mathematics & Science. College mods go to Inquiry & Society. UEs are decided later. "General & Electives" is to be removed.

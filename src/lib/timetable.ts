@@ -8,7 +8,7 @@
  * sessions clash only when their times overlap in at least one week they share. No NUSMods code is
  * copied here.
  */
-import calendar from '@shared/data/rules/academic-calendar.json';
+import { CALENDARS, termWeeks } from './calendar';
 
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 export const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
@@ -358,12 +358,12 @@ const nthMonday = (year: number, month: number, n: number) => {
   const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
   return new Date(Date.UTC(year, month - 1, 1 + ((8 - first) % 7) + (n - 1) * 7)).toISOString().slice(0, 10);
 };
-/** The Monday of week 1 of a term: from NUS's calendar when it's in academic-calendar.json, else
- * by rule (Semester 1: 2nd Monday of August; Semester 2: 2nd Monday of January; Special Term 1:
+/** The Monday of week 1 of a term: from NUS's calendar when the app has that year's file
+ * (shared/data/calendar), else by rule (Semester 1: 2nd Monday of August; Semester 2: 2nd Monday of January; Special Term 1:
  * 2nd Monday of May; Special Term 2: 4th Monday of June), which is then an estimate. */
 export const termStart = (ay: string, sem: number): { date: string; estimate: boolean } => {
-  const known = (calendar.weekOne as Record<string, Record<string, string>>)[ay]?.[String(sem)];
-  if (known) return { date: known, estimate: false };
+  const known = CALENDARS[ay] && termWeeks(CALENDARS[ay], sem).find((w) => w.label === 'W1');
+  if (known) return { date: known.monday, estimate: false };
   const y = +ay.slice(0, 4);
   const [year, month, n] = sem === 1 ? [y, 8, 2] : sem === 2 ? [y + 1, 1, 2] : sem === 3 ? [y + 1, 5, 2] : [y + 1, 6, 4];
   return { date: nthMonday(year, month, n), estimate: true };
@@ -388,8 +388,10 @@ const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').re
 const sgt = (date: string, min: number) => Date.parse(`${date}T00:00:00+08:00`) + min * 60_000;
 
 export interface IcsMod { code: string; title: string; lessons: Lesson[]; exam?: { date: string; duration: number } }
-/** An iCalendar file: one event for each meeting of each chosen lesson, and each exam. */
-export const toIcs = (mods: IcsMod[], weekOne: string, sem: number, now = Date.now()): string => {
+/** Any other event on a date (a commitment's), times in minutes after midnight, Singapore time. */
+export interface IcsEvent { uid: string; date: string; start: number; end: number; summary: string; location?: string; description?: string }
+/** An iCalendar file: one event for each meeting of each chosen lesson, each exam, and each other event. */
+export const toIcs = (mods: IcsMod[], weekOne: string, sem: number, now = Date.now(), others: IcsEvent[] = []): string => {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Moderated//Timetable//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   const event = (uid: string, start: number, end: number, summary: string, location: string, description: string) => lines.push(
     'BEGIN:VEVENT', `UID:${uid}@moderated`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
@@ -404,6 +406,7 @@ export const toIcs = (mods: IcsMod[], weekOne: string, sem: number, now = Date.n
       event(`${m.code}-exam-${m.exam.date.slice(0, 10)}`, start, start + m.exam.duration * 60_000, `${m.code} Exam`, '', m.title);
     }
   }
+  for (const o of others) event(o.uid, sgt(o.date, o.start), sgt(o.date, o.end), o.summary, o.location ?? '', o.description ?? '');
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n') + '\r\n';
 };

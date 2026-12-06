@@ -89,3 +89,49 @@ no-early over compact) match what you want.
 - The phone tab bar uses short labels (Calc, Time, Prog) so six tabs fit.
 
 **Look at:** the Planner header's Generate Plan button, and the wording now that it says "module".
+
+## NEXT.md Phase 1: Academic calendar, commitments, and the Timetable
+**What changed**
+1. **Calendar files:** `shared/data/calendar/ay2026-2027.json` and `ay2027-2028.json`, entered by hand
+   from the Registrar's PDFs ([AY26/27](https://nus.edu.sg/registrar/docs/default-source/calendar/ay2026-2027.pdf),
+   [AY27/28](https://nus.edu.sg/registrar/docs/default-source/calendar/ay2027-2028.pdf), version 30/07/2026),
+   with `sourceUrl` and `reviewedOn`: every period of both semesters and special terms, vacations and
+   public holidays. One rule makes the weeks (`src/lib/calendar.ts`): a week runs Monday to Sunday; a
+   printed period is the week of each Monday it covers, numbered when it covers several (Exam1, Exam2).
+   The Timetable's old week-1 list (`rules/academic-calendar.json`) is gone: week 1 now comes from these
+   files, with the old rule as an estimate for other years. Home says when this or next academic year
+   has no file (today both exist, so nothing shows).
+2. **Commitments** (`src/lib/commitments.ts`, saved under the new key `moderated.commitments`, so in save
+   links and files): name, type (Academics, CCA, Committee, Work / internship, Competition / award,
+   Personal, Break plans), organisation, role, terms, hours a week, notes, and times. A time is one-time
+   (date, from, to, venue) or every week (day, from, to, venue) in all teaching weeks, odd or even teaching
+   weeks, chosen weeks (any of the term's weeks, W0 and Recess included), or between two dates.
+3. **Date field** (`src/ui/DateInput.tsx`): Date (type DD/MM/YY or pick from the browser's calendar) or
+   Week/Day (type or pick `W2 Thu`, `Recess Mon`, `Exam1 Tue`); switching keeps the day; the date shows in
+   both forms (`W2 Thu · 21/01/27`); a vacation date says it has no week; wrong input says why.
+4. **Adding:** an "Add commitment" button under the module search, and the grid: each empty hour is a block
+   that shows "+ Add commitment" on hover; click or drag down for longer; tap twice on touch screens (the
+   first tap shows the prompt); arrow keys move between blocks and Enter opens the form. The typical week
+   starts a weekly time, a chosen week a one-time event on that date.
+5. **Views:** a row of week pills, Typical week then W0–Exam2, today's week underlined; a chosen week shows
+   the dates on the day headings. Lessons are placed by date there too (recess has none).
+6. **Past one-time events** are hidden in week views and struck out in the side list behind "Show past (n)";
+   nothing is deleted. 7. **Clashes** now count lesson–commitment and commitment–commitment, compared by
+   date; Auto-arrange gets recurring commitments as fixed classes. 8. **Calendar file** includes every
+   commitment time in the term.
+
+**Checked:** vitest 1,333 (new: calendar 6, commitments 9 including save links); Playwright 93
+(new `e2e/commitments.spec.ts`: drag to add, clash, .ics count; Week/Day entry, week view, Show past;
+keyboard); check-terms, check-unused, build.
+
+**Decisions**
+- Terms in a commitment are stored by academic year (`2026-2027:1`), not as "Year 2", so they stay right
+  if the matriculation year on Home changes.
+- An edit to a saved commitment is saved at once when it is complete; while it isn't (no name, end before
+  start) the form says "Not saved until this is fixed". A new one is saved by "Add commitment".
+- When the student sets week 1's Monday for the calendar file, the term's weeks follow it (same pattern).
+- One-time events only appear in a chosen week (the typical week is for what repeats), as NEXT.md says.
+- Phones keep the list per day (no grid to drag on); the button adds commitments there.
+
+**To look at:** the grid's drag and hover prompt; the week pills on narrow screens; the form's layout.
+

@@ -71,6 +71,7 @@
 .home .linkbox input { font-family:var(--mono);font-size:12px;border:1px solid rgb(var(--line));padding:6px;width:100% }
 .home .savefile { display:flex;gap:8px;margin-top:14px }
 .home .savefile-err { margin-top:8px;color:#fff;font-size:13px }
+.home .calnote { margin:10px auto 0;max-width:420px;color:#fff;opacity:.85;font-size:12.5px;line-height:1.4;text-align:center }
 .home .preset { width:min(540px,100%);margin:18px 0 4px;background:rgb(var(--ink));color:#fff;border-radius:3px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:13.5px }
 .home .preset span { color:#cdd3e4 }
 .home .preset div { display:flex;gap:8px;margin-top:4px }

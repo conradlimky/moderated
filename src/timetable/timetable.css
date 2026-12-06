@@ -107,3 +107,37 @@
 .tt-found p { margin:0 }
 .tt-found-bar { display:flex; flex-wrap:wrap; gap:6px }
 .tt-found-bar .ui-btn { padding:3px 9px; font-size:12.5px }
+
+/* empty hours: a block each, "+ Add commitment" on hover, focus, tap or drag */
+.tt-cell { position:absolute; left:0; width:100%; border:0; background:transparent; padding:0; cursor:cell; z-index:0; display:flex; align-items:center; justify-content:center }
+.tt-cell span { opacity:0; font-size:10.5px; font-weight:600; color:rgb(var(--ink) / .7); pointer-events:none; white-space:nowrap }
+.tt-cell:hover, .tt-cell:focus-visible, .tt-cell.armed, .tt-cell.drag { background:rgb(var(--pin) / .1) }
+.tt-cell:hover span, .tt-cell:focus-visible span, .tt-cell.armed span { opacity:1 }
+.tt-cell:focus-visible { outline:2px solid rgb(var(--pin)); outline-offset:-2px }
+.tt-cell.drag { background:rgb(var(--pin) / .22) }
+.tt-lesson { z-index:1 }
+/* a commitment's session */
+.tt-lesson.tt-cm { background:rgb(var(--paper)); background-image:repeating-linear-gradient(135deg, transparent 0 5px, rgb(var(--ink) / .06) 5px 10px);
+  box-shadow:inset 0 0 0 1.5px rgb(var(--ink) / .55) }
+.tt-lesson.tt-cm b { font-family:inherit }
+.tt-lesson.tt-cm.clash { box-shadow:inset 0 0 0 2px rgb(var(--bad)) }
+.tt-day-head small { display:block; font-size:10px; letter-spacing:0; font-weight:500 }
+.tt-grid:has(.tt-day-head small) { grid-template-rows:36px calc(var(--hours) * 46px) }
+
+/* which week: the typical week or one of the term */
+.tt-weeks { margin:0 0 10px }
+.tt-weekpills { flex-wrap:wrap }
+.tt-weekpills > button { padding:3px 8px; font-size:12px }
+.tt-weekpills > button.now { box-shadow:inset 0 -3px 0 rgb(var(--pin)) }
+.tt-weeks .tt-mod-note { margin-top:6px }
+
+/* the term's commitments, in the side list */
+.tt-add-cm { width:100%; justify-content:center; margin:8px 0 }
+.tt-cms { margin-top:12px }
+.tt-cms-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px }
+.tt-cms-head h3 { margin:0; font-size:13px; font-weight:700 }
+.tt-cm-item { --c: var(--paper) }
+.tt-cm-times { margin:6px 0 0; padding-left:16px; font-size:12px; display:flex; flex-direction:column; gap:2px }
+.tt-cm-times .past { color:rgb(var(--muted)); text-decoration:line-through }
+.tt-days li.cm .w { background:none; border:0; padding:0; text-align:left; font:inherit; cursor:pointer }
+.tt-days li.cm { background:rgb(var(--paper)); box-shadow:inset 0 0 0 1.5px rgb(var(--ink) / .5) }
