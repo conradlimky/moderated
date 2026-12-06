@@ -21,6 +21,6 @@
       "@shared/*": ["./shared/*"]
     }
   },
-  "include": ["src", "shared", "scripts"],
+  "include": ["src", "shared", "scripts", "e2e", "playwright.config.ts"],
   "exclude": ["node_modules", "backup", "legacy"]
 }

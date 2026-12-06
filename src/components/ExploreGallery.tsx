@@ -138,14 +138,14 @@ export const ExploreGallery = ({
             onChange={(event) => setQuery(event.target.value)}
             aria-label={`Search ${KIND_NOUNS[kind]}`}
             placeholder={`Search ${KIND_NOUNS[kind]} by title or faculty…`}
-            className="w-full rounded-xl border border-ink/15 bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent sm:max-w-xs"
+            className="w-full rounded-xl border border-ink/15 bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-pin sm:max-w-xs"
           />
           {faculties.length > 1 && (
             <select
               aria-label="Filter by faculty"
               value={school}
               onChange={(event) => setSchool(event.target.value)}
-              className="w-full rounded-xl border border-ink/15 bg-canvas px-3 py-2 text-sm text-ink focus:outline-none focus:ring-1 focus:ring-accent sm:w-auto"
+              className="w-full rounded-xl border border-ink/15 bg-canvas px-3 py-2 text-sm text-ink focus:outline-none focus:ring-1 focus:ring-pin sm:w-auto"
             >
               <option value="">All faculties</option>
               {faculties.map((faculty) => (

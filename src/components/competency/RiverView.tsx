@@ -275,7 +275,7 @@ export const RiverView = ({ data }: Props) => {
                 textAnchor="middle"
                 fontSize="10"
                 fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-                fill="#5d6477"
+                fill="rgb(var(--muted))"
               >
                 {data.columns[index]?.label ?? ''}
               </text>
@@ -301,7 +301,7 @@ export const RiverView = ({ data }: Props) => {
                     textAnchor="end"
                     fontSize="9"
                     fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-                    fill="#5d6477"
+                    fill="rgb(var(--muted))"
                   >
                     {Math.round(tick)}
                   </text>
@@ -314,7 +314,7 @@ export const RiverView = ({ data }: Props) => {
               textAnchor="end"
               fontSize="8"
               letterSpacing="1.2"
-              fill="#5d6477"
+              fill="rgb(var(--muted))"
             >
               AU
             </text>
@@ -439,7 +439,7 @@ export const RiverView = ({ data }: Props) => {
                         fontSize={clamp(height * 0.62, 5.8, 8)}
                         fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
                         fontWeight="600"
-                        fill="#10131d"
+                        fill="rgb(var(--ink))"
                       >
                         {pebble.code}
                       </text>
@@ -456,7 +456,7 @@ export const RiverView = ({ data }: Props) => {
             textAnchor="end"
             fontSize="8"
             letterSpacing="1.1"
-            fill="#5d6477"
+            fill="rgb(var(--muted))"
           >
             {mode === 'workload' ? 'CURRENT SEMESTER LOAD' : 'ACCUMULATED KNOWLEDGE'}
           </text>

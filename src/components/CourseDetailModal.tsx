@@ -209,7 +209,7 @@ const Section = ({ label, children }: { label: string; children: React.ReactNode
 const Pill = ({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) => (
   <span
     className="rounded-full px-2.5 py-0.5 text-[10px] font-medium"
-    style={style ?? { backgroundColor: 'rgba(16,19,29,0.08)', color: MUTED }}
+    style={style ?? { backgroundColor: 'rgb(var(--ink) / 0.08)', color: MUTED }}
   >
     {children}
   </span>

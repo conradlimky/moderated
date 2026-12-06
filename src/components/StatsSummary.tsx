@@ -441,7 +441,7 @@ const StatCard = ({
     'stat-card flex flex-1 min-w-[124px] flex-col justify-between px-3.5 py-2.5 text-left cursor-pointer select-none';
   const style = {
     borderLeftColor: color,
-    boxShadow: isOpen ? '0 0 0 2px #ff5b1a' : undefined,
+    boxShadow: isOpen ? '0 0 0 2px rgb(var(--pin))' : undefined,
   };
   const content = (
     <>

@@ -53,25 +53,25 @@ export const rulerSvg = (width: number, list: RulerItem[], cg: number | null) =>
     if (W >= 600) s += `<text x="${x}" y="${rTop + 30}" fill="#d3dcff" font-size="9.5" text-anchor="middle">${gp.toFixed(1)}</text>`;
   });
   const xm = X(CURVE_MEAN);
-  s += `<line x1="${xm}" y1="${rTop + 2}" x2="${xm}" y2="${lineY - 2}" stroke="var(--pin)" stroke-width="2.6" stroke-dasharray="1 4" stroke-linecap="round"/>`;
+  s += `<line x1="${xm}" y1="${rTop + 2}" x2="${xm}" y2="${lineY - 2}" stroke="rgb(var(--pin))" stroke-width="2.6" stroke-dasharray="1 4" stroke-linecap="round"/>`;
   const near = cg != null && Math.abs(X(cg) - xm) < 44;
   s += `<text x="${xm}" y="${near ? lineY + 13 : rTop - 4}" fill="#fff" font-size="10" text-anchor="middle">mean ${CURVE_MEAN.toFixed(2)}</text>`;
   items.forEach((it) => { // threads first, so tags sit on top
     const ty = lineY + 30 + it.l * rowH;
     s += `<path d="M${it.x} ${lineY} L${it.x} ${ty} L${it.side > 0 ? it.left : it.left + tagW} ${ty}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1"/>`;
   });
-  items.forEach((it) => { s += `<circle cx="${it.x}" cy="${lineY}" r="3.4" fill="#fff" stroke="#10131d" stroke-width="1"/>`; });
+  items.forEach((it) => { s += `<circle cx="${it.x}" cy="${lineY}" r="3.4" fill="#fff" stroke="rgb(var(--ink))" stroke-width="1"/>`; });
   items.forEach((it) => {
     const ty = lineY + 30 + it.l * rowH, ex = it.su, lab = `${it.m.code} ${ex ? (S_OK.has(it.g.g!) ? 'S' : 'U') : it.g.g}`;
-    const fill = ex ? 'var(--felt)' : it.g.src === 'set' ? '#0d0f16' : '#fff';
-    const tc = ex || it.g.src === 'set' ? '#fff' : '#10131d';
-    s += `<g data-act="open" data-id="${it.m.id}" style="cursor:pointer"><rect x="${it.left}" y="${ty - 11}" width="${tagW}" height="22" rx="2" fill="${fill}" stroke="${ex ? 'rgba(255,255,255,.7)' : it.g.src === 'set' ? 'none' : '#10131d'}" ${it.g.src === 'predicted' && !ex ? 'stroke-dasharray="3 2"' : ''}/>`;
+    const fill = ex ? 'rgb(var(--felt))' : it.g.src === 'set' ? 'rgb(var(--tag))' : '#fff';
+    const tc = ex || it.g.src === 'set' ? '#fff' : 'rgb(var(--ink))';
+    s += `<g data-act="open" data-id="${it.m.id}" style="cursor:pointer"><rect x="${it.left}" y="${ty - 11}" width="${tagW}" height="22" rx="2" fill="${fill}" stroke="${ex ? 'rgba(255,255,255,.7)' : it.g.src === 'set' ? 'none' : 'rgb(var(--ink))'}" ${it.g.src === 'predicted' && !ex ? 'stroke-dasharray="3 2"' : ''}/>`;
     s += `<text x="${it.left + tagW / 2}" y="${ty + 4}" fill="${tc}" font-size="${W < 600 ? 10 : 11.5}" text-anchor="middle" font-weight="600">${esc(lab)}</text></g>`;
   });
   if (cg != null) { // cursor: an orange hairline across the ruler
     const x = X(cg);
-    s += `<line x1="${x}" y1="${rTop - 5}" x2="${x}" y2="${lineY + 4}" stroke="var(--pin)" stroke-width="2.4"/>`;
-    s += `<polygon points="${x - 6},${rTop - 10} ${x + 6},${rTop - 10} ${x},${rTop - 1}" fill="var(--pin)"/>`;
+    s += `<line x1="${x}" y1="${rTop - 5}" x2="${x}" y2="${lineY + 4}" stroke="rgb(var(--pin))" stroke-width="2.4"/>`;
+    s += `<polygon points="${x - 6},${rTop - 10} ${x + 6},${rTop - 10} ${x},${rTop - 1}" fill="rgb(var(--pin))"/>`;
   }
   s += '</svg>';
   return s;
@@ -79,7 +79,7 @@ export const rulerSvg = (width: number, list: RulerItem[], cg: number | null) =>
 
 const pinSVG = (x: number, y: number, r: number) =>
   `<g><ellipse cx="${x + r * 0.5}" cy="${y + r * 0.9}" rx="${r * 0.9}" ry="${r * 0.45}" fill="rgba(0,0,0,.3)"/>
-  <circle cx="${x}" cy="${y}" r="${r}" fill="var(--pin)" stroke="#9e2f03" stroke-width="1"/>
+  <circle cx="${x}" cy="${y}" r="${r}" fill="rgb(var(--pin))" stroke="#9e2f03" stroke-width="1"/>
   <circle cx="${x - r * 0.32}" cy="${y - r * 0.34}" r="${r * 0.32}" fill="#ffc6a8"/></g>`;
 
 /** The class as a dot plot under the bell curve, grade bands and cut-offs below it, and you as a
@@ -111,29 +111,29 @@ export const curveSvg = (width: number, st: Stats | null, n: number) => {
   const pts = zs.map((z) => [X(z), Y(z) - 3]);
   const d = `M0 ${pts[0][1] + 2} ` + pts.map((p) => `L${r2(p[0])} ${r2(p[1])}`).join(' ') + ` L${W} ${pts[pts.length - 1][1] + 2}`;
   s += `<path d="${d}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="3" transform="translate(1.5 2.5)"/>`;
-  s += `<path d="${d}" fill="none" stroke="var(--pin)" stroke-width="2.3" stroke-linejoin="round"/>`;
+  s += `<path d="${d}" fill="none" stroke="rgb(var(--pin))" stroke-width="2.3" stroke-linejoin="round"/>`;
   zs.forEach((z) => { if (!ZC.includes(z)) s += `<circle cx="${X(z)}" cy="${Y(z) - 3}" r="2.1" fill="#d5dae6" stroke="#4d5675" stroke-width=".8"/>`; });
-  ZC.forEach((z) => { s += `<circle cx="${X(z)}" cy="${Y(z) - 3}" r="4.2" fill="#0d0f16" stroke="#fff" stroke-width="1.2"/>`; });
+  ZC.forEach((z) => { s += `<circle cx="${X(z)}" cy="${Y(z) - 3}" r="4.2" fill="rgb(var(--tag))" stroke="#fff" stroke-width="1.2"/>`; });
   const edges = [z1, ...ZC, z0];
   for (let i = 0; i < NG; i++) {
     const xa = X(edges[i + 1]), xb = X(edges[i]), cx = (xa + xb) / 2, wd = xb - xa;
     const fs = wd < 26 ? 9 : 11.5, tw = Math.min(wd - 3, GRADES[i].g.length * fs * 0.66 + 12);
     const mine = st && st.anyDone && st.gi === i;
-    s += `<rect x="${cx - tw / 2}" y="${base + 9}" width="${tw}" height="19" rx="1.5" fill="${mine ? 'var(--pin)' : '#0d0f16'}"/>`;
+    s += `<rect x="${cx - tw / 2}" y="${base + 9}" width="${tw}" height="19" rx="1.5" fill="${mine ? 'rgb(var(--pin))' : 'rgb(var(--tag))'}"/>`;
     s += `<text x="${cx}" y="${base + 22.5}" fill="#fff" font-size="${fs}" font-weight="600" text-anchor="middle" letter-spacing=".5">${GRADES[i].g}</text>`;
     if (st && i < LAST && wd >= 40) s += `<text x="${X(ZC[i])}" y="${base + 44}" fill="#c8d3ff" font-size="10.5" text-anchor="middle">${fmt(st.cut[i])}</text>`;
   }
   if (zp != null && st) {
     const x = X(zp), y = Y(zp) - 3, myY = base - step * (counts[myCol] - 0.5);
-    if (st.sd > 0.01) { const a = X(Math.max(z0, st.zLo)), b = X(Math.min(z1, st.zHi)); s += `<rect x="${a}" y="${base + 1}" width="${Math.max(2, b - a)}" height="5" fill="var(--pin)" opacity=".85"/>`; }
-    s += `<circle cx="${pad + (myCol + 0.5) * cw}" cy="${myY}" r="${rad + 1.4}" fill="var(--pin)" stroke="#fff" stroke-width="1"/>`;
+    if (st.sd > 0.01) { const a = X(Math.max(z0, st.zLo)), b = X(Math.min(z1, st.zHi)); s += `<rect x="${a}" y="${base + 1}" width="${Math.max(2, b - a)}" height="5" fill="rgb(var(--pin))" opacity=".85"/>`; }
+    s += `<circle cx="${pad + (myCol + 0.5) * cw}" cy="${myY}" r="${rad + 1.4}" fill="rgb(var(--pin))" stroke="#fff" stroke-width="1"/>`;
     const tw = narrow ? 118 : 150, tx = Math.min(W - tw - 4, Math.max(4, x - tw / 2)), ty = 6;
     s += `<path d="M${x} ${y} L${tx + tw / 2} ${ty + 40}" stroke="#fff" stroke-width="1.1"/>`;
     const rank = st.rank ? `#${String(st.rank).padStart(3, '0')} of ${st.n}` : `top ${fmt(st.top * 100)}%`;
     s += `<g><rect x="${tx}" y="${ty}" width="${tw}" height="40" fill="#fff" rx="1"/>
-      <circle cx="${tx}" cy="${ty + 20}" r="5" fill="var(--felt)"/><circle cx="${tx + tw}" cy="${ty + 20}" r="5" fill="var(--felt)"/>
-      <text x="${tx + tw / 2}" y="${ty + 18}" fill="#10131d" font-size="${narrow ? 13 : 15}" font-weight="600" text-anchor="middle">${rank}</text>
-      <text x="${tx + tw / 2}" y="${ty + 32}" fill="#5d6477" font-size="10" text-anchor="middle">top ${fmt(st.top * 100)}%</text></g>`;
+      <circle cx="${tx}" cy="${ty + 20}" r="5" fill="rgb(var(--felt))"/><circle cx="${tx + tw}" cy="${ty + 20}" r="5" fill="rgb(var(--felt))"/>
+      <text x="${tx + tw / 2}" y="${ty + 18}" fill="rgb(var(--ink))" font-size="${narrow ? 13 : 15}" font-weight="600" text-anchor="middle">${rank}</text>
+      <text x="${tx + tw / 2}" y="${ty + 32}" fill="rgb(var(--muted))" font-size="10" text-anchor="middle">top ${fmt(st.top * 100)}%</text></g>`;
     s += pinSVG(x, y, narrow ? 7 : 8.5);
   }
   s += '</svg>';
@@ -160,7 +160,7 @@ export const eraserParts = (used: number) => {
         const h = hash('shav' + side + count + '.' + i), cx = x0 + col * sp + ((h >>> 5) % 5 - 2) * 0.35, cy = Hd - 3.5 - row * rh + ((h >>> 8) % 5 - 2) * 0.3;
         const a0 = ((h >>> 11) % 360) * Math.PI / 180, a1 = a0 + Math.PI * (1.1 + ((h >>> 20) % 5) / 10), r = 2.9;
         const p = (a: number) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
-        sh += `<path d="M${p(a0)} A${r} ${r} 0 1 1 ${p(a1)}" fill="none" stroke="${i % 3 ? 'var(--pin)' : '#ffb08a'}" stroke-width="2.4" stroke-linecap="round"/>`;
+        sh += `<path d="M${p(a0)} A${r} ${r} 0 1 1 ${p(a1)}" fill="none" stroke="${i % 3 ? 'rgb(var(--pin))' : 'rgb(var(--pin-l))'}" stroke-width="2.4" stroke-linecap="round"/>`;
       }
     }
     const ov = Math.round(Wd * 0.38); // the heap overlaps the rubber end
@@ -177,7 +177,7 @@ export const ringSvg = (su: SuResult) => {
   let g = '';
   for (let i = 0; i < N; i++) {
     const a0 = -Math.PI / 2 + i * step + half, a1 = -Math.PI / 2 + (i + 1) * step - half, am = -Math.PI / 2 + (i + 0.5) * step;
-    g += i < kp ? `<path d="M${pt(a0)} A${rad} ${rad} 0 0 1 ${pt(a1)}" fill="none" stroke="${i < k ? 'var(--pin)' : '#ffc4a8'}" stroke-width="6" stroke-linecap="round"/>`
+    g += i < kp ? `<path d="M${pt(a0)} A${rad} ${rad} 0 0 1 ${pt(a1)}" fill="none" stroke="${i < k ? 'rgb(var(--pin))' : '#ffc4a8'}" stroke-width="6" stroke-linecap="round"/>`
       : `<circle cx="${(c + rad * Math.cos(am)).toFixed(2)}" cy="${(c + rad * Math.sin(am)).toFixed(2)}" r="2" fill="#c3c9d8"/>`;
   }
   return `<svg viewBox="0 0 200 200" width="200" height="200">${g}</svg>`;

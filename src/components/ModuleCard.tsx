@@ -109,7 +109,7 @@ export const ModuleCard = ({
   } else if (highlightMode === 'downstream') {
     outlineStyle = '2px dashed rgb(90,89,86)';
   } else if (prereqWarning) {
-    outlineStyle = '2px dashed #ff5b1a';
+    outlineStyle = '2px dashed rgb(var(--pin))';
   }
 
   const opacityStyle = isDragging ? 0.35 : 1;
@@ -120,7 +120,7 @@ export const ModuleCard = ({
     backgroundColor: category?.color ?? '#c8d2f6',
     outline: outlineStyle,
     outlineOffset: '-2px',
-    boxShadow: isSelected ? '0 0 0 1px rgb(20,20,19), 0 4px 12px rgba(16,19,29,0.14)' : undefined,
+    boxShadow: isSelected ? '0 0 0 1px rgb(20,20,19), 0 4px 12px rgb(var(--ink) / 0.14)' : undefined,
     // Allow vertical scrolling over the card on touch; press-hold still triggers drag.
     touchAction: 'pan-y',
     transition: 'opacity 150ms ease, outline 150ms ease, box-shadow 150ms ease',
@@ -278,7 +278,7 @@ export const ModuleCard = ({
               {module.mcs} AU · {category?.label ?? module.categoryId}
             </div>
             {prereqWarning && (
-              <div className="mt-1 pt-1 border-t border-canvas/10" style={{ color: '#ffb08a' }}>
+              <div className="mt-1 pt-1 border-t border-canvas/10" style={{ color: 'rgb(var(--pin-l))' }}>
                 <span className="uppercase text-[8px] tracking-wide block mb-0.5">Missing prereqs</span>
                 <span className="text-[9px] leading-tight block">{prereqWarning}</span>
               </div>

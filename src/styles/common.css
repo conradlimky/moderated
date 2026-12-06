@@ -2,7 +2,7 @@
 
 /* cut-paper letters (src/lib/found.tsx) */
 .fl { display: inline-block; padding: .03em .09em .05em; margin: 0 .015em; line-height: 1; vertical-align: baseline; }
-.fl.w { background: #fff; color: #10131d; } .fl.o { background: #ff5b1a; color: #fff; } .fl.k { background: #0d0f16; color: #fff; }
+.fl.w { background: #fff; color: rgb(var(--ink)); } .fl.o { background: rgb(var(--pin)); color: #fff; } .fl.k { background: rgb(var(--tag)); color: #fff; }
 .fl.n { color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
 .fl.w, .fl.o, .fl.k { box-shadow: 0 3px 0 rgba(0,0,0,.28); }
-.fl.dot { color: #fff; font-family: 'Archivo Black', sans-serif; font-size: .55em; padding: 0 .04em; }
+.fl.dot { color: #fff; font-family: var(--display); font-size: .55em; padding: 0 .04em; }

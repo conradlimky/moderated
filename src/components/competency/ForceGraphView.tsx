@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CompetencyGraph, DisciplineId, GraphNode, SemesterTimelineStep } from './competencyTypes';
+import { token } from '../../styles/tokens';
 import {
   DISCIPLINES,
   DISCIPLINE_ORDER,
@@ -674,19 +675,19 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
         let alpha = Math.min(sourceAlpha, targetAlpha);
         if (alpha < 0.02) continue;
 
-        let color = link.kind === 'prerequisite' ? 'rgba(16, 19, 29, 0.35)' : 'rgba(16, 19, 29, 0.12)';
+        let color = link.kind === 'prerequisite' ? token('ink', 0.35) : token('ink', 0.12);
         let width = link.kind === 'prerequisite' ? 1.2 : 0.85;
         let isHighlighted = false;
 
         if (focalRef.current.id) {
           if (link.kind === 'prerequisite') {
             if (isAncestorEdge(link.source, link.target)) {
-              color = '#2143c0'; // Teal ancestor pathway
+              color = token('felt'); // Teal ancestor pathway
               width = 2.0;
               alpha = 0.95;
               isHighlighted = true;
             } else if (isDescendantEdge(link.source, link.target)) {
-              color = '#c93d06'; // Amber unlock pathway
+              color = token('pin-d'); // Amber unlock pathway
               width = 2.0;
               alpha = 0.95;
               isHighlighted = true;
@@ -753,7 +754,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
       if (node.status === 'planned' && !isSelected && !isHovered) {
         context.beginPath();
         context.arc(node.x, node.y, node.radius + 2.8, 0, Math.PI * 2);
-        context.strokeStyle = 'rgba(255, 91, 26, 0.45)';
+        context.strokeStyle = token('pin', 0.45);
         context.lineWidth = 0.85;
         context.stroke();
       }
@@ -764,33 +765,33 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
       if (node.status === 'waived') {
         context.fillStyle = '#f6f8fc';
       } else if (node.status === 'unplaced') {
-        context.fillStyle = 'rgba(238, 241, 248, 0.6)';
+        context.fillStyle = token('canvas', 0.6);
       } else {
         context.fillStyle = info.color;
       }
       context.fill();
 
       // 3. Crisp Node Border (Solid, sharp ink stroke — NO glow)
-      let strokeColor = '#10131d';
+      let strokeColor = token('ink');
       let strokeWidth = 1.5;
 
       if (isSelected) {
-        strokeColor = '#10131d';
+        strokeColor = token('ink');
         strokeWidth = 2.2;
       } else if (isHovered) {
-        strokeColor = '#10131d';
+        strokeColor = token('ink');
         strokeWidth = 2.0;
       } else if (isAncestor) {
-        strokeColor = '#2143c0';
+        strokeColor = token('felt');
         strokeWidth = 2.0;
       } else if (isDescendant) {
-        strokeColor = '#c93d06';
+        strokeColor = token('pin-d');
         strokeWidth = 2.0;
       } else if (isSearchMatch) {
-        strokeColor = '#c93d06';
+        strokeColor = token('pin-d');
         strokeWidth = 2.0;
       } else if (node.status === 'unplaced') {
-        strokeColor = 'rgba(16, 19, 29, 0.45)';
+        strokeColor = token('ink', 0.45);
       }
 
       context.beginPath();
@@ -806,19 +807,19 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
       if (isSelected) {
         context.beginPath();
         context.arc(node.x, node.y, node.radius + 4, 0, Math.PI * 2);
-        context.strokeStyle = '#10131d';
+        context.strokeStyle = token('ink');
         context.lineWidth = 1.5;
         context.stroke();
       } else if (isHovered) {
         context.beginPath();
         context.arc(node.x, node.y, node.radius + 3.5, 0, Math.PI * 2);
-        context.strokeStyle = 'rgba(16, 19, 29, 0.55)';
+        context.strokeStyle = token('ink', 0.55);
         context.lineWidth = 1.2;
         context.stroke();
       } else if (isSearchMatch) {
         context.beginPath();
         context.arc(node.x, node.y, node.radius + 3.5, 0, Math.PI * 2);
-        context.strokeStyle = '#c93d06';
+        context.strokeStyle = token('pin-d');
         context.lineWidth = 1.4;
         context.stroke();
       }
@@ -827,7 +828,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
       if (node.status === 'completed') {
         context.beginPath();
         context.arc(node.x, node.y, node.radius * 0.38, 0, Math.PI * 2);
-        context.fillStyle = '#eef1f8';
+        context.fillStyle = token('canvas');
         context.fill();
       }
 
@@ -838,17 +839,17 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
         context.textAlign = 'center';
         context.textBaseline = 'top';
 
-        let textColor = '#10131d';
-        if (isSelected) textColor = '#10131d';
-        else if (isAncestor) textColor = '#2143c0';
-        else if (isDescendant) textColor = '#c93d06';
-        else if (node.status === 'waived' || node.status === 'unplaced') textColor = '#5d6477';
+        let textColor = token('ink');
+        if (isSelected) textColor = token('ink');
+        else if (isAncestor) textColor = token('felt');
+        else if (isDescendant) textColor = token('pin-d');
+        else if (node.status === 'waived' || node.status === 'unplaced') textColor = token('muted');
 
         const labelY = node.y + node.radius + 3.5;
 
         // Paper background halo stroke so text is 100% readable over intersecting edges/hulls
         context.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-        context.strokeStyle = 'rgba(238, 241, 248, 0.92)';
+        context.strokeStyle = token('canvas', 0.92);
         context.lineWidth = 3;
         context.lineJoin = 'round';
         context.strokeText(node.code, node.x, labelY);
@@ -862,7 +863,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
           context.font = '500 8.5px ui-sans-serif, system-ui, sans-serif';
           const shortName = node.name.length > 20 ? `${node.name.slice(0, 19)}…` : node.name;
           const subY = labelY + 12;
-          context.strokeStyle = 'rgba(238, 241, 248, 0.92)';
+          context.strokeStyle = token('canvas', 0.92);
           context.lineWidth = 2.5;
           context.strokeText(shortName, node.x, subY);
           context.fillStyle = '#57534e';
@@ -881,12 +882,12 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
       context.clearRect(0, 0, width, height);
 
       // Clean flat paper canvas background
-      context.fillStyle = '#eef1f8';
+      context.fillStyle = token('canvas');
       context.fillRect(0, 0, width, height);
 
       // Subtle paper grid pattern
       context.save();
-      context.fillStyle = 'rgba(16, 19, 29, 0.03)';
+      context.fillStyle = token('ink', 0.03);
       for (let x = 20; x < width; x += 32) {
         for (let y = 20; y < height; y += 32) {
           context.fillRect(x, y, 1, 1);
@@ -1122,8 +1123,8 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
                         ? { backgroundColor: info.color, borderColor: info.color, color: '#f6f8fc' }
                         : {
                             backgroundColor: 'rgba(255,255,255,0.45)',
-                            borderColor: 'rgba(16,19,29,0.13)',
-                            color: '#10131d',
+                            borderColor: 'rgb(var(--ink) / 0.13)',
+                            color: 'rgb(var(--ink))',
                           }
                     }
                   >

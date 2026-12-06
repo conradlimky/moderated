@@ -114,6 +114,19 @@ describe('the model, S/U, GPA and AU match the legacy code', () => {
   });
 });
 
+
+/** Colours written the legacy way (#10131d, var(--mute), rgba(255,91,26,.2)) and the token way
+ * (rgb(var(--ink)), rgb(var(--pin) / .2)) read as one: the drawings use src/styles/tokens.css now. */
+const TOKEN_HEX: Record<string, string> = { '10131d': 'ink', ff5b1a: 'pin', '2143c0': 'felt', c93d06: 'pin-d', '5d6477': 'muted', dfe3ec: 'line', '17308f': 'felt-d',
+  ffb08a: 'pin-l', c0261a: 'bad', '0c7a47': 'ok', '4a68e6': 'felt-l', f3f5fa: 'canvas', eef1f8: 'canvas', '0d0f16': 'tag' };
+const TOKEN_RGB: Record<string, string> = { '16,19,29': 'ink', '255,91,26': 'pin', '238,241,248': 'canvas', '33,67,192': 'felt', '93,100,119': 'muted', '13,15,22': 'tag' };
+const RENAMED: Record<string, string> = { mute: 'muted', soft: 'canvas', card: 'paper', accent: 'pin' };
+const colours = (s: string) => s
+  .replace(/rgb\(var\(--([\w-]+)\)(?: \/ ([\d.]+))?\)/g, (_, n, a) => `{${n}${a ? '/' + +a : ''}}`)
+  .replace(/var\(--([\w-]+)\)/g, (all, n) => (/^(felt|pin|ink|mute|muted|line|soft|canvas|card|paper|ok|bad|accent)/.test(n) ? `{${RENAMED[n] ?? n}}` : all))
+  .replace(/#([0-9a-f]{6})\b/gi, (all, h) => (TOKEN_HEX[h.toLowerCase()] ? `{${TOKEN_HEX[h.toLowerCase()]}}` : all))
+  .replace(/rgba\((\d+\s*,\s*\d+\s*,\s*\d+)\s*,\s*([\d.]+)\)/g, (all, c, a) => (TOKEN_RGB[c.replace(/\s/g, '')] ? `{${TOKEN_RGB[c.replace(/\s/g, '')]}/${+a}}` : all));
+
 describe('drawings match the legacy markup', () => {
   beforeEach(() => { seed = 11; });
   it('the ruler, the bell curve, the S/U ring and the eraser', () => {
@@ -128,16 +141,16 @@ describe('drawings match the legacy markup', () => {
         const g = modGrade(m, S.rho);
         return g.kind === 'cscu' || !g.g ? [] : [{ m, g, su: !!m.su && ctx.valid.has(m.id) && !S.preSU }];
       });
-      expect(rulerSvg(width, items, cgpaThrough(S.mods, S.term.ay, S.term.sem, S.preSU, ctx).v)).toBe(L.boxes['#homesvg'].innerHTML);
+      expect(colours(rulerSvg(width, items, cgpaThrough(S.mods, S.term.ay, S.term.sem, S.preSU, ctx).v))).toBe(colours(L.boxes['#homesvg'].innerHTML));
       for (const m of S.mods.slice(0, 3)) {
         L.drawModBoard(m, L.stats(m));
         const st = stats(m, S.rho);
-        expect(curveSvg(width, st, (st && st.n) || cohortOf(m) || 200)).toBe(L.boxes['#modsvg'].innerHTML);
+        expect(colours(curveSvg(width, st, (st && st.n) || cohortOf(m) || 200))).toBe(colours(L.boxes['#modsvg'].innerHTML));
       }
       const card = L.suCard() as string;
-      expect(card).toContain(ringSvg(su));
+      expect(colours(card)).toContain(colours(ringSvg(su)));
       const used = su.y1 + su.later, { worn, shavings } = eraserParts(used);
-      expect(L.eraserTitle(used)).toBe(`<div class="eraser" aria-label="S/U"><span class="rub l"></span><span class="sleeve">[S/U]</span><span class="rub r" style="width:${worn}px"></span>${shavings}</div>`);
+      expect(colours(L.eraserTitle(used) as string)).toBe(colours(`<div class="eraser" aria-label="S/U"><span class="rub l"></span><span class="sleeve">[S/U]</span><span class="rub r" style="width:${worn}px"></span>${shavings}</div>`));
     }
   });
 });

@@ -19,7 +19,7 @@ const Barcode = ({ text }: { text?: string }) => {
   const { bars, width } = barcodeBars(text);
   return (
     <svg width={Math.round(width * 1.9)} height="58" viewBox={`0 0 ${width} 34`} preserveAspectRatio="none" aria-hidden="true">
-      {bars.map((b, i) => <rect key={i} x={b.x} y="0" width={b.w} height="34" fill="#10131d" />)}
+      {bars.map((b, i) => <rect key={i} x={b.x} y="0" width={b.w} height="34" fill="rgb(var(--ink))" />)}
     </svg>
   );
 };

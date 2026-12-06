@@ -24,16 +24,16 @@ export const SpiderChart = ({ totals }: { totals: Record<DisciplineId, number> }
         aria-label={`Academic Units by discipline: ${ids.map((id, i) => `${DISCIPLINES[id].shortLabel} ${values[i]}`).join(', ')}`}>
         {rings.map((f) => (
           <polygon key={f} points={ids.map((_, i) => at(i, f).join(',')).join(' ')}
-            fill={f === 1 ? '#f6f8fc' : 'none'} stroke="#dfe3ec" strokeWidth={f === 1 ? 1.4 : 1} strokeDasharray={f === 1 ? undefined : '3 3'} />
+            fill={f === 1 ? '#f6f8fc' : 'none'} stroke="rgb(var(--line))" strokeWidth={f === 1 ? 1.4 : 1} strokeDasharray={f === 1 ? undefined : '3 3'} />
         ))}
         {ids.map((id, i) => {
           const [x, y] = at(i, 1);
-          return <line key={id} x1={c} y1={c} x2={x} y2={y} stroke="#dfe3ec" strokeWidth={1} />;
+          return <line key={id} x1={c} y1={c} x2={x} y2={y} stroke="rgb(var(--line))" strokeWidth={1} />;
         })}
         {rings.map((f) => (
           <text key={f} x={c + 4} y={c - r * f + 3} className="spider__tick">{Math.round(max * f)}</text>
         ))}
-        <polygon points={shape} fill="rgba(255,91,26,.2)" stroke="#ff5b1a" strokeWidth={2.2} strokeLinejoin="round" />
+        <polygon points={shape} fill="rgb(var(--pin) / .2)" stroke="rgb(var(--pin))" strokeWidth={2.2} strokeLinejoin="round" />
         {values.map((v, i) => {
           const [x, y] = at(i, v / max);
           return <circle key={ids[i]} cx={x} cy={y} r={4.2} fill={DISCIPLINES[ids[i]].color} stroke="#fff" strokeWidth={1.6} />;

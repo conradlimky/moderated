@@ -1,0 +1,47 @@
+/* The one style file: colours, fonts, radii, shadows and spacing for every tab. Tailwind reads
+   these (tailwind.config.js) and so does the app's own CSS. Colours are RGB channels, so they work
+   with an alpha: rgb(var(--ink)), rgb(var(--ink) / .5), or Tailwind's text-ink/50. Canvas drawing
+   reads them through src/styles/tokens.ts. */
+:root {
+  /* the felt board and the orange pin */
+  --felt: 33 67 192;      /* #2143c0 */
+  --felt-d: 23 48 143;    /* #17308f */
+  --felt-l: 74 104 230;   /* #4a68e6 */
+  --pin: 255 91 26;       /* #ff5b1a */
+  --pin-d: 201 61 6;      /* #c93d06 */
+  --pin-l: 255 176 138;   /* #ffb08a */
+
+  /* text and surfaces */
+  --ink: 16 19 29;        /* #10131d: text, dark buttons */
+  --muted: 93 100 119;    /* #5d6477: secondary text */
+  --line: 223 227 236;    /* #dfe3ec: borders and rules */
+  --canvas: 238 241 248;  /* #eef1f8: soft backgrounds */
+  --paper: 255 255 255;   /* cards */
+  --tag: 13 15 22;        /* #0d0f16: the label-maker tape (wordmark, Waived, semester tags) */
+
+  /* states */
+  --ok: 12 122 71;        /* #0c7a47 */
+  --bad: 192 38 26;       /* #c0261a */
+
+  /* fonts (loaded once, in index.html) */
+  --sans: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --display: 'Archivo Black', var(--sans);
+
+  /* radii: paper-thin corners */
+  --r-sm: 2px;
+  --r: 3px;
+  --r-lg: 4px;
+  --r-xl: 6px;
+
+  /* shadows */
+  --shadow-soft: 0 2px 0 rgba(0,0,0,.12), 0 16px 30px -18px rgba(16,19,29,.45);
+  --shadow-tape: 0 2px 0 rgba(0,0,0,.35);
+  --shadow-cut: 0 3px 0 rgba(0,0,0,.28);
+
+  /* spacing */
+  --bar: 58px;            /* the tab bar's height */
+  --gap: 10px;
+  --pad: 20px;            /* page padding (12px on phones) */
+}
+@media (max-width: 620px) { :root { --pad: 12px; } }

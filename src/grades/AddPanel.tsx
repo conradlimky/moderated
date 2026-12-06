@@ -98,7 +98,7 @@ export const AddPanel = ({ S, ui, setUi, update }: {
     <div className="addp">
       <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'stretch', gap: 6 }}>
         <div className="search" style={{ flex: 1 }}>
-          <svg className="glass" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="#10131d" strokeWidth="2" /><path d="M10.4 10.4 15 15" stroke="#10131d" strokeWidth="2.2" strokeLinecap="round" /></svg>
+          <svg className="glass" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="rgb(var(--ink))" strokeWidth="2" /><path d="M10.4 10.4 15 15" stroke="rgb(var(--ink))" strokeWidth="2.2" strokeLinecap="round" /></svg>
           <input className="f" id="q" ref={qRef} type="text" autoComplete="off" spellCheck={false} value={q} disabled={!!busy}
             placeholder={busy ? `Fetching ${busy}…` : state === 'ok' ? 'Module code or title' : 'Loading NUSMods…'}
             onChange={(e) => { setQ(e.target.value); setAcI(0); setAcOpen(!!e.target.value.trim()); }}

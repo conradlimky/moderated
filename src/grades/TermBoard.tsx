@@ -31,7 +31,7 @@ export const TermOptions = ({ g }: { g: Grades }) => (
 
 const Pencil = () => (
   <div className="pencil" aria-label="Grades"><span className="pend" /><span className="barrel"><Found text="Grades" salt="pencil" scr={['w', 'o', 'w']} /></span>
-    <svg className="ptip" viewBox="0 0 60 52" preserveAspectRatio="none"><path d="M0 0 L60 26 L0 52Z" fill="var(--pin)" /><path d="M42 18.2 L60 26 L42 33.8Z" fill="#10131d" /></svg></div>
+    <svg className="ptip" viewBox="0 0 60 52" preserveAspectRatio="none"><path d="M0 0 L60 26 L0 52Z" fill="rgb(var(--pin))" /><path d="M42 18.2 L60 26 L42 33.8Z" fill="rgb(var(--ink))" /></svg></div>
 );
 
 const SuCard = ({ g }: { g: Grades }) => {

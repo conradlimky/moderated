@@ -11,33 +11,21 @@ export default {
   ],
   theme: {
     extend: {
-      colors: {
-        canvas: 'rgb(var(--canvas) / <alpha-value>)',
-        paper: 'rgb(var(--paper) / <alpha-value>)',
-        ink: 'rgb(var(--ink) / <alpha-value>)',
-        muted: 'rgb(var(--muted) / <alpha-value>)',
-        line: 'rgb(var(--line) / <alpha-value>)',
-        accent: 'rgb(var(--accent) / <alpha-value>)',
-        felt: '#2143c0',
-        pin: '#ff5b1a',
-      },
-      boxShadow: {
-        soft: '0 2px 0 rgba(0,0,0,.12), 0 16px 30px -18px rgba(16,19,29,.45)',
-      },
+      // every value comes from src/styles/tokens.css, the one style file
+      colors: Object.fromEntries(['felt', 'felt-d', 'felt-l', 'pin', 'pin-d', 'pin-l', 'ink', 'muted', 'line', 'canvas', 'paper', 'tag', 'ok', 'bad']
+        .map((name) => [name, `rgb(var(--${name}) / <alpha-value>)`])),
+      boxShadow: { soft: 'var(--shadow-soft)' },
       borderRadius: {
-        sm: '2px',
-        DEFAULT: '3px',
-        md: '3px',
-        lg: '3px',
-        xl: '4px',
-        '2xl': '4px',
-        '3xl': '6px',
-        '4xl': '6px',
+        sm: 'var(--r-sm)',
+        DEFAULT: 'var(--r)',
+        md: 'var(--r)',
+        lg: 'var(--r)',
+        xl: 'var(--r-lg)',
+        '2xl': 'var(--r-lg)',
+        '3xl': 'var(--r-xl)',
+        '4xl': 'var(--r-xl)',
       },
-      fontFamily: {
-        sans: ["'IBM Plex Sans Condensed'", 'system-ui', 'sans-serif'],
-        mono: ["'IBM Plex Mono'", 'ui-monospace', 'monospace'],
-      },
+      fontFamily: { sans: ['var(--sans)'], mono: ['var(--mono)'], display: ['var(--display)'] },
       keyframes: {
         'dropdown-in': {
           '0%': { opacity: '0', transform: 'scale(0.95)' },
