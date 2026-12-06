@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ayShort, ayStart, esc, hash } from '@shared/common';
 import { legacyFile, load, scriptOf, section } from '../testing/legacy';
 import { GRADES, PhiInv, Phi, ZC, erf } from './curve';
-import { eraserParts, curveSvg, ringSvg, rulerSvg } from './draw';
+import { curveSvg, ringSvg, rulerSvg } from './draw';
 import { auThrough, gpaOf, termMods, cgpaThrough } from './gpa';
 import { buildModule, cohortOf, guessScheme, semInfo, type ModDetail } from './scheme';
 import { modGrade, stats } from './stats';
@@ -121,7 +121,11 @@ const TOKEN_HEX: Record<string, string> = { '10131d': 'ink', ff5b1a: 'pin', '214
   ffb08a: 'pin-l', c0261a: 'bad', '0c7a47': 'ok', '4a68e6': 'felt-l', f3f5fa: 'canvas', eef1f8: 'canvas', '0d0f16': 'tag' };
 const TOKEN_RGB: Record<string, string> = { '16,19,29': 'ink', '255,91,26': 'pin', '238,241,248': 'canvas', '33,67,192': 'felt', '93,100,119': 'muted', '13,15,22': 'tag' };
 const RENAMED: Record<string, string> = { mute: 'muted', soft: 'canvas', card: 'paper', accent: 'pin' };
+/** The same drawing in the site's tokens. The redesign recoloured the drawings and squared their
+ * corners, so fills, strokes and radii are not compared: the geometry and the text are. */
 const colours = (s: string) => s
+  .replace(/ rx="[\d.]+"/g, '')
+  .replace(/\b(fill|stroke|stop-color)="[^"]*"/g, '$1=""')
   .replace(/rgb\(var\(--([\w-]+)\)(?: \/ ([\d.]+))?\)/g, (_, n, a) => `{${n}${a ? '/' + +a : ''}}`)
   .replace(/var\(--([\w-]+)\)/g, (all, n) => (/^(felt|pin|ink|mute|muted|line|soft|canvas|card|paper|ok|bad|accent)/.test(n) ? `{${RENAMED[n] ?? n}}` : all))
   .replace(/#([0-9a-f]{6})\b/gi, (all, h) => (TOKEN_HEX[h.toLowerCase()] ? `{${TOKEN_HEX[h.toLowerCase()]}}` : all))
@@ -149,8 +153,6 @@ describe('drawings match the legacy markup', () => {
       }
       const card = L.suCard() as string;
       expect(colours(card)).toContain(colours(ringSvg(su)));
-      const used = su.y1 + su.later, { worn, shavings } = eraserParts(used);
-      expect(colours(L.eraserTitle(used) as string)).toBe(colours(`<div class="eraser" aria-label="S/U"><span class="rub l"></span><span class="sleeve">[S/U]</span><span class="rub r" style="width:${worn}px"></span>${shavings}</div>`));
     }
   });
 });

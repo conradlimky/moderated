@@ -1,3 +1,4 @@
+import { swatch } from '../lib/swatch';
 import { termRank } from '../lib/studyPlan';
 import { useEffect, useState, useMemo } from 'react';
 import { Dialog } from './Dialog';
@@ -74,7 +75,7 @@ export const CourseDetailModal = ({
       header={
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <Pill>{module.mcs} AU</Pill>
-          {category && <Pill style={{ backgroundColor: category.color, color: 'rgb(20,20,19)' }}>{category.label}</Pill>}
+          {category && <Pill style={{ ...swatch(category.color), color: 'rgb(var(--ink))' }}>{category.label}</Pill>}
           {detail?.acadYear && <Pill>AY{detail.acadYear}</Pill>}
         </div>
       }>
@@ -89,9 +90,9 @@ export const CourseDetailModal = ({
               <div
                 className="rounded-2xl px-3 py-2 text-xs leading-relaxed"
                 style={{
-                  backgroundColor: 'rgb(254,243,199)',
-                  color: 'rgb(180,83,9)',
-                  border: '1px solid rgba(180,83,9,0.2)',
+                  backgroundColor: 'rgb(var(--pin) / .14)',
+                  color: 'rgb(var(--pin-d))',
+                  border: '1px solid rgb(var(--pin-d) / .4)',
                 }}
               >
                 <span className="font-semibold">Out of order: </span>
@@ -102,7 +103,7 @@ export const CourseDetailModal = ({
             {missing && (
               <div
                 className="rounded-2xl px-3 py-2 text-xs leading-relaxed"
-                style={{ backgroundColor: 'rgb(254,243,199)', color: 'rgb(180,83,9)' }}
+                style={{ backgroundColor: 'rgb(var(--pin) / .14)', color: 'rgb(var(--pin-d))' }}
               >
                 <span className="font-semibold">Prerequisites not met: </span>
                 {missing}

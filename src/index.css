@@ -37,7 +37,7 @@ body {
 }
 ::-webkit-scrollbar-thumb {
   background: rgb(var(--ink) / 0.22);
-  border-radius: 9999px;
+  border-radius: 0;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgb(var(--ink) / 0.38);
@@ -110,26 +110,27 @@ button, a, [role="button"] { touch-action: manipulation; }
 .total-hero { flex: 1 1 100%; color: #fff; margin-bottom: 10px; }
 .total-hero .ticks, .total-hero .th-sub { max-width: 760px; }
 .th-num { font-size: clamp(54px, 8vw, 96px); line-height: .95; display: flex; align-items: flex-end; gap: 14px; white-space: nowrap; }
-.th-of { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; font-weight: 600; color: #cdd7ff; padding-bottom: 8px; }
-.th-sub { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #d6defd; margin-top: 8px; letter-spacing: .04em; }
+.th-of { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; font-weight: 600; color: rgb(255 255 255 / .8); padding-bottom: 8px; }
+.th-sub { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: rgb(255 255 255 / .8); margin-top: 8px; letter-spacing: .04em; }
 .total-hero .ticks { margin-top: 16px; height: 16px; gap: 3px; }
 .total-hero .ticks i { background: rgba(255,255,255,.3); height: 8px; }
 .total-hero .ticks i.maj { height: 16px; }
 .total-hero .ticks i.on { background: rgb(var(--pin)); }
 
-/* category cards: white, coloured edge, tick ruler */
-.stat-card { background: #fff; border-left: 6px solid; border-radius: 3px; box-shadow: 0 2px 0 rgba(0,0,0,.16); transition: transform .12s; }
+/* category cards: white sheets, the category's fill as a band up the left edge, tick ruler */
+.stat-card { position: relative; background: #fff; box-shadow: 0 0 0 1px rgb(var(--ink)); transition: transform .12s; }
+.stat-card::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 10px; background: var(--fill, #fff); box-shadow: inset -1px 0 0 rgb(var(--ink)); }
 .stat-card:hover { transform: translateY(-1px); }
 .stat-card > div:first-child span:first-child { font-family: 'IBM Plex Mono', monospace; letter-spacing: .06em; color: rgb(var(--muted)); }
 .ticks { display: flex; align-items: flex-end; gap: 2px; height: 10px; margin-top: 8px; }
-.ticks i { flex: 1; height: 5px; background: rgb(var(--line)); border-radius: 1px; }
+.ticks i { flex: 1; height: 5px; background: rgb(var(--line)); border-radius: 0; }
 .ticks i.maj { height: 10px; }
 .ticks i.on { background: rgb(var(--pin)); }
 
 /* semester columns: label-tape headers */
 .dymo-col { display: inline-block; background: rgb(var(--tag)); color: #f1f1f1; font-family: 'IBM Plex Mono', monospace; font-weight: 600;
-  letter-spacing: .14em; text-transform: uppercase; font-size: 11.5px; padding: 4px 8px 3px; border-radius: 2px; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
-.plan-top + div .dd-panel, .dd-panel { background: #fff; border-radius: 3px; box-shadow: 0 2px 0 rgba(0,0,0,.16); }
+  letter-spacing: .14em; text-transform: uppercase; font-size: 11.5px; padding: 4px 8px 3px; border-radius: 0; ; }
+.plan-top + div .dd-panel, .dd-panel { background: #fff; border-radius: 0; box-shadow: 0 0 0 1px rgb(var(--ink)); }
 
 .dymo-col ~ * { white-space: nowrap; }
 
@@ -148,15 +149,15 @@ button, a, [role="button"] { touch-action: manipulation; }
 
 /* Progress: AU per discipline as a spider chart, figures alongside */
 .spider { display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: 8px 28px; align-items: center;
-  background: #fff; border: 1px solid rgb(var(--ink) / .1); border-radius: 4px; padding: 14px 20px; }
+  background: #fff; box-shadow: 0 0 0 1px rgb(var(--ink)); padding: 14px 20px; }
 .spider__chart { width: 100%; height: auto; overflow: visible; }
 .spider__axis { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; fill: rgb(var(--ink)); letter-spacing: .02em; }
-.spider__tick { font-family: 'IBM Plex Mono', monospace; font-size: 9px; fill: #8a91a5; }
+.spider__tick { font-family: 'IBM Plex Mono', monospace; font-size: 9px; fill: rgb(var(--muted)); }
 .spider__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 .spider__list li { display: grid; grid-template-columns: 10px minmax(120px, 1fr) minmax(60px, 2fr) 34px 20px; align-items: center; gap: 10px; }
-.spider__dot { width: 9px; height: 9px; border-radius: 50%; }
+.spider__dot { width: 9px; height: 9px; border-radius: 0; }
 .spider__name { font-size: 13px; color: rgb(var(--ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.spider__bar { height: 6px; background: #eef1f6; border-radius: 1px; overflow: hidden; }
+.spider__bar { height: 6px; background: rgb(var(--canvas)); border-radius: 0; overflow: hidden; }
 .spider__bar i { display: block; height: 100%; opacity: .85; }
 .spider__list b { font-family: 'IBM Plex Mono', monospace; font-size: 15px; text-align: right; color: rgb(var(--ink)); }
 .spider__unit { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: rgb(var(--muted)); }
@@ -173,7 +174,7 @@ button, a, [role="button"] { touch-action: manipulation; }
 @media (max-width: 760px) { .spider__long { display: none; } .spider__short { display: inline; } }
 
 /* Double counting: one switch per course that can count towards both degrees / majors */
-.dc-panel { background: #fff; border-radius: 3px; box-shadow: 0 2px 0 rgba(0,0,0,.16); padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; color: rgb(var(--ink)); }
+.dc-panel { background: #fff; border-radius: 0; box-shadow: 0 0 0 1px rgb(var(--ink)); padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; color: rgb(var(--ink)); }
 .dc-panel > h2 { align-self: flex-start; margin: 0; }
 .dc-prog { display: flex; flex-direction: column; gap: 8px; }
 .dc-prog + .dc-prog { border-top: 1px solid rgb(var(--line)); padding-top: 14px; }
@@ -183,11 +184,11 @@ button, a, [role="button"] { touch-action: manipulation; }
 .dc-meter { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 180px; }
 .dc-num { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: rgb(var(--muted)); }
 .dc-num b { font-size: 16px; color: rgb(var(--ink)); }
-.dc-bar { width: 180px; height: 6px; background: #eef1f6; border-radius: 1px; overflow: hidden; }
+.dc-bar { width: 180px; height: 6px; background: rgb(var(--canvas)); border-radius: 0; overflow: hidden; }
 .dc-bar i { display: block; height: 100%; background: rgb(var(--ink)); }
 .dc-meter.over .dc-bar i { background: rgb(var(--pin)); } .dc-meter.over .dc-num b { color: rgb(var(--pin-d)); }
 .dc-empty { margin: 0; font-size: 12.5px; color: rgb(var(--muted)); line-height: 1.45; }
-.dc-warn { margin: 0; font-size: 12px; font-weight: 600; color: #b23a05; }
+.dc-warn { margin: 0; font-size: 12px; font-weight: 600; color: rgb(var(--pin-d)); }
 @media (max-width: 760px) {
   .dc-meter { align-items: flex-start; } .dc-bar { width: 100%; min-width: 180px; }
 }
@@ -210,41 +211,41 @@ button, a, [role="button"] { touch-action: manipulation; }
 .year-div { position: relative; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .year-div--vertical { width: 26px; align-self: stretch; margin: 0 -4px; }
 .year-div--horizontal { height: 30px; width: 100%; margin: -4px 0; }
-.year-div__line { position: absolute; background: rgb(var(--pin)); border-radius: 2px; }
+.year-div__line { position: absolute; background: rgb(var(--pin)); border-radius: 0; }
 .year-div--vertical .year-div__line { top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; }
 .year-div--horizontal .year-div__line { left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; }
 .year-div__hub { position: relative; z-index: 2; }
 .year-div--vertical .year-div__hub { position: absolute; top: clamp(70px, 50%, 320px); left: 50%; transform: translate(-50%, -50%); }
-.year-div__plus { width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgb(var(--pin)); color: #fff; font: 700 18px/26px 'IBM Plex Mono', monospace;
+.year-div__plus { width: 26px; height: 26px; border-radius: 0; border: 0; background: rgb(var(--pin)); color: #fff; font: 700 18px/26px 'IBM Plex Mono', monospace;
   cursor: pointer; box-shadow: 0 0 0 3px rgb(var(--felt)), 0 2px 0 3px rgba(0,0,0,.18); padding: 0; transition: transform .12s, background .12s; }
 .year-div__plus:hover:not(:disabled) { transform: scale(1.12); background: rgb(var(--ink)); }
-.year-div__plus:disabled { background: #f6b79a; cursor: default; }
+.year-div__plus:disabled { background: rgb(var(--pin) / .45); cursor: default; }
 .year-div__plus:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .year-div__menu { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 60; min-width: 190px; background: #fff;
-  border-radius: 3px; box-shadow: 0 14px 30px -10px rgba(0,0,0,.5); padding: 6px; display: flex; flex-direction: column; gap: 2px; color: rgb(var(--ink)); }
+  border-radius: 0; box-shadow: 0 14px 30px -10px rgba(0,0,0,.5); padding: 6px; display: flex; flex-direction: column; gap: 2px; color: rgb(var(--ink)); }
 .year-div__menu-title { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--muted)); padding: 4px 8px 2px; }
-.year-div__menu button { display: flex; align-items: baseline; gap: 8px; border: 0; background: none; text-align: left; padding: 7px 8px; border-radius: 2px; cursor: pointer; white-space: nowrap; }
-.year-div__menu button:hover, .year-div__menu button:focus-visible { background: #fff1ea; outline: none; }
+.year-div__menu button { display: flex; align-items: baseline; gap: 8px; border: 0; background: none; text-align: left; padding: 7px 8px; border-radius: 0; cursor: pointer; white-space: nowrap; }
+.year-div__menu button:hover, .year-div__menu button:focus-visible { background: rgb(var(--pin) / .12); outline: none; }
 .year-div__menu b { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; }
 .year-div__menu small { font-size: 11.5px; color: rgb(var(--muted)); }
 
 
 /* double-count switch on a course block (top right) */
 .dc-chip { flex-shrink: 0; border: 0; background: none; padding: 2px; margin: -2px -2px 0 0; cursor: pointer; display: inline-flex; align-items: center; }
-.dc-chip__track { position: relative; width: 24px; height: 14px; border-radius: 7px; background: rgb(var(--ink) / .25); transition: background .15s; display: block; }
-.dc-chip__track span { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 1px 1px rgba(0,0,0,.3); transition: transform .15s; }
+.dc-chip__track { position: relative; width: 24px; height: 14px; border-radius: 0; background: rgb(var(--ink) / .25); transition: background .15s; display: block; }
+.dc-chip__track span { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 0; background: #fff; box-shadow: 0 1px 1px rgba(0,0,0,.3); transition: transform .15s; }
 .dc-chip[aria-checked="true"] .dc-chip__track { background: rgb(var(--pin) / .55); }
 .dc-chip[aria-checked="true"].counted .dc-chip__track { background: rgb(var(--pin)); }
 .dc-chip[aria-checked="true"] .dc-chip__track span { transform: translateX(10px); }
-.dc-chip:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 1px; border-radius: 8px; }
+.dc-chip:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 1px; border-radius: 0; }
 .dc-codes { font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: rgb(var(--ink)); }
 
 /* semester load tags */
 .load-chip { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
-  padding: 3px 7px 2px; border-radius: 2px; line-height: 1.3; white-space: nowrap; }
-.load-chip--over { background: rgb(var(--pin)); color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
-.load-chip--cap { background: #b23a05; color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
-.load-chip--under { background: rgb(var(--felt)); color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  padding: 3px 7px 2px; border-radius: 0; line-height: 1.3; white-space: nowrap; }
+.load-chip--over { background: rgb(var(--pin)); color: #fff; box-shadow: 0 0 0 1px rgb(var(--ink)); }
+.load-chip--cap { background: rgb(var(--pin-d)); color: #fff; box-shadow: 0 0 0 1px rgb(var(--ink)); }
+.load-chip--under { background: rgb(var(--ink)); color: #fff; box-shadow: 0 0 0 1px rgb(var(--ink)); }
 .year-div { z-index: 35; }
 /* the last divider sits at the end of the plan: open its menu back towards the plan */
 .year-div--vertical.year-div--last .year-div__menu { left: auto; right: 50%; transform: none; }
@@ -260,10 +261,10 @@ button, a, [role="button"] { touch-action: manipulation; }
 .year-div__menu-title { text-align: center; }
 .year-div__menu button { justify-content: center; }
 /* remove a special term / extra semester: black button at the foot of the term */
-.term-remove { margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 2px; cursor: pointer;
+.term-remove { margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 0; cursor: pointer;
   background: rgb(var(--ink)); color: #fff; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 8px 10px 7px; }
 .term-remove svg { width: 12px; height: 12px; }
-.term-remove:hover { background: #b23a05; }
+.term-remove:hover { background: rgb(var(--pin-d)); }
 .term-remove:focus-visible { outline: 2px solid rgb(var(--pin)); outline-offset: 2px; }
 /* term header fits label, units and + on one line, special terms included */
 .sem-head { flex-wrap: nowrap; gap: 6px; }
@@ -273,38 +274,37 @@ button, a, [role="button"] { touch-action: manipulation; }
 .year-div__menu-title { white-space: nowrap; }
 
 /* remove a special term / extra semester: a black X circle at the foot of the term */
-.term-remove { width: 30px; height: 30px; padding: 0; margin: 12px auto 2px; border-radius: 50%; flex-shrink: 0; }
+.term-remove { width: 30px; height: 30px; padding: 0; margin: 12px auto 2px; border-radius: 0; flex-shrink: 0; }
 .term-remove svg { width: 13px; height: 13px; }
 
-/* Progress and Explore sit on the felt board like the planner: a stationery title, white cards */
+/* Progress and Explore sit on the survey grid like the planner: white sheets */
 .felt-page { color: #fff; }
 .felt-page section { color: rgb(var(--ink)); }
 .sticky-note { display: inline-flex; align-items: center; position: relative; margin: 6px 0 26px 6px; padding: 16px 24px 14px; background: #fff; font-size: 30px;
-  transform: rotate(-1.6deg); box-shadow: 0 2px 0 rgba(0,0,0,.16), 0 14px 22px -14px rgba(0,0,0,.55); }
+  transform: rotate(-1.6deg); box-shadow: 0 0 0 1px rgb(var(--ink)), 0 14px 22px -14px rgba(0,0,0,.55); }
 .sticky-note::before { content: ''; position: absolute; top: -11px; left: 50%; width: 78px; height: 22px; margin-left: -39px; background: rgb(var(--pin) / .78);
   transform: rotate(3deg); box-shadow: 0 1px 0 rgba(0,0,0,.15); }
 .ship-tag { display: inline-flex; margin: 0 0 22px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
 .ship-tag__body { position: relative; display: flex; align-items: center; height: 52px; padding: 0 22px 0 44px; background: rgb(var(--pin)); font-size: 30px;
   clip-path: polygon(18px 0, 100% 0, 100% 100%, 18px 100%, 0 50%); }
-.ship-tag__body::before { content: ''; position: absolute; left: 16px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%;
+.ship-tag__body::before { content: ''; position: absolute; left: 16px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 0;
   background: rgb(var(--felt)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.85); }
-.felt-page .spider { border: 0; border-radius: 3px; box-shadow: 0 2px 0 rgba(0,0,0,.16); }
+.felt-page .spider { border: 0; box-shadow: 0 0 0 1px rgb(var(--ink)); }
 /* Explore on the board */
 .felt-page [class*="bg-paper/"] { background: #fff !important; }
-.felt-page section [class*="rounded-2xl"], .felt-page section [class*="rounded-3xl"] { border-radius: 3px; }
-.felt-page section > p.text-xs, .felt-page section > div[role="status"] p { color: #dfe6ff; }
-.felt-page section article { box-shadow: 0 2px 0 rgba(0,0,0,.16); border: 0; }
-.felt-page section article[class*="border-ink/30"] { box-shadow: 0 0 0 2px rgb(var(--pin)), 0 2px 0 rgba(0,0,0,.16); }
+.felt-page section [class*="rounded-2xl"], .felt-page section [class*="rounded-3xl"] { border-radius: 0; }
+.felt-page section > p.text-xs, .felt-page section > div[role="status"] p { color: rgb(255 255 255 / .85); }
+.felt-page section article { box-shadow: 0 0 0 1px rgb(var(--ink)); border: 0; }
+.felt-page section article[class*="border-ink/30"] { box-shadow: 0 0 0 2px rgb(var(--pin)); }
 /* NOC durations table */
 .noc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .noc-table th, .noc-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid rgb(var(--line)); white-space: nowrap; }
 .noc-table thead th { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--muted)); }
 .noc-table tbody th { font-weight: 700; }
-.noc-table tr.on { background: #fff1ea; }
-.noc-table button { border: 0; border-radius: 2px; background: rgb(var(--ink)); color: #fff; font-size: 12px; font-weight: 600; padding: 5px 10px; cursor: pointer; }
+.noc-table tr.on { background: rgb(var(--pin) / .12); }
+.noc-table button { border: 0; border-radius: 0; background: rgb(var(--ink)); color: #fff; font-size: 12px; font-weight: 600; padding: 5px 10px; cursor: pointer; }
 .noc-table button:hover { background: rgb(var(--pin)); }
 .noc-table__on { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; color: rgb(var(--pin-d)); letter-spacing: .06em; text-transform: uppercase; }
-@media (min-width: 640px) { .felt-page .sticky-note + section > header { margin-top: -78px; margin-bottom: 40px; } }
 @media (max-width: 520px) {
   .noc-table { font-size: 11.5px; }
   .noc-table th, .noc-table td { padding: 7px 4px; white-space: normal; }
@@ -317,7 +317,7 @@ button, a, [role="button"] { touch-action: manipulation; }
 .waived-col .dymo-col { box-shadow: 0 1px 0 rgb(var(--ink) / .25); }
 
 /* DBL switch: the track spells out what it does */
-.dc-chip__track { width: 40px; height: 16px; border-radius: 8px; }
+.dc-chip__track { width: 40px; height: 16px; border-radius: 0; }
 .dc-chip__track span { top: 2px; left: 2px; width: 12px; height: 12px; }
 .dc-chip[aria-checked="true"] .dc-chip__track span { transform: translateX(24px); }
 .dc-chip__track b { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; font: 700 8px/1 'IBM Plex Mono', monospace;
@@ -330,14 +330,14 @@ button, a, [role="button"] { touch-action: manipulation; }
 
 /* what could still fill a requirement row */
 .req-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
-.req-chip { display: inline-flex; flex-direction: column; max-width: 100%; padding: 3px 7px; border-radius: 3px; background: #fff;
-  border: 1px solid rgb(var(--ink) / .14); font: 700 10px/1.25 'IBM Plex Mono', monospace; color: rgb(16,19,29); }
-.req-chip i { font: 400 9.5px/1.25 'IBM Plex Sans', system-ui, sans-serif; font-style: normal; color: #5a5e6b;
+.req-chip { display: inline-flex; flex-direction: column; max-width: 100%; padding: 3px 7px; border-radius: 0; background: #fff;
+  border: 1px solid rgb(var(--ink) / .14); font: 700 10px/1.25 'IBM Plex Mono', monospace; color: rgb(var(--ink)); }
+.req-chip i { font: 400 9.5px/1.25 'IBM Plex Sans', system-ui, sans-serif; font-style: normal; color: rgb(var(--muted));
   max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.req-chip--on { background: rgb(20,20,19); border-color: rgb(20,20,19); color: rgb(239,238,231); }
-.req-chip--on i { color: rgba(239,238,231,.75); }
+.req-chip--on { background: rgb(var(--ink)); border-color: rgb(var(--ink)); color: #fff; }
+.req-chip--on i { color: rgb(255 255 255 / .75); }
 .req-suggest.mt-0 { margin-top: 0; }
-.req-more { font-size: 10px; font-weight: 600; color: rgb(16,19,29); text-decoration: underline; text-underline-offset: 2px; padding: 2px 4px; }
+.req-more { font-size: 10px; font-weight: 600; color: rgb(var(--ink)); text-decoration: underline; text-underline-offset: 2px; padding: 2px 4px; }
 
 /* double degree: courses that can count for both */
 
@@ -345,9 +345,9 @@ button, a, [role="button"] { touch-action: manipulation; }
 /* BBA side: business major section of the double degree panel */
 
 /* course can count towards both degrees of a double degree */
-.dbl-tag { margin-left: 2px; border-radius: 3px; padding: 1px 4px; background: rgb(var(--pin)); color: #fff; font: 700 8px/1.2 'IBM Plex Mono', monospace; letter-spacing: .06em; }
+.dbl-tag { margin-left: 2px; border-radius: 0; padding: 1px 4px; background: rgb(var(--pin)); color: #fff; font: 700 8px/1.2 'IBM Plex Mono', monospace; letter-spacing: .06em; }
 /* course can count towards both degrees of a double degree */
-.dbl-tag { margin-left: 2px; border-radius: 3px; padding: 1px 4px; background: rgb(var(--pin)); color: #fff; font: 700 8px/1.2 'IBM Plex Mono', monospace; letter-spacing: .06em; }
+.dbl-tag { margin-left: 2px; border-radius: 0; padding: 1px 4px; background: rgb(var(--pin)); color: #fff; font: 700 8px/1.2 'IBM Plex Mono', monospace; letter-spacing: .06em; }
 /* multi-select chips (focus areas, business majors) */
 .th-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .load-chip--sm { font-size: 8.5px; padding: 2px 5px 1px; letter-spacing: .08em; }
@@ -366,7 +366,7 @@ button, a, [role="button"] { touch-action: manipulation; }
 .cm-f.cm-narrow { flex:0 1 110px }
 .cm-f > .ui-label, .cm-f > legend { margin:0 }
 .cm-chips { display:flex;flex-wrap:wrap;gap:6px }
-.cm-entry { border:1px solid rgb(var(--line));border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px }
+.cm-entry { border:1px solid rgb(var(--line));border-radius: 0;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px }
 .cm-entry-head { display:flex;justify-content:space-between;align-items:center;gap:8px }
 .cm-repeat { display:flex;flex-direction:column;gap:8px }
 .cm-note { margin:0;font-size:12.5px;color:rgb(var(--muted)) }
@@ -375,11 +375,11 @@ button, a, [role="button"] { touch-action: manipulation; }
 
 /* The Planner's Commitments view */
 .cmp-cols { display:flex; gap:10px; overflow-x:auto; padding:4px 0 24px; scroll-snap-type:x mandatory }
-.cmp-col { flex:1 0 190px; max-width:260px; background:#fff; border-radius:16px; padding:10px; display:flex; flex-direction:column; gap:6px; scroll-snap-align:start }
+.cmp-col { flex:1 0 190px; max-width:260px; background:#fff; border-radius: 0; padding:10px; display:flex; flex-direction:column; gap:6px; scroll-snap-align:start }
 .cmp-break { background:rgb(var(--paper)); border:1.5px dashed rgb(var(--ink) / .25); flex-basis:170px }
-.cmp-add { width:24px; height:24px; padding:0; border-radius:999px; justify-content:center }
+.cmp-add { width:24px; height:24px; padding:0; border-radius: 0; justify-content:center }
 .cmp-type { margin:6px 2px 0; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:rgb(var(--muted)) }
-.cmp-card { border:1px solid rgb(var(--line)); border-radius:var(--r); padding:8px; display:flex; flex-direction:column; gap:2px; font-size:13px; background:#fff }
+.cmp-card { border:1px solid rgb(var(--line)); border-radius: 0; padding:8px; display:flex; flex-direction:column; gap:2px; font-size:13px; background:#fff }
 .cmp-card small { font-size:11.5px; color:rgb(var(--muted)) }
 .cmp-acad { background:rgb(var(--ink) / .04) }
 .cmp-btns { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px }
@@ -388,11 +388,11 @@ button, a, [role="button"] { touch-action: manipulation; }
 .explore { display:flex; flex-direction:column; gap:14px; min-width:0 }
 .explore-bar { display:flex; gap:8px; align-items:stretch; max-width:560px }
 .explore-bar input { flex:1; min-width:0 }
-.explore-filter { position:relative; display:grid; place-items:center; width:44px; border-radius:3px; background:#fff; color:rgb(var(--ink)); box-shadow:0 2px 0 rgba(0,0,0,.16) }
+.explore-filter { position:relative; display:grid; place-items:center; width:44px; border-radius: 0; background:#fff; color:rgb(var(--ink)); box-shadow:0 0 0 1px rgb(var(--ink)) }
 .explore-filter svg { width:18px; height:18px }
 .explore-filter.on, .explore-filter[aria-expanded="true"] { background:rgb(var(--ink)); color:#fff }
-.explore-filter b { position:absolute; top:-7px; right:-7px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:rgb(var(--pin)); color:#000; font:700 11px/18px var(--mono) }
-.explore-filters { display:flex; flex-direction:column; gap:12px; align-items:flex-start; background:#fff; color:rgb(var(--ink)); border-radius:3px; padding:14px 16px; box-shadow:0 2px 0 rgba(0,0,0,.16) }
+.explore-filter b { position:absolute; top:-7px; right:-7px; min-width:18px; height:18px; padding:0 4px; border-radius: 0; background:rgb(var(--pin)); color:#000; font:700 11px/18px var(--mono) }
+.explore-filters { display:flex; flex-direction:column; gap:12px; align-items:flex-start; background:#fff; color:rgb(var(--ink)); border-radius: 0; padding:14px 16px; box-shadow:0 0 0 1px rgb(var(--ink)) }
 .ef-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px }
 .ef-row > .ui-label { min-width:92px; margin:0 }
 .ef-row select { width:auto; max-width:100% }
@@ -410,11 +410,11 @@ button, a, [role="button"] { touch-action: manipulation; }
 
 /* Progress: Workload */
 .progress-extra { display:grid; gap:18px; margin-top:24px }
-.load { position:relative; min-width:0; max-width:100%; background:#fff; border-radius:16px; padding:46px 18px 18px; margin-top:34px; display:flex; flex-direction:column; gap:12px }
-/* the header: an orange sticky note, stuck on at the top left */
-.load-note { position:absolute; top:-30px; left:18px; padding:10px 22px 14px; font-size:30px; background:rgb(var(--pin)); transform:rotate(-2.5deg);
-  box-shadow:0 6px 10px -6px rgba(0,0,0,.45); clip-path:polygon(0 0,100% 0,100% 78%,90% 100%,0 100%) }
-.load-note::after { content:''; position:absolute; right:0; bottom:0; width:10%; height:22%; background:linear-gradient(135deg,#c94a10 50%,transparent 50%) }
+.load { position:relative; min-width:0; max-width:100%; background:#fff; box-shadow:0 0 0 1px rgb(var(--ink)); padding:50px 18px 18px; margin-top:24px; display:flex; flex-direction:column; gap:12px }
+/* the header: the sheet heading, in orange */
+.load-note { position:absolute; top:-1px; left:-1px; z-index:2; display:inline-flex; align-items:center; padding:7px 14px 6px; font-size:15px; line-height:1; background:rgb(var(--pin)); color:rgb(var(--ink));
+  font-family:var(--wide); font-stretch:125%; font-weight:900; letter-spacing:.14em; text-transform:uppercase }
+.load-note::after { content:''; position:absolute; left:0; right:0; bottom:-3px; height:3px; background:rgb(var(--ink)) }
 .load-bar-top { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px }
 .load-bar-top select { width:auto }
 /* Jenga towers: a block an hour, three to a layer */
@@ -422,7 +422,7 @@ button, a, [role="button"] { touch-action: manipulation; }
 .jenga { display:flex; flex-direction:column; align-items:center; gap:4px; flex:none; width:58px }
 .jenga-h { display:flex; align-items:center; gap:4px; font-family:var(--mono); font-size:10.5px; font-weight:700; white-space:nowrap }
 .jenga-stack { display:flex; flex-direction:column-reverse; width:52px; min-height:2px; position:relative; transform-origin:50% 100% }
-.jenga-stack::before { content:''; order:-1; display:block; height:3px; margin:0 -4px; background:#1a1c23; border-radius:1px }
+.jenga-stack::before { content:''; order:-1; display:block; height:3px; margin:0 -4px; background:rgb(var(--ink)); border-radius: 0}
 .jenga.busy .jenga-stack { transform:rotate(-4deg) }
 .jl { display:flex; height:11px; margin-top:1px }
 .jl.ends { gap:2px }
@@ -430,18 +430,47 @@ button, a, [role="button"] { touch-action: manipulation; }
 .jl.side { flex-direction:column; gap:0 }
 .jl.side .jb { width:100%; flex:1 }
 .jl.out { transform:translateX(38%) }
-.jb { display:block; border-radius:1.5px; box-shadow:inset 0 -1px 0 rgba(0,0,0,.25) }
+.jb { display:block; border-radius: 0; box-shadow:inset 0 -1px 0 rgba(0,0,0,.25) }
 .jb.m { background:rgb(var(--pin)) }
-.jb.c { background:#1a1c23 }
+.jb.c { background:rgb(var(--ink)) }
 .jl.side .jb.m + .jb { border-top:1px solid rgba(0,0,0,.18) }
-.jenga-flag { min-width:20px; padding:1px 8px 1px 4px; background:#fff; color:#1a1c23; box-shadow:inset 0 0 0 1.5px #1a1c23, -2px 0 0 #1a1c23;
+.jenga-flag { min-width:20px; padding:1px 8px 1px 4px; background:#fff; color:rgb(var(--ink)); box-shadow:inset 0 0 0 1.5px rgb(var(--ink)), -2px 0 0 rgb(var(--ink));
   font:700 10px var(--mono); clip-path:polygon(-3px 0,100% 0,78% 50%,100% 100%,-3px 100%) }
 .jenga-lab { font-family:var(--mono); font-size:9.5px; white-space:nowrap; margin-top:4px }
 
 /* Planner overlays: other people's modules, faint, under each term */
 .plan-ov { margin-top:6px;display:grid;gap:4px;font-size:11px;color:rgb(var(--ink) / .7) }
-.plan-ov > div { border:1.5px dashed rgb(var(--ink) / .3);border-radius:6px;padding:4px 6px;background:rgb(255 255 255 / .55) }
+.plan-ov > div { border:1.5px dashed rgb(var(--ink) / .3);border-radius: 0;padding:4px 6px;background:rgb(255 255 255 / .55) }
 .plan-ov b { display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em }
 .plan-ov ul { list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:3px 8px }
 .plan-ov li { opacity:.75 }
 .plan-ov li.shared { opacity:1;font-weight:700;color:rgb(var(--pin-d)) }
+
+/* ===================== the plotted sheet: title blocks, rules, fills ===================== */
+/* a tab's title: one very wide word on the orange datum line; controls at the line's right end */
+.svy-title { position:relative; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:14px 24px; margin:0 0 24px;
+  padding-bottom:14px; color:#fff; overflow:hidden }
+.svy-title::before { content:''; position:absolute; left:0; right:0; bottom:3px; height:9px;
+  background:repeating-linear-gradient(90deg, rgb(255 255 255 / .6) 0 1px, transparent 1px var(--grid)) }
+.svy-title::after { content:''; position:absolute; left:0; right:0; bottom:0; height:3px; background:rgb(var(--pin)) }
+.svy-word { margin:0 0 -4px; font-family:var(--wide); font-stretch:125%; font-weight:900; font-size:clamp(46px, 7.4vw, 118px); line-height:.86; letter-spacing:.015em;
+  text-transform:uppercase; white-space:nowrap; min-width:0; font-feature-settings:'ss01' }
+.svy-side { display:flex; align-items:flex-end; flex-wrap:wrap; gap:10px 16px; margin-left:auto; padding-bottom:10px }
+.svy-side .plan-gen, .svy-side .tt-arrange { margin-left:0 }
+@media (max-width: 620px) { .svy-title { margin-bottom:18px; padding-bottom:12px } .svy-word { font-size:clamp(40px, 13vw, 64px) } }
+
+/* a sheet: white, a one-pixel ink rule, a registration cross at the top left corner */
+.svy-sheet { position:relative; background:rgb(var(--paper)); box-shadow:0 0 0 1px rgb(var(--ink)) }
+.svy-sheet::before { content:''; position:absolute; top:-5px; left:-5px; width:9px; height:9px; pointer-events:none;
+  background:linear-gradient(rgb(var(--ink)) 0 0) 50% 0 / 1px 100% no-repeat, linear-gradient(rgb(var(--ink)) 0 0) 0 50% / 100% 1px no-repeat }
+
+/* a sheet's heading: a black title box at the sheet's top left corner; the orange rule under it is as
+   long as the share --used (the S/U sheet), else the whole box */
+.svy-head { position:absolute; top:-1px; left:-1px; z-index:2; display:inline-flex; align-items:center; gap:10px; padding:7px 14px 6px; background:rgb(var(--ink)); color:#fff;
+  font-family:var(--wide); font-stretch:125%; font-weight:900; font-size:15px; letter-spacing:.14em; text-transform:uppercase; line-height:1; white-space:nowrap }
+.svy-head::after { content:''; position:absolute; left:0; right:0; bottom:-3px; height:3px; background:rgb(var(--pin)); transform-origin:left; transform:scaleX(var(--used, 1)) }
+/* the band at a sheet's top edge, in a category's fill */
+.svy-band { position:absolute; top:0; left:0; right:0; height:8px; box-shadow:inset 0 -1px 0 rgb(var(--ink)) }
+/* a semester column: a load gauge up its left edge, filled to the share of the semester's normal load */
+.sem-gauge { position:absolute; top:0; bottom:0; left:0; width:8px; background:rgb(var(--ink) / .06); box-shadow:inset -1px 0 0 rgb(var(--ink)) }
+.sem-gauge::after { content:''; position:absolute; left:0; right:1px; bottom:0; height:calc(var(--load, 0) * 100%); background:rgb(var(--pin)) }

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ayShort } from '@shared/common';
 import { Found } from '../lib/found';
 import { GRADES, PASS } from '../lib/grades/curve';
-import { eraserParts, ringSvg, rulerSvg, type RulerItem } from '../lib/grades/draw';
+import { ringSvg, rulerSvg, type RulerItem } from '../lib/grades/draw';
 import { auThrough, cgpaThrough, gpaOf, termMods } from '../lib/grades/gpa';
 import { CODE_RE, cleanCode } from '../lib/grades/nusmods';
 import { stats, modGrade } from '../lib/grades/stats';
@@ -15,7 +15,7 @@ import { Field } from './Field';
 import { SvgBox } from './SvgBox';
 import type { Grades } from './useGrades';
 import { TermDrag, useDragRow, useDropTarget } from './useTermDrag';
-import { Button, EmptyState, IconButton, Toggle, segClass } from '../ui';
+import { Button, EmptyState, IconButton, Toggle, segClass, SheetHead, Title } from '../ui';
 
 /** The cGPA in cut-paper letters, or a faint -.-- before there is one. */
 export const CgText = ({ v }: { v: number | null }) => v == null
@@ -30,19 +30,12 @@ export const TermOptions = ({ g }: { g: Grades }) => (
   <>{ayList(g.S).map((a) => SEMS.map(([s]) => <option key={`${a}|${s}`} value={`${a}|${s}`}>{termLabel(a, s)}</option>))}</>
 );
 
-const Pencil = () => (
-  <div className="pencil" aria-label="Grades"><span className="pend" /><span className="barrel"><Found text="Grades" salt="pencil" scr={['w', 'o', 'w']} /></span>
-    <svg className="ptip" viewBox="0 0 60 52" preserveAspectRatio="none"><path d="M0 0 L60 26 L0 52Z" fill="rgb(var(--pin))" /><path d="M42 18.2 L60 26 L42 33.8Z" fill="rgb(var(--ink))" /></svg></div>
-);
-
 const SuCard = ({ g }: { g: Grades }) => {
   const { S, su: R, update } = g, used = R.y1 + R.later;
   const over = Object.values(R.flags).some((f) => /limit|carry|left after/.test(f)) || R.rows.some((r) => r.left < 0); // red only when the allowance itself is exceeded
-  const { worn, shavings } = eraserParts(used);
   return (
     <section className="card tab sutab" id="sumeter">
-      <div className="eraser" aria-label="S/U"><span className="rub l" /><span className="sleeve"><Found text="S/U" salt="eraser" scr={['w', 'k', 'w']} /></span>
-        <span className="rub r" style={{ width: worn }} /><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: shavings }} /></div>
+      <SheetHead used={Math.min(1, used / SU_Y1)}>S/U</SheetHead>
       <div className="subox">
         <div className="sul"><div className="su-ring"><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: ringSvg(R) }} />
           <div className={`rnum ${over ? 'over' : ''}`}><b>{used + R.planned}</b><span className="of32">/ {SU_Y1}</span></div></div></div>
@@ -146,6 +139,7 @@ export const TermBoard = ({ g, go, ui, setUi }: { g: Grades; go: (v: string) => 
   const setAdd = (u: AddUI) => setUi({ ...u, edit: ui.edit });
   return (
     <TermDrag update={update} label={(id) => { const m = S.mods.find((x) => x.id === id); return m ? `${m.code}${m.title ? ' · ' + m.title : ''}` : ''; }}>
+      <Title word="Calculator" />
       <section className="board">
         <div className="hero">
           <div>
@@ -160,7 +154,7 @@ export const TermBoard = ({ g, go, ui, setUi }: { g: Grades; go: (v: string) => 
         <SvgBox id="homesvg" draw={ruler} onOpen={go} />
       </section>
       <div className="card tab">
-        <Pencil />
+        <SheetHead>Grades</SheetHead>
         <div className="row" style={{ justifyContent: 'space-between' }}>
           {hp && hp.matric ? <span />
             : <label className="row" style={{ gap: 8 }}><h2 style={{ margin: 0 }}>Matriculated</h2>

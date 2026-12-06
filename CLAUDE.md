@@ -23,7 +23,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 
 ## The user's standing rules (apply them everywhere)
 - No notes, earmarks, disclaimers, sources or long instructions in the product; only short warnings about what the student entered. See README "Design rules".
-- Every design element uses black, white and orange (`--pin`) only.
+- Every design element uses black, white and orange (`--pin`) only. The look is the plotted survey sheet (README "Design rules"): categories and modules are told apart by solid, tinted, hatched and stippled fills (`src/lib/swatch.ts`), never by hues. `git checkout pre-redesign` is the version before it.
 - Write general rules, not special cases: one rule that covers every case, not a list of if/else exceptions.
 - **The user's action is final.** Never override it or go back to an earlier saved state. Save immediately after every user action.
 - Never remove a detail or feature that exists in `legacy/` unless the user asks.
@@ -95,8 +95,8 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - GPA per term and cumulative, with AU totals
 - Syncs with the Home profile and with the planner's modules (three-way merge)
 - "Go home" link
-- Pencil and eraser controls on the board
-- Points calculators under the board (`src/lib/points/`, schemes in `shared/data/points/`): a Hall card (highlighter header) then a SEP card (binder-clip header), shown only when a scheme applies (hall or degree's school). The total is big in the middle, with "<Hall> Points" or "<Degree> SEP Points" under it; a double degree in two schools switches between its two SEP schemes at the card's top right. Every value is filled in: where NUS publishes none (SoC's SEP-CCA, halls), Moderated's estimate on the Business School's scale. No notes
+- The board under the title: the big cGPA, the AU, the pre-S/U switch and the grade ruler; the Grades sheet and the S/U sheet each with a black sheet heading (`SheetHead`); the S/U heading's orange rule is as long as the Year 1 allowance used
+- Points calculators under the board (`src/lib/points/`, schemes in `shared/data/points/`): a Hall sheet then a SEP sheet, each with a black sheet heading, shown only when a scheme applies (hall or degree's school). The total is big in the middle, with "<Hall> Points" or "<Degree> SEP Points" under it; a double degree in two schools switches between its two SEP schemes at the card's top right. Every value is filled in: where NUS publishes none (SoC's SEP-CCA, halls), Moderated's estimate on the Business School's scale. No notes
 - An optional due date on each assessment (Date or Week/Day); deadlines show in the Timetable week view, its Due soon list and Progress's week load
 
 **Planner** (was the Module Planner)
@@ -117,7 +117,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 
 **Progress** (its own tab, drawn by the Planner)
 - Spider, river and network graph. The network has zoom, node spread and cluster gravity sliders, search, a semester timeline scrubber, and "Unlocked in your plan".
-- Workload (orange note header), Semester | Weekly, centred, no legend: each term's hours a week (AU × NUS's 2.5 hours per AU, not adjustable, plus commitments), or one chosen term's weeks W0 to the exams (lessons, commitments, deadlines), drawn as Jenga towers; busy ones lean
+- Workload (an orange sheet heading), Semester | Weekly, centred, no legend: each term's hours a week (AU × NUS's 2.5 hours per AU, not adjustable, plus commitments), or one chosen term's weeks W0 to the exams (lessons, commitments, deadlines), drawn as Jenga towers; busy ones lean
 - The journal was removed at the user's request; its saved key stays so old saves load
 
 **Timetable**

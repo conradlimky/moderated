@@ -1,7 +1,8 @@
+import { fillFor, swatch } from '../lib/swatch';
 import { COMMITMENT_TYPES, type Commitment } from '../lib/commitments';
 import { Found, Ticks } from '../lib/found';
 import { mayDoubleCount, type ProgrammeAllocation } from '../lib/requirementAllocation';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Major, MajorCategory, Module, PlacedModule, StudentSemester, WaivedModule } from '@shared/types';
 import type { RequirementStatus, Stats } from '../lib/studyPlan';
 import { computeProgrammeElectives, matchesFulfiller } from '../lib/studyPlan';
@@ -201,7 +202,7 @@ export const StatsSummary = ({
           internships={[...(openPart.programme.businessInternships ?? []), ...(bizThesis ? [bizThesis] : [])]} />
       ) : openPart && (
         <DblContext.Provider value={openPart.dblCodes}>
-          <section id={`category-panel-${openPart.id}`} className="rounded-4xl bg-paper p-5 shadow-soft" style={{ borderTop: `5px solid ${openPart.color}` }}>
+          <section id={`category-panel-${openPart.id}`} className="svy-sheet relative p-5 pt-6"><Band color={openPart.color} />
             <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
               <h2 className="text-sm font-semibold text-ink">{openPart.label}</h2>
               <span className="text-xs text-muted">{openPart.value}/{openPart.target} AU</span>
@@ -256,6 +257,9 @@ export const StatsSummary = ({
 };
 
 /** Several picks stored as a list; the last one can't be switched off. */
+/** The band at a sheet's top edge, in a category's fill. */
+const Band = ({ color }: { color?: string }) => <span className="svy-band" aria-hidden="true" style={swatch(color)} />;
+
 const usePicks = (key: string, fallback: string[]) => {
   const [picks, setPicks] = useState<string[]>(() => {
     const v = storage.readJSON<unknown>(key, null); return Array.isArray(v) && v.length ? v : fallback;
@@ -303,7 +307,7 @@ const BusinessMajorPanel = ({ id, color, rows, value, target, lookup, nameOf, pl
 }) => {
   const generalDone = rows.every(r => r.fulfilled);
   return (
-    <section id={id} className="rounded-4xl bg-paper p-5 shadow-soft" style={{ borderTop: `5px solid ${color}` }}>
+    <section id={id} className="svy-sheet relative p-5 pt-6"><Band color={color} />
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
         <h2 className="text-sm font-semibold text-ink">Business Major</h2>
         <span className="text-xs text-muted">{value}/{target} AU</span>
@@ -457,11 +461,11 @@ const StatCard = ({
 }) => {
   const pct = target ? Math.min(100, (value / target) * 100) : null;
   const className =
-    'stat-card flex flex-1 min-w-[124px] flex-col justify-between px-3.5 py-2.5 text-left cursor-pointer select-none';
+    'stat-card flex flex-1 min-w-[124px] flex-col justify-between pl-6 pr-3.5 py-2.5 text-left cursor-pointer select-none';
   const style = {
-    borderLeftColor: color,
+    '--fill': fillFor(color),
     boxShadow: isOpen ? '0 0 0 2px rgb(var(--pin))' : undefined,
-  };
+  } as CSSProperties;
   const content = (
     <>
       <span className="stat-card__label text-[10px] text-ink/75 font-bold tracking-wider uppercase">{label}</span>
@@ -572,11 +576,7 @@ const CategoryPanel = ({
   const allPlacedCodes = new Set(plannerModules.map((module) => module.code));
 
   return (
-    <section
-      id={id}
-      className="rounded-4xl bg-paper p-5 shadow-soft"
-      style={{ borderTop: `5px solid ${category.color}` }}
-    >
+    <section id={id} className="svy-sheet relative p-5 pt-6"><Band color={category.color} />
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
         <h2 className="text-sm font-semibold text-ink">{category.label}</h2>
         {hasTarget && (
@@ -848,7 +848,7 @@ export const RequirementRow = ({
         <div className="flex flex-col min-w-0 flex-grow">
           <span
             className="font-mono text-xs font-bold leading-relaxed break-words"
-            style={{ color: req.fulfilled ? 'rgb(20,20,19)' : MUTED }}
+            style={{ color: req.fulfilled ? 'rgb(var(--ink))' : MUTED }}
           >
             {title}
           </span>
@@ -943,7 +943,7 @@ const ModuleStatusRow = ({
     <div className="flex min-w-0 flex-col">
       <span
         className="font-mono text-xs font-bold leading-relaxed"
-        style={{ color: fulfilled ? 'rgb(20,20,19)' : MUTED }}
+        style={{ color: fulfilled ? 'rgb(var(--ink))' : MUTED }}
       >
         {module.code}
         {isDbl(module.code) && <span className="dbl-tag ml-1.5 align-middle">DBL</span>}
@@ -959,12 +959,12 @@ export const StatusDot = ({ fulfilled }: { fulfilled: boolean }) => (
   <span
     className="mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[10px]"
     style={{
-      backgroundColor: fulfilled ? 'rgb(20,20,19)' : 'transparent',
+      backgroundColor: fulfilled ? 'rgb(var(--ink))' : 'transparent',
       border: fulfilled ? 'none' : `1.5px solid ${MUTED}`,
     }}
   >
     {fulfilled && (
-      <Icon name="check" className="h-2.5 w-2.5 text-[rgb(239,238,231)]" />
+      <Icon name="check" className="h-2.5 w-2.5 text-white" />
     )}
   </span>
 );

@@ -2,25 +2,21 @@
 .tt { font-family:var(--sans); font-size:15px; color:rgb(var(--ink)); line-height:1.4 }
 .tt .wrap { max-width:2560px; margin:0 auto; padding:26px var(--pad) 60px }
 
-/* the title: a punched time card */
-.timecard { display:inline-flex; align-items:center; gap:14px; position:relative; margin:4px 0 22px; padding:12px 26px 10px 18px; background:rgb(var(--paper));
-  font-size:30px; transform:rotate(-1deg); box-shadow:var(--shadow-cut); border-top:8px solid rgb(var(--pin)); border-radius:var(--r-sm) }
-.timecard .tc-slot { width:12px; height:26px; border-radius:6px; background:rgb(var(--felt-d)); box-shadow:inset 0 2px 2px rgba(0,0,0,.35) }
 
 .tt-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; margin-bottom:14px }
 .tt-terms { flex-wrap:wrap; background:rgb(var(--paper) / .92); font-family:var(--mono); font-size:12px }
 .tt-terms > button { font-weight:600 }
 .tt-terms small { margin-left:4px; font-size:10px; opacity:.6 }
-.tt-sum { margin:0; color:#dfe6ff; font-family:var(--mono); font-size:12.5px }
+.tt-sum { margin:0; color:#fff; font-family:var(--mono); font-size:12.5px }
 .tt-sum b { color:#fff }
 
 .tt-notes { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px }
-.tt-notes li { display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:var(--r); background:rgb(var(--paper)); font-size:13.5px; font-weight:600; border-left:4px solid rgb(var(--pin)) }
+.tt-notes li { display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius: 0; background:rgb(var(--paper)); font-size:13.5px; font-weight:600; border-left:4px solid rgb(var(--pin)) }
 
 /* the header: the time card at the left, Generate Timetable and Exam View at the right */
 .tt-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px 16px }
 .tt-arrange { display:inline-grid; justify-items:stretch; gap:8px; position:relative; margin-left:auto }
-.tt-card { background:rgb(var(--paper)); border-radius:var(--r); padding:14px; box-shadow:0 2px 0 rgba(0,0,0,.18),0 16px 30px -18px rgba(0,0,0,.6) }
+.tt-card { background:rgb(var(--paper)); border-radius: 0; padding:14px; box-shadow:0 0 0 1px rgb(var(--ink)) }
 
 /* the week */
 .tt-grid { display:grid; grid-template-columns:44px repeat(var(--days), minmax(0,1fr)); grid-template-rows:24px calc(var(--hours) * 46px) }
@@ -32,49 +28,50 @@
 .tt-hours span:first-child { transform:none }
 .tt-col { position:relative; border-left:1px solid rgb(var(--line));
   background-image:linear-gradient(rgb(var(--line)) 1px, transparent 1px); background-size:100% calc(100% / var(--hours)) }
-.tt-lesson { position:absolute; display:flex; flex-direction:column; gap:1px; overflow:hidden; text-align:left; padding:3px 5px; border:0; border-radius:var(--r);
-  background:rgb(var(--c)); color:rgb(var(--ink)); font-size:11px; line-height:1.2; cursor:pointer; box-shadow:inset 0 0 0 1px rgb(var(--ink) / .12); outline-offset:1px }
+.tt-lesson { position:absolute; display:flex; flex-direction:column; gap:1px; overflow:hidden; text-align:left; padding:3px 5px; border:0; border-radius: 0;
+  background:var(--c); color:rgb(var(--ink)); font-size:11px; line-height:1.2; cursor:pointer; box-shadow:inset 0 0 0 1px rgb(var(--ink) / .5); outline-offset:1px }
 .tt-lesson b { font-family:var(--mono); font-size:11px }
 .tt-lesson .v { color:rgb(var(--ink) / .7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .tt-lesson .lk { display:inline; width:10px; height:10px; vertical-align:-1px }
 .tt-lesson:hover { filter:brightness(1.03); box-shadow:inset 0 0 0 1px rgb(var(--ink) / .4) }
 .tt-lesson:focus-visible { outline:2px solid rgb(var(--pin)) }
 .tt-lesson.on { box-shadow:inset 0 0 0 2px rgb(var(--ink)) }
-.tt-lesson.clash { box-shadow:inset 0 0 0 2px rgb(var(--bad)); background-image:repeating-linear-gradient(135deg, transparent 0 6px, rgb(var(--bad) / .12) 6px 12px) }
+.tt-lesson.clash { box-shadow:inset 0 0 0 2px rgb(var(--pin-d)); background-image:repeating-linear-gradient(135deg, transparent 0 6px, rgb(var(--pin-d) / .2) 6px 12px) }
 /* another class for the lesson clicked: faint until picked */
-.tt-lesson.alt { background:rgb(var(--c) / .28); box-shadow:inset 0 0 0 1px rgb(var(--ink) / .3); color:rgb(var(--ink) / .75); border:1px dashed rgb(var(--ink) / .35); z-index:1 }
-.tt-lesson.alt:hover { background:rgb(var(--c) / .6) }
+.tt-lesson.alt { background:var(--c); opacity:.45; box-shadow:inset 0 0 0 1px rgb(var(--ink) / .3); border:1px dashed rgb(var(--ink) / .5); z-index:1 }
+.tt-lesson.alt:hover { opacity:.8 }
 
 /* phones: a list per day */
 .tt-days { display:grid; gap:14px }
 .tt-days h3 { margin:0 0 6px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:rgb(var(--muted)) }
 .tt-days ul { list-style:none; margin:0; padding:0; display:grid; gap:6px }
-.tt-days li { display:grid; grid-template-columns:86px 1fr; gap:8px; padding:8px 10px; border-radius:var(--r); background:rgb(var(--c)) }
-.tt-days li.clash { box-shadow:inset 0 0 0 2px rgb(var(--bad)) }
+.tt-days li { display:grid; grid-template-columns:86px 1fr; gap:8px; padding:8px 10px; background:var(--c); box-shadow:inset 0 0 0 1px rgb(var(--ink) / .5) }
+.tt-days li.clash { box-shadow:inset 0 0 0 2px rgb(var(--pin-d)) }
 .tt-days .t { font-family:var(--mono); font-size:12px }
 .tt-days .w small { display:block; color:rgb(var(--ink) / .7); font-size:12px }
 
 /* the tools: a row under the timetable, warnings first */
 .tt-side { display:grid; gap:12px; margin-top:18px }
 .tt-side-cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); grid-auto-rows:1fr; gap:12px; align-items:stretch }
-.tt-side-cards > * { background:rgb(var(--paper)); border-radius:var(--r); padding:12px; margin:0; box-shadow:0 2px 0 rgba(0,0,0,.18) }
+.tt-side-cards > * { background:rgb(var(--paper)); border-radius: 0; padding:12px; margin:0; box-shadow:0 0 0 1px rgb(var(--ink)) }
 .tt-add { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:8px }
 .tt-add input { width:min(320px, 100%) }
 .tt-adds { display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px; margin-top:12px }
 .tt-results { position:absolute; left:0; right:0; top:100%; z-index:30; list-style:none; margin:4px 0 0; padding:4px; background:rgb(var(--paper));
-  border:1px solid rgb(var(--line)); border-radius:var(--r); box-shadow:0 18px 40px -12px rgba(0,0,0,.55); max-height:320px; overflow:auto }
+  border:1px solid rgb(var(--line)); border-radius: 0; box-shadow:0 0 0 1px rgb(var(--ink)); max-height:320px; overflow:auto }
 .tt-results li[aria-selected="true"] .tt-result { background:rgb(var(--canvas)) }
 .tt-result { width:100%; justify-content:flex-start; text-align:left; color:rgb(var(--ink)); font-weight:400 }
 .tt-result b { font-family:var(--mono); font-weight:600 }
-.tt-err { margin:6px 0 0; color:rgb(var(--bad)); font-size:13px }
-.tt-mod { border:1px solid rgb(var(--line)); border-left:6px solid rgb(var(--c)); border-radius:var(--r); padding:8px 8px 8px 10px }
+.tt-err { margin:6px 0 0; color:rgb(var(--pin-d)); font-size:13px }
+.tt-mod { position:relative; border:1px solid rgb(var(--ink)); padding:8px 8px 8px 16px }
+.tt-mod::before { content:''; position:absolute; top:0; bottom:0; left:0; width:8px; background:var(--c); box-shadow:inset -1px 0 0 rgb(var(--ink)) }
 .tt-mod.is-hidden { opacity:.55 }
 .tt-mod-head { display:flex; align-items:flex-start; gap:6px }
 .tt-mod-head .nm { flex:1; min-width:0 }
 .tt-mod-head .nm b { font-family:var(--mono) }
 .tt-mod-head .nm small { display:block; color:rgb(var(--muted)); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-.tt-mod .tag { margin-left:6px; padding:1px 5px; border-radius:var(--r-sm); background:rgb(var(--canvas)); font-family:var(--mono); font-size:10px; letter-spacing:.04em; color:rgb(var(--muted)) }
-.tt-mod .tag.bad { background:rgb(var(--bad)); color:#fff }
+.tt-mod .tag { margin-left:6px; padding:1px 5px; border-radius: 0; background:rgb(var(--canvas)); font-family:var(--mono); font-size:10px; letter-spacing:.04em; color:rgb(var(--muted)) }
+.tt-mod .tag.bad { background:rgb(var(--pin-d)); color:#fff }
 .tt-mod-note, .tt-exam { margin:6px 0 0; font-size:12.5px; color:rgb(var(--muted)) }
 .tt-types { list-style:none; margin:6px 0 0; padding:0; display:grid; gap:4px }
 .tt-types li { display:grid; grid-template-columns:40px minmax(0,1fr) auto; align-items:center; gap:4px }
@@ -82,7 +79,6 @@
 .tt-types select { padding:4px 6px; font-size:12.5px }
 
 @media (max-width: 620px) {
-  .timecard { font-size:24px; margin-bottom:16px }
   .tt-sum { width:100% }
 }
 .tt-move { display:flex; margin-top:6px; padding:3px 9px; font-size:12.5px }
@@ -94,9 +90,9 @@
 .tt-exams { display:grid; gap:14px }
 .tt-exams h3 { margin:0 0 6px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:rgb(var(--muted)) }
 .tt-exams ul { list-style:none; margin:0; padding:0; display:grid; gap:6px }
-.tt-exams li { display:grid; grid-template-columns:150px 1fr; gap:8px; padding:8px 10px; border-radius:var(--r); background:rgb(var(--canvas)) }
-.tt-exams li.clash { box-shadow:inset 0 0 0 2px rgb(var(--bad)) }
-.tt-exams li small { display:block; color:rgb(var(--bad)); font-size:12px }
+.tt-exams li { display:grid; grid-template-columns:150px 1fr; gap:8px; padding:8px 10px; border-radius: 0; background:rgb(var(--canvas)) }
+.tt-exams li.clash { box-shadow:inset 0 0 0 2px rgb(var(--pin-d)) }
+.tt-exams li small { display:block; color:rgb(var(--pin-d)); font-size:12px }
 .tt-exams .t { font-family:var(--mono); font-size:12px }
 /* empty hours: a block each, "+ Add commitment" on hover, focus, tap or drag */
 .tt-cell { position:absolute; left:0; width:100%; border:0; background:transparent; padding:0; cursor:cell; z-index:0; display:flex; align-items:center; justify-content:center }
@@ -110,7 +106,7 @@
 .tt-lesson.tt-cm { background:rgb(var(--paper)); background-image:repeating-linear-gradient(135deg, transparent 0 5px, rgb(var(--ink) / .06) 5px 10px);
   box-shadow:inset 0 0 0 1.5px rgb(var(--ink) / .55) }
 .tt-lesson.tt-cm b { font-family:inherit }
-.tt-lesson.tt-cm.clash { box-shadow:inset 0 0 0 2px rgb(var(--bad)) }
+.tt-lesson.tt-cm.clash { box-shadow:inset 0 0 0 2px rgb(var(--pin-d)) }
 .tt-day-head small { display:block; font-size:10px; letter-spacing:0; font-weight:500 }
 .tt-grid:has(.tt-day-head small) { grid-template-rows:36px calc(var(--hours) * 46px) }
 
@@ -137,12 +133,12 @@
 .tt-cms { margin-top:12px }
 .tt-cms-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px }
 .tt-cms-head h3 { margin:0; font-size:13px; font-weight:700 }
-.tt-cm-item { --c: var(--paper) }
+.tt-cm-item { --c: rgb(var(--paper)) }
 .tt-cm-times { margin:6px 0 0; padding-left:16px; font-size:12px; display:flex; flex-direction:column; gap:2px }
 .tt-cm-times .past { color:rgb(var(--muted)); text-decoration:line-through }
 .tt-days li.cm .w { background:none; border:0; padding:0; text-align:left; font:inherit; cursor:pointer }
 .tt-days li.cm { background:rgb(var(--paper)); box-shadow:inset 0 0 0 1.5px rgb(var(--ink) / .5) }
-.tt-due { display:block; margin:2px 3px 0; padding:1px 4px; border-radius:3px; background:rgb(var(--pin)); color:#fff; font-size:9.5px; letter-spacing:0; text-transform:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.tt-due { display:block; margin:2px 3px 0; padding:1px 4px; border-radius: 0; background:rgb(var(--pin)); color:#fff; font-size:9.5px; letter-spacing:0; text-transform:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .tt-days .tt-due { display:inline-block; margin:0 0 6px; font-size:11px }
 .tt-grid:has(.tt-due) { grid-template-rows:auto calc(var(--hours) * 46px) }
 
@@ -150,11 +146,11 @@
 .tt-overlays { display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px;font-size:12px }
 .tt-overlays > span { font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;color:rgb(var(--muted));font-size:10.5px }
 .tt-ov { position:absolute;z-index:0;pointer-events:none;padding:2px 4px;overflow:hidden;font-size:10.5px;line-height:1.25;
-  color:rgb(var(--ink) / .75);border:1.5px dashed rgb(var(--ink) / .35);border-radius:4px;
+  color:rgb(var(--ink) / .75);border:1.5px dashed rgb(var(--ink) / .35);border-radius: 0;
   background:repeating-linear-gradient(135deg, rgb(var(--ink) / .06) 0 6px, rgb(var(--ink) / .12) 6px 12px) }
 .tt-ov span { display:block;font-weight:700 }
 .tt-ov.cm { border-style:dotted }
-.tt-cell.free { background:rgb(46 160 90 / .13) }
+.tt-cell.free { background:rgb(var(--pin) / .14) }
 .tt-free { margin-top:12px;font-size:13px }
 .tt-free h3 { font-size:13px;font-weight:700;margin:0 0 4px }
 .tt-free ul { list-style:none;margin:0;padding:0;display:grid;gap:2px }

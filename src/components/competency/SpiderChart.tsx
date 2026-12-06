@@ -24,7 +24,7 @@ export const SpiderChart = ({ totals }: { totals: Record<DisciplineId, number> }
         aria-label={`Academic Units by discipline: ${ids.map((id, i) => `${DISCIPLINES[id].shortLabel} ${values[i]}`).join(', ')}`}>
         {rings.map((f) => (
           <polygon key={f} points={ids.map((_, i) => at(i, f).join(',')).join(' ')}
-            fill={f === 1 ? '#f6f8fc' : 'none'} stroke="rgb(var(--line))" strokeWidth={f === 1 ? 1.4 : 1} strokeDasharray={f === 1 ? undefined : '3 3'} />
+            fill={f === 1 ? '#ffffff' : 'none'} stroke="rgb(var(--line))" strokeWidth={f === 1 ? 1.4 : 1} strokeDasharray={f === 1 ? undefined : '3 3'} />
         ))}
         {ids.map((id, i) => {
           const [x, y] = at(i, 1);

@@ -763,7 +763,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
       context.beginPath();
       context.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
       if (node.status === 'waived') {
-        context.fillStyle = '#f6f8fc';
+        context.fillStyle = '#ffffff';
       } else if (node.status === 'unplaced') {
         context.fillStyle = token('canvas', 0.6);
       } else {
@@ -866,7 +866,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
           context.strokeStyle = token('canvas', 0.92);
           context.lineWidth = 2.5;
           context.strokeText(shortName, node.x, subY);
-          context.fillStyle = '#57534e';
+          context.fillStyle = token('muted');
           context.fillText(shortName, node.x, subY);
         }
       }
@@ -1119,7 +1119,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
                     className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-all"
                     style={
                       active
-                        ? { backgroundColor: info.color, borderColor: info.color, color: '#f6f8fc' }
+                        ? { backgroundColor: info.color, borderColor: info.color, color: '#ffffff' }
                         : {
                             backgroundColor: 'rgba(255,255,255,0.45)',
                             borderColor: 'rgb(var(--ink) / 0.13)',
@@ -1129,7 +1129,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
                   >
                     <span
                       className="h-1.5 w-1.5 rounded-full"
-                      style={{ backgroundColor: active ? '#f6f8fc' : info.color }}
+                      style={{ backgroundColor: active ? '#ffffff' : info.color }}
                     />
                     {info.shortLabel}
                   </button>
@@ -1224,7 +1224,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
                 step="0.1"
                 value={spread}
                 onChange={(e) => setSpread(Number.parseFloat(e.target.value))}
-                className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink/15 accent-[#605c4e]"
+                className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink/15 accent-[#ff5b1a]"
                 aria-label="Node spread slider"
               />
             </div>
@@ -1241,7 +1241,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
                 step="0.1"
                 value={gravity}
                 onChange={(e) => setGravity(Number.parseFloat(e.target.value))}
-                className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink/15 accent-[#605c4e]"
+                className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink/15 accent-[#ff5b1a]"
                 aria-label="Cluster gravity slider"
               />
             </div>
@@ -1313,7 +1313,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
 
           {/* Direct Prerequisites List */}
           <div className="mt-3 border-t border-ink/10 pt-2.5">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-[#2143c0]">
+            <div className="text-[9px] font-bold uppercase tracking-wider text-pin-d">
               Requires ({directPrereqs.length})
             </div>
             {directPrereqs.length === 0 ? (
@@ -1325,7 +1325,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
                     key={prereq.id}
                     type="button"
                     onClick={() => panToNode(prereq.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-ink/15 bg-canvas px-2 py-0.5 font-mono text-[10px] font-semibold text-ink transition-colors hover:border-[#2143c0] hover:bg-[#2143c0]/10"
+                    className="inline-flex items-center gap-1 rounded-lg border border-ink/15 bg-canvas px-2 py-0.5 font-mono text-[10px] font-semibold text-ink transition-colors hover:border-pin hover:bg-pin/10"
                     title={`Jump to ${prereq.code}: ${prereq.name}`}
                   >
                     <span>{prereq.code}</span>
@@ -1337,7 +1337,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
 
           {/* Direct Unlocks List */}
           <div className="mt-2.5 border-t border-ink/10 pt-2">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-[#c93d06]">
+            <div className="text-[9px] font-bold uppercase tracking-wider text-pin-d">
               Unlocks ({directUnlocks.length})
             </div>
             {directUnlocks.length > 0 && (
@@ -1347,7 +1347,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
                     key={unlock.id}
                     type="button"
                     onClick={() => panToNode(unlock.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-ink/15 bg-canvas px-2 py-0.5 font-mono text-[10px] font-semibold text-ink transition-colors hover:border-[#c93d06] hover:bg-[#c93d06]/10"
+                    className="inline-flex items-center gap-1 rounded-lg border border-ink/15 bg-canvas px-2 py-0.5 font-mono text-[10px] font-semibold text-ink transition-colors hover:border-pin hover:bg-pin/10"
                     title={`Jump to ${unlock.code}: ${unlock.name}`}
                   >
                     <span>{unlock.code}</span>
@@ -1411,7 +1411,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
                 max={Math.max(0, timeline.length - 1)}
                 value={timelineIndex ?? Math.max(0, timeline.length - 1)}
                 onChange={(event) => setTimelineIndex(Number(event.target.value))}
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink/15 accent-[#605c4e]"
+                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink/15 accent-[#ff5b1a]"
                 aria-label="Semester timeline scrubber"
               />
             </label>

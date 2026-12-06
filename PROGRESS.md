@@ -532,3 +532,40 @@ degree) and two code audits (wording and design rules; logic and data flow). Wha
   links and instructions removed from Explore, the Planner's dialogs and cards, Progress, the
   Calculator's module page and the calendar-file dialog, per the design rules; "Remove" for taking
   things out, "Done" to close; sentence case for labels.
+
+## The redesign: the plotted sheet
+Run with the antialgorithm skill: the start point was rolled from outside (a seed over method,
+colour, region and voice), the obvious answer (the cut-paper stationery on felt the site had, and
+the dark-mode dashboard it would otherwise become) was named and set aside, and the look was
+taken from the subject instead: a plan is a drawing to scale, so the site is a plotted survey
+sheet. The version before it is the git tag `pre-redesign` and
+`backup/moderated-pre-redesign-2026-12-07.zip`; `git checkout pre-redesign` brings it back.
+- **The ground:** the blue page carries a fine coordinate grid (a line every 24px, a heavier one
+  every fifth), fixed while the page scrolls (`src/shell/shell.css`); the tab bar's tabs are set
+  in the wide survey capitals, the open one underlined in orange.
+- **Titles:** every tab opens with its name as one very wide word (Archivo at 125% width) on an
+  orange datum line, the tab's main controls (Generate Plan, Generate Timetable, Commitment view,
+  Exam view) standing at the line's right end (`Title`, `src/ui/Title.tsx`). Home's lanyard hangs
+  from the line. The bookmark, sticky note, ship tag, folder tab, time card, pencil, eraser,
+  highlighter and binder clip are gone.
+- **Sheets:** white, a one-pixel ink rule, square corners everywhere (every radius token is 0,
+  Tailwind's `rounded-*` included), no drop shadows (`.svy-sheet`, `--shadow-*`). A sheet's heading
+  is a black title box at its top-left corner (`SheetHead`); the orange rule under it can carry a
+  share (the S/U sheet's rule is as long as the Year 1 allowance used).
+- **Fills instead of hues:** categories, requirement parts, Timetable modules and the Progress
+  disciplines are told apart by ten fills in black, white and orange only: solid white, orange
+  tints, ink and orange hatching, stippling, horizontal rules and cross-hatching
+  (`--hatch-o`, `--hatch-k`, `--lines-k`, `--dots-o`, `--dots-k`, `--cross-o` in `tokens.css`;
+  `fillFor` / `swatch` in `src/lib/swatch.ts` hash a category's colour to a fill, so a category
+  keeps its fill wherever it is drawn: module cards, waived cards, the stats sheets' bands, the
+  print view's legend, the details dialog's pill). The `--mod-*` palette is the same set.
+- **Data in the method:** each semester column has a load gauge up its left edge, filled to the
+  share of the normal 20 AU; a stat card's left band is its category's fill; the S/U heading's
+  rule is the allowance used; a Timetable lesson's fill is its module's, faint for alternatives.
+- **States:** `--ok` is ink and `--bad` the dark orange, so a warning is orange and a figure in
+  order needs no colour. The greens, reds, blues, yellows, ambers and greys that were hard-coded
+  (dialog pills, the double-count warning, the review chips, the edited-resume highlight, the
+  Progress disciplines, the Calculator's bell curve and ruler) are now tokens or white alphas.
+- **Checks:** vitest 1389, `npm run build` (with `check-terms`), `check-unused`, Playwright 109
+  (the title selectors in `e2e/` now read `.svy-title` and `.svy-head`). The drawing parity test
+  compares geometry and text, not fills, strokes or radii.

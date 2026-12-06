@@ -1,3 +1,4 @@
+import { fillFor } from '../lib/swatch';
 import { useState } from 'react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import type { Major, WaivedModule } from '@shared/types';
@@ -49,7 +50,7 @@ const WaivedCard = ({ module, major, onDelete, onEdit, onMove, moveTargets = [],
       className={`relative group rounded-xl p-2.5 cursor-grab active:cursor-grabbing select-none ${compact ? 'flex-shrink-0 w-[155px]' : ''}`}
       style={{
         // waived: a paler, dashed block, since it adds no units
-        backgroundColor: `color-mix(in srgb, ${category?.color ?? '#c8d2f6'} 45%, #ffffff)`,
+        background: fillFor(category?.color),
         border: '1.5px dashed rgb(var(--ink) / .45)',
         transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
         opacity: isDragging ? 0.35 : 1,

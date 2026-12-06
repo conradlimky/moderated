@@ -11,12 +11,11 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { COURSES, listedUnits } from '../lib/courses';
 import { spanOf, termUnits } from '../lib/studyPlan';
 import { familyMembers, isSectionCode } from '../lib/variants';
-import { Found } from '../lib/found';
 import {
   acadYearOf, arrange, assignColours, dropClass, variantClasses, examSchedule, termStart, toIcs, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
   gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, termWeeksOf, typeShort, weeksLabel, type Exam, type Lesson, type Variant,
 } from '../lib/timetable';
-import { Button, Dialog, EmptyState, GenerateBlock, Icon, IconButton, PickChip, Segmented, Toggle, ViewButton, fieldClass } from '../ui';
+import { Button, Dialog, EmptyState, GenerateBlock, Icon, IconButton, PickChip, Segmented, Title, Toggle, ViewButton, fieldClass } from '../ui';
 import { Criteria } from './Criteria';
 import { addDays, bothForms, mondayOf, weeksFor, type Week } from '../lib/calendar';
 import {
@@ -361,11 +360,10 @@ export const TimetableApp = () => {
   return (
     <div className="tt" onKeyDown={onKey}>
       <div className="wrap">
-        <div className="tt-head">
-          <div className="timecard" aria-label="Timetable"><span className="tc-slot" /><Found text="Timetable" salt="time" scr={['w', 'k', 'w']} /></div>
+        <Title word="Timetable">
           <Arrange prefs={prefs} onPrefs={setPrefs} onArrange={() => void autoArrange()} disabled={!arrangeable.length || busy} onUndo={applied.length ? undoArrange : undefined}
             exams={mode === 'exams'} onExams={(on) => save({ ...state, mode: on ? 'exams' : 'week' })} />
-        </div>
+        </Title>
 
         <div className="tt-bar">
           <div role="group" aria-label="Term" className="ui-pills tt-terms">

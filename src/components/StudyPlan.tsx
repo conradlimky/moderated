@@ -11,13 +11,12 @@ import { CommitmentStats, StatsSummary } from './StatsSummary';
 import { COMMITMENTS_KEY, readCommitments } from '../lib/commitments';
 import { SemesterGrid } from './SemesterGrid';
 import { CommitmentPlan } from './CommitmentPlan';
-import { ViewButton } from '../ui';
+import { Title, ViewButton } from '../ui';
 import { doubleCountCourses, doubleCountedUnits } from './DoubleCountPanel';
 import { Dialog } from './Dialog';
 import { PrintView } from './PrintView';
 import { CompetencyExplorer } from './competency/CompetencyExplorer';
 import { LoadSection } from './progress/LoadSection';
-import { Found } from '../lib/found';
 import { readHomeProfile, writeHomeProfile, GENERATE_KEY } from '@shared/host';
 import * as storage from '@shared/storage';
 import { useRoute, type Tab } from '../shell/route';
@@ -185,13 +184,12 @@ export const StudyPlan = ({
               <main className="flex min-w-0 flex-1 flex-col">
                     <div className="plan-top px-6 pt-10 pb-2">
                       <div className="max-w-[2560px] mx-auto w-full">
-                        <div className="plan-head">
-                          <div className="bookmark" aria-label="Planner"><span className="bm-body"><Found text="PLanner" salt="plan" scr={['w', 'k', 'w']} /></span></div>
+                        <Title word="Planner">
                           <div className="plan-gen">
                             {!isReviewMode && <GeneratePlan onUndo={canUndoGenerate ? undoGenerate : undefined} />}
                             <ViewButton on={show === 'commitments'} onChange={(on) => setShow(on ? 'commitments' : 'modules')}>Commitment View</ViewButton>
                           </div>
-                        </div>
+                        </Title>
                         {show === 'commitments' ? <CommitmentStats items={commitments} /> : <StatsSummary
                           major={major}
                           stats={stats}
@@ -256,7 +254,7 @@ export const StudyPlan = ({
       {seen.has('progress') && (
         <PaneOf tab="progress">
           <div className="felt-page max-w-[2560px] mx-auto px-4 sm:px-6 pt-10 pb-10 w-full">
-            <div className="sticky-note" aria-label="Progress"><Found text="Progress" salt="prog" scr={['w', 'o', 'k']} /></div>
+            <Title word="Progress" />
             <CompetencyExplorer
               major={major}
               semesters={semesters}
@@ -272,7 +270,7 @@ export const StudyPlan = ({
       {seen.has('explore') && (
         <PaneOf tab="explore">
           <div className="felt-page max-w-[2560px] mx-auto px-4 sm:px-6 pt-10 pb-10 w-full">
-            <div className="ship-tag" aria-label="Explore"><span className="ship-tag__body"><Found text="Explore" salt="expl" scr={['w', 'k', 'w']} /></span></div>
+            <Title word="Explore" />
             <Explore
               majors={majors}
               majorId={majorId}
