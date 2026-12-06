@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Segmented } from '../../ui';
 import { prereqBases } from '../../lib/prereqs';
 import type { DisciplineId, RiverData, RiverPebble } from './competencyTypes';
 import {
@@ -463,28 +464,8 @@ export const RiverView = ({ data }: Props) => {
         </svg>
       </div>
       <div className="flex justify-end px-3 pb-2.5">
-        <div className="flex items-center gap-0.5 rounded-xl border border-ink/10 bg-[#f6f8fc]/80 p-0.5 text-[11px]">
-          <button
-            type="button"
-            onClick={() => setMode('workload')}
-            aria-pressed={mode === 'workload'}
-            className={`rounded-lg px-2.5 py-1 font-medium transition-colors ${
-              mode === 'workload' ? 'bg-ink text-canvas shadow-xs' : 'text-muted hover:text-ink'
-            }`}
-          >
-            Semester
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('cumulative')}
-            aria-pressed={mode === 'cumulative'}
-            className={`rounded-lg px-2.5 py-1 font-medium transition-colors ${
-              mode === 'cumulative' ? 'bg-ink text-canvas shadow-xs' : 'text-muted hover:text-ink'
-            }`}
-          >
-            Discipline
-          </button>
-        </div>
+        <Segmented look="pills" label="River view" className="bg-[#f6f8fc]/80 text-[11px]" value={mode} onChange={setMode}
+          options={[{ id: 'workload', label: 'Semester' }, { id: 'cumulative', label: 'Discipline' }]} />
       </div>
 
         {hover && (

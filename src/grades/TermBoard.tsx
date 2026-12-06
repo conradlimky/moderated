@@ -15,6 +15,7 @@ import { Field } from './Field';
 import { SvgBox } from './SvgBox';
 import type { Grades } from './useGrades';
 import { TermDrag, useDragRow, useDropTarget } from './useTermDrag';
+import { Button, EmptyState, IconButton, Toggle, segClass } from '../ui';
 
 /** The cGPA in cut-paper letters, or a faint -.-- before there is one. */
 export const CgText = ({ v }: { v: number | null }) => v == null
@@ -48,7 +49,7 @@ const SuCard = ({ g }: { g: Grades }) => {
         <table className="suplan"><thead><tr><th /><th>S/U’d</th><th>Plan</th><th>Left</th></tr></thead><tbody>
           {R.rows.map((r) => (
             <tr key={r.y} className={r.y === R.now ? 'now' : ''}><th>Y{r.y}</th><td>{r.mods}</td>
-              <td><Field className="f num" inputMode="numeric" placeholder="0" value={S.suPlan[r.y] ?? ''}
+              <td><Field className="ui-field ui-field--num" inputMode="numeric" placeholder="0" value={S.suPlan[r.y] ?? ''}
                 onValue={(v) => update((S2) => { S2.suPlan[r.y] = v.trim(); })} /></td>
               <td className={r.left < 0 ? 'bad' : ''}>{r.left}</td></tr>
           ))}
@@ -78,11 +79,10 @@ const ModRow = ({ m, g, go, onEdit }: { m: GradeMod; g: Grades; go: (v: string) 
       onClick={(e) => { if (!(e.target as Element).closest('[data-stop],button')) go(m.id); }}>
       <span className="code">{m.code}</span>
       <span className="tt">{m.title || '—'}<small>{m.units} units{m.mode === 'cscu' ? ' · CS/CU' : ''}{suTxt}</small></span>
-      <span className="sucell" data-stop="1">{m.mode === 'letter' && <><SuWarnings m={m} g={g} /><label className="switch dark"><input type="checkbox" checked={m.su}
-        onChange={(e) => update((S2) => { S2.mods.find((x) => x.id === m.id)!.su = e.target.checked; })} /> S/U</label></>}</span>
+      <span className="sucell" data-stop="1">{m.mode === 'letter' && <><SuWarnings m={m} g={g} /><Toggle tone="dark" checked={m.su} onChange={(on) => update((S2) => { S2.mods.find((x) => x.id === m.id)!.su = on; })}>S/U</Toggle></>}</span>
       <span className="gcell" data-stop="1">{gcell}</span>
-      <button className="ed" title="Edit module" onClick={onEdit}>✎</button>
-      <button className="x" title="Remove" onClick={() => update((S2) => { S2.mods = S2.mods.filter((x) => x.id !== m.id); })}>×</button>
+      <IconButton kind="edit" label="Edit module" onClick={onEdit} />
+      <IconButton kind="remove" label="Remove" onClick={() => update((S2) => { S2.mods = S2.mods.filter((x) => x.id !== m.id); })} />
     </div>
   );
 };
@@ -109,14 +109,14 @@ const EditRow = ({ m, g, err, setErr, done }: { m: GradeMod; g: Grades; err: str
   const enter = (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); save(); } };
   return (
     <div className="medit" data-id={m.id}>
-      <div><span className="lab">Code</span><input className="f" id="e_code" autoFocus value={f.code} onKeyDown={enter} onChange={(e) => setF({ ...f, code: e.target.value })} /></div>
-      <div className="nm"><span className="lab">Name</span><input className="f" id="e_title" value={f.title} onKeyDown={enter} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
-      <div><span className="lab">Units</span><input className="f num" id="e_units" inputMode="numeric" value={f.units} onKeyDown={enter} onChange={(e) => setF({ ...f, units: e.target.value })} /></div>
-      <div className="two"><span className="lab">Semester</span><select className="f" id="e_term" value={f.term} onChange={(e) => setF({ ...f, term: e.target.value })}><TermOptions g={g} /></select></div>
-      <div><span className="lab">Grading</span><select className="f" id="e_mode" value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value as GradeMod['mode'] })}><option value="letter">A-F</option><option value="cscu">CS/CU</option></select></div>
-      <label className="switch dark full"><input type="checkbox" id="e_su" checked={f.su} onChange={(e) => setF({ ...f, su: e.target.checked })} /> S/U allowed</label>
+      <div><span className="ui-label">Code</span><input className="ui-field" id="e_code" autoFocus value={f.code} onKeyDown={enter} onChange={(e) => setF({ ...f, code: e.target.value })} /></div>
+      <div className="nm"><span className="ui-label">Name</span><input className="ui-field" id="e_title" value={f.title} onKeyDown={enter} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
+      <div><span className="ui-label">Units</span><input className="ui-field ui-field--num" id="e_units" inputMode="numeric" value={f.units} onKeyDown={enter} onChange={(e) => setF({ ...f, units: e.target.value })} /></div>
+      <div className="two"><span className="ui-label">Semester</span><select className="ui-field" id="e_term" value={f.term} onChange={(e) => setF({ ...f, term: e.target.value })}><TermOptions g={g} /></select></div>
+      <div><span className="ui-label">Grading</span><select className="ui-field" id="e_mode" value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value as GradeMod['mode'] })}><option value="letter">A-F</option><option value="cscu">CS/CU</option></select></div>
+      <Toggle tone="dark" className="full" inputProps={{ id: 'e_su' }} checked={f.su} onChange={(on) => setF({ ...f, su: on })}>S/U allowed</Toggle>
       {err && <div className="err full">{err}</div>}
-      <div className="row full"><button className="btn pin" onClick={save}>Save</button><button className="btn ghost" onClick={done}>Cancel</button></div>
+      <div className="row full"><Button look="pin" onClick={save}>Save</Button><Button look="ghost" onClick={done}>Cancel</Button></div>
     </div>
   );
 };
@@ -154,7 +154,7 @@ export const TermBoard = ({ g, go, ui, setUi }: { g: Grades; go: (v: string) => 
           </div>
           <div className="side">
             <div className="t" id="cgu">{A.au ? `${A.au} Academic Units` : ''}</div>
-            <div style={{ marginTop: 12 }}><label className="switch"><input type="checkbox" checked={S.preSU} onChange={(e) => update((S2) => { S2.preSU = e.target.checked; })} /> pre-S/U</label></div>
+            <div style={{ marginTop: 12 }}><Toggle checked={S.preSU} onChange={(on) => update((S2) => { S2.preSU = on; })}>pre-S/U</Toggle></div>
           </div>
         </div>
         <SvgBox id="homesvg" draw={ruler} onOpen={go} />
@@ -164,7 +164,7 @@ export const TermBoard = ({ g, go, ui, setUi }: { g: Grades; go: (v: string) => 
         <div className="row" style={{ justifyContent: 'space-between' }}>
           {hp && hp.matric ? <span />
             : <label className="row" style={{ gap: 8 }}><h2 style={{ margin: 0 }}>Matriculated</h2>
-              <select className="f" style={{ width: 'auto' }} value={S.matric} onChange={(e) => update((S2) => { S2.matric = e.target.value; if (!ayList(S2).includes(S2.term.ay)) S2.term.ay = e.target.value; })}>
+              <select className="ui-field" style={{ width: 'auto' }} value={S.matric} onChange={(e) => update((S2) => { S2.matric = e.target.value; if (!ayList(S2).includes(S2.term.ay)) S2.term.ay = e.target.value; })}>
                 {matrics.map((a) => <option key={a} value={a}>{ayShort(a)}</option>)}</select></label>}
           <span className="semgpa">{sg.v != null && <>sem GPA <b>{sg.v.toFixed(2)}</b></>}</span>
         </div>
@@ -173,7 +173,7 @@ export const TermBoard = ({ g, go, ui, setUi }: { g: Grades; go: (v: string) => 
             <DropButton key={a} kind="ay" v={a} className={`${a === T.ay ? 'on' : ''} ${S.mods.some((m) => m.ay === a) ? 'has' : ''}`}
               onClick={() => { update((S2) => { S2.term.ay = a; }); setUi({ ...ui, edit: null }); if (ui.add) void loadModList(a); }}>
               <small>Y{yearOf(a, S.matric)}</small> {ayShort(a)}</DropButton>))}</div>
-          <div className="seg">{SEMS.map(([s, l]) => (
+          <div className={segClass()}>{SEMS.map(([s, l]) => (
             <DropButton key={s} kind="sem" v={s} className={`${s === T.sem ? 'on' : ''} ${termMods(S.mods, T.ay, s).length ? 'has' : ''}`}
               onClick={() => { update((S2) => { S2.term.sem = s; }); setUi({ ...ui, edit: null }); }}>{l}</DropButton>))}</div>
         </div>
@@ -181,7 +181,7 @@ export const TermBoard = ({ g, go, ui, setUi }: { g: Grades; go: (v: string) => 
         <ModList>{mods.length ? mods.map((m) => ui.edit === m.id
           ? <EditRow key={m.id} m={m} g={g} err={ui.err} setErr={(err) => setUi({ ...ui, err })} done={() => setUi({ ...ui, edit: null, err: '' })} />
           : <ModRow key={m.id} m={m} g={g} go={go} onEdit={() => setUi({ ...ui, edit: m.id, err: '' })} />)
-          : <div className="empty">No modules in {termLabel(T.ay, T.sem)}</div>}</ModList>
+          : <EmptyState>No modules in {termLabel(T.ay, T.sem)}</EmptyState>}</ModList>
       </div>
       <SuCard g={g} />
     </TermDrag>

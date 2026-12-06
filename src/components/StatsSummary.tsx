@@ -16,6 +16,7 @@ import { COURSES, listedUnits } from '../lib/courses';
 import { CourseChips } from './CourseChips';
 import { courseBase } from '../lib/studyPlan';
 import type { RequirementRule, SecondaryProgramme } from '@shared/types';
+import { Icon, IconButton, PickChip } from '../ui';
 
 export interface CourseInfo { name: string; mcs: number; waived?: boolean }
 
@@ -279,11 +280,10 @@ const PickChips = ({ label, options, picks, onToggle }: {
       {options.map((o) => {
         const on = picks.includes(o.id);
         return (
-          <button key={o.id} type="button" aria-pressed={on} onClick={() => onToggle(o.id)}
-            title={on && picks.length === 1 ? 'At least one must stay selected' : undefined}
-            className={`pick-chip${on ? ' on' : ''}${o.done ? ' done' : ''}`}>
+          <PickChip key={o.id} on={on} done={o.done} onClick={() => onToggle(o.id)}
+            title={on && picks.length === 1 ? 'At least one must stay selected' : undefined}>
             <span>{o.label}</span>{o.note && <i>{o.note}</i>}
-          </button>
+          </PickChip>
         );
       })}
     </div>
@@ -878,14 +878,7 @@ export const RequirementRow = ({
                 }`}
               >
                 <span className="font-mono">{code}</span>
-                <button
-                  type="button"
-                  onClick={() => onRemoveMapping?.(code)}
-                  aria-label={`Remove ${code} from this requirement`}
-                  className="text-muted hover:text-ink"
-                >
-                  ×
-                </button>
+                <IconButton kind="remove" quiet className="text-[10px]" label={`Remove ${code} from this requirement`} onClick={() => onRemoveMapping?.(code)} />
               </span>
             );
           })}
@@ -952,17 +945,7 @@ export const StatusDot = ({ fulfilled }: { fulfilled: boolean }) => (
     }}
   >
     {fulfilled && (
-      <svg
-        viewBox="0 0 10 8"
-        fill="none"
-        stroke="rgb(239,238,231)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="h-2 w-2.5"
-      >
-        <path d="M1 4l2.5 2.5L9 1" />
-      </svg>
+      <Icon name="check" className="h-2.5 w-2.5 text-[rgb(239,238,231)]" />
     )}
   </span>
 );

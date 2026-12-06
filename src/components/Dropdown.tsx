@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from '../ui/Icon';
 import { useIsMobile } from '../hooks/useIsMobile';
 
 export interface DropdownOption {
@@ -17,20 +18,7 @@ interface Props {
 
 const ESTIMATED_PANEL_HEIGHT = 280;
 
-const ChevronIcon = ({ className }: { className: string }) => (
-  <svg
-    viewBox="0 0 16 16"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    aria-hidden="true"
-  >
-    <path d="m4 6 4 4 4-4" />
-  </svg>
-);
+const ChevronIcon = ({ className }: { className: string }) => <Icon name="chevron" className={className} />;
 
 export const Dropdown = ({ value, options, onChange, variant, ariaLabel, className }: Props) => {
   const isMobile = useIsMobile();

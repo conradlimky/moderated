@@ -52,13 +52,6 @@
 .home .ac li i { font-style:normal;font-family:var(--mono);font-size:11px;color:rgb(var(--muted)) }
 .home .ac li.on, .home .ac li:hover { background:rgb(var(--canvas)) }
 .home .chips { display:flex;flex-wrap:wrap;gap:5px }
-.home .chip { display:inline-flex;align-items:center;gap:4px;background:rgb(var(--canvas));border:1px solid rgb(var(--line));border-radius:2px;padding:2px 3px 2px 8px;font-size:13.5px;font-weight:600 }
-.home .chip button { border:0;background:none;color:rgb(var(--muted));font-size:15px;line-height:1;padding:0 4px }
-.home .chip button:hover { color:rgb(var(--bad)) }
-.home .pw { border:1px solid rgb(var(--line));background:#fff;color:rgb(var(--ink));border-radius:2px;padding:4px 9px 3px;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer }
-.home .pw:hover { border-color:rgb(var(--muted)) }
-.home .pw.on { background:rgb(var(--ink));border-color:rgb(var(--ink));color:#fff }
-.home .pw.on::before { content:'✓ ';color:rgb(var(--pin-l)) }
 .home .id-foot { display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px 22px;padding:14px 16px 16px;border-top:1px solid rgb(var(--line));margin-top:6px }
 .home .gen { border:0;background:rgb(var(--pin));color:#fff;font:700 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:11px 14px 10px;border-radius:2px;cursor:pointer;box-shadow:0 2px 0 rgb(var(--pin-d)) }
 .home .gen:hover { background:rgb(var(--pin-d)) }
@@ -79,14 +72,10 @@
 .home .linkbox[hidden] { display:none }
 .home .linkbox input { font-family:var(--mono);font-size:12px;border:1px solid rgb(var(--line));padding:6px;width:100% }
 .home .savefile { display:flex;gap:8px;margin-top:14px }
-.home .savefile button { border:0;border-radius:2px;padding:7px 12px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;cursor:pointer;background:#fff;color:rgb(var(--ink));box-shadow:0 2px 0 rgba(0,0,0,.18) }
-.home .savefile button:hover { background:rgb(var(--canvas)) }
 .home .savefile-err { margin-top:8px;color:#fff;font-size:13px }
 .home .preset { width:min(540px,100%);margin:18px 0 4px;background:rgb(var(--ink));color:#fff;border-radius:3px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:13.5px }
 .home .preset span { color:#cdd3e4 }
 .home .preset div { display:flex;gap:8px;margin-top:4px }
-.home .preset button { border:0;border-radius:2px;padding:7px 12px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;cursor:pointer;background:#fff;color:rgb(var(--ink)) }
-.home .preset button:first-child { background:rgb(var(--pin));color:#fff }
 @media (max-width: 620px) {
   .home .strap { height:70px }
   .home .id-top { grid-template-columns:84px minmax(0,1fr);gap:12px }

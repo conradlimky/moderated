@@ -26,7 +26,9 @@ export const findUnused = (src: Record<string, string>, entries = ['main']) => {
   for (const [f] of prod) {
     const m = basename(f, extname(f));
     if (entries.includes(m)) continue;
-    const pat = new RegExp(`from ['"][^'"]*/${escape(m)}['"]`);
+    // a folder's index file is imported by the folder's name
+    const name = m === 'index' ? basename(dirname(f)) : m;
+    const pat = new RegExp(`from ['"][^'"]*/${escape(name)}(?:/index)?['"]`);
     if (!prod.some(([g, s]) => g !== f && pat.test(s)))
       files.push({ file: f, testsOnly: Object.entries(src).some(([g, s]) => g !== f && pat.test(s)) });
   }

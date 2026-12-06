@@ -1,0 +1,108 @@
+/* The shared controls (src/ui/): buttons, icon buttons, toggles, segmented choices, chips, fields,
+   labels and empty states, used by every tab. Values come from tokens.css. Each control has a few
+   looks (a modifier class); a tab picks the look, never restyles the control. Loaded before Tailwind's
+   utilities, so a utility class on a control (a width, a margin) still applies. */
+
+/* ---------- buttons ---------- */
+.ui-btn { display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:var(--r);
+  padding:6px 11px;font:inherit;font-size:13px;font-weight:600;line-height:inherit;cursor:pointer;transition:background-color .15s,color .15s }
+.ui-btn:disabled { opacity:.4;cursor:default }
+.ui-btn:focus-visible { outline:2px solid rgb(var(--pin));outline-offset:2px }
+/* outlined: ink border on paper */
+.ui-btn--line { border-color:rgb(var(--ink));background:rgb(var(--paper));color:rgb(var(--ink)) }
+.ui-btn--line:hover:not(:disabled) { background:rgb(var(--canvas)) }
+/* the orange call to action */
+.ui-btn--pin { border-color:rgb(var(--pin));background:rgb(var(--pin));color:#fff }
+.ui-btn--pin:hover:not(:disabled) { background:rgb(var(--pin-d)) }
+/* text only */
+.ui-btn--ghost { background:none;color:rgb(var(--muted)) }
+.ui-btn--ghost:hover:not(:disabled) { color:rgb(var(--ink)) }
+/* filled ink, and its quiet partner */
+.ui-btn--ink { background:rgb(var(--ink));color:rgb(var(--canvas));font-weight:500 }
+.ui-btn--ink:hover:not(:disabled) { background:rgb(var(--ink) / .9) }
+.ui-btn--soft { background:rgb(var(--ink) / .1);color:rgb(var(--ink) / .7);font-weight:500 }
+.ui-btn--soft:hover:not(:disabled) { background:rgb(var(--ink) / .15) }
+.ui-btn--danger { background:rgb(var(--bad) / .12);color:rgb(var(--bad));font-weight:500 }
+.ui-btn--danger:hover:not(:disabled) { background:rgb(var(--bad) / .2) }
+.ui-btn--ink, .ui-btn--soft, .ui-btn--danger { border-width:0 }
+/* the label-maker tape: mono capitals on a white strip (Home's save buttons) */
+.ui-btn--tape { border:0;border-radius:var(--r-sm);padding:7px 12px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;
+  background:rgb(var(--paper));color:rgb(var(--ink)) }
+.ui-btn--tape:hover:not(:disabled) { background:rgb(var(--canvas)) }
+.ui-btn--tape.ui-btn--lift { box-shadow:0 2px 0 rgba(0,0,0,.18) }
+.ui-btn--tape-pin { border:0;border-radius:var(--r-sm);padding:7px 12px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;
+  background:rgb(var(--pin));color:#fff }
+
+/* ---------- icon buttons (remove, edit, close) ---------- */
+.ui-icon { display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:#9aa1b3;
+  line-height:1;padding:4px 6px;border-radius:var(--r-sm);cursor:pointer }
+.ui-icon svg { width:1em;height:1em }
+.ui-icon--remove { font-size:15px }
+.ui-icon--remove:hover { color:rgb(var(--bad));background:#fdeceb }
+.ui-icon--edit { font-size:14px }
+.ui-icon--edit:hover { color:rgb(var(--ink));background:rgb(var(--canvas)) }
+.ui-icon--close { font-size:16px }
+.ui-icon--close:hover { color:rgb(var(--ink));background:rgb(var(--ink) / .1) }
+.ui-icon--quiet { color:rgb(var(--muted));padding:0 4px }
+.ui-icon--quiet:hover { background:none }
+
+/* ---------- toggle switch ---------- */
+.ui-switch { display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:var(--mono);font-size:12px;color:#fff;user-select:none }
+.ui-switch input { appearance:none;width:34px;height:18px;border-radius:9px;background:rgba(255,255,255,.28);position:relative;margin:0;cursor:pointer;transition:background .15s;flex:none }
+.ui-switch input::after { content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s }
+.ui-switch input:checked { background:rgb(var(--pin)) }
+.ui-switch input:checked::after { left:18px }
+.ui-switch input:focus-visible { outline:2px solid rgb(var(--pin));outline-offset:2px }
+.ui-switch--dark { color:rgb(var(--ink)) }
+.ui-switch--dark input { background:#c9cfdd }
+.ui-switch--dark input:checked { background:rgb(var(--pin)) }
+
+/* ---------- segmented choice (one of a few) ---------- */
+/* box: square cells with ink rules between them */
+.ui-seg { display:inline-flex;border:1px solid rgb(var(--ink));border-radius:var(--r);overflow:hidden;align-self:flex-start }
+.ui-seg > button { border:0;background:rgb(var(--paper));padding:6px 11px;font-size:13px;font-weight:600;position:relative;cursor:pointer }
+.ui-seg > button + button { border-left:1px solid rgb(var(--ink)) }
+.ui-seg > button.on { background:rgb(var(--ink));color:#fff }
+/* pill: rounded cells in a light tray */
+.ui-pills { display:flex;align-items:center;gap:2px;padding:2px;border:1px solid rgb(var(--ink) / .1);border-radius:var(--r-lg) }
+.ui-pills > button { display:flex;align-items:center;gap:4px;border-radius:var(--r);padding:4px 10px;font-weight:500;color:rgb(var(--ink) / .6);transition:color .15s,background-color .15s;cursor:pointer }
+.ui-pills > button:hover { color:rgb(var(--ink)) }
+.ui-pills > button.on { background:rgb(var(--ink));color:rgb(var(--canvas)) }
+.ui-pills--open { border:0;padding:0;gap:4px }
+.ui-pills--open > button { min-height:2.5rem;gap:6px;border-radius:var(--r-lg);padding:6px 12px;color:rgb(var(--muted)) }
+.ui-pills--open > button:hover:not(.on) { background:rgb(var(--ink) / .06);color:rgb(var(--ink)) }
+.ui-pills > button:focus-visible, .ui-seg > button:focus-visible { outline:2px solid rgb(var(--ink));outline-offset:2px }
+
+/* ---------- chips ---------- */
+/* a picked value, with an optional remove button */
+.ui-chip { display:inline-flex;align-items:center;gap:4px;background:rgb(var(--canvas));border:1px solid rgb(var(--line));border-radius:var(--r-sm);
+  padding:2px 3px 2px 8px;font-size:13.5px;font-weight:600 }
+/* a chip that turns on and off */
+.ui-pick { display:inline-flex;align-items:baseline;gap:6px;border:1.5px solid rgb(var(--ink) / .18);border-radius:999px;padding:6px 12px;
+  font-size:12px;font-weight:500;background:rgb(var(--paper));color:rgb(var(--ink));cursor:pointer }
+.ui-pick i { font-style:normal;font-size:10.5px;color:rgb(var(--muted)) }
+.ui-pick.on { background:rgb(var(--ink));border-color:rgb(var(--ink));color:#fff }
+.ui-pick.on i { color:rgba(255,255,255,.7) }
+.ui-pick.done:not(.on) { border-color:rgb(var(--ink)) }
+.ui-pick:focus-visible { outline:2px solid rgb(var(--pin));outline-offset:2px }
+/* square: the tag look (Home's pathways) */
+.ui-pick--square { display:inline-block;border:1px solid rgb(var(--line));border-radius:var(--r-sm);padding:4px 9px 3px;font-size:13px;font-weight:600;line-height:1.2;align-items:center }
+.ui-pick--square:hover { border-color:rgb(var(--muted)) }
+.ui-pick--square.on { border-color:rgb(var(--ink)) }
+.ui-pick--square.on::before { content:'✓ ';color:rgb(var(--pin-l)) }
+
+/* ---------- fields ---------- */
+.ui-field { border:1px solid rgb(var(--line));border-radius:var(--r);padding:7px 8px;background:rgb(var(--paper));width:100%;min-width:0;font:inherit;color:rgb(var(--ink)) }
+.ui-field:focus { outline:2px solid rgb(var(--pin));outline-offset:-1px;border-color:transparent }
+.ui-field::placeholder { color:#a8aec0 }
+.ui-field--num { font-family:var(--mono);text-align:right }
+/* large: the planner's dialogs */
+.ui-field--lg { border-color:rgb(var(--ink) / .1);border-radius:var(--r-lg);padding:10px 12px;font-size:1rem;line-height:1.5rem }
+.ui-field--lg::placeholder { color:rgb(var(--muted)) }
+.ui-field--lg:focus { outline:none;border-color:rgb(var(--ink) / .1);box-shadow:0 0 0 2px rgb(var(--ink) / .2) }
+.ui-label { display:block;font-family:var(--mono);font-size:10.5px;color:rgb(var(--muted));text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px }
+
+/* ---------- empty state ---------- */
+.ui-empty { border:1.5px dashed rgb(var(--line));border-radius:var(--r);padding:22px;text-align:center;color:rgb(var(--muted)) }
+.ui-empty--quiet { border:0;padding:24px 4px;font-size:10px;line-height:1.375 }
+.ui-empty--row { display:flex;align-items:center;justify-content:center;width:100%;padding:12px 0;border:1px dashed rgb(var(--ink) / .15);border-radius:var(--r-lg);font-size:10px }

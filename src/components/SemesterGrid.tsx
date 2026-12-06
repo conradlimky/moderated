@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Segmented } from '../ui';
 import type { AddOrMoveModule, UpdateModule } from './CourseDialogs';
 import { DndContext, DragEndEvent, DragOverlay, DragStartEvent, MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { useDroppable } from '@dnd-kit/core';
@@ -194,28 +195,11 @@ export const SemesterGrid = ({
         </div>
         {/* layout switch sits under the plan */}
         <div className="flex justify-end px-1">
-            <div className="flex items-center gap-0.5 bg-paper/80 p-0.5 rounded-xl border border-ink/10 shadow-xs">
-            <button
-              type="button"
-              onClick={() => setViewMode('columns')}
-              className={`flex items-center gap-1 px-2.5 py-1 text-[10px] sm:text-xs font-medium rounded-lg transition-colors ${
-                viewMode === 'columns' ? 'bg-ink text-canvas font-semibold shadow-xs' : 'text-ink/60 hover:text-ink'
-              }`}
-              title="Columns view: horizontal scroll across semesters"
-            >
-              <span className="text-[9px]">❚❚❚</span> Columns
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('rows')}
-              className={`flex items-center gap-1 px-2.5 py-1 text-[10px] sm:text-xs font-medium rounded-lg transition-colors ${
-                viewMode === 'rows' ? 'bg-ink text-canvas font-semibold shadow-xs' : 'text-ink/60 hover:text-ink'
-              }`}
-              title="Rows view: vertical stack of horizontal semester rows"
-            >
-              <span className="text-[9px]">☰</span> Rows
-            </button>
-          </div>
+            <Segmented look="pills" label="Plan layout" className="bg-paper/80 text-[10px] sm:text-xs" value={viewMode} onChange={setViewMode}
+            options={[
+              { id: 'columns', title: 'Columns view: horizontal scroll across semesters', label: <><span className="text-[9px]">❚❚❚</span> Columns</> },
+              { id: 'rows', title: 'Rows view: vertical stack of horizontal semester rows', label: <><span className="text-[9px]">☰</span> Rows</> },
+            ]} />
         </div>
       </div>
 

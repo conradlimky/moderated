@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalFocus } from '../hooks/useModalFocus';
+import { Button } from '../ui/controls';
 import { XIcon } from './Icons';
 
 interface DialogAction {
@@ -10,8 +11,7 @@ interface DialogAction {
 }
 
 const WIDTH = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl' } as const;
-const buttonClass = (variant: DialogAction['variant'] = 'secondary') =>
-  variant === 'primary' ? 'bg-ink text-canvas hover:bg-ink/90' : variant === 'danger' ? 'bg-red-100 text-red-800 hover:bg-red-200' : 'bg-ink/10 text-ink/70 hover:bg-ink/15';
+const LOOK = { primary: 'ink', danger: 'danger', secondary: 'soft' } as const;
 
 /** Every dialog in the planner: drawn above the page, closed by ✕, Escape or a click outside,
  * keeps keyboard focus inside while open and returns it after. Pointer events stop here, so a
@@ -55,8 +55,7 @@ export const Dialog = ({ title, subtitle, header, onClose, children, actions, si
         {actions && actions.length > 0 && (
           <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             {actions.map((a) => (
-              <button key={a.label} type="button" onClick={a.onClick}
-                className={`rounded-2xl px-4 py-2 text-sm font-medium transition-colors ${buttonClass(a.variant)}`}>{a.label}</button>
+              <Button key={a.label} look={LOOK[a.variant ?? 'secondary']} onClick={a.onClick} className="rounded-2xl px-4 py-2 text-sm">{a.label}</Button>
             ))}
           </div>
         )}

@@ -10,6 +10,7 @@ import {
 } from '../lib/home/profile';
 import { applySnapshot, copyText, isBlank, isSavedKey, isSnapshot, pack, pageURL, presetIn, snapshot, unpack, whoIn, type Snapshot } from '../lib/saveLink';
 import { navigate } from '../shell/route';
+import { Button, Chip, PickChip } from '../ui';
 import { reloadApps } from '../shell/session';
 import './home.css';
 
@@ -157,8 +158,8 @@ export const Home = () => {
           <b>This {preset.from} holds a saved setup{preset.who ? ` for ${preset.who}` : ''}.</b>
           <span>Loading it replaces what's saved on this device.</span>
           <div>
-            <button type="button" onClick={() => { const d = preset.data; setPreset(null); load(d); }}>Load it</button>
-            <button type="button" onClick={() => setPreset(null)}>Keep mine</button>
+            <Button look="tape-pin" onClick={() => { const d = preset.data; setPreset(null); load(d); }}>Load it</Button>
+            <Button look="tape" onClick={() => setPreset(null)}>Keep mine</Button>
           </div>
         </div>
       )}
@@ -206,9 +207,7 @@ export const Home = () => {
             {P.minorIds.length > 0 && (
               <div className="chips">
                 {P.minorIds.map((id) => (
-                  <span key={id} className="chip">{DATA.minors.find((x) => x.id === id)?.label ?? id}
-                    <button type="button" aria-label="Remove" onClick={() => update({ ...P, minorIds: P.minorIds.filter((x) => x !== id) })}>×</button>
-                  </span>
+                  <Chip key={id} onRemove={() => update({ ...P, minorIds: P.minorIds.filter((x) => x !== id) })}>{DATA.minors.find((x) => x.id === id)?.label ?? id}</Chip>
                 ))}
               </div>
             )}
@@ -231,8 +230,8 @@ export const Home = () => {
               {PATHWAYS.map(([id, l]) => {
                 const on = P.pathways.includes(id);
                 return (
-                  <button key={id} type="button" className={`pw${on ? ' on' : ''}`} aria-pressed={on}
-                    onClick={() => update({ ...P, pathways: on ? P.pathways.filter((x) => x !== id) : [...P.pathways, id] })}>{l}</button>
+                  <PickChip key={id} square on={on}
+                    onClick={() => update({ ...P, pathways: on ? P.pathways.filter((x) => x !== id) : [...P.pathways, id] })}>{l}</PickChip>
                 );
               })}
             </div>
@@ -256,8 +255,8 @@ export const Home = () => {
         <input ref={linkRef} id="linkout" readOnly aria-label="Save link" value={manualLink ?? ''} />
       </div>
       <div className="savefile">
-        <button type="button" onClick={downloadSave} title="A file of everything saved on this device">Download save file</button>
-        <button type="button" onClick={() => fileRef.current?.click()} title="Load a save file downloaded from Moderated">Load save file</button>
+        <Button look="tape" lift onClick={downloadSave} title="A file of everything saved on this device">Download save file</Button>
+        <Button look="tape" lift onClick={() => fileRef.current?.click()} title="Load a save file downloaded from Moderated">Load save file</Button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden
           onChange={(e) => { void loadSave(e.target.files?.[0]); e.target.value = ''; }} />
       </div>

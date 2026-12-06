@@ -7,9 +7,9 @@ test('add, drag between terms, and sync with the planner', async ({ page }) => {
   await tab(page, 'Grade Predictor');
   const G = page.locator('#p-grades');
   // the term the board opens on, and an empty one to drag into
-  await G.locator('.seg button', { hasText: 'ST1' }).click();
-  await expect(G.locator('.empty')).toBeVisible();
-  await G.locator('.seg button', { hasText: 'Sem 1' }).click();
+  await G.locator('.ui-seg button', { hasText: 'ST1' }).click();
+  await expect(G.locator('.ui-empty')).toBeVisible();
+  await G.locator('.ui-seg button', { hasText: 'Sem 1' }).click();
   // NUSMods search, then a custom mod
   await G.getByRole('button', { name: '+ Add module' }).click();
   await G.locator('#q').fill('CS2030S');
@@ -27,7 +27,7 @@ test('add, drag between terms, and sync with the planner', async ({ page }) => {
   // both are in the shared ledger
   await expect.poll(async () => Object.keys(JSON.parse((await saved(page))['moderated.modules'] ?? '{}')).sort()).toEqual(['CS2030S', 'XX9999']);
   // drag CS2030S onto the ST1 tab
-  const row = G.locator('.mod', { hasText: 'CS2030S' }), st1 = G.locator('.seg button', { hasText: 'ST1' });
+  const row = G.locator('.mod', { hasText: 'CS2030S' }), st1 = G.locator('.ui-seg button', { hasText: 'ST1' });
   const a = (await row.locator('.code').boundingBox())!, b = (await st1.boundingBox())!;
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
   await page.mouse.down();
@@ -35,7 +35,7 @@ test('add, drag between terms, and sync with the planner', async ({ page }) => {
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 });
   await page.waitForTimeout(700);
   await page.mouse.up();
-  await expect(G.locator('.seg button.on')).toHaveText('ST1');
+  await expect(G.locator('.ui-seg button.on')).toHaveText('ST1');
   await expect(G.locator('.mod .code', { hasText: 'CS2030S' })).toBeVisible();
   const grades = JSON.parse((await saved(page))['moderated.v1'] ?? 'null');
   expect(grades?.mods?.find((m: { code: string }) => m.code === 'CS2030S')?.sem).toBe(3);

@@ -1,47 +1,6 @@
-export const PlusIcon = ({ className = 'h-3.5 w-3.5' }: { className?: string }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    aria-hidden="true"
-  >
-    <path d="M12 5v14" />
-    <path d="M5 12h14" />
-  </svg>
-);
+import { Icon } from '../ui/Icon';
 
-export const EditIcon = ({ className = 'h-3.5 w-3.5' }: { className?: string }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    aria-hidden="true"
-  >
-    <path d="M12 20h9" />
-    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
-  </svg>
-);
-
-export const XIcon = ({ className = 'h-3.5 w-3.5' }: { className?: string }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    aria-hidden="true"
-  >
-    <path d="M18 6 6 18" />
-    <path d="m6 6 12 12" />
-  </svg>
-);
+// the planner's names for icons in the one icon set (src/ui/Icon.tsx)
+export const PlusIcon = ({ className = 'h-3.5 w-3.5' }: { className?: string }) => <Icon name="plus" className={className} />;
+export const EditIcon = ({ className = 'h-3.5 w-3.5' }: { className?: string }) => <Icon name="edit" className={className} />;
+export const XIcon = ({ className = 'h-3.5 w-3.5' }: { className?: string }) => <Icon name="x" className={className} />;

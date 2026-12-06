@@ -8,6 +8,7 @@ import { fetchNusModsModuleDetail, searchNusModsModules, type NusModsModuleSumma
 import { autoCategoryId } from '../lib/studyPlan';
 import { Dialog } from './Dialog';
 import { Dropdown } from './Dropdown';
+import { Button, fieldClass } from '../ui';
 
 export type EditResult = { ok: true } | { ok: false; error: string };
 /** The plan's own edit and add actions (useStudyPlan), as the components receive them. */
@@ -18,7 +19,7 @@ interface Destination { value: string; label: string }
 export const WAIVED = 'waived';
 
 const AUTO = '__auto__';
-const field = 'w-full rounded-xl border border-ink/10 bg-paper px-3 py-2.5 text-base text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink/20';
+const field = fieldClass('lg');
 const label = 'text-xs text-muted';
 /** whole units only; 0 is a real value (STR1000, STR2000) */
 const parseUnits = (raw: string): number | null => (/^\d{1,2}$/.test(raw.trim()) ? Number(raw.trim()) : null);
@@ -29,8 +30,8 @@ const UnitsInput = ({ value, onChange }: { value: string; onChange: (v: string) 
 );
 const Buttons = ({ save, onCancel, disabled }: { save: string; onCancel: () => void; disabled?: boolean }) => (
   <div className="mt-1 flex gap-1">
-    <button type="submit" disabled={disabled} className="flex-1 rounded-lg bg-ink py-2.5 text-sm font-medium text-canvas disabled:opacity-40">{save}</button>
-    <button type="button" onClick={onCancel} className="flex-1 rounded-lg bg-ink/10 py-2.5 text-sm font-medium text-ink/70">Cancel</button>
+    <Button type="submit" look="ink" disabled={disabled} className="flex-1 rounded-lg py-2.5 text-sm">{save}</Button>
+    <Button look="soft" onClick={onCancel} className="flex-1 rounded-lg py-2.5 text-sm">Cancel</Button>
   </div>
 );
 

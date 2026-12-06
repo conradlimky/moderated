@@ -349,12 +349,5 @@ button, a, [role="button"] { touch-action: manipulation; }
 /* course can count towards both degrees of a double degree */
 .dbl-tag { margin-left: 2px; border-radius: 3px; padding: 1px 4px; background: rgb(var(--pin)); color: #fff; font: 700 8px/1.2 'IBM Plex Mono', monospace; letter-spacing: .06em; }
 /* multi-select chips (focus areas, business majors) */
-.pick-chip { display: inline-flex; align-items: baseline; gap: 6px; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 500;
-  background: #fff; color: rgb(16,19,29); border: 1.5px solid rgb(var(--ink) / .18); cursor: pointer; }
-.pick-chip i { font-style: normal; font-size: 10.5px; color: #5a5e6b; }
-.pick-chip.on { background: rgb(var(--ink)); border-color: rgb(var(--ink)); color: #fff; }
-.pick-chip.on i { color: rgba(255,255,255,.7); }
-.pick-chip.done:not(.on) { border-color: rgb(var(--ink)); }
-.pick-chip:focus-visible { outline: 2px solid rgb(var(--pin)); outline-offset: 2px; }
 .th-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .load-chip--sm { font-size: 8.5px; padding: 2px 5px 1px; letter-spacing: .08em; }

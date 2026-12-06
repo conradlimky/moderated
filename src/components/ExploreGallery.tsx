@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { Segmented } from '../ui';
 import type {
   Major,
   SecondaryProgramme,
@@ -112,24 +113,11 @@ export const ExploreGallery = ({
       <h1 id="explore-heading" className="sr-only">Explore</h1>
 
       <div className="flex flex-col gap-2.5 rounded-2xl border border-ink/10 bg-paper/35 p-3">
-        <div role="group" aria-label="Programme type" className="flex flex-wrap gap-1">
-          {GALLERY_KINDS.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={kind === option.id}
-              onClick={() => changeKind(option.id)}
-              className={`flex min-h-10 items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-                kind === option.id ? 'bg-ink text-canvas' : 'text-muted hover:bg-ink/[0.06] hover:text-ink'
-              }`}
-            >
-              <span>{option.label}</span>
-              <span className={`text-xs ${kind === option.id ? 'text-canvas/70' : 'text-muted/70'}`}>
-                {counts[option.id]}
-              </span>
-            </button>
-          ))}
-        </div>
+        <Segmented look="open" label="Programme type" className="flex-wrap text-sm" value={kind} onChange={changeKind}
+          options={GALLERY_KINDS.map((option) => ({ id: option.id, label: <>
+            <span>{option.label}</span>
+            <span className={`text-xs ${kind === option.id ? 'text-canvas/70' : 'text-muted/70'}`}>{counts[option.id]}</span>
+          </> }))} />
 
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <input

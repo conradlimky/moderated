@@ -5,6 +5,7 @@ import { CODE_RE, cleanCode, fetchModule, loadList, search, type ListItem } from
 import { buildModule } from '../lib/grades/scheme';
 import { termLabel } from '../lib/grades/terms';
 import type { GradesState } from '../lib/grades/types';
+import { Button, Icon, IconButton } from '../ui';
 
 /** The NUSMods list for the term on show, loaded once per year (as the legacy page kept it). */
 type ListState = 'idle' | 'loading' | 'ok' | 'fail';
@@ -58,7 +59,7 @@ export const AddPanel = ({ S, ui, setUi, update }: {
 
   if (!ui.add) return (
     <div style={{ marginBottom: 12 }}>
-      <button className="btn pin" onClick={() => { setUi({ add: true, custom: false, err: '', pre: null }); setQ(''); void loadModList(S.term.ay); }}>+ Add module</button>
+      <Button look="pin" onClick={() => { setUi({ add: true, custom: false, err: '', pre: null }); setQ(''); void loadModList(S.term.ay); }}>+ Add module</Button>
     </div>
   );
   const close = () => setUi(ADD_CLOSED);
@@ -98,8 +99,8 @@ export const AddPanel = ({ S, ui, setUi, update }: {
     <div className="addp">
       <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'stretch', gap: 6 }}>
         <div className="search" style={{ flex: 1 }}>
-          <svg className="glass" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="rgb(var(--ink))" strokeWidth="2" /><path d="M10.4 10.4 15 15" stroke="rgb(var(--ink))" strokeWidth="2.2" strokeLinecap="round" /></svg>
-          <input className="f" id="q" ref={qRef} type="text" autoComplete="off" spellCheck={false} value={q} disabled={!!busy}
+          <Icon name="search" className="glass" />
+          <input className="ui-field" id="q" ref={qRef} type="text" autoComplete="off" spellCheck={false} value={q} disabled={!!busy}
             placeholder={busy ? `Fetching ${busy}…` : state === 'ok' ? 'Module code or title' : 'Loading NUSMods…'}
             onChange={(e) => { setQ(e.target.value); setAcI(0); setAcOpen(!!e.target.value.trim()); }}
             onFocus={() => { if (q) { setAcI(0); setAcOpen(true); } }}
@@ -118,24 +119,24 @@ export const AddPanel = ({ S, ui, setUi, update }: {
                 dangerouslySetInnerHTML={{ __html: `Add <b>${esc(code)}</b> as a custom module` }} />}
           </ul>
         </div>
-        <button className="btn" onClick={() => { setUi({ add: true, custom: true, err: '', pre: { code: q.trim().toUpperCase() } }); setTimeout(() => document.getElementById('c_code')?.focus()); }}>Custom</button>
-        <button className="x" title="Close" onClick={close}>×</button>
+        <Button look="line" onClick={() => { setUi({ add: true, custom: true, err: '', pre: { code: q.trim().toUpperCase() } }); setTimeout(() => document.getElementById('c_code')?.focus()); }}>Custom</Button>
+        <IconButton kind="close" label="Close" onClick={close} />
       </div>
     </div>
   );
   return (
     <div className="addp">
       <div className="cform">
-        <div><span className="lab">Code</span><input className="f" id="c_code" value={form.code} placeholder="CS1010" onKeyDown={enter} onChange={(e) => setForm({ ...form, code: e.target.value })} /></div>
-        <div className="nm"><span className="lab">Name</span><input className="f" id="c_title" value={form.title} placeholder="Programming Methodology" onKeyDown={enter} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-        <div><span className="lab">Units</span><input className="f num" id="c_units" inputMode="numeric" value={form.units} onKeyDown={enter} onChange={(e) => setForm({ ...form, units: e.target.value })} /></div>
+        <div><span className="ui-label">Code</span><input className="ui-field" id="c_code" value={form.code} placeholder="CS1010" onKeyDown={enter} onChange={(e) => setForm({ ...form, code: e.target.value })} /></div>
+        <div className="nm"><span className="ui-label">Name</span><input className="ui-field" id="c_title" value={form.title} placeholder="Programming Methodology" onKeyDown={enter} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+        <div><span className="ui-label">Units</span><input className="ui-field ui-field--num" id="c_units" inputMode="numeric" value={form.units} onKeyDown={enter} onChange={(e) => setForm({ ...form, units: e.target.value })} /></div>
       </div>
       {ui.err && <div className="err">{ui.err}</div>}
       <div className="row" style={{ marginTop: 10 }}>
-        <button className="btn pin" onClick={addCustom}>Add</button>
+        <Button look="pin" onClick={addCustom}>Add</Button>
         {state === 'fail' ? <span className="note">NUSMods unreachable</span>
-          : <button className="btn ghost" onClick={() => setUi({ ...ui, custom: false, err: '' })}>Search NUSMods</button>}
-        <button className="btn ghost" onClick={close}>Cancel</button>
+          : <Button look="ghost" onClick={() => setUi({ ...ui, custom: false, err: '' })}>Search NUSMods</Button>}
+        <Button look="ghost" onClick={close}>Cancel</Button>
       </div>
     </div>
   );
