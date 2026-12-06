@@ -120,8 +120,11 @@ new academic year from NUS's calendar (a rule estimates years that aren't there)
   `npm run update-ccas` (`scripts/update-ccas.ts`) from OSA's RAS list (`ras.json`), the sports
   groups (`varsity.json`) and the business clubs (`business.json`), plus NUSync's directory when a
   copy of its group list, saved while signed in, is given: `npm run update-ccas -- ~/Downloads/nusync.html`.
-  `residences/<id>.json` are hand-kept from each college's and hall's website. Explore's CCAs
-  (`CcaGallery.tsx`) and the commitment form's picker (`CcaPicker.tsx`) read them.
+  NUSync files each group as "Parent - Category, …"; residences, offices and test groups are left
+  out (`isCca`), and a group with no category goes under Other. `residences/<id>.json` are
+  hand-kept from each college's and hall's website (their committees under Committees; houses are
+  residences, not groups). Explore (`Explore.tsx`, `CcaGallery.tsx`) and the commitment form's
+  Organisation list read them.
 - `src/App.tsx`, `src/components/`, `src/hooks/useStudyPlan.ts`, `src/lib/`: the Module
   Planner. `compose.ts` builds a degree from the data layers, `generate.ts` makes sample
   plans, `prereqs.ts` holds the prerequisite and bridging rules, `requirementAllocation.ts`

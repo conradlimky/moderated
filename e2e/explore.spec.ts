@@ -1,30 +1,72 @@
-// Explore: every programme type lists its programmes A to Z; the Global pathways cards open their
+// Explore: everything at first, narrowed by the search and the filters; every programme type lists
+// its programmes A to Z; the Global pathways cards open their
 // details, and the NOC card has no waiver line. Port of legacy explore.py / pathways.py / progress.py.
 import { expect, test } from './helpers';
 
-test('every programme type is sorted A to Z', async ({ page }) => {
+const filters = async (page: import('@playwright/test').Page, show: string) => {
+  const P = page.locator('#p-explore');
+  await P.getByRole('button', { name: 'Filters' }).click();
+  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: show }).click();
+  return P;
+};
+
+test('everything shows at first; the search and the filters narrow it', async ({ page }) => {
   await page.goto('/#explore');
   const P = page.locator('#p-explore');
-  const kinds = P.locator('[role="group"][aria-label="Programme type"] button');
-  await expect(kinds.first()).toBeVisible();
+  const programmes = P.locator('ul[aria-label="Programmes"] > li'), ccas = P.locator('ul[aria-label="CCAs"] > li');
+  await expect(programmes).not.toHaveCount(0);
+  await expect(ccas).not.toHaveCount(0);
+  await P.getByLabel('Search Explore').fill('dragon boat');
+  await expect(programmes).toHaveCount(0);
+  await expect(ccas).not.toHaveCount(0);
+  await P.getByLabel('Search Explore').fill('zzzz');
+  await expect(P.getByRole('status').filter({ hasText: 'No matches' })).toBeVisible();
+  await P.getByLabel('Search Explore').fill('');
+  await filters(page, 'Modules');
+  await expect(ccas).toHaveCount(0);
+  await expect(P.getByRole('group', { name: 'Category' })).toHaveCount(0);
+  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Extracurriculars' }).click();
+  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Modules' }).click();
+  await expect(programmes).toHaveCount(0);
+  // no halls, houses or colleges; a residence filter shows only that residence's groups
+  const types = await P.locator('ul[aria-label="CCAs"] > li span.uppercase').allInnerTexts();
+  for (const k of ['HALLS', 'HOUSES', 'RESIDENTIAL COLLEGES', 'OFFICE']) expect(types).not.toContain(k);
+  await P.getByRole('group', { name: 'Residence' }).getByRole('button', { name: 'Tembusu College' }).click();
+  await expect(ccas).not.toHaveCount(0);
+  expect(new Set(await ccas.locator('p.text-muted').first().allInnerTexts())).toEqual(new Set(['Tembusu College']));
+  await P.getByRole('group', { name: 'Residence' }).getByRole('button', { name: 'Tembusu College' }).click();
+  // a group is in only the categories it has (Kindle once stayed in every one)
+  const cats = P.getByRole('group', { name: 'Category' });
+  await cats.getByRole('button', { name: 'Mentorship', exact: true }).click();
+  await expect(ccas.locator("h2", { hasText: /^Kindle$/ })).toHaveCount(1);
+  await cats.getByRole('button', { name: 'Mentorship', exact: true }).click();
+  await cats.getByRole('button', { name: 'Sports', exact: true }).click();
+  await expect(ccas.locator("h2", { hasText: /^Kindle$/ })).toHaveCount(0);
+});
+
+test('every programme type is sorted A to Z', async ({ page }) => {
+  await page.goto('/#explore');
+  const P = await filters(page, 'Modules');
+  const kinds = P.getByRole('group', { name: 'Programme' }).getByRole('button');
   const n = await kinds.count();
   expect(n).toBeGreaterThan(1);
   for (let i = 0; i < n; i++) {
     await kinds.nth(i).click();
     await expect(kinds.nth(i)).toHaveAttribute('aria-pressed', 'true');
-    const items = await P.locator('ul[role="list"] > li').evaluateAll((els) => els.map((e) => [+getComputedStyle(e).order,
+    const items = await P.locator('ul[aria-label="Programmes"] > li').evaluateAll((els) => els.map((e) => [+getComputedStyle(e).order,
       ((e.querySelector('h3,h2,[class*=font-semibold]') ?? e) as HTMLElement).innerText.split('\n')[0]] as [number, string]));
     const titles = items.some(([o]) => o) ? [...items].sort((a, b) => a[0] - b[0]).map(([, t]) => t) : items.map(([, t]) => t);
     expect(titles.length, await kinds.nth(i).innerText()).toBeGreaterThan(0);
     expect(titles, await kinds.nth(i).innerText()).toEqual([...titles].sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0)));
+    await kinds.nth(i).click();
   }
 });
 
 test('Global pathways: details open and close; the NOC card has no waiver line', async ({ page }) => {
   await page.goto('/#explore');
-  const P = page.locator('#p-explore');
-  await P.getByRole('button', { name: /Global pathways/ }).click();
-  const cards = P.locator('ul[role="list"] > li');
+  const P = await filters(page, 'Modules');
+  await P.getByRole('group', { name: 'Programme' }).getByRole('button', { name: 'Global pathways' }).click();
+  const cards = P.locator('ul[aria-label="Programmes"] > li');
   await expect(cards).not.toHaveCount(0);
   const titles = await cards.allInnerTexts();
   for (const t of ['NOC', 'GEx', 'SEP', 'SIIP', 'IEx']) expect(titles.join('\n'), t).toContain(t);

@@ -386,7 +386,28 @@ button, a, [role="button"] { touch-action: manipulation; }
 .cmp-btns { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px }
 .cmp-btns .ui-btn { padding:2px 6px; font-size:11.5px; align-self:flex-start }
 .cm-pick { align-self:flex-end }
-.explore-show { margin:0 0 14px }
+.explore { display:flex; flex-direction:column; gap:14px; min-width:0 }
+.explore-bar { display:flex; gap:8px; align-items:stretch; max-width:560px }
+.explore-bar input { flex:1; min-width:0 }
+.explore-filter { position:relative; display:grid; place-items:center; width:44px; border-radius:3px; background:#fff; color:rgb(var(--ink)); box-shadow:0 2px 0 rgba(0,0,0,.16) }
+.explore-filter svg { width:18px; height:18px }
+.explore-filter.on, .explore-filter[aria-expanded="true"] { background:rgb(var(--ink)); color:#fff }
+.explore-filter b { position:absolute; top:-7px; right:-7px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:rgb(var(--pin)); color:#000; font:700 11px/18px var(--mono) }
+.explore-filters { display:flex; flex-direction:column; gap:12px; align-items:flex-start; background:#fff; color:rgb(var(--ink)); border-radius:3px; padding:14px 16px; box-shadow:0 2px 0 rgba(0,0,0,.16) }
+.ef-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px }
+.ef-row > .ui-label { min-width:92px; margin:0 }
+.ef-row select { width:auto; max-width:100% }
+.ef-chips { display:flex; flex-wrap:wrap; gap:6px }
+.explore-results { display:flex; flex-direction:column; gap:12px }
+.explore-list { display:grid; gap:12px; min-width:0; list-style:none; margin:0; padding:0 }
+.explore-list:empty { display:none }
+@media (min-width:640px) { .explore-list { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media (min-width:1280px) { .explore-list { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media (min-width:1900px) { .explore-list { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+.explore-none { color:#fff; font-weight:600 }
+.explore-results:has(.explore-list > li) .explore-none { display:none }
+.gen-plan.gen-plan--sm { font-size:12.5px !important; padding:8px 14px !important }
+.gen-plan.gen-plan--sm svg { width:14px; height:14px }
 
 /* Progress: Workload */
 .progress-extra { display:grid; gap:18px; margin-top:24px }

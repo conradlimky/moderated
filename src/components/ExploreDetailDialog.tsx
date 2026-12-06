@@ -1,3 +1,4 @@
+import { Button } from '../ui';
 import { useMemo, useRef } from 'react';
 import type {
   Major,
@@ -184,21 +185,13 @@ const MajorDetails = ({
         ))}
       </section>
 
-      <p className="text-sm leading-relaxed text-muted">
-        {isCurrent
-          ? 'This is your current primary major.'
-          : 'Switching replaces your current plan after you confirm; only the new major’s saved or generated plan is loaded.'}
-      </p>
       {isCurrent ? (
         <p className="rounded-xl border border-ink/10 bg-paper/60 px-3 py-2 text-sm font-medium text-ink">
           Currently planning this major
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => onRequestSwitchMajor(major.id)} className={actionButton(true)}>
-            Load generated plan
-          </button>
-          <span className="text-xs text-muted">You will be asked to confirm before anything changes.</span>
+          <Button look="pin" icon="wand" lift className="gen-plan" onClick={() => onRequestSwitchMajor(major.id)}>Generate plan</Button>
         </div>
       )}
     </>

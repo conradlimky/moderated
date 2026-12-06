@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Segmented } from '../ui';
+import { Button } from '../ui';
 import type {
   Major,
   SecondaryProgramme,
@@ -8,11 +8,9 @@ import type {
   WaivedModule,
 } from '@shared/types';
 import {
-  GALLERY_KINDS,
   PATHWAY_INFO,
   buildNocPreviews,
   byLabel,
-  collectFaculties,
   filterProgrammes,
   getPathwayInfo,
   matchesPathwayQuery,
@@ -38,13 +36,8 @@ interface Props {
   togglePathway: (programme: SpecialProgramme) => void;
 }
 
-const KIND_NOUNS: Record<GalleryKind, string> = {
-  major: 'primary majors',
-  'second-major': 'second majors',
-  minor: 'minors',
-  overseas: 'pathways',
-};
-
+/** Explore's programmes: primary majors, second majors, minors and global pathways, filtered by the
+ * search, the programme types picked (none picked: all) and a faculty. */
 export const ExploreGallery = ({
   majors,
   majorId,
@@ -59,124 +52,38 @@ export const ExploreGallery = ({
   setSecondMajorId,
   toggleMinorId,
   togglePathway,
-}: Props) => {
-  const [kind, setKind] = useState<GalleryKind>('major');
-  const [query, setQuery] = useState('');
-  const [school, setSchool] = useState('');
+  query,
+  kinds,
+  school,
+}: Props & { query: string; kinds: GalleryKind[]; school: string }) => {
   const [detail, setDetail] = useState<ExploreDetail | null>(null);
+  const shows = (k: GalleryKind) => !kinds.length || kinds.includes(k);
 
-  const secondaryProgrammes = kind === 'second-major' ? secondMajors : kind === 'minor' ? minors : [];
-  const faculties = useMemo(() => collectFaculties(secondaryProgrammes), [secondaryProgrammes]);
-  const visibleMajors = useMemo(
-    () => (kind === 'major' ? filterProgrammes(majors.filter((m) => m.id !== 'your-degree'), query, school) : []),
-    [kind, majors, query, school],
-  );
-  const visibleSecondary = useMemo(
-    () => (secondaryProgrammes.length > 0 ? filterProgrammes(secondaryProgrammes, query, school) : []),
-    [secondaryProgrammes, query, school],
-  );
+  const visibleMajors = shows('major') ? filterProgrammes(majors.filter((m) => m.id !== 'your-degree'), query, school) : [];
+  const visibleSecondary = [
+    ...(shows('second-major') ? filterProgrammes(secondMajors, query, school) : []),
+    ...(shows('minor') ? filterProgrammes(minors, query, school) : []),
+  ];
+  // pathways have no faculty: a faculty filter leaves them out
+  const pathwaysOn = shows('overseas') && !school;
   const visiblePathways = useMemo(
-    () => (kind === 'overseas' ? PATHWAY_INFO.filter((info) => info.kind !== 'noc' && matchesPathwayQuery(info, query)) : []),
-    [kind, query],
+    () => (pathwaysOn ? PATHWAY_INFO.filter((info) => info.kind !== 'noc' && matchesPathwayQuery(info, query)) : []),
+    [pathwaysOn, query],
   );
   // pathways and NOC share one alphabetical list
   const overseasOrder = useMemo(() => {
     const labels = [...visiblePathways.map((info) => getPathwayInfo(info.id)?.label ?? info.label), 'NOC'].sort(byLabel);
-    return (label: string) => labels.indexOf(label);
+    return (label: string) => 10000 + labels.indexOf(label);
   }, [visiblePathways]);
   const nocPreviews = useMemo(() => buildNocPreviews(majors, majorId), [majors, majorId]);
 
-  const counts: Record<GalleryKind, number> = {
-    major: majors.filter((m) => m.id !== 'your-degree').length,
-    'second-major': secondMajors.length,
-    minor: minors.length,
-    overseas: PATHWAY_INFO.filter((info) => info.kind !== 'noc').length + 1,
-  };
-  const total = counts[kind];
-  const nocVisible = kind === 'overseas' && matchesPathwayQuery({ ...PATHWAY_INFO.find((i) => i.kind === 'noc')!, label: 'NOC' }, query);
+  const nocVisible = pathwaysOn && matchesPathwayQuery({ ...PATHWAY_INFO.find((i) => i.kind === 'noc')!, label: 'NOC' }, query);
   const currentNoc = specialProgrammes.find((p) => p.startsWith('noc-'));
-  const shown = kind === 'major' ? visibleMajors.length : kind === 'overseas' ? visiblePathways.length + Number(nocVisible) : visibleSecondary.length;
-  const hasFilters = query.trim().length > 0 || school.length > 0;
-
-  const resetFilters = () => {
-    setQuery('');
-    setSchool('');
-  };
-
-  const changeKind = (next: GalleryKind) => {
-    setKind(next);
-    setSchool('');
-  };
 
   return (
-    <section className="flex min-w-0 flex-col gap-5" aria-labelledby="explore-heading">
-      <h1 id="explore-heading" className="sr-only">Explore</h1>
-
-      <div className="flex flex-col gap-2.5 rounded-2xl border border-ink/10 bg-paper/35 p-3">
-        <Segmented look="open" label="Programme type" className="flex-wrap text-sm" value={kind} onChange={changeKind}
-          options={GALLERY_KINDS.map((option) => ({ id: option.id, label: <>
-            <span>{option.label}</span>
-            <span className={`text-xs ${kind === option.id ? 'text-canvas/70' : 'text-muted/70'}`}>{counts[option.id]}</span>
-          </> }))} />
-
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label={`Search ${KIND_NOUNS[kind]}`}
-            placeholder={`Search ${KIND_NOUNS[kind]} by title or faculty…`}
-            className="w-full rounded-xl border border-ink/15 bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-pin sm:max-w-xs"
-          />
-          {faculties.length > 1 && (
-            <select
-              aria-label="Filter by faculty"
-              value={school}
-              onChange={(event) => setSchool(event.target.value)}
-              className="w-full rounded-xl border border-ink/15 bg-canvas px-3 py-2 text-sm text-ink focus:outline-none focus:ring-1 focus:ring-pin sm:w-auto"
-            >
-              <option value="">All faculties</option>
-              {faculties.map((faculty) => (
-                <option key={faculty.value} value={faculty.value}>
-                  {faculty.label} ({faculty.count})
-                </option>
-              ))}
-            </select>
-          )}
-          <div className="flex items-center gap-2 sm:ml-auto">
-            {hasFilters && <span role="status" aria-live="polite" className="text-xs text-muted">Showing {shown} of {total}</span>}
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="rounded-lg px-2 py-1 text-sm font-medium text-ink underline underline-offset-2 hover:bg-ink/[0.06]"
-              >
-                Reset filters
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-
-      {shown === 0 ? (
-        <div role="status" className="rounded-2xl border border-dashed border-ink/20 bg-paper/35 px-5 py-8 text-center">
-          <p className="text-sm font-medium text-ink">No programmes match your filters.</p>
-          <p className="mt-1 text-xs text-muted">
-            Try a different title, faculty or programme type.
-          </p>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="mt-3 rounded-xl bg-ink px-3 py-2 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
-          >
-            Reset filters
-          </button>
-        </div>
-      ) : (
-        <ul role="list" className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {kind === 'major' &&
-            visibleMajors.map((major) => (
+    <>
+        <ul role="list" aria-label="Programmes" className="explore-list">
+          {visibleMajors.map((major) => (
               <li key={major.id} className="min-w-0">
                 <GalleryCard
                   title={major.label}
@@ -187,23 +94,14 @@ export const ExploreGallery = ({
                   selectedLabel="Current plan"
                   onDetails={() => setDetail({ kind: 'major', major })}
                   action={
-                    (
-                      <button
-                        type="button"
-                        onClick={() => onRequestSwitchMajor(major.id)}
-                        aria-label={`Load a generated plan for ${major.label}`}
-                        className="min-h-11 rounded-xl border border-ink/15 bg-canvas px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-paper"
-                      >
-                        Load generated plan
-                      </button>
-                    )
+                    <Button look="pin" icon="wand" lift className="gen-plan gen-plan--sm" onClick={() => onRequestSwitchMajor(major.id)}
+                      aria-label={`Generate plan for ${major.label}`}>Generate plan</Button>
                   }
                 />
               </li>
             ))}
 
-          {kind !== 'major' && kind !== 'overseas' &&
-            visibleSecondary.map((programme) => {
+          {visibleSecondary.map((programme) => {
               const selected =
                 programme.kind === 'minor' ? minorIds.includes(programme.id) : secondMajorId === programme.id;
               const blockReason = secondarySelectionBlock(programme, { majorId, secondMajorId, minorIds });
@@ -245,8 +143,7 @@ export const ExploreGallery = ({
               );
             })}
 
-          {kind === 'overseas' &&
-            visiblePathways.map((info) => {
+          {visiblePathways.map((info) => {
               const selected = specialProgrammes.includes(info.id);
               const otherNoc = info.id.startsWith('noc-')
                 ? specialProgrammes.find((programme) => programme.startsWith('noc-') && programme !== info.id)
@@ -304,7 +201,6 @@ export const ExploreGallery = ({
             </li>
           )}
         </ul>
-      )}
 
       {detail && (
         <ExploreDetailDialog
@@ -326,7 +222,7 @@ export const ExploreGallery = ({
           togglePathway={togglePathway}
         />
       )}
-    </section>
+    </>
   );
 };
 

@@ -27,15 +27,27 @@ const COLLEGES = Object.values(import.meta.glob<{ id: string; label: string; hom
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** Every group: the residences' first (in file order), then NUS-wide. */
-export const buildDirectory = (nus: NusFile | undefined, residences: ResidenceFile[]): Cca[] => [
-  ...residences.flatMap((r) => r.groups.map((g) => ({
-    id: `${r.residence}:${slug(g.name)}`, name: g.name, categories: [g.category], tags: [] as CcaTag[],
-    ...(g.about ? { about: g.about } : {}), ...(g.url ? { url: g.url } : {}), residence: r.residence, residenceName: r.name,
-  }))),
-  ...(nus?.groups ?? []).map((g) => ({ ...g, id: `nus:${slug(g.name)}` })),
-];
+/** Every group: the residences' first (in file order), then NUS-wide. Each id is unique: a name that
+ * slugs like an earlier one ("Kindle", "Kindle+") gets a number. */
+export const buildDirectory = (nus: NusFile | undefined, residences: ResidenceFile[]): Cca[] => {
+  const seen = new Map<string, number>();
+  const unique = (id: string) => { const n = (seen.get(id) ?? 0) + 1; seen.set(id, n); return n === 1 ? id : `${id}-${n}`; };
+  return [
+    ...residences.flatMap((r) => r.groups.map((g) => ({
+      id: unique(`${r.residence}:${slug(g.name)}`), name: g.name, categories: [g.category], tags: [] as CcaTag[],
+      ...(g.about ? { about: g.about } : {}), ...(g.url ? { url: g.url } : {}), residence: r.residence, residenceName: r.name,
+    }))),
+    ...(nus?.groups ?? []).map((g) => ({ ...g, id: unique(`nus:${slug(g.name)}`) })),
+  ];
+};
 export const DIRECTORY: Cca[] = buildDirectory(NUS, RESIDENCES);
+
+/** The residence filter's value for groups open to all of NUS. */
+export const NUS_WIDE = 'nus';
+/** Every residence with groups in the directory: the student's first, then by name. */
+export const residencesOf = (list: Cca[], mine: string | null) =>
+  [...new Map(list.filter((c) => c.residence).map((c) => [c.residence!, c.residenceName ?? c.residence!])).entries()]
+    .sort(([a, x], [b, y]) => Number(b === mine) - Number(a === mine) || x.localeCompare(y));
 
 /** "Business clubs" is a category of its own in Explore: every group tagged business. */
 export const BUSINESS = 'Business clubs';

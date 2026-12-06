@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDirectory, directoryAgeNote, inCategory, pickList, residenceOf, BUSINESS } from './ccas';
+import { buildDirectory, DIRECTORY, directoryAgeNote, inCategory, pickList, residenceOf, BUSINESS } from './ccas';
 
 const list = buildDirectory({ reviewedOn: '2026-12-07', groups: [
   { name: 'NUS Dragon Boat', categories: ['Sports'], tags: ['varsity', 'ras'] },
@@ -24,6 +24,17 @@ describe('CCA directory', () => {
     expect(residenceOf({ hall: 'eusoff' })).toBe('eusoff');
     expect(residenceOf({ college: 'Tembusu College' })).toBe('tembusu');
     expect(residenceOf(null)).toBeNull();
+  });
+
+  it('gives every group its own id, even names that read alike', () => {
+    const two = buildDirectory(undefined, [{ residence: 'capt', kind: 'college', name: 'CAPT', sourceUrl: 'x', reviewedOn: 'x', groups: [{ name: 'Kindle', category: 'Mentorship' }, { name: 'Kindle+', category: 'Mentorship' }] }]);
+    expect(new Set(two.map((c) => c.id)).size).toBe(2);
+    expect(new Set(DIRECTORY.map((c) => c.id)).size).toBe(DIRECTORY.length);
+  });
+
+  it('holds only groups a student joins: no halls, houses, colleges or offices', () => {
+    const kinds = ['Halls', 'Houses', 'Residences', 'Residential Colleges', 'Office'];
+    expect(DIRECTORY.filter((c) => c.categories.some((k) => kinds.includes(k))).map((c) => c.name)).toEqual([]);
   });
 
   it('warns when the directory is older than a semester', () => {

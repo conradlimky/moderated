@@ -425,3 +425,25 @@ skill suggestion list; the panel's look on phones.
 **Checked:** vitest 1,365; Playwright 101 passed, 2 skipped; check-terms, check-unused, build.
 - **Business clubs:** NUS Management Consulting Club, 180 Degrees Consulting NUS and NUS Real Estate Fund
   Management Club added at your request (their descriptions say they weren't confirmed on an official page).
+
+## Fix round after testing (commits deca6ac to the Explore commit)
+- **Design rules** (README, CLAUDE.md): no notes, disclaimers, sources or long instructions in the product,
+  only short warnings about what the student entered; every design element black, white and orange.
+- **Home:** Backup, Share, Download and Load save file are icon buttons under the barcode, each saying on
+  hover what it does. Notes removed.
+- **Calculator:** S/U card full width (eraser flush left, no blue ring); Hall points (orange highlighter)
+  and SEP points (binder clip) as separate cards, the total big at the top; GPA input beside its label;
+  a CCA warning only when it runs under 2 weeks or isn't counted. Same margins as the other tabs.
+- **Planner:** bigger Generate Plan with the Modules | Commitments switch under it; break columns read
+  Y1ST1 (December) and Y1ST2 (May–July); the commitments view counts commitments by type; the form lost
+  Term, Notes, the name warning and Break plans, gained Recurs weekly and the CCA list in Organisation.
+- **Timetable:** lettered sections (ACC1701A, B…); Weekly / Modules / Exams; Columns | Rows; full-width
+  grid with tools and warnings below; Auto-arrange orange at the top right with Add criteria.
+- **Resume:** orange folder-tab header; margins like the other tabs, the sheet at the left.
+- **Progress:** Workload (Semester | Weekly, Jenga towers); the journal removed (its key kept). The
+  Progress title, which the Workload header's class had knocked out of place, is back.
+- **Explore:** one list of programmes and CCAs with a search and a filter panel (Show, then programme
+  type and faculty, or CCA category and residence); Generate plan in orange. The NUSync page is read by
+  its "Parent - Category" line (the "x1…x5" were badge counts): 283 NUS-wide groups in 31 categories, no
+  halls, houses, colleges, faculties or offices; houses dropped from the residence lists. Kindle showed in
+  every category because Kindle and Kindle+ shared an id; every id is unique now.

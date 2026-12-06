@@ -15,20 +15,23 @@
     "Business",
     "Competitive",
     "Culture",
+    "Editorial",
     "Entrepreneur",
     "Faculty Clubs",
     "Finance",
     "Games",
     "Governance",
     "Green",
-    "Group Not Registered Yet",
-    "Halls",
     "Healthcare",
     "Hobby",
-    "Houses",
     "Interest/Affinity",
     "Language",
+    "Media",
+    "Mentorship",
+    "Other",
     "Performance",
+    "Policy",
+    "Politics",
     "Professional",
     "Religion",
     "Robotics",
@@ -36,17 +39,13 @@
     "Sports",
     "Technology",
     "Uniform",
-    "Wellness",
-    "x1",
-    "x2",
-    "x3",
-    "x5"
+    "Wellness"
   ],
   "groups": [
     {
       "name": "1.5degreeNUS",
       "categories": [
-        "x1"
+        "Green"
       ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35448"
@@ -62,15 +61,9 @@
       "about": "The NUS branch of 180 Degrees Consulting, which runs consulting projects for non-profits and social enterprises (seen in search results; not confirmed on an official page)."
     },
     {
-      "name": "Acacia College",
-      "categories": [],
-      "tags": [],
-      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35449"
-    },
-    {
       "name": "AIESEC in NUS",
       "categories": [
-        "Group Not Registered Yet"
+        "Other"
       ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35450"
@@ -78,7 +71,7 @@
     {
       "name": "American Society of Mechanical Engineers NUS Student Section",
       "categories": [
-        "x1"
+        "Academic"
       ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35451"
@@ -93,32 +86,25 @@
       ]
     },
     {
-      "name": "Bitscraps",
-      "categories": [
-        "Interest/Affinity"
-      ],
-      "tags": [
-        "ras"
-      ]
-    },
-    {
       "name": "BreakiNUS",
       "categories": [
-        "x1"
+        "Arts"
       ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35455"
     },
     {
       "name": "Building and Estate Management Society National University of Singapore",
-      "categories": [],
+      "categories": [
+        "Academic"
+      ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35456"
     },
     {
       "name": "Business Analytics Consulting Team",
       "categories": [
-        "x1"
+        "Business"
       ],
       "tags": [
         "ras",
@@ -130,60 +116,69 @@
     {
       "name": "Catholic Students' Society",
       "categories": [
-        "x5"
+        "Religion"
       ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35696"
     },
     {
       "name": "CDE - Biomedical Engineering Club",
-      "categories": [],
+      "categories": [
+        "Academic",
+        "Faculty Clubs"
+      ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35714"
     },
     {
       "name": "CDE - Civil Engineering Club",
-      "categories": [],
+      "categories": [
+        "Professional",
+        "Academic",
+        "Faculty Clubs"
+      ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35713"
     },
     {
       "name": "CDE - ECE Undergraduate Student Council",
-      "categories": [],
+      "categories": [
+        "Academic"
+      ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35707"
     },
     {
       "name": "CDE - Environmental & Sustainability Engineering Student Club",
-      "categories": [],
+      "categories": [
+        "Academic"
+      ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35715"
     },
     {
       "name": "CDE - Industrial and Systems Engineering Club",
-      "categories": [],
+      "categories": [
+        "Academic"
+      ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35724"
     },
     {
       "name": "CDE - NUS Semiconductor Club",
-      "categories": [],
+      "categories": [
+        "Academic"
+      ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35723"
     },
     {
       "name": "CDE - Robotics and Machine Intelligence Club",
-      "categories": [],
-      "tags": [],
-      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35718"
-    },
-    {
-      "name": "Centre for the Arts",
       "categories": [
-        "x2"
+        "Academic"
       ],
       "tags": [],
-      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35459"
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35718"
     },
     {
       "name": "Chemical Engineering Students' Society",
@@ -213,28 +208,6 @@
       ]
     },
     {
-      "name": "College of Alice & Peter Tan",
-      "categories": [
-        "x1"
-      ],
-      "tags": [],
-      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35462"
-    },
-    {
-      "name": "College of Design and Engineering",
-      "categories": [],
-      "tags": [],
-      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35463"
-    },
-    {
-      "name": "Community Integration, Service and Learning",
-      "categories": [
-        "x1"
-      ],
-      "tags": [],
-      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35464"
-    },
-    {
       "name": "Computing for Voluntary Welfare Organisations",
       "categories": [
         "Social Cause"
@@ -257,7 +230,7 @@
     {
       "name": "Electrical and Computer Engineering Club",
       "categories": [
-        "x3"
+        "Academic"
       ],
       "tags": [
         "ras"
@@ -266,7 +239,9 @@
     },
     {
       "name": "Engineering Good Student Chapter",
-      "categories": [],
+      "categories": [
+        "Social Cause"
+      ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35467"
     },
@@ -281,42 +256,18 @@
       "about": "A core club of the NUS MBA Students' Council, for MBA students interested in start-ups."
     },
     {
-      "name": "Eusoff Hall",
-      "categories": [
-        "Halls"
-      ],
-      "tags": [
-        "ras"
-      ],
-      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35469"
-    },
-    {
       "name": "Facilitators@NUS",
-      "categories": [],
+      "categories": [
+        "Other"
+      ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35470"
     },
     {
-      "name": "Faculty of Arts and Social Sciences",
-      "categories": [],
-      "tags": [],
-      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35471"
-    },
-    {
-      "name": "Faculty of Dentistry",
-      "categories": [],
-      "tags": [],
-      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35472"
-    },
-    {
-      "name": "Faculty of Law",
-      "categories": [],
-      "tags": [],
-      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35473"
-    },
-    {
       "name": "FASS - Philosophy, Politics, and Economics Club",
-      "categories": [],
+      "categories": [
+        "Academic"
+      ],
       "tags": [],
       "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35709"
     },
@@ -331,13 +282,36 @@
       "about": "A core club of the NUS MBA Students' Council, for MBA students heading into finance."
     },
     {
-      "name": "Helix House",
+      "name": "FoS - Data Science and Economics Student Committee",
       "categories": [
-        "Houses"
+        "Academic"
       ],
-      "tags": [
-        "ras"
-      ]
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35705"
+    },
+    {
+      "name": "FoS - NUS American Chemical Society Student Chapter",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35706"
+    },
+    {
+      "name": "Global Leaders in Operations & Worldwide Trade",
+      "categories": [
+        "Other"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35716"
+    },
+    {
+      "name": "IEEE National University of Singapore Student Branch",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35476"
     },
     {
       "name": "IEEE Student Branch NUS",
@@ -349,22 +323,12 @@
       ]
     },
     {
-      "name": "Kent Ridge Hall",
+      "name": "impacT (NUS)",
       "categories": [
-        "Halls"
+        "Policy"
       ],
-      "tags": [
-        "ras"
-      ]
-    },
-    {
-      "name": "King Edward VII Hall",
-      "categories": [
-        "Halls"
-      ],
-      "tags": [
-        "ras"
-      ]
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35477"
     },
     {
       "name": "Korean Cultural Interest Group",
@@ -373,16 +337,187 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35482"
     },
     {
-      "name": "LightHouse",
+      "name": "Malay Language Society",
       "categories": [
-        "Houses"
+        "Language"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35485"
+    },
+    {
+      "name": "National University of Singapore Astronomical Society",
+      "categories": [
+        "Other"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35495"
+    },
+    {
+      "name": "National University of Singapore Chemical Sciences Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35458"
+    },
+    {
+      "name": "National University of Singapore Dental Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35529"
+    },
+    {
+      "name": "National University of Singapore Department of Chinese Studies Students' Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35514"
+    },
+    {
+      "name": "National University of Singapore History Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35561"
+    },
+    {
+      "name": "National University of Singapore Life Sciences Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35577"
+    },
+    {
+      "name": "National University of Singapore Literary Society",
+      "categories": [
+        "Other"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35581"
+    },
+    {
+      "name": "National University of Singapore Malay Studies Society (Persatuan Pengajian Melayu)",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35583"
+    },
+    {
+      "name": "National University of Singapore Mathematics Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35585"
+    },
+    {
+      "name": "National University of Singapore Medical Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35586"
+    },
+    {
+      "name": "National University of Singapore Physics Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35602"
+    },
+    {
+      "name": "National University of Singapore Psychology Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35609"
+    },
+    {
+      "name": "National University of Singapore Students' Political Association",
+      "categories": [
+        "Politics"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35633"
+    },
+    {
+      "name": "National University of Singapore Students' Union",
+      "categories": [
+        "Other"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35486"
+    },
+    {
+      "name": "National University of Singapore Toastmasters Club",
+      "categories": [
+        "Competitive"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35643"
+    },
+    {
+      "name": "NUANSA Cultural Productions",
+      "categories": [
+        "Arts",
+        "Performance"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35487"
+    },
+    {
+      "name": "NUS Aerial Sports",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35488"
+    },
+    {
+      "name": "NUS Amplified",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35489"
+    },
+    {
+      "name": "NUS Angklung Ensemble",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35490"
+    },
+    {
+      "name": "NUS Aquathlon",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35491"
+    },
+    {
+      "name": "NUS Archery",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35492"
     },
     {
       "name": "NUS Art of Living",
@@ -391,7 +526,24 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35493"
+    },
+    {
+      "name": "NUS Arts Production Crew",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35494"
+    },
+    {
+      "name": "NUS Arttero",
+      "categories": [
+        "Hobby"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35452"
     },
     {
       "name": "NUS Asset & Wealth Management Club",
@@ -419,7 +571,25 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35496"
+    },
+    {
+      "name": "NUS Bachelor of Environmental Studies",
+      "categories": [
+        "Academic",
+        "Green"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35453"
+    },
+    {
+      "name": "NUS Badminton",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35497"
     },
     {
       "name": "NUS Badminton (Varsity)",
@@ -433,6 +603,30 @@
       "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
     },
     {
+      "name": "NUS Bakers & Cooks",
+      "categories": [
+        "Hobby"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35498"
+    },
+    {
+      "name": "NUS Ballroom",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35499"
+    },
+    {
+      "name": "NUS Basketball",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35500"
+    },
+    {
       "name": "NUS Basketball (Varsity)",
       "categories": [
         "Sports"
@@ -444,13 +638,32 @@
       "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
     },
     {
+      "name": "NUS Bitscraps",
+      "categories": [
+        "Green"
+      ],
+      "tags": [
+        "ras"
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35454"
+    },
+    {
       "name": "NUS Board Games",
       "categories": [
         "Games"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35501"
+    },
+    {
+      "name": "NUS Bowling",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35502"
     },
     {
       "name": "NUS Bowling (Varsity)",
@@ -470,7 +683,8 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35503"
     },
     {
       "name": "NUS Calibur Robotics",
@@ -479,7 +693,8 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35504"
     },
     {
       "name": "NUS Calisthenics",
@@ -488,7 +703,24 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35505"
+    },
+    {
+      "name": "NUS Canoe Polo",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35506"
+    },
+    {
+      "name": "NUS Canoeing",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35507"
     },
     {
       "name": "NUS Cheerleading",
@@ -497,7 +729,17 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35508"
+    },
+    {
+      "name": "NUS Chinese Dance",
+      "categories": [
+        "Academic",
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35509"
     },
     {
       "name": "NUS Chinese Debate Team",
@@ -506,7 +748,35 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35510"
+    },
+    {
+      "name": "NUS Chinese Drama",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35511"
+    },
+    {
+      "name": "NUS Chinese Literary Collective",
+      "categories": [
+        "Culture",
+        "Language",
+        "Editorial"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35719"
+    },
+    {
+      "name": "NUS Chinese Orchestra",
+      "categories": [
+        "Academic",
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35512"
     },
     {
       "name": "NUS Chinese Society",
@@ -515,7 +785,8 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35513"
     },
     {
       "name": "NUS Chinese Studies Students' Society",
@@ -533,7 +804,24 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35515"
+    },
+    {
+      "name": "NUS Climate Analytics and Technology Club",
+      "categories": [
+        "Green"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35461"
+    },
+    {
+      "name": "NUS Climbing",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35516"
     },
     {
       "name": "NUS Comedy Club",
@@ -542,7 +830,8 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35519"
     },
     {
       "name": "NUS Comics & Animation Society",
@@ -552,6 +841,30 @@
       "tags": [
         "ras"
       ]
+    },
+    {
+      "name": "NUS Comics and Animation Society",
+      "categories": [
+        "Hobby"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35520"
+    },
+    {
+      "name": "NUS Cricket",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35522"
+    },
+    {
+      "name": "NUS Cross-Country",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35523"
     },
     {
       "name": "NUS Cross-Country Recreational Team",
@@ -566,6 +879,62 @@
       "url": "https://osa.nus.edu.sg/wp-content/uploads/2026/03/participating_student_groups.pdf.pdf"
     },
     {
+      "name": "NUS Cru",
+      "categories": [
+        "Religion"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35524"
+    },
+    {
+      "name": "NUS Cuesports",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35525"
+    },
+    {
+      "name": "NUS Cycling",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35698"
+    },
+    {
+      "name": "NUS d'Hoppers",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35530"
+    },
+    {
+      "name": "NUS Dance Blast!",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35526"
+    },
+    {
+      "name": "NUS Dance Ensemble",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35527"
+    },
+    {
+      "name": "NUS Dance Synergy",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35528"
+    },
+    {
       "name": "NUS Dental Society",
       "categories": [
         "Faculty Clubs"
@@ -575,22 +944,64 @@
       ]
     },
     {
+      "name": "NUS Dikir Barat",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35699"
+    },
+    {
+      "name": "NUS Dive",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35531"
+    },
+    {
+      "name": "NUS DJ Collective",
+      "categories": [
+        "Performance"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35532"
+    },
+    {
+      "name": "NUS Dragon Boat",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35533"
+    },
+    {
       "name": "NUS Economics Society",
       "categories": [
         "Academic"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35534"
     },
     {
-      "name": "NUS Enablers",
+      "name": "NUS Electronic Music Lab",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35535"
+    },
+    {
+      "name": "NUS ENABLERS",
       "categories": [
         "Social Cause"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35536"
     },
     {
       "name": "NUS English Debate Team",
@@ -599,7 +1010,8 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35537"
     },
     {
       "name": "NUS Entrepreneurship Society",
@@ -613,13 +1025,22 @@
       "about": "A long-running student society for entrepreneurship; it organises events such as the UNICON start-up conference."
     },
     {
+      "name": "NUS Esports @ NUS E-Gaming",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35540"
+    },
+    {
       "name": "NUS Fencing",
       "categories": [
         "Sports"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35541"
     },
     {
       "name": "NUS Filipino Cultural Club",
@@ -628,7 +1049,16 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35542"
+    },
+    {
+      "name": "NUS Fingerstyle Guitar",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35543"
     },
     {
       "name": "NUS Fintech Society",
@@ -640,6 +1070,14 @@
       ],
       "about": "A student club founded in 2018 with the NUS Fintech Lab under the School of Computing; runs the NUS FinTech Summit and industry projects.",
       "url": "https://fintechsociety.comp.nus.edu.sg/about"
+    },
+    {
+      "name": "NUS Floorball",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35544"
     },
     {
       "name": "NUS Floorball (Recreational)",
@@ -665,6 +1103,14 @@
       "url": "https://news.nus.edu.sg/teamnus-champions-again/"
     },
     {
+      "name": "NUS Football",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35546"
+    },
+    {
       "name": "NUS Football (Recreational)",
       "categories": [
         "Sports"
@@ -688,6 +1134,22 @@
       "url": "https://news.nus.edu.sg/teamnus-champions-again/"
     },
     {
+      "name": "NUS French Hexagon Club",
+      "categories": [
+        "Language"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35547"
+    },
+    {
+      "name": "NUS Funkstyles",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35548"
+    },
+    {
       "name": "NUS Game Development Group",
       "categories": [
         "Technology"
@@ -697,13 +1159,30 @@
       ]
     },
     {
+      "name": "NUS Games Development Group",
+      "categories": [
+        "Games"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35549"
+    },
+    {
+      "name": "NUS Global Studies Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35551"
+    },
+    {
       "name": "NUS Golf",
       "categories": [
         "Sports"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35552"
     },
     {
       "name": "NUS Greyhats",
@@ -712,7 +1191,16 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35554"
+    },
+    {
+      "name": "NUS Guitar Ensemble (GENUS)",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35555"
     },
     {
       "name": "NUS Hackers",
@@ -721,7 +1209,16 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35556"
+    },
+    {
+      "name": "NUS Handball",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35557"
     },
     {
       "name": "NUS Handball (Varsity)",
@@ -733,6 +1230,30 @@
       ],
       "about": "Women's gold at SUniG 2019.",
       "url": "https://news.nus.edu.sg/teamnus-champions-again/"
+    },
+    {
+      "name": "NUS Harmonica",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35558"
+    },
+    {
+      "name": "NUS HealthX",
+      "categories": [
+        "Healthcare"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35559"
+    },
+    {
+      "name": "NUS Hindu Club",
+      "categories": [
+        "Religion"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35560"
     },
     {
       "name": "NUS Human Capital Society",
@@ -747,11 +1268,12 @@
     {
       "name": "NUS iCARE",
       "categories": [
-        "Social Cause"
+        "Culture"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35562"
     },
     {
       "name": "NUS Ice Skating",
@@ -760,7 +1282,8 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35700"
     },
     {
       "name": "NUS IEEE - Eta Kappa Nu (IEEE-HKN)",
@@ -772,13 +1295,62 @@
       ]
     },
     {
+      "name": "NUS Ilsa Tari",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35564"
+    },
+    {
+      "name": "NUS Indian Cultural Society",
+      "categories": [
+        "Culture"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35565"
+    },
+    {
+      "name": "NUS Indian Dance",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35566"
+    },
+    {
+      "name": "NUS Indian Instrumental Ensemble",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35567"
+    },
+    {
+      "name": "NUS Innovation and Design Programme Students' Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35478"
+    },
+    {
+      "name": "NUS Institute of Electrical and Electronic Engineers - Eta Kappa Nu (IEEE-HKN)",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35563"
+    },
+    {
       "name": "NUS Interfaith",
       "categories": [
         "Religion"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35568"
     },
     {
       "name": "NUS Investment Society",
@@ -788,8 +1360,8 @@
       "tags": [
         "business"
       ],
-      "about": "A student investment group, founded in 2003, open to students from every faculty; it has run the Temasek-NUS Stock Pitch Competition.",
-      "url": "https://www.eventbrite.sg/o/nus-investment-society-12987351504"
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35569",
+      "about": "A student investment group, founded in 2003, open to students from every faculty; it has run the Temasek-NUS Stock Pitch Competition."
     },
     {
       "name": "NUS Japanese Studies Society",
@@ -801,13 +1373,30 @@
       ]
     },
     {
+      "name": "NUS Jazz Band",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35571"
+    },
+    {
+      "name": "NUS Jazzttitude",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35572"
+    },
+    {
       "name": "NUS Judo",
       "categories": [
         "Sports"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35573"
     },
     {
       "name": "NUS Jump Rope",
@@ -816,7 +1405,8 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35574"
     },
     {
       "name": "NUS Kayaking",
@@ -825,7 +1415,16 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35575"
+    },
+    {
+      "name": "NUS Legion of Mary",
+      "categories": [
+        "Religion"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35576"
     },
     {
       "name": "NUS Life Sciences Society",
@@ -837,13 +1436,30 @@
       ]
     },
     {
+      "name": "NUS Lifesaving",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35578"
+    },
+    {
       "name": "NUS Linguistics Interest Group",
       "categories": [
         "Language"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35579"
+    },
+    {
+      "name": "NUS Lion Dance",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35580"
     },
     {
       "name": "NUS Literary Society",
@@ -855,13 +1471,12 @@
       ]
     },
     {
-      "name": "NUS Malay Language Society",
+      "name": "NUS Makeup and Design",
       "categories": [
-        "Language"
+        "Hobby"
       ],
-      "tags": [
-        "ras"
-      ]
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35582"
     },
     {
       "name": "NUS Management Consulting Club",
@@ -871,6 +1486,7 @@
       "tags": [
         "business"
       ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35584",
       "about": "A student club for those interested in management consulting (seen in search results; not confirmed on an official page)."
     },
     {
@@ -893,6 +1509,22 @@
       ]
     },
     {
+      "name": "NUS MedTech",
+      "categories": [
+        "Healthcare"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35587"
+    },
+    {
+      "name": "NUS Mixed Martial Arts",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35588"
+    },
+    {
       "name": "NUS MMA",
       "categories": [
         "Sports"
@@ -902,13 +1534,46 @@
       ]
     },
     {
+      "name": "NUS Motorcycle Club",
+      "categories": [
+        "Other"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35589"
+    },
+    {
+      "name": "NUS Motoring Club",
+      "categories": [
+        "Other"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35590"
+    },
+    {
       "name": "NUS Mountaineering (Make It Real)",
       "categories": [
-        "Adventure"
+        "Sports"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35591"
+    },
+    {
+      "name": "NUS Muay Thai",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35592"
+    },
+    {
+      "name": "NUS Muslim Society",
+      "categories": [
+        "Religion"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35593"
     },
     {
       "name": "NUS National Police Cadet Corps",
@@ -917,7 +1582,24 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35594"
+    },
+    {
+      "name": "NUS Navigators",
+      "categories": [
+        "Religion"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35595"
+    },
+    {
+      "name": "NUS Netball",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35596"
     },
     {
       "name": "NUS Netball (Varsity)",
@@ -931,13 +1613,40 @@
       "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
     },
     {
+      "name": "NUS Origami",
+      "categories": [
+        "Hobby"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35597"
+    },
+    {
+      "name": "NUS Outdoor Adventure Club",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [
+        "ras"
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35598"
+    },
+    {
       "name": "NUS Peer Student Supporters",
       "categories": [
         "Wellness"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35599"
+    },
+    {
+      "name": "NUS People Ending Animal Cruelty and Exploitation (PEACE)",
+      "categories": [
+        "Social Cause"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35600"
     },
     {
       "name": "NUS Pharmaceutical Society",
@@ -949,6 +1658,14 @@
       ]
     },
     {
+      "name": "NUS Philosophy Interest Group",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35659"
+    },
+    {
       "name": "NUS Physics Society",
       "categories": [
         "Academic"
@@ -958,13 +1675,22 @@
       ]
     },
     {
+      "name": "NUS Piano Ensemble",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35603"
+    },
+    {
       "name": "NUS Pickleball",
       "categories": [
         "Sports"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35604"
     },
     {
       "name": "NUS Political Science Society",
@@ -982,7 +1708,32 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35606"
+    },
+    {
+      "name": "NUS Private Equity Club",
+      "categories": [
+        "Finance"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35607"
+    },
+    {
+      "name": "NUS Product Club",
+      "categories": [
+        "Technology"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35608"
+    },
+    {
+      "name": "NUS Public Health Club",
+      "categories": [
+        "Policy"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35610"
     },
     {
       "name": "NUS Real Estate Fund Management Club",
@@ -993,6 +1744,14 @@
         "business"
       ],
       "about": "A student club for those interested in real estate and fund management (seen in search results; not confirmed on an official page)."
+    },
+    {
+      "name": "NUS Resonance",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35611"
     },
     {
       "name": "NUS Road Race (Varsity)",
@@ -1021,7 +1780,114 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35612"
+    },
+    {
+      "name": "NUS Rugby",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35613"
+    },
+    {
+      "name": "NUS Sailing",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35614"
+    },
+    {
+      "name": "NUS Seafarers",
+      "categories": [
+        "Adventure"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35697"
+    },
+    {
+      "name": "NUS Shooting",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35615"
+    },
+    {
+      "name": "NUS Sikh Cultural and Literary Society",
+      "categories": [
+        "Culture"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35616"
+    },
+    {
+      "name": "NUS Silat",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35617"
+    },
+    {
+      "name": "NUS Singapore Mentorship Committee",
+      "categories": [
+        "Mentorship"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35656"
+    },
+    {
+      "name": "NUS Social Impact Catalyst",
+      "categories": [
+        "Entrepreneur"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35618"
+    },
+    {
+      "name": "NUS Society of Mechanical Engineering",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [
+        "ras"
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35674"
+    },
+    {
+      "name": "NUS Sociology-Anthropology Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35619"
+    },
+    {
+      "name": "NUS Southeast Asian Studies Students' Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35620"
+    },
+    {
+      "name": "NUS Squash",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35621"
+    },
+    {
+      "name": "NUS STAGE",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35622"
     },
     {
       "name": "NUS Statistics and Data Science Society",
@@ -1030,7 +1896,24 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35623"
+    },
+    {
+      "name": "NUS Students for Exploration and Development of Space (SEDS)",
+      "categories": [
+        "Robotics"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35683"
+    },
+    {
+      "name": "NUS Students' Arts & Social Sciences Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35624"
     },
     {
       "name": "NUS Students' Association for Visions of the Earth (SAVE)",
@@ -1039,7 +1922,16 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35681"
+    },
+    {
+      "name": "NUS Students' Business Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35625"
     },
     {
       "name": "NUS Students' Business Club (Bizad Club)",
@@ -1053,6 +1945,127 @@
       "url": "https://nusbizadclub.com/"
     },
     {
+      "name": "NUS Students' College of Design And Engineering Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35626"
+    },
+    {
+      "name": "NUS Students' Communication and New Media Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35521"
+    },
+    {
+      "name": "NUS Students' Community Service Club",
+      "categories": [
+        "Social Cause"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35627"
+    },
+    {
+      "name": "NUS Students' Computing Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35628"
+    },
+    {
+      "name": "NUS Students' Conservatory Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35682"
+    },
+    {
+      "name": "NUS Students' Cultural Activities Club",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35629"
+    },
+    {
+      "name": "NUS Students' Dental Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35630"
+    },
+    {
+      "name": "NUS Students' Food Science and Technology Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35545"
+    },
+    {
+      "name": "NUS Students' Law Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35631"
+    },
+    {
+      "name": "NUS Students' Medical Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35632"
+    },
+    {
+      "name": "NUS Students' NUS College Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35518"
+    },
+    {
+      "name": "NUS Students' Science Club",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35634"
+    },
+    {
+      "name": "NUS Students' Sports Club",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35635"
+    },
+    {
+      "name": "NUS Sustainable Finance Club",
+      "categories": [
+        "Green",
+        "Business"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35721"
+    },
+    {
+      "name": "NUS Swimming",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35636"
+    },
+    {
       "name": "NUS Swimming (Varsity)",
       "categories": [
         "Sports"
@@ -1062,6 +2075,23 @@
       ],
       "about": "Men and women. IVP 2023/24: both 2nd.",
       "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Symphony Orchestra",
+      "categories": [
+        "Academic",
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35637"
+    },
+    {
+      "name": "NUS Table Tennis",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35638"
     },
     {
       "name": "NUS Table Tennis (Varsity)",
@@ -1081,7 +2111,32 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35639"
+    },
+    {
+      "name": "NUS Tamil Language Society",
+      "categories": [
+        "Language"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35640"
+    },
+    {
+      "name": "NUS Tchoukball",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35641"
+    },
+    {
+      "name": "NUS Tennis",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35642"
     },
     {
       "name": "NUS Tennis (Varsity)",
@@ -1095,6 +2150,22 @@
       "url": "https://news.nus.edu.sg/teamnus-champions-again/"
     },
     {
+      "name": "NUS Thrive Social Consulting",
+      "categories": [
+        "Social Cause"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35701"
+    },
+    {
+      "name": "NUS Touch Football",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35644"
+    },
+    {
       "name": "NUS Touch Football (Varsity)",
       "categories": [
         "Sports"
@@ -1104,6 +2175,14 @@
       ],
       "about": "2nd at IVP 2023/24.",
       "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Track & Field",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35645"
     },
     {
       "name": "NUS Track and Field (Varsity)",
@@ -1117,6 +2196,14 @@
       "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
     },
     {
+      "name": "NUS Ultimate Frisbee",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35646"
+    },
+    {
       "name": "NUS Ultimate Frisbee (Varsity)",
       "categories": [
         "Sports"
@@ -1126,6 +2213,30 @@
       ],
       "about": "Mixed. 3rd at IVP 2023/24.",
       "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
+    },
+    {
+      "name": "NUS Vision of Equality for a Greener Earth",
+      "categories": [
+        "Green"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35647"
+    },
+    {
+      "name": "NUS Voices",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35648"
+    },
+    {
+      "name": "NUS Volleyball",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35649"
     },
     {
       "name": "NUS Volleyball (Varsity)",
@@ -1139,6 +2250,55 @@
       "url": "https://www.ntu.edu.sg/life-at-ntu/student-life/sports/sports-excellence/ivp"
     },
     {
+      "name": "NUS Volunteer Action Committee",
+      "categories": [
+        "Social Cause"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35650"
+    },
+    {
+      "name": "NUS Water Polo",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35651"
+    },
+    {
+      "name": "NUS Weiqi",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35652"
+    },
+    {
+      "name": "NUS Wind Symphony",
+      "categories": [
+        "Academic",
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35653"
+    },
+    {
+      "name": "NUS Women In Business",
+      "categories": [
+        "Business"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35654"
+    },
+    {
+      "name": "NUS Wushu",
+      "categories": [
+        "Sports"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35655"
+    },
+    {
       "name": "NUSSU Committees & Clubs",
       "categories": [
         "Governance"
@@ -1148,66 +2308,63 @@
       ]
     },
     {
-      "name": "Office of Student Engagement (Test)",
+      "name": "nuSTUDIOS Film Productions",
       "categories": [
-        "Group Not Registered Yet"
+        "Arts"
       ],
       "tags": [],
-      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=18633"
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35657"
     },
     {
-      "name": "Outdoor Adventure Club",
+      "name": "RadioPulze",
       "categories": [
-        "Adventure"
+        "Media"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35662"
+    },
+    {
+      "name": "Red Cross Youth - NUS Chapter",
+      "categories": [
+        "Social Cause",
+        "Uniform"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35664"
     },
     {
-      "name": "Pioneer House",
+      "name": "Rotaract Club of NUS",
       "categories": [
-        "Houses"
+        "Social Cause"
       ],
-      "tags": [
-        "ras"
-      ]
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35668"
     },
     {
-      "name": "Raffles Hall",
+      "name": "Rovers Adventure Club",
       "categories": [
-        "Halls"
+        "Sports"
       ],
-      "tags": [
-        "ras"
-      ]
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35669"
     },
     {
-      "name": "Red Cross Youth NUS Chapter",
+      "name": "SCALE - AI Innovation Student Community",
       "categories": [
-        "Healthcare"
+        "Interest/Affinity"
       ],
-      "tags": [
-        "ras"
-      ]
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35720"
     },
     {
-      "name": "Sheares Hall",
+      "name": "Science Journalism Club",
       "categories": [
-        "Halls"
+        "Editorial"
       ],
-      "tags": [
-        "ras"
-      ]
-    },
-    {
-      "name": "Society of Mechanical Engineering",
-      "categories": [
-        "Academic"
-      ],
-      "tags": [
-        "ras"
-      ]
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35672"
     },
     {
       "name": "Society of Social Work Students",
@@ -1219,31 +2376,127 @@
       ]
     },
     {
+      "name": "Society of Social Work Students NUS",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35675"
+    },
+    {
       "name": "Solve@NUS",
       "categories": [
-        "Interest/Affinity"
+        "Hobby"
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35676"
     },
     {
-      "name": "Temasek Hall",
+      "name": "Student Energy Chapter NUS",
       "categories": [
-        "Halls"
+        "Green"
       ],
-      "tags": [
-        "ras"
-      ]
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35678"
     },
     {
-      "name": "Valour House",
+      "name": "The National University of Singapore Chemical Engineering Students' Society",
       "categories": [
-        "Houses"
+        "Academic"
       ],
-      "tags": [
-        "ras"
-      ]
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35460"
+    },
+    {
+      "name": "The National University of Singapore Entrepreneurship Society",
+      "categories": [
+        "Entrepreneur"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35539"
+    },
+    {
+      "name": "The National University of Singapore Geographical Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35550"
+    },
+    {
+      "name": "The National University of Singapore Graduate Students' Society",
+      "categories": [
+        "Other"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35553"
+    },
+    {
+      "name": "The National University of Singapore Institution of Engineers, Singapore Student Branch",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35479"
+    },
+    {
+      "name": "The National University of Singapore Japanese Studies Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35570"
+    },
+    {
+      "name": "The National University of Singapore Pharmaceutical Society",
+      "categories": [
+        "Academic"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35601"
+    },
+    {
+      "name": "The NUSChoir",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35687"
+    },
+    {
+      "name": "The Photographic Society of the National University of Singapore",
+      "categories": [
+        "Hobby"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35688"
+    },
+    {
+      "name": "The Political Science Society of the National University of Singapore",
+      "categories": [
+        "Academic",
+        "Politics"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35605"
+    },
+    {
+      "name": "third space",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35703"
+    },
+    {
+      "name": "Uni-Y",
+      "categories": [
+        "Social Cause"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35689"
     },
     {
       "name": "Varsity Christian Fellowship",
@@ -1252,7 +2505,24 @@
       ],
       "tags": [
         "ras"
-      ]
+      ],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35692"
+    },
+    {
+      "name": "Viva LatiNUS",
+      "categories": [
+        "Arts"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35693"
+    },
+    {
+      "name": "YN Consulting Group",
+      "categories": [
+        "Business"
+      ],
+      "tags": [],
+      "url": "https://nusync.nus.edu.sg/student_community?a=1&club_id=35708"
     }
   ]
 }

@@ -5,13 +5,12 @@ import type { Major, StudentSemester, WaivedModule, SecondaryProgramme, NocDurat
 import type { RequirementStatus, Stats } from '../lib/studyPlan';
 import { rowWaivers } from '../lib/studyPlan';
 import { allocateRequirements, doubleCountCap } from '../lib/requirementAllocation';
-import { ExploreGallery } from './ExploreGallery';
+import { Explore } from './Explore';
 import { GeneratePlan } from './GeneratePlan';
 import { CommitmentStats, StatsSummary } from './StatsSummary';
 import { COMMITMENTS_KEY, readCommitments } from '../lib/commitments';
 import { SemesterGrid } from './SemesterGrid';
 import { CommitmentPlan } from './CommitmentPlan';
-import { CcaGallery } from './CcaGallery';
 import { Segmented } from '../ui';
 import { doubleCountCourses, doubleCountedUnits } from './DoubleCountPanel';
 import { Dialog } from './Dialog';
@@ -113,7 +112,6 @@ export const StudyPlan = ({
   const [show, setShow] = useState<'modules' | 'commitments'>('modules');
   const [commitments, setCommitments] = useState(readCommitments);
   useEffect(() => storage.subscribe((k) => { if (k === null || k === COMMITMENTS_KEY) setCommitments(readCommitments()); }), []);
-  const [explore, setExplore] = useState<'modules' | 'ccas'>('modules');
 
   const reviewLabel = reviewOwnerName?.trim() || 'Shared plan';
 
@@ -239,10 +237,10 @@ export const StudyPlan = ({
 
 
         {pendingMajorId && (
-          <Dialog size="sm" title="Load generated plan?" onClose={() => setPendingMajorId(null)}
+          <Dialog size="sm" title="Generate plan?" onClose={() => setPendingMajorId(null)}
             actions={[
               { label: 'Keep my plan', onClick: () => setPendingMajorId(null), variant: 'primary' },
-              { label: 'Load generated plan', onClick: confirmSwitchMajor, variant: 'danger' },
+              { label: 'Generate plan', onClick: confirmSwitchMajor, variant: 'danger' },
             ]}>
             <p className="text-sm leading-relaxed text-muted">
               This replaces your plan with a generated plan for {majors.find((m) => m.id === pendingMajorId)?.label ?? 'this degree'} as a single degree.
@@ -272,10 +270,7 @@ export const StudyPlan = ({
         <PaneOf tab="explore">
           <div className="felt-page max-w-[2560px] mx-auto px-4 sm:px-6 pt-10 pb-10 w-full">
             <div className="ship-tag" aria-label="Explore"><span className="ship-tag__body"><Found text="Explore" salt="expl" scr={['w', 'k', 'w']} /></span></div>
-            <Segmented label="Explore" className="explore-show" value={explore} onChange={setExplore}
-              options={[{ id: 'modules', label: 'Modules' }, { id: 'ccas', label: 'CCAs' }]} />
-            {explore === 'ccas' ? <CcaGallery semesters={semesters} /> : (
-            <ExploreGallery
+            <Explore
               majors={majors}
               majorId={majorId}
               secondMajors={secondMajors}
@@ -290,7 +285,6 @@ export const StudyPlan = ({
               toggleMinorId={toggleMinorId}
               togglePathway={togglePathway}
             />
-            )}
           </div>
         </PaneOf>
       )}

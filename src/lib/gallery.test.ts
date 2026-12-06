@@ -187,8 +187,9 @@ describe('NOC preview', () => {
 
 describe('Explore gallery rendering', () => {
   it('renders the primary-major landing view without fake completion states', () => {
-    const markup = renderToStaticMarkup(createElement(ExploreGallery, galleryProps));
-    expect(markup).toContain('Primary majors');
+    const markup = renderToStaticMarkup(createElement(ExploreGallery, { ...galleryProps, query: '', kinds: ['major'], school: '' }));
+    expect(markup).toContain('Primary major');
+    expect(markup).toContain('Generate plan');
     expect(markup).toContain('Current plan');
     expect(markup).not.toContain('100%');
     expect(markup).not.toContain('Completed');

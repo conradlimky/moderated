@@ -55,24 +55,24 @@ test('commitments by term, with breaks; Continue next term; AU unchanged', async
   await expect(P.locator('.sem-mc').first()).toHaveText(au);
 });
 
-test('Explore lists CCAs by category, residence first, and adds one to commitments', async ({ page }) => {
+test('Explore lists CCAs, residence first, and adds one to commitments', async ({ page }) => {
   await start(page);
   await page.locator('nav.tabs button', { hasText: 'Explore' }).click();
   const E = page.locator('#p-explore');
-  await E.getByRole('group', { name: 'Explore' }).getByRole('button', { name: 'CCAs' }).click();
-  const tabs = E.getByRole('group', { name: 'CCA category' });
-  await expect(tabs.getByRole('button', { name: /^All/ })).toBeVisible();
-  const cards = E.locator('ul[role="list"] > li');
+  await E.getByRole('button', { name: 'Filters' }).click();
+  await E.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Extracurriculars' }).click();
+  const cats = E.getByRole('group', { name: 'Category' });
+  const cards = E.locator('ul[aria-label="CCAs"] > li');
   await expect(cards).not.toHaveCount(0);
-  await tabs.getByRole('button', { name: /^Business clubs/ }).click();
+  await cats.getByRole('button', { name: 'Business clubs' }).click();
   await expect(cards).not.toHaveCount(0);
-  await tabs.getByRole('button', { name: /^All/ }).click();
+  await cats.getByRole('button', { name: 'Business clubs' }).click();
   const first = cards.first();
   const name = (await first.locator('h2').innerText()).trim();
   await first.getByRole('button', { name: /^View details for/ }).click();
   const dialog = page.getByRole('dialog', { name });
   await dialog.getByLabel('Term').selectOption('2026-2027:2');
   await dialog.getByRole('button', { name: 'Add to commitments' }).click();
-  await expect(dialog.getByRole('status')).toContainText('Y1S2');
+  await expect(dialog.getByRole('button', { name: 'Added' })).toBeVisible();
   expect(await stored(page)).toMatchObject([{ name, type: 'cca', terms: ['2026-2027:2'] }]);
 });
