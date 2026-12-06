@@ -26,9 +26,13 @@ export const termRank = (year: number, sem: number): number => year * 4 + (SEM_R
 export const compareTerms = (a: { year: number; sem: number }, b: { year: number; sem: number }): number =>
   termRank(a.year, a.sem) - termRank(b.year, b.sem);
 
-/** Courses read across consecutive regular semesters: NUS College's Impact Experience
- * Project runs over four (placed in Y1S2, it also sits in Y2S1, Y2S2 and Y3S1). */
-export const spanOf = (code: string): number => (/^NEP\d{4}/.test(code) ? 4 : 1);
+/** Courses read across consecutive regular semesters, their units split evenly: NUS College's Impact
+ * Experience Project is 8 AU over four (placed in Y1S2, 2 AU there and in Y2S1, Y2S2 and Y3S1). */
+const SPANNING = [{ match: /^NEP\d{4}/, terms: 4, units: 8 }];
+const spanning = (code: string) => SPANNING.find((s) => s.match.test(code));
+export const spanOf = (code: string): number => spanning(code)?.terms ?? 1;
+/** A module's units in one semester it sits in. */
+export const termUnits = (code: string, units: number): number => { const s = spanning(code); return s ? s.units / s.terms : units; };
 
 /** Place a spanning course in its start term and the following regular semesters. */
 export const placeSpanning = (
@@ -39,6 +43,7 @@ export const placeSpanning = (
   insertBeforeCode?: string,
 ): StudentSemester[] => {
   const cleared = semesters.map((s) => ({ ...s, modules: s.modules.filter((m) => m.code !== module.code) }));
+  module = { ...module, mcs: termUnits(module.code, module.mcs) };
   const start = termRank(year, sem);
   const later = cleared.filter((s) => (s.sem === 1 || s.sem === 2) && termRank(s.year, s.sem) > start)
     .sort(compareTerms).slice(0, spanOf(module.code) - 1);
@@ -124,7 +129,7 @@ export const defaultPlanToSemesters = (
     if (!sem) continue;
     const mod = major.moduleCatalog[entry.moduleCode];
     if (!mod) continue;
-    sem.modules.push({ ...mod, categoryId: entry.categoryId });
+    sem.modules.push({ ...mod, mcs: termUnits(mod.code, mod.mcs), categoryId: entry.categoryId });
   }
   return semesters;
 };

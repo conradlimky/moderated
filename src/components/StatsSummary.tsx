@@ -56,7 +56,7 @@ export const StatsSummary = ({
   const [openId, setOpenId] = useState<string | null>(null);
   const openCategory = major.categories.find((cat) => cat.id === openId) ?? null;
   const courses = new Map<string, CourseInfo>();
-  // a course read across several semesters (NEP2001A) shows its full units
+  // a course read across several semesters (NEP3002) shows its full units
   for (const m of semesters.flatMap((sem) => sem.modules)) {
     const seen = courses.get(m.code);
     courses.set(m.code, { name: m.name, mcs: (seen?.mcs ?? 0) + m.mcs });

@@ -20,7 +20,7 @@ test('a backup link copies everything to another device, once asked', async ({ p
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await setUp(page);
   await page.locator('button.bc').click();
-  await expect(page.locator('.bc-links .bc-cap.done')).toHaveAttribute('title', 'Link copied');
+  await expect(page.locator('.bc-links .bc-cap.done')).toHaveAttribute('data-tip', 'Link copied');
   const link = await page.evaluate(() => navigator.clipboard.readText());
   expect(link).toMatch(/#preset=[zj]/);
   const before = carried(await saved(page));

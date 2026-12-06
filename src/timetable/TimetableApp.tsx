@@ -11,10 +11,11 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { listedUnits } from '../lib/courses';
 import { Found } from '../lib/found';
 import {
-  acadYearOf, arrange, assignColours, examSchedule, termStart, toIcs, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
+  acadYearOf, arrange, assignColours, dropClass, examSchedule, termStart, toIcs, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
   gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, typeShort, weeksLabel, type Exam, type Lesson,
 } from '../lib/timetable';
-import { Button, Dialog, EmptyState, Icon, IconButton, PickChip, Segmented, Toggle, ViewButton, fieldClass } from '../ui';
+import { Button, Dialog, EmptyState, GenerateBlock, Icon, IconButton, PickChip, Segmented, Toggle, ViewButton, fieldClass } from '../ui';
+import { Criteria } from './Criteria';
 import { addDays, bothForms, mondayOf, weeksFor, type Week } from '../lib/calendar';
 import {
   COMMITMENTS_KEY, datedLesson, deleteCommitment, entryDates, isPast, isSession, meetsInWeek, newId, readCommitments, saveCommitment, sessionsIn,
@@ -90,6 +91,7 @@ export const TimetableApp = () => {
     return () => { live = false; };
   }, [codes, sections, ay, sem, cacheTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const loadedSection = (code: string) => { const r = loads[code]; return r?.status === 'ok' && r.data.sections?.length ? r.data.code : undefined; };
   const lessons = useMemo(() => Object.fromEntries(mods.map((m) => {
     const r = loads[m.code];
     return [m.code, r?.status === 'ok' ? lessonsOf(m.code, r.data.semester) : []];
@@ -130,7 +132,7 @@ export const TimetableApp = () => {
   const soon = dueSoon(deadlines, today);
   const dated = (ls: Lesson[]) => ls.map((l) => datedLesson(l, weeks)).filter(inWeek);
 
-  // Auto-arrange: each press finds another arrangement of the shown mods' unlocked lessons, as good
+  // Generate Timetable: each press finds another arrangement of the shown mods' unlocked lessons, as good
   // as the first (no more clashes, preferences met as well), never one already used, and uses it
   // (Undo goes back). Hidden mods and locked lessons stay as they are.
   const prefs = state.prefs ?? {};
@@ -143,7 +145,7 @@ export const TimetableApp = () => {
   const chosen = dated(shown.flatMap((m) => chosenLessons(lessons[m.code], shownChoice[m.code])));
   const onGrid: Lesson[] = [...chosen, ...sessions];
   const clashing = clashes(onGrid);
-  // overlays are only drawn: never in clashes, hours or Auto-arrange
+  // overlays are only drawn: never in clashes, hours or Generate Timetable
   const overlay = ovTerms.flatMap(({ o, modules, classes, commitments: theirs }) => {
     const ls = modules.flatMap((m) => { const r = loads[m.code]; const all = r?.status === 'ok' ? lessonsOf(m.code, r.data.semester) : []; return chosenLessons(all, resolveChoice(all, classes[m.code])); });
     return [...dated(ls), ...sessionsIn(theirs, weeks, weeksOf, { week, today })].map((l) => ({ l, who: o.name }));
@@ -179,30 +181,67 @@ export const TimetableApp = () => {
     changeLedger((b) => { delete b[code]; return b; });
     save(dropChoice(readTimetable(), view, code));
   };
-  const setPref = (k: keyof ArrangePrefs, on: boolean) => save({ ...state, prefs: { ...prefs, [k]: on } });
-  const [applied, setApplied] = useState<Record<string, ModChoice> | null>(null);
-  useEffect(() => setApplied(null), [view]);
-  const autoArrange = () => {
-    // commitments go in as modules with one class each, which Auto-arrange never moves
+  /** Every section's lessons of a mod taught in sections (ACC1701A, B…), dated; none for one that isn't. */
+  const sectionLessons = async (code: string): Promise<Record<string, Lesson[]> | null> => {
+    const r = loads[code], list = r?.status === 'ok' ? r.data.sections ?? [] : [];
+    if (list.length < 2) return null;
+    const all = await Promise.all(list.map((section) => loadTimetable(code, ay, sem, { section, own: isOwnModule })));
+    return Object.fromEntries(list.flatMap((section, i) => {
+      const x = all[i];
+      return x.status === 'ok' ? [[section, lessonsOf(code, x.data.semester).map((l) => datedLesson(l, weeks))]] : [];
+    }));
+  };
+  // a lesson dragged on the grid takes the class of its type nearest where it was let go, from any section
+  const moveLesson = async (l: Lesson, day: number, minute: number) => {
+    const code = l.code, own = loadedSection(code) ?? '';
+    const bySection = (await sectionLessons(code)) ?? { [own]: lessons[code] };
+    const r = dropClass(bySection, { section: own, classes: choice[code], lessons: chosenLessons(lessons[code], choice[code]) }, l.lessonType, day, minute);
+    if (!r) return;
+    const now = readTimetable();
+    save(updateChoice(now, view, code, (x) => (r.section !== own ? { ...x, section: r.section, classes: r.classes } : { ...x, classes: { ...x.classes, ...r.classes } })));
+    setPicked(null);
+  };
+  const setPrefs = (p: ArrangePrefs) => save({ ...readTimetable(), prefs: p });
+  // every generated arrangement can be undone, back to the timetable before the first one
+  const [applied, setApplied] = useState<Record<string, ModChoice>[]>([]);
+  useEffect(() => setApplied([]), [view]);
+  const [busy, setBusy] = useState(false);
+  const autoArrange = async () => {
+    // commitments go in as modules with one class each, which are never moved
     const fixed: Record<string, Lesson[]> = {};
     for (const x of recurring) (fixed[x.code] ??= []).push(x);
+    // a mod taught in sections (ACC1701A, B…) offers every section's lessons
+    setBusy(true);
+    const sections: Record<string, Record<string, Lesson[]>> = {};
+    await Promise.all(arrangeable.map(async (m) => {
+      if (lockedOf[m.code].length) return;
+      const all = await sectionLessons(m.code);
+      if (all) sections[m.code] = all;
+    }));
+    setBusy(false);
     const run = (keys: string[]) => arrange({ ...Object.fromEntries(arrangeable.map((m) => [m.code, lessons[m.code].map((l) => datedLesson(l, weeks))])), ...fixed }, choice, lockedOf, prefs,
-      { exclude: new Set(keys), maxTier: tried.tier });
+      { exclude: new Set(keys), maxTier: tried.tier, sections });
     let keys = tried.keys, r = run(keys);
     if (!r && keys.length) { keys = []; r = run(keys); } // every arrangement used: start again
     if (!r) return;
     setTried({ keys: [...keys, r.key], tier: tried.tier ?? r.tier });
     let next = state;
-    for (const [code, c] of Object.entries(r.choice)) if (!code.startsWith('@')) next = updateChoice(next, view, code, (x) => ({ ...x, classes: { ...x.classes, ...c } }));
-    setApplied(saved);
+    for (const [code, c] of Object.entries(r.choice)) {
+      if (!(code in lessons)) continue; // a commitment
+      const section = r.section[code];
+      next = updateChoice(next, view, code, (x) => (section && section !== (x.section ?? loadedSection(code))
+        ? { ...x, section, classes: c } : { ...x, classes: { ...x.classes, ...c } }));
+    }
+    setApplied([...applied, saved]);
     save(next);
     setPicked(null);
   };
   const undoArrange = () => {
-    if (!applied) return;
+    const last = applied[applied.length - 1];
+    if (!last) return;
     const now = readTimetable();
-    save({ ...now, terms: { ...now.terms, [view]: applied } });
-    setApplied(null);
+    save({ ...now, terms: { ...now.terms, [view]: last } });
+    setApplied(applied.slice(0, -1));
   };
 
   // the exams view and the calendar file
@@ -253,7 +292,7 @@ export const TimetableApp = () => {
       <div className="wrap">
         <div className="tt-head">
           <div className="timecard" aria-label="Timetable"><span className="tc-slot" /><Found text="Timetable" salt="time" scr={['w', 'k', 'w']} /></div>
-          <Arrange prefs={prefs} onPref={setPref} onArrange={autoArrange} disabled={!arrangeable.length} onUndo={applied ? undoArrange : undefined}
+          <Arrange prefs={prefs} onPrefs={setPrefs} onArrange={() => void autoArrange()} disabled={!arrangeable.length || busy} onUndo={applied.length ? undoArrange : undefined}
             exams={mode === 'exams'} onExams={(on) => save({ ...state, mode: on ? 'exams' : 'week' })} />
         </div>
 
@@ -297,7 +336,7 @@ export const TimetableApp = () => {
           ) : (
             <Grid flip={!!state.flip} chosen={onGrid} overlay={overlay} free={free} alternatives={alternatives} colours={colours} clashIds={clashIds} picked={picked} monday={week?.monday} due={dueByDay}
               locked={isLocked} onPick={(l) => setPicked(picked?.code === l.code && picked.type === l.lessonType ? null : { code: l.code, type: l.lessonType })}
-              onAlternative={(l) => setClass(l.code, l.lessonType, l.classNo)} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} onAdd={addFromGrid} />
+              onAlternative={(l) => setClass(l.code, l.lessonType, l.classNo)} onMove={(l, d, m) => void moveLesson(l, d, m)} onSession={(x) => setEditing({ c: x.commitment, isNew: false })} onAdd={addFromGrid} />
           )}
           {mode === 'week' && ovTerms.length > 0 && <FreeList slots={free} names={ovTerms.map((t) => t.o.name)} week={week} />}
           <div className="tt-adds">
@@ -353,7 +392,7 @@ const lessonLabel = (l: Lesson) => `${l.code} ${l.lessonType} ${l.classNo}, ${DA
 /** The week grid: a column a day, an hour a row. Each empty hour is a block: hovering (or tapping, on
  * a touch screen) shows "+ Add commitment"; clicking it, or dragging down across several, opens the
  * commitment form with that day and time. Arrow keys move between blocks and Enter opens the form. */
-const Grid = ({ flip = false, chosen, overlay = [], free = [], alternatives, colours, clashIds, picked, locked, monday, due = {}, onPick, onAlternative, onSession, onAdd }: {
+const Grid = ({ flip = false, chosen, overlay = [], free = [], alternatives, colours, clashIds, picked, locked, monday, due = {}, onPick, onAlternative, onMove, onSession, onAdd }: {
   /** days as rows and hours across */
   flip?: boolean;
   chosen: Lesson[]; alternatives: Lesson[]; colours: Record<string, number>; clashIds: Set<string>;
@@ -363,6 +402,8 @@ const Grid = ({ flip = false, chosen, overlay = [], free = [], alternatives, col
   /** deadlines by day of the week on show */
   due?: Record<number, Deadline[]>;
   onPick: (l: Lesson) => void; onAlternative: (l: Lesson) => void; onSession: (s: Session) => void;
+  /** a lesson dragged and let go: the day and time its start was let go at */
+  onMove?: (l: Lesson, day: number, minute: number) => void;
   onAdd: (day: number, from: number, to: number) => void;
   /** other people's lessons and commitments (overlays), drawn faintly; never clicked or counted */
   overlay?: { l: Lesson; who: string }[];
@@ -378,6 +419,10 @@ const Grid = ({ flip = false, chosen, overlay = [], free = [], alternatives, col
   const place = (at: number, len: number, lane = 0, of = 1): CSSProperties => flip
     ? { left: `${at}%`, width: `${len}%`, top: `${(lane / of) * 100}%`, height: `${100 / of}%` }
     : { top: `${at}%`, height: `${len}%`, left: `${(lane / of) * 100}%`, width: `${100 / of}%` };
+  /** A lesson keeps its full size: one that clashes overlaps the one before, a little in from it. */
+  const stack = (at: number, len: number, lane: number): CSSProperties => flip
+    ? { left: `${at}%`, width: `${len}%`, top: `${lane * 14}px`, height: `calc(100% - ${lane * 14}px)`, zIndex: lane + 1 }
+    : { top: `${at}%`, height: `${len}%`, left: `${lane * 14}px`, width: `calc(100% - ${lane * 14}px)`, zIndex: lane + 1 };
   const at = (l: { start: number; end: number }) => [((l.start - shape.from * 60) / span) * 100, ((l.end - l.start) / span) * 100] as const;
   // grid areas: unflipped, days are columns after the hours column; flipped, days are rows under the hours row
   const cellAt = (row: number, col: number): CSSProperties => (flip ? { gridRow: col, gridColumn: row } : { gridRow: row, gridColumn: col });
@@ -410,6 +455,47 @@ const Grid = ({ flip = false, chosen, overlay = [], free = [], alternatives, col
     window.addEventListener('pointerup', up);
     return () => { window.removeEventListener('pointermove', over); window.removeEventListener('pointerup', up); };
   }, [dragging]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a lesson carried with the pointer: it follows it, then lands on the day and time under it
+  const [carry, setCarryState] = useState<{ id: string; dx: number; dy: number; moved: boolean } | null>(null);
+  const carryNow = useRef<{ l: Lesson; id: string; x0: number; y0: number; grab: number; moved: boolean } | null>(null);
+  const carried = useRef(false); // the click that ends a carry is not a pick
+  const carrying = !!carry;
+  const startCarry = (e: React.PointerEvent<HTMLElement>, l: Lesson) => {
+    if (!onMove || e.button !== 0 || e.pointerType === 'touch') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const frac = flip ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
+    carryNow.current = { l, id: lessonId(l), x0: e.clientX, y0: e.clientY, grab: frac * (l.end - l.start), moved: false };
+    setCarryState({ id: lessonId(l), dx: 0, dy: 0, moved: false });
+  };
+  useEffect(() => {
+    if (!carrying) return;
+    const over = (e: PointerEvent) => {
+      const c = carryNow.current;
+      if (!c) return;
+      const dx = e.clientX - c.x0, dy = e.clientY - c.y0;
+      if (!c.moved && Math.hypot(dx, dy) < 6) return;
+      c.moved = true;
+      setCarryState({ id: c.id, dx, dy, moved: true });
+    };
+    const up = (e: PointerEvent) => {
+      const c = carryNow.current;
+      carryNow.current = null;
+      setCarryState(null);
+      // (a fast drag may send no move before it is let go)
+      if (!c || !(c.moved || Math.hypot(e.clientX - c.x0, e.clientY - c.y0) >= 6)) return;
+      // (the click that may follow this release, on the lesson itself)
+      carried.current = true;
+      setTimeout(() => { carried.current = false; });
+      const col = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>('[data-day]');
+      if (!col) return;
+      const r = col.getBoundingClientRect();
+      const frac = flip ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
+      onMove?.(c.l, +col.dataset.day!, Math.round(shape.from * 60 + frac * span - c.grab));
+    };
+    window.addEventListener('pointermove', over);
+    window.addEventListener('pointerup', up);
+    return () => { window.removeEventListener('pointermove', over); window.removeEventListener('pointerup', up); };
+  }, [carrying]); // eslint-disable-line react-hooks/exhaustive-deps
   const empty = shape.days.flatMap((d) => hours.filter((h) => !filled(d, h)).map((h) => `${d}:${h}`));
   const tabStop = focus && empty.includes(focus) ? focus : empty[0];
   const move = (d: number, h: number, dd: number, dh: number) => {
@@ -428,7 +514,7 @@ const Grid = ({ flip = false, chosen, overlay = [], free = [], alternatives, col
         const items = [...chosen.filter((l) => l.day === d).map((l) => ({ l, alt: false })), ...alternatives.filter((l) => l.day === d).map((l) => ({ l, alt: true }))]
           .map((x) => ({ ...x, start: x.l.start, end: x.l.end }));
         return (
-          <div key={d} className="tt-col" aria-label={DAYS[d]} style={cellAt(2, di + 2)}>
+          <div key={d} className="tt-col" data-day={d} aria-label={DAYS[d]} style={cellAt(2, di + 2)}>
             {hours.map((h, i) => {
               if (filled(d, h)) return null;
               const id = `${d}:${h}`;
@@ -463,7 +549,7 @@ const Grid = ({ flip = false, chosen, overlay = [], free = [], alternatives, col
             ))}
             {lanes(items).map(({ item: { l, alt }, lane, of }) => {
               const on = picked?.code === l.code && picked.type === l.lessonType && !alt;
-              const box = place(...at(l), lane, of);
+              const box = stack(...at(l), lane);
               if (isSession(l)) return (
                 <button key={lessonId(l)} type="button" className={`tt-lesson tt-cm${clashIds.has(lessonId(l)) ? ' clash' : ''}`} style={box}
                   aria-label={`${l.commitment.name}, ${typeLabel(l.commitment.type)}, ${DAYS[l.day]} ${clock(l.start)}–${clock(l.end)}${l.venue ? `, ${l.venue}` : ''}. Edit`}
@@ -473,13 +559,16 @@ const Grid = ({ flip = false, chosen, overlay = [], free = [], alternatives, col
                   <span className="v">{l.venue}</span>
                 </button>
               );
+              const held = !alt && !!carry?.moved && carry.id === lessonId(l);
+              const movable = !alt && !locked(l.code, l.lessonType);
               return (
                 <button key={lessonId(l) + (alt ? ':alt' : '')} type="button"
-                  className={`tt-lesson${alt ? ' alt' : ''}${on ? ' on' : ''}${clashIds.has(lessonId(l)) && !alt ? ' clash' : ''}`}
-                  style={{ ...box, '--c': `var(--mod-${colours[l.code] ?? 0})` } as CSSProperties}
+                  className={`tt-lesson${alt ? ' alt' : ''}${on ? ' on' : ''}${clashIds.has(lessonId(l)) && !alt ? ' clash' : ''}${movable && onMove ? ' movable' : ''}${held ? ' held' : ''}`}
+                  style={{ ...box, '--c': `var(--mod-${colours[l.code] ?? 0})`, ...(held && carry ? { transform: `translate(${carry.dx}px, ${carry.dy}px)` } : {}) } as CSSProperties}
                   aria-label={alt ? `Switch to ${lessonLabel(l)}` : `${lessonLabel(l)}${locked(l.code, l.lessonType) ? ', locked' : ''}`}
                   aria-pressed={alt ? undefined : on}
-                  onClick={() => (alt ? onAlternative(l) : onPick(l))}>
+                  onPointerDown={movable ? (e) => startCarry(e, l) : undefined}
+                  onClick={() => { if (carried.current) { carried.current = false; return; } if (alt) onAlternative(l); else onPick(l); }}>
                   <b>{l.code}</b>
                   <span>{typeShort(l.lessonType)} [{l.classNo}]{locked(l.code, l.lessonType) && !alt && <> <Icon name="lock" className="lk" /></>}</span>
                   <span className="v">{l.venue}</span>
@@ -702,28 +791,16 @@ const AddMod = ({ onAdd, here }: { onAdd: (code: string, title: string) => { mes
 
 /** Generate Timetable, at the top right: each press applies a new arrangement; Add criteria, inside it,
  * opens the preferences; Exam View under it. */
-const Arrange = ({ prefs, onPref, onArrange, disabled, onUndo, exams, onExams }: {
-  prefs: ArrangePrefs; onPref: (k: keyof ArrangePrefs, on: boolean) => void; onArrange: () => void; disabled: boolean; onUndo?: () => void;
+const Arrange = ({ prefs, onPrefs, onArrange, disabled, onUndo, exams, onExams }: {
+  prefs: ArrangePrefs; onPrefs: (p: ArrangePrefs) => void; onArrange: () => void; disabled: boolean; onUndo?: () => void;
   exams: boolean; onExams: (on: boolean) => void;
 }) => {
   const [open, setOpen] = useState(false);
   return (
     <div className="tt-arrange">
-      <div className="tt-gen" role="group" aria-label="Generate Timetable">
-        <button type="button" className="tt-gen-main" onClick={onArrange} disabled={disabled}><Icon name="wand" />Generate Timetable</button>
-        <div className="tt-gen-foot">
-          {onUndo && <button type="button" onClick={onUndo}>Undo</button>}
-          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="plus" />Add criteria</button>
-        </div>
-      </div>
+      <GenerateBlock label="Generate Timetable" onGenerate={onArrange} disabled={disabled} onUndo={onUndo} criteria={Object.keys(prefs).length} onCriteria={() => setOpen(true)} />
       <ViewButton on={exams} onChange={onExams}>Exam View</ViewButton>
-      {open && (
-        <div className="tt-prefs" role="group" aria-label="Criteria">
-          <Toggle tone="dark" checked={!!prefs.noEarly} onChange={(on) => onPref('noEarly', on)}>No lessons before 9am</Toggle>
-          <Toggle tone="dark" checked={!!prefs.freeDay} onChange={(on) => onPref('freeDay', on)}>Keep a weekday free</Toggle>
-          <Toggle tone="dark" checked={!!prefs.compact} onChange={(on) => onPref('compact', on)}>Keep lessons close together</Toggle>
-        </div>
-      )}
+      {open && <Criteria prefs={prefs} onChange={onPrefs} onClose={() => setOpen(false)} />}
     </div>
   );
 };

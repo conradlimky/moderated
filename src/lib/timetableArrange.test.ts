@@ -13,7 +13,7 @@ const B = mod('B', [L('Lecture', '1', 'Monday', '0900', '1100'), L('Lecture', '2
 const result = (r: NonNullable<ReturnType<typeof arrange>>, mods: Record<string, ReturnType<typeof mod>>) =>
   Object.entries(mods).flatMap(([c, ls]) => chosenLessons(ls, r.choice[c]));
 
-describe('Auto-arrange', () => {
+describe('Generate Timetable', () => {
   it('finds a clash-free set, changing as little as it can', () => {
     const mods = { A, B };
     const r = arrange(mods, {}, {})!;
@@ -42,10 +42,10 @@ describe('Auto-arrange', () => {
     const C = mod('C', [L('Tutorial', '1', 'Tuesday', '0800', '0900'), L('Tutorial', '2', 'Tuesday', '1100', '1200'), L('Tutorial', '3', 'Tuesday', '1600', '1700'),
       L('Lecture', '1', 'Tuesday', '1200', '1400')]);
     expect(arrange({ C }, {}, {})!.choice.C.Tutorial).toBe('1');
-    expect(arrange({ C }, {}, {}, { noEarly: true })!.choice.C.Tutorial).not.toBe('1');
-    expect(arrange({ C }, {}, {}, { noEarly: true, compact: true })!.choice.C.Tutorial).toBe('2');
+    expect(arrange({ C }, {}, {}, { earliest: 540 })!.choice.C.Tutorial).not.toBe('1');
+    expect(arrange({ C }, {}, {}, { earliest: 540, compact: true })!.choice.C.Tutorial).toBe('2');
     // an early lesson no choice avoids is counted, not hidden
-    expect(arrange({ A }, {}, {}, { noEarly: true })!.early).toBe(1);
+    expect(arrange({ A }, {}, {}, { earliest: 540 })!.outside).toBe(1);
   });
 
   it('counts a clash only in weeks both lessons run', () => {
@@ -57,25 +57,67 @@ describe('Auto-arrange', () => {
   it('still answers, with the fewest clashes, for large modules within its step budget', () => {
     const big = (code: string) => mod(code, Array.from({ length: 40 }, (_, i) => L('Tutorial', String(i + 1), ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][i % 5], String(800 + 100 * Math.floor(i / 5)).padStart(4, '0'), String(900 + 100 * Math.floor(i / 5)).padStart(4, '0'))));
     const mods = Object.fromEntries(['P', 'Q', 'R', 'S', 'T', 'U'].map((c) => [c, big(c)]));
-    const r = arrange(mods, {}, {}, { freeDay: true, noEarly: true, compact: true }, { budget: 20_000 })!;
+    const r = arrange(mods, {}, {}, { freeDay: true, earliest: 540, compact: true }, { budget: 20_000 })!;
     expect(r.clashes).toBe(0);
-    expect(r.early).toBe(0);
+    expect(r.outside).toBe(0);
     expect(r.freeDay).not.toBeNull();
   });
 
   it('finds a different arrangement each time, as good as the first, until there are no more', () => {
     const C = mod('C', [L('Lecture', '1', 'Monday', '1000', '1200'), L('Tutorial', '1', 'Tuesday', '1000', '1100'), L('Tutorial', '2', 'Tuesday', '1000', '1100'),
       L('Tutorial', '3', 'Wednesday', '1000', '1100'), L('Tutorial', '4', 'Thursday', '0800', '0900')]);
-    const goals = { noEarly: true };
+    const goals = { earliest: 540 };
     const first = arrange({ C }, {}, {}, goals)!;
     const seen = new Set([first.key]);
     const keys = [first.key];
     for (let r = arrange({ C }, {}, {}, goals, { exclude: seen, maxTier: first.tier }); r; r = arrange({ C }, {}, {}, goals, { exclude: seen, maxTier: first.tier })) {
       expect(seen.has(r.key)).toBe(false);
-      expect(r.early).toBe(0);
+      expect(r.outside).toBe(0);
       seen.add(r.key); keys.push(r.key);
     }
     // Tuesday (tutorials 1 and 2 are at the same time: one arrangement) and Wednesday; not 8am Thursday
     expect(keys).toHaveLength(2);
+  });
+
+  it('never lets a criterion bring in a clash', () => {
+    // the only clash-free tutorial is at 8am, on the day asked to be free, in a time kept free
+    const D = mod('D', [L('Lecture', '1', 'Monday', '1000', '1200'), L('Tutorial', '1', 'Monday', '1000', '1100'), L('Tutorial', '2', 'Tuesday', '0800', '0900')]);
+    const r = arrange({ D }, {}, {}, { earliest: 600, daysOff: [1], keepFree: [{ day: -1, start: 420, end: 600 }], maxPerDay: 1, fewerDays: true, compact: true })!;
+    expect(r.clashes).toBe(0);
+    expect(r.choice.D.Tutorial).toBe('2');
+  });
+
+  it('meets each criterion when it can: latest, days off, a time kept free, hours a day, fewer days', () => {
+    const E = mod('E', [L('Lecture', '1', 'Monday', '1000', '1200'),
+      L('Tutorial', '1', 'Monday', '1800', '1900'), L('Tutorial', '2', 'Tuesday', '1200', '1300'), L('Tutorial', '3', 'Monday', '1300', '1400'), L('Tutorial', '4', 'Wednesday', '0900', '1000')]);
+    const pick = (g: Parameters<typeof arrange>[3]) => arrange({ E }, {}, {}, g)!.choice.E.Tutorial;
+    expect(pick({ latest: 17 * 60, daysOff: [0, 2] })).toBe('2');
+    expect(pick({ keepFree: [{ day: 0, start: 12 * 60, end: 20 * 60 }], daysOff: [1] })).toBe('4');
+    expect(pick({ maxPerDay: 2, daysOff: [2] })).toBe('2');
+    expect(pick({ fewerDays: true, latest: 17 * 60 })).toBe('3');
+  });
+
+  it('tries every section of a mod taught in sections, keeping the section of a locked one', () => {
+    // section A's only lecture clashes with F; section B's doesn't
+    const F = mod('F', [L('Lecture', '1', 'Monday', '0900', '1100')]);
+    const secA = mod('G', [L('Lecture', '1', 'Monday', '1000', '1200'), L('Tutorial', '1', 'Tuesday', '1000', '1100')]);
+    const secB = mod('G', [L('Lecture', '1', 'Thursday', '1000', '1200'), L('Tutorial', '1', 'Friday', '1000', '1100')]);
+    const sections = { G: { G_A: secA, G_B: secB } };
+    const r = arrange({ F, G: secA }, {}, {}, {}, { sections })!;
+    expect(r.section.G).toBe('G_B');
+    expect(r.clashes).toBe(0);
+    const kept = arrange({ F, G: secA }, {}, { G: ['Lecture'] }, {}, { sections })!;
+    expect(kept.section.G).toBeUndefined();
+    expect(kept.clashes).toBe(1);
+  });
+
+  it('finds the one clash-free timetable among many classes, whatever the criteria', () => {
+    // six mods of 30 tutorials each, all at 8am but one per mod: only one clash-free choice each
+    const many = (code: string, k: number) => mod(code, [L('Lecture', '1', 'Saturday', `${10 + k}00`, `${10 + k}30`),
+      ...Array.from({ length: 30 }, (_, i) => (i === k ? L('Tutorial', String(i + 1), ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Monday'][k], k === 5 ? '1500' : '1000', k === 5 ? '1600' : '1100')
+        : L('Tutorial', String(i + 1), 'Monday', '0800', '0900')))]);
+    const mods = Object.fromEntries([0, 1, 2, 3, 4, 5].map((k) => [`M${k}`, many(`M${k}`, k)]));
+    const r = arrange(mods, {}, {}, { earliest: 600, daysOff: [0], freeDay: true, compact: true, fewerDays: true })!;
+    expect(r.clashes).toBe(0);
   });
 });

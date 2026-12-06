@@ -294,7 +294,7 @@
 {
 "year": 1,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -331,7 +331,7 @@
 {
 "year": 2,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -368,7 +368,7 @@
 {
 "year": 2,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -405,7 +405,7 @@
 {
 "year": 3,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -778,7 +778,7 @@
 {
 "year": 1,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -815,7 +815,7 @@
 {
 "year": 2,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -852,7 +852,7 @@
 {
 "year": 2,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -883,7 +883,7 @@
 {
 "year": 3,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -1256,7 +1256,7 @@
 {
 "year": 1,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -1293,7 +1293,7 @@
 {
 "year": 2,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -1330,7 +1330,7 @@
 {
 "year": 2,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -1367,7 +1367,7 @@
 {
 "year": 3,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -1728,7 +1728,7 @@
 {
 "year": 1,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -1765,7 +1765,7 @@
 {
 "year": 2,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -1802,7 +1802,7 @@
 {
 "year": 2,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -1839,7 +1839,7 @@
 {
 "year": 3,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -2200,7 +2200,7 @@
 {
 "year": 1,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -2237,7 +2237,7 @@
 {
 "year": 2,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -2274,7 +2274,7 @@
 {
 "year": 2,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -2311,7 +2311,7 @@
 {
 "year": 3,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -2666,7 +2666,7 @@
 {
 "year": 1,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -2703,7 +2703,7 @@
 {
 "year": 2,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -2740,7 +2740,7 @@
 {
 "year": 2,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -2777,7 +2777,7 @@
 {
 "year": 3,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college",
 "locked": true
 },
@@ -3171,7 +3171,7 @@
 {
 "year": 2,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college"
 },
 {
@@ -3207,7 +3207,7 @@
 {
 "year": 2,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college"
 },
 {
@@ -3237,7 +3237,7 @@
 {
 "year": 3,
 "sem": 1,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college"
 },
 {
@@ -3273,7 +3273,7 @@
 {
 "year": 3,
 "sem": 2,
-"moduleCode": "NEP2001A",
+"moduleCode": "NEP3002",
 "categoryId": "nus-college"
 },
 {

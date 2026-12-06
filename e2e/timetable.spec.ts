@@ -77,7 +77,12 @@ test('Generate Timetable uses a new arrangement each press, keeps locked lessons
   await expect(clashing).toHaveCount(2);
   await TT(page).getByRole('button', { name: 'Lock CS2030S Laboratory' }).click();
   await box.getByRole('button', { name: 'Add criteria' }).click();
-  await TT(page).getByRole('switch', { name: 'Keep a weekday free' }).check();
+  const criteria = page.getByRole('dialog', { name: 'Criteria' });
+  await criteria.getByRole('switch', { name: 'Any one weekday free' }).check();
+  await criteria.getByRole('button', { name: 'Add time' }).click();
+  await expect(criteria.getByRole('group', { name: 'Free time 1' })).toBeVisible();
+  await criteria.getByRole('button', { name: 'Remove free time 1' }).click();
+  await criteria.getByRole('button', { name: 'Done' }).click();
 
   // one press: the arrangement is used and saved; the button keeps its name
   await box.getByRole('button', { name: 'Generate Timetable' }).click();
@@ -93,8 +98,8 @@ test('Generate Timetable uses a new arrangement each press, keeps locked lessons
   await box.getByRole('button', { name: 'Undo' }).click();
   await expect(clashing).toHaveCount(2);
   await page.reload();
-  await TT(page).getByRole('button', { name: 'Add criteria' }).click();
-  await expect(TT(page).getByRole('switch', { name: 'Keep a weekday free' })).toBeChecked();
+  await TT(page).getByRole('button', { name: 'Criteria (1)' }).click();
+  await expect(page.getByRole('dialog', { name: 'Criteria' }).getByRole('switch', { name: 'Any one weekday free' })).toBeChecked();
 });
 
 test('rows or columns: the grid flips its axes, and the choice is saved', async ({ page }) => {
@@ -106,7 +111,6 @@ test('rows or columns: the grid flips its axes, and the choice is saved', async 
   const box = await lesson(page, 'CS2030S Lecture 1,').boundingBox();
   expect(box!.width).toBeGreaterThan(box!.height); // a lesson runs along the hours, left to right
   expect(JSON.parse((await saved(page))['moderated.timetable']).flip).toBe(true);
-  await TT(page).getByRole('button', { name: 'Add criteria' }).click();
 });
 
 test('adding and removing a module here changes the plan, and the other way round', async ({ page }) => {

@@ -30,7 +30,7 @@ import type {
   CollegeOverlay, CommonRowDef, DegreeProfile, DoubleDegreePair, FacultyProfile, Major,
   MajorCategory, Module, ProgrammeProfile, RequirementRule, SecondaryProgramme, WaivedModule,
 } from '@shared/types';
-import { applyPwwWaiver, matchesFulfiller } from './studyPlan';
+import { applyPwwWaiver, matchesFulfiller, termUnits } from './studyPlan';
 import { generatePlan, type PlanContext } from './generate';
 import { bridgingInfo, bridgingNeeds } from './prereqs';
 export { isPartId, partId, partOfRule, partsOf, programmeOfPart } from './parts';
@@ -105,7 +105,7 @@ const toRule = (row: CommonRow, extra: Partial<RequirementRule>): RequirementRul
 /* ---------------------------------------------------------------- 3 + 4. degree with college */
 
 /** Every course a piece of data names (a degree, a college, a programme), with its title and units
- * from the course list: the data itself never repeats them. */
+ * from the course list (a module read over several semesters: its units in each): the data itself never repeats them. */
 const catalogCache = new WeakMap<object, Record<string, Module>>();
 const catalogFrom = (data: object | null | undefined): Record<string, Module> => {
   if (!data) return {};
@@ -117,7 +117,7 @@ const catalogFrom = (data: object | null | undefined): Record<string, Module> =>
       else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (KNOWN[k]) codes.add(k); walk(v); }
     };
     walk(data);
-    catalogCache.set(data, Object.fromEntries([...codes].map((code) => [code, { code, name: KNOWN[code].name, mcs: KNOWN[code].mcs ?? RULES.unitsPerCourse }])));
+    catalogCache.set(data, Object.fromEntries([...codes].map((code) => [code, { code, name: KNOWN[code].name, mcs: termUnits(code, KNOWN[code].mcs ?? RULES.unitsPerCourse) }])));
   }
   return catalogCache.get(data)!;
 };
@@ -246,7 +246,8 @@ export const planContext = (major: Major, extra: Partial<PlanContext> & { second
     recommended: [...(degree?.recommended ?? []), ...(second?.recommended ?? []), ...(college?.recommended ?? []), ...(RULES.recommended ?? [])],
     terms: { ...(second?.terms ?? {}), ...(degree?.terms ?? {}) },
     softTerms: college?.terms ?? {},
-    units: (code) => KNOWN[code]?.mcs ?? catalogs.map((c) => c[code]?.mcs).find((u) => u !== undefined) ?? (code.startsWith('UEH') ? 2 : 4),
+    // (a module read over several semesters: its units in each)
+    units: (code) => termUnits(code, KNOWN[code]?.mcs ?? catalogs.map((c) => c[code]?.mcs).find((u) => u !== undefined) ?? (code.startsWith('UEH') ? 2 : 4)),
     // courses offered this year first, so a plan picks what students can actually read
     known: [...new Set([...Object.keys(KNOWN).filter((c) => !KNOWN[c].x), ...catalogs.flatMap((c) => Object.keys(c)), ...Object.keys(KNOWN)])],
     waived: [...(major.defaultWaivedModules ?? []), ...(major.autoWaivedModules ?? [])].map((w) => w.code),

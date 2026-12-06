@@ -55,7 +55,7 @@ const App = () => {
   useLayoutEffect(() => {
     if (plan.isReviewMode) return;
     const book: SyncBook = {};
-    // a course in several semesters (NEP2001A) is listed once, in the semester it starts
+    // a course in several semesters (NEP3002) is listed once, in the semester it starts
     for (const s of plan.semesters) for (const m of s.modules) if (!book[m.code]) book[m.code] = { code: m.code, title: m.name, units: m.mcs, year: s.year, sem: s.sem };
     // changes taken in from the shared list reach the plan on the next render; a run before then
     // (a second write, React running effects twice) reads the plan as if they had, or it would

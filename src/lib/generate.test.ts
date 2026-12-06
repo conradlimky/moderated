@@ -2,6 +2,7 @@ import { plannedPrereqs, prereqViolations } from './prereqs';
 import { describe, expect, it } from 'vitest';
 import presets from './__fixtures__/presets.json';
 import { composeMajor } from './compose';
+import { spanOf, termUnits } from './studyPlan';
 
 type Entry = { year: number; sem: number; moduleCode: string; categoryId: string };
 const PRESETS = presets as Record<string, Record<string, Entry[]>>;
@@ -41,12 +42,12 @@ describe('the generator reproduces the sample plans it replaced', () => {
       it(`${degree} (${college}): 160 units, no semester above 26, college modules two a semester from Y1S1`, () => {
         const major = composeMajor(degree, college === 'plain' ? null : college)!;
         const load: Record<string, number> = {};
-        for (const e of major.defaultPlan) load[`${e.year}.${e.sem}`] = (load[`${e.year}.${e.sem}`] ?? 0) + (major.moduleCatalog[e.moduleCode]?.mcs ?? 4);
+        for (const e of major.defaultPlan) load[`${e.year}.${e.sem}`] = (load[`${e.year}.${e.sem}`] ?? 0) + termUnits(e.moduleCode, major.moduleCatalog[e.moduleCode]?.mcs ?? 4);
         const waived = (major.autoWaivedModules ?? []).reduce((n, w) => n + w.mcs, 0);
         expect(Object.values(load).reduce((a, b) => a + b, 0)).toBe(160);
         expect(Math.max(...Object.values(load))).toBeLessThanOrEqual(26);
         expect(waived).toBeGreaterThanOrEqual(0);
-        const col = major.defaultPlan.filter((e) => e.categoryId === major.collegeId && e.moduleCode !== 'NEP2001A');
+        const col = major.defaultPlan.filter((e) => e.categoryId === major.collegeId && spanOf(e.moduleCode) === 1);
         if (col.length) expect(Math.max(...col.map((e) => (e.year - 1) * 2 + e.sem))).toBeLessThanOrEqual(Math.ceil(col.length / 2) + 1);
       });
     }

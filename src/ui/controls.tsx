@@ -26,6 +26,20 @@ export const ViewButton = ({ on, onChange, children, className }: { on: boolean;
   </button>
 );
 
+/** An orange Generate block (Generate Plan, Generate Timetable): the big button, and inside it at the
+ * bottom Undo (while there is something to undo) and Add criteria (or "Criteria (n)"). */
+export const GenerateBlock = ({ label, onGenerate, disabled, title, onUndo, criteria, onCriteria }: {
+  label: string; onGenerate: () => void; disabled?: boolean; title?: string; onUndo?: () => void; criteria: number; onCriteria: () => void;
+}) => (
+  <div className="ui-gen" role="group" aria-label={label}>
+    <button type="button" className="ui-gen-main" onClick={onGenerate} disabled={disabled} title={title}><Icon name="wand" />{label}</button>
+    <div className="ui-gen-foot">
+      {onUndo && <button type="button" onClick={onUndo}>Undo</button>}
+      <button type="button" aria-haspopup="dialog" onClick={onCriteria}><Icon name="plus" />{criteria ? `Criteria (${criteria})` : 'Add criteria'}</button>
+    </div>
+  </div>
+);
+
 const ICON_OF = { remove: 'x', close: 'x', edit: 'edit', lock: 'lock', unlock: 'unlock', show: 'eye', hide: 'eye-off' } as const satisfies Record<string, IconName>;
 
 /** A small button that is only an icon: remove (×), edit (pencil), close, lock / unlock, show /

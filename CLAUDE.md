@@ -48,6 +48,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - `moderated.resume`: the Resume's contact details, edited text (`edits`, `added`), own entries, layout (`sections`, and per section `order`, `enabled`, `seen`), options, relevant modules and skills (`src/lib/resume.ts`); private
 - `moderated.points`: the points calculators' choices per scheme (own GPA figure, entries added by hand, levels, entries switched off, counts, filled-in values; `src/lib/points/inputs.ts`); private
 - `moderated.overlays`: other people's plans opened as overlays (`src/lib/overlays.ts`): name, on/off, their link's data; private, never in a share link
+- `moderated.planGoals`: Generate Plan's criteria (`load`, `share`, `lightFinal`; `goalsOf` in `src/lib/generate.ts`)
 - `moderated.timetable`: the Timetable's classes, locks, hidden modules, Auto-arrange preferences, view and week-1 dates (`src/timetable/state.ts`)
 - `moderated.migrated`, `moderated.appliedV…`, `moderated.autoWaived:<major>:<mod>`, `moderated.bridgeRemoved:<major>:<mod>`
 - `studyplan:<majorId>`: one plan per major. Also `studyplan:lastMajorId` and `studyplan:profile`.
@@ -79,7 +80,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Opening any save link or file asks: Load entire plan (backups only), Load academic plan, Overlay plan, Keep mine, each saying what it replaces
 - Overlays: kept by the person's name, refreshed by their newer link, renamed, turned on or off, deleted on Home; faint in the Planner (shared modules marked) and the Timetable (free hours and a free-hours list); never counted
 - A note under the degree when its requirements may not cover the student's cohort or this academic year
-- Backup, Share, Download save file and Load save file as icon buttons under the barcode (clicking the barcode copies the backup), each saying on hover what it does; a manual-copy box as fallback
+- Backup, Share, Download save file and Load save file as icon buttons under the barcode (clicking the barcode copies the backup), each saying on hover what it does (`data-tip`, drawn by the page); a manual-copy box as fallback
 - The Moderated wordmark (label-maker style), the initials badge, and the `found()` full-stop logo styling, where `.` becomes `fl dot`
 - The degree list is built from the planner's degree files (each has a `school`) plus `rules/home-only-degrees.json`
 
@@ -94,12 +95,13 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Syncs with the Home profile and with the planner's modules (three-way merge)
 - "Go home" link
 - Pencil and eraser controls on the board
-- Points calculators under the board (`src/lib/points/`, schemes in `shared/data/points/`): a Hall card (highlighter header) then a SEP card (binder-clip header), shown only when a scheme applies (hall or degree's school). The total is big in the middle, with "<Hall> Points" or "<Degree> SEP Points" under it; a double degree in two schools switches between its two SEP schemes. Every value is filled in: where NUS publishes none (SoC's SEP-CCA, halls), Moderated's estimate on the Business School's scale. No notes
+- Points calculators under the board (`src/lib/points/`, schemes in `shared/data/points/`): a Hall card (highlighter header) then a SEP card (binder-clip header), shown only when a scheme applies (hall or degree's school). The total is big in the middle, with "<Hall> Points" or "<Degree> SEP Points" under it; a double degree in two schools switches between its two SEP schemes at the card's top right. Every value is filled in: where NUS publishes none (SoC's SEP-CCA, halls), Moderated's estimate on the Business School's scale. No notes
 - An optional due date on each assessment (Date or Week/Day); deadlines show in the Timetable week view, its Due soon list and Progress's week load
 
 **Planner** (was the Module Planner)
 - Plan grid in column and row layouts, drag and drop (`@dnd-kit`)
-- **Generate Plan** at the top right of the header (disabled, with the reason, until Home has a degree; asks before replacing a plan)
+- **Generate Plan** at the top right of the header (disabled, with the reason, until Home has a degree; asks before replacing a plan), an orange `GenerateBlock` (`src/ui/controls.tsx`) like Generate Timetable's: Undo inside it steps back one generated plan at a time, Add criteria opens a dialog (aim for N AU a semester, most double counting, lighter final year)
+- NUS College's Impact Experience Project is NEP3002 by default: a NEP module is 8 AU over four semesters, 2 AU in each (`spanOf`, `termUnits` in `lib/studyPlan.ts`)
 - Add and edit dialogs, including waived modules; bridging and automatic waivers, with remove flags
 - Prerequisite warnings and highlighting; module details dialog (prerequisites, corequisites, preclusions, offered in, faculty, description)
 - Requirement buckets and allocation, double counting, double-degree panel
@@ -121,7 +123,8 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - The plan's modules for one term, with NUSMods lessons (kept a day; last year's as a labelled estimate; offline said plainly)
 - One class per lesson type, other classes faint on click; lock lessons, hide modules; clashes by shared weeks; exam clashes; AU and contact hours; a list per day on phones
 - A module's lettered sections (ACC1701 → ACC1701A, B…) picked per module; a lettered code that is in the catalogue is a module of its own
-- Generate Timetable (orange, top right; each press applies a new arrangement; Add criteria and Undo as small buttons inside it), and an Exam View button under it
+- Generate Timetable (orange, top right; each press applies a new arrangement; Add criteria and Undo as small buttons inside it; Undo steps back one arrangement at a time), and an Exam View button under it. Criteria dialog: no lessons before / after a time, days off, any one weekday free, keep-free times (a day or every day), at most N hours a day, fewer days, lessons close together. No clashes always comes first; every section of a module (ACC1701A, B…) is tried
+- A lesson dragged on the grid takes the class of its own type whose lesson starts nearest where it was let go, from any section (`dropClass` in `lib/timetable.ts`); a section change picks the other types' nearest classes. Clashing lessons are drawn full size, overlapping, never squeezed
 - Columns / Rows layout at the left of the tools; calendar file (.ics) with week 1's date; Add module and Add commitment side by side under the grid; the module cards below, all one height, from the left; warnings as their top line
 - Commitments: added from the "Add commitment" button or the grid (hover, drag, tap, keyboard); one-time and recurring times; Weekly and a week picker (today's week marked); past one-time events hidden with "Show past"; clashes with lessons; fixed for Auto-arrange; in the calendar file
 - Dates entered as DD/MM/YY or as a week and day (`W2 Thu`), from NUS's calendar files in `shared/data/calendar/` (`src/lib/calendar.ts`); Home warns when this or next academic year has no file

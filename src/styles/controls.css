@@ -128,3 +128,31 @@
 .ui-date-row > .ui-date-pick { flex:0 0 auto;width:auto }
 .ui-date-both { margin:0;min-height:1.3em;font-size:12px;color:rgb(var(--muted)) }
 .ui-date-both.bad { color:rgb(var(--pin-d)) }
+
+/* the orange Generate block (Generate Plan, Generate Timetable) */
+.ui-gen { display:flex; flex-direction:column; background:rgb(var(--pin)); border-radius:var(--r); box-shadow:0 2px 0 rgba(0,0,0,.18) }
+.ui-gen-main { display:flex; align-items:center; justify-content:center; gap:8px; padding:12px 22px 6px; border:0; background:none; color:#fff; cursor:pointer;
+  font-family:var(--mono); font-size:16px; font-weight:700; letter-spacing:.06em; text-transform:uppercase }
+.ui-gen-main svg { width:18px; height:18px }
+.ui-gen-main:disabled { opacity:.45; cursor:default }
+.ui-gen-foot { display:flex; justify-content:center; gap:6px; padding:0 10px 8px }
+.ui-gen-foot button { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border:1px solid rgb(255 255 255 / .7); border-radius:999px; background:none; color:#fff; cursor:pointer;
+  font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase }
+.ui-gen-foot button svg { width:11px; height:11px }
+.ui-gen-foot button:hover, .ui-gen-foot button[aria-expanded="true"] { background:#fff; color:rgb(var(--pin-d)) }
+.ui-gen button:focus-visible { outline:2px solid #fff; outline-offset:2px }
+/* a Criteria dialog's rows */
+.ui-crit { display:grid; gap:12px }
+.ui-crit-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px }
+.ui-crit-row input[type="time"] { width:120px }
+.ui-crit-row input[type="number"] { width:70px }
+.ui-crit-row select { width:auto }
+.ui-crit-row > .ui-label { min-width:70px; margin:0 }
+.ui-crit-days { display:flex; flex-wrap:wrap; gap:6px }
+.ui-crit-free { display:grid; gap:8px; margin:0; padding:0; border:0; justify-items:start }
+/* hover text drawn by the page (a browser's own tooltip is slow or missing): data-tip on any element */
+[data-tip] { position:relative }
+[data-tip]::after { content:attr(data-tip); position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%); z-index:60; pointer-events:none;
+  white-space:nowrap; padding:4px 8px; border-radius:4px; background:#111; color:#fff; font:600 11.5px/1.3 var(--sans, system-ui); letter-spacing:0; text-transform:none;
+  opacity:0; transition:opacity .12s ease .15s }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity:1 }

@@ -460,3 +460,21 @@ skill suggestion list; the panel's look on phones.
   Rows at the left; Add module and Add commitment side by side under the grid; cards one height, from the left.
 - **Resume:** downloads under the page; the side panel starts level with the page.
 - **Workload:** centred, no legend, NUS's 2.5 hours per AU with no setting.
+
+## Third fix round
+- **Generate Timetable:** every section of a module (ACC1701A, B, C…) is tried, not only the one loaded;
+  no clashes always comes first, so criteria can't cause one; clashes among lessons that can't move are
+  counted. Clashing lessons are drawn full size and overlapping (they used to be squeezed side by side,
+  which looked like lessons shrinking). The criteria are a dialog: no lessons before / after, days off,
+  any one weekday free, keep-free times, at most N hours a day, fewer days, lessons close together.
+  Undo steps back through every arrangement, not just the last one.
+- **Timetable dragging:** drag a lesson anywhere; it takes the class of its own type that starts nearest
+  where it was let go, from any section; a section change moves the other lesson types to their nearest
+  classes in that section. The cards under the grid fill its width, equal widths.
+- **Generate Plan:** an orange block like Generate Timetable's, with Undo (back through every generated
+  plan) and Add criteria: aim for N AU a semester, most double counting (fewer modules when a minor or
+  second major can share them: Business + Economics minor 32 → 29), lighter final year.
+- **NUS College:** NEP3002 is the default Impact Experience Project; a NEP module is 8 AU split 2 AU over
+  its four semesters, wherever it is added (saved plans are corrected on load).
+- **Home:** the icon buttons' hover text is drawn by the page (the browser's own tooltip wasn't showing).
+- **Calculator:** a double degree's SEP switch sits at the card's top right.

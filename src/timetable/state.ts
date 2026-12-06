@@ -2,6 +2,7 @@
  * files with everything else). The mods themselves are not here: they are the plan's, read from
  * and written to the shared mod list (`moderated.modules`, shared/moduleSync.ts). */
 import * as storage from '@shared/storage';
+import type { ArrangeGoals } from '../lib/timetable';
 
 export const TIMETABLE_KEY = 'moderated.timetable';
 
@@ -18,15 +19,9 @@ export interface ModChoice {
   section?: string;
 }
 
-/** What Auto-arrange tries for. */
-export interface ArrangePrefs {
-  /** no lessons starting before 9am */
-  noEarly?: boolean;
-  /** keep one weekday free (Monday to Friday) */
-  freeDay?: boolean;
-  /** keep each day's lessons close together (fewer long gaps) */
-  compact?: boolean;
-}
+/** Generate Timetable's criteria (`ArrangeGoals`). An older save's "no lessons before 9am" reads as
+ * an earliest time of 9:00. */
+export type ArrangePrefs = ArrangeGoals;
 
 export interface TimetableState {
   /** the term on show ("2-1": Year 2 Semester 1) */
@@ -70,7 +65,7 @@ export const normalizeTimetable = (v: unknown): TimetableState => {
     }
     out.terms[term] = t;
   }
-  if (isObj(v.prefs)) out.prefs = { noEarly: v.prefs.noEarly === true, freeDay: v.prefs.freeDay === true, compact: v.prefs.compact === true };
+  if (isObj(v.prefs)) out.prefs = prefsOf(v.prefs);
   if (v.mode === 'week' || v.mode === 'exams') out.mode = v.mode;
   if (isObj(v.weekOne)) out.weekOne = Object.fromEntries(Object.entries(v.weekOne).filter((e): e is [string, string] => /^\d+-[1-4]$/.test(e[0]) && typeof e[1] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e[1])));
   if (isObj(v.week)) out.week = Object.fromEntries(Object.entries(v.week).filter((e): e is [string, string] => /^\d+-[1-4]$/.test(e[0]) && typeof e[1] === 'string'));
@@ -92,4 +87,26 @@ export const dropChoice = (s: TimetableState, term: string, code: string): Timet
   const t = { ...s.terms[term] };
   delete t[code];
   return { ...s, terms: { ...s.terms, [term]: t } };
+};
+
+const minute = (x: unknown) => (typeof x === 'number' && Number.isInteger(x) && x >= 0 && x <= 24 * 60 ? x : undefined);
+const weekday = (x: unknown) => typeof x === 'number' && Number.isInteger(x) && x >= -1 && x <= 6;
+/** The saved criteria, each kept only when it is well formed. */
+const prefsOf = (p: Record<string, unknown>): ArrangePrefs => {
+  const out: ArrangePrefs = {};
+  const earliest = minute(p.earliest) ?? (p.noEarly === true ? 9 * 60 : undefined);
+  if (earliest !== undefined) out.earliest = earliest;
+  const latest = minute(p.latest);
+  if (latest !== undefined) out.latest = latest;
+  if (Array.isArray(p.daysOff)) { const d = [...new Set(p.daysOff.filter((x) => weekday(x) && x >= 0))] as number[]; if (d.length) out.daysOff = d.sort(); }
+  if (p.freeDay === true) out.freeDay = true;
+  if (Array.isArray(p.keepFree)) {
+    const k = p.keepFree.filter(isObj).flatMap((f) => (weekday(f.day) && minute(f.start) !== undefined && minute(f.end) !== undefined
+      ? [{ day: f.day as number, start: f.start as number, end: f.end as number }] : []));
+    if (k.length) out.keepFree = k;
+  }
+  if (typeof p.maxPerDay === 'number' && p.maxPerDay > 0 && p.maxPerDay <= 24) out.maxPerDay = p.maxPerDay;
+  if (p.fewerDays === true) out.fewerDays = true;
+  if (p.compact === true) out.compact = true;
+  return out;
 };

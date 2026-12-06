@@ -10,6 +10,7 @@ import { doubleCountCap, mayDoubleCount } from '../lib/requirementAllocation';
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import { bridgingInfo, bridgingNeeds, isBridging } from '../lib/prereqs';
 import { RULES } from '../lib/rules';
+import { goalsOf, PLAN_GOALS_KEY } from '../lib/generate';
 import type {
   Major,
   StudentPlan,
@@ -36,6 +37,7 @@ import {
   compareTerms,
   placeSpanning,
   spanOf,
+  termUnits,
   applyNocAdjustment,
   applyPwwWaiver,
   courseBase,
@@ -280,7 +282,9 @@ const normalizeSemesters = (major: Major, semesters: StudentSemester[]): Student
     }
     target.modules = (semester.modules ?? [])
       .map((module) => normalizeModule(major, module))
-      .filter((module): module is PlacedModule => Boolean(module));
+      .filter((module): module is PlacedModule => Boolean(module))
+      // a module read over several semesters has its units split across them (NEP3002: 2 AU in each)
+      .map((module) => (spanOf(module.code) > 1 ? { ...module, mcs: termUnits(module.code, module.mcs) } : module));
   }
   return normalized.sort((a, b) => {
     return compareTerms(a, b);
@@ -666,7 +670,23 @@ export const useStudyPlan = () => {
 
   /** A sample plan for the student's whole combination (degree, college, second degree, second
    * major, minors, pathways), generated from the requirements with the fewest units. */
+  // every generated plan can be undone, back to the plan before the first one (kept for this visit)
+  const [planHistory, setPlanHistory] = useState<{ majorId: string; semesters: StudentSemester[]; waivedModules: WaivedModule[]; requirementMappings: Record<string, string[]> }[]>([]);
+  const latest = useRef({ semesters, waivedModules, requirementMappings });
+  latest.current = { semesters, waivedModules, requirementMappings };
+  const undoGenerate = useCallback(() => {
+    const last = planHistory[planHistory.length - 1];
+    if (!last || last.majorId !== rawMajor.id) return;
+    setPlanHistory((h) => h.slice(0, -1));
+    setSemesters(last.semesters);
+    setWaivedModules(last.waivedModules);
+    setRequirementMappings(last.requirementMappings);
+  }, [planHistory, rawMajor.id]);
+  const canUndoGenerate = planHistory.length > 0 && planHistory[planHistory.length - 1].majorId === rawMajor.id;
+
   const generateSamplePlan = useCallback((template: PlanTemplate = 'standard') => {
+    setPlanHistory((h) => [...h.filter((x) => x.majorId === rawMajor.id), { majorId: rawMajor.id, ...latest.current }]);
+    const goals = goalsOf(storage.readJSON(PLAN_GOALS_KEY, {}));
     const ddp = doubleDegreeProgramme;
     const ddpWaived = (ddp?.waivedModules ?? []).map(({ reason: _r, ...w }) => ({ ...w, categoryId: ddpCategoryOf(ddp!, w.code), autoSource: `ddp:${ddp!.id}` }));
     const waived = [...(rawMajor.defaultWaivedModules ?? []), ...autoWaivedOf(rawMajor), ...ddpWaived];
@@ -681,7 +701,7 @@ export const useStudyPlan = () => {
       extra.length = 0;
       const built = buildPlanMajor(rawMajor, secondMajorId, minorIds, nocDuration, secondMajors, minors, doubleDegreeId, undefined, units, fromSecond);
       const onWaive = (code: string, categoryId: string) => extra.push({ code, name: built.moduleCatalog[code]?.name ?? code, mcs: built.moduleCatalog[code]?.mcs ?? 4, categoryId });
-      return withPlan(built, planContext(built, { secondaries, secondId: ddp?.id ?? null, waived: rowWaivers(waived).map((w) => w.code), credited: polytechnicApcUnits, onWaive, ...(ddp && RULES.doubleDegree.dropsSecondUnrestrictedElectives ? { ueUnits: 0 } : {}) }));
+      return withPlan(built, planContext(built, { secondaries, secondId: ddp?.id ?? null, waived: rowWaivers(waived).map((w) => w.code), credited: polytechnicApcUnits, onWaive, ...goals, ...(ddp && RULES.doubleDegree.dropsSecondUnrestrictedElectives ? { ueUnits: 0 } : {}) }));
     };
     // second-degree courses the plan uses as first-degree electives (DAO2703 for CS) lower that
     // bucket, so the plan is built again with the lower target
@@ -979,6 +999,8 @@ export const useStudyPlan = () => {
     collegeId,
     setCollegeId,
     generateSamplePlan,
+    undoGenerate,
+    canUndoGenerate,
     // degree pickers and Explore show each degree as this student would read it (with their college)
     majors: majorsWithCollege,
     major,

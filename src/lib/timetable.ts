@@ -213,32 +213,89 @@ export const termName = (year: number, sem: number) => `Y${year}${sem <= 2 ? `S$
 /** The academic year a year of study falls in, counted from the matriculation year ("2025-2026"). */
 export const acadYearOf = (year: number, matric: string) => { const a = +matric.slice(0, 4) + year - 1; return `${a}-${a + 1}`; };
 
-// ── Auto-arrange ────────────────────────────────────────────────────────────────────────────
+// ── Dragging a lesson ──────────────────────────────────────────────────────────────────────
 
-/** What Auto-arrange tries for, most important first after "no clashes". */
+const weekMinute = (l: { day: number; start: number }) => l.day * 1440 + l.start;
+const classesByNo = (ls: Lesson[], type: string) => {
+  const by = new Map<string, Lesson[]>();
+  for (const l of ls) if (l.lessonType === type) by.set(l.classNo, [...(by.get(l.classNo) ?? []), l]);
+  return [...by];
+};
+const nearest = (ls: Lesson[], at: number) => Math.min(...ls.map((l) => Math.abs(weekMinute(l) - at)));
+
+/**
+ * Where a lesson dropped at (day, minute) goes: the class of the same lesson type whose lesson starts
+ * nearest that time in the week, from any of the module's sections (ACC1701A, B…; a module without
+ * sections has one, ''). In another section, the module's other lesson types take the classes nearest
+ * the ones they had. Ties keep the section, then the class, it has.
+ */
+export const dropClass = (
+  bySection: Record<string, Lesson[]>,
+  now: { section: string; classes: Record<string, string>; lessons: Lesson[] },
+  type: string, day: number, minute: number,
+): { section: string; classes: Record<string, string> } | null => {
+  const at = day * 1440 + minute;
+  let best: { section: string; classNo: string; d: number; rank: number } | null = null;
+  for (const [section, ls] of Object.entries(bySection)) {
+    for (const [classNo, cls] of classesByNo(ls, type)) {
+      const d = nearest(cls, at), rank = Number(section !== now.section) * 2 + Number(classNo !== now.classes[type]);
+      if (!best || d < best.d || (d === best.d && rank < best.rank)) best = { section, classNo, d, rank };
+    }
+  }
+  if (!best) return null;
+  if (best.section === now.section) return { section: best.section, classes: { ...now.classes, [type]: best.classNo } };
+  const ls = bySection[best.section];
+  const classes: Record<string, string> = { [type]: best.classNo };
+  for (const t of new Set(ls.map((l) => l.lessonType))) {
+    if (t === type) continue;
+    const had = now.lessons.filter((l) => l.lessonType === t);
+    const options = classesByNo(ls, t).map(([classNo, cls]) => ({ classNo, d: had.length ? Math.min(...had.map((h) => nearest(cls, weekMinute(h)))) : 0 }));
+    classes[t] = options.reduce((a, b) => (b.d < a.d ? b : a)).classNo;
+  }
+  return { section: best.section, classes };
+};
+
+// ── Generate Timetable ──────────────────────────────────────────────────────────────────────
+
+/** A time to keep free: on one weekday (0 = Monday), or every day (-1), from `start` to `end` (minutes). */
+export interface FreeTime { day: number; start: number; end: number }
+/** What the student asks of a generated timetable. No clashes always comes first: these are met as
+ * far as they can be without one. */
 export interface ArrangeGoals {
-  /** keep one weekday (Monday to Friday) free */
+  /** no lessons starting before this (minutes after midnight) */
+  earliest?: number;
+  /** no lessons ending after this */
+  latest?: number;
+  /** these weekdays free (0 = Monday) */
+  daysOff?: number[];
+  /** any one weekday (Monday to Friday) free */
   freeDay?: boolean;
-  /** no lessons starting before 9am */
-  noEarly?: boolean;
-  /** keep each day's lessons close together (short gaps) */
+  /** times kept free */
+  keepFree?: FreeTime[];
+  /** at most this many hours of class a day */
+  maxPerDay?: number;
+  /** as few days with lessons as can be */
+  fewerDays?: boolean;
+  /** each day's lessons close together (short gaps) */
   compact?: boolean;
 }
 export interface ArrangeResult {
   /** mod → lesson type → class number, for every mod given */
   choice: Record<string, Record<string, string>>;
+  /** mod → the section taken, for mods given with sections */
+  section: Record<string, string>;
   /** what changed */
   moves: { code: string; type: string; from: string; to: string }[];
-  /** clashing pairs left (only when no clash-free set exists) */
+  /** clashing pairs left: only those no arrangement avoids */
   clashes: number;
-  /** lessons starting before 9am */
-  early: number;
+  /** lessons outside the times asked for (before the earliest, after the latest, in a time kept free) */
+  outside: number;
   /** the first weekday without lessons, or null */
   freeDay: number | null;
-  /** the arrangement by its lesson times (classes at the same times count as one arrangement) */
+  /** the arrangement by its sections and lesson times (classes at the same times count as one) */
   key: string;
-  /** what it costs in clashes and preferences, before gaps and changes: a later arrangement is
-   * only offered when it is as good as the first */
+  /** what it costs in the student's criteria, before gaps, days and changes: a later arrangement
+   * is only offered when it is as good as the first */
   tier: number;
 }
 export interface ArrangeOptions {
@@ -248,12 +305,17 @@ export interface ArrangeOptions {
   exclude?: ReadonlySet<string>;
   /** the worst `tier` to accept */
   maxTier?: number;
+  /** mods taught in sections (ACC1701A, B…): every section's lessons, by section code */
+  sections?: Record<string, Record<string, Lesson[]>>;
 }
 
-const EARLY = 9 * 60;
-// One cost, in order of importance: a clash outweighs everything below it, and so on down to
-// moving a class the student had (the least change wins a tie).
-const COST = { clash: 1e7, freeDay: 1e5, early: 1e3, gapHour: 10, move: 1 };
+// Costs, most important first: a lesson on a day kept free, a lesson outside the times asked for,
+// an hour over the day's most, a day on campus, an hour of gaps, and last a class changed.
+const COST = { dayOff: 1e5, outside: 1e3, overHour: 1e3, day: 30, gapHour: 10, move: 1, clash: 1e9 };
+
+const freeTimeHit = (l: Lesson, f: FreeTime) => (f.day < 0 || f.day === l.day) && l.start < f.end && f.start < l.end;
+const isOutside = (l: Lesson, g: ArrangeGoals) => (g.earliest !== undefined && l.start < g.earliest) || (g.latest !== undefined && l.end > g.latest)
+  || !!g.keepFree?.some((f) => freeTimeHit(l, f));
 
 /** Minutes of gaps between lessons, day by day. */
 const gapMinutes = (lessons: Lesson[]) => {
@@ -267,87 +329,153 @@ const gapMinutes = (lessons: Lesson[]) => {
 };
 const firstFreeWeekday = (lessons: Lesson[]) => [0, 1, 2, 3, 4].find((d) => !lessons.some((l) => l.day === d)) ?? null;
 const sameTimes = (ls: Lesson[]) => ls.map((l) => `${l.day}.${l.start}.${l.end}.${JSON.stringify(l.weeks)}`).sort().join('|');
+/** Costs that need the whole week: hours over the day's most, days used, gaps. */
+const weekCost = (ls: Lesson[], g: ArrangeGoals) => {
+  let c = 0;
+  if (g.maxPerDay) for (let d = 0; d < 7; d++) {
+    const h = ls.filter((l) => l.day === d).reduce((n, l) => n + (l.end - l.start), 0) / 60;
+    if (h > g.maxPerDay) c += Math.ceil(h - g.maxPerDay) * COST.overHour;
+  }
+  if (g.fewerDays) c += new Set(ls.map((l) => l.day)).size * COST.day;
+  if (g.compact) c += Math.round((gapMinutes(ls) / 60) * COST.gapHour);
+  return c;
+};
+
+interface Opt { slot: number; classNo: string; lessons: Lesson[]; times: string; cost: number; move: number }
+interface Slot { code: string; type: string; now: string; opts: number[] }
 
 /**
- * Picks a class for every lesson type that isn't locked, so that nothing clashes and the goals
- * are met as far as they can be. Locked lesson types (and types with one class) keep their class.
- * A branch-and-bound search: lesson types with the fewest choices first, cheapest classes first,
- * classes at the same times tried once; with "a free day", each weekday is tried as the free one.
- * Returns null when every arrangement within `maxTier` is in `exclude` (or none was reached).
+ * Generate Timetable: picks a section (for mods taught in sections) and a class for every lesson
+ * type that isn't locked, so that nothing clashes, then meets the student's criteria as far as it
+ * can. Locked lesson types (and types with one class) keep their class; a mod with a locked lesson
+ * keeps its section. Lessons always keep their own times.
+ *
+ * No clashes is a rule, not a cost: a constraint search where taking a class rules out every
+ * class that clashes with it, a branch ends as soon as a lesson type has no class left, and the
+ * lesson type with the fewest classes left goes next. Among clash-free timetables, the cheapest by
+ * the criteria wins (branch and bound). Only when no clash-free timetable exists is the one with
+ * the fewest clashes given. Returns null when every arrangement within `maxTier` is in `exclude`.
  */
 export const arrange = (
   mods: Record<string, Lesson[]>, current: Record<string, Record<string, string>>, locked: Record<string, string[]>,
-  goals: ArrangeGoals = {}, { budget = 60_000, exclude = new Set(), maxTier = Infinity }: ArrangeOptions = {},
+  goals: ArrangeGoals = {}, { budget = 200_000, exclude = new Set(), maxTier = Infinity, sections = {} }: ArrangeOptions = {},
 ): ArrangeResult | null => {
-  const fixed: Lesson[] = [];
-  const choice: Record<string, Record<string, string>> = {};
-  const slots: { code: string; type: string; now: string; options: { classNo: string; lessons: Lesson[]; times: string }[] }[] = [];
-  for (const [code, lessons] of Object.entries(mods)) {
-    const now = resolveChoice(lessons, current[code]);
-    choice[code] = { ...now };
-    for (const [type, byClass] of classesOf(lessons)) {
-      if (byClass.size === 1 || locked[code]?.includes(type)) { fixed.push(...byClass.get(now[type])!); continue; }
-      const seen = new Map<string, { classNo: string; lessons: Lesson[]; times: string }>();
-      // the class the student has comes first, so it stands for any class at the same times
-      for (const [classNo, ls] of [...byClass].sort(([a], [b]) => +(b === now[type]) - +(a === now[type]))) {
-        const times = sameTimes(ls);
-        if (!seen.has(times)) seen.set(times, { classNo, lessons: ls, times });
+  // each mod's choices of section: the one it has first; a mod with a locked lesson keeps its own
+  const codes = Object.keys(mods);
+  const variants = codes.map((code) => {
+    const all = sections[code];
+    if (!all || locked[code]?.length) return [{ section: '', lessons: mods[code] }];
+    const own = Object.keys(all).find((k) => all[k] === mods[code] || sameTimes(all[k]) === sameTimes(mods[code]));
+    return Object.keys(all).sort((a, b) => +(b === own) - +(a === own) || a.localeCompare(b)).map((k) => ({ section: k, lessons: all[k] }));
+  });
+  // every combination of sections (most mods have one), the student's own first
+  let combos: number[][] = [[]];
+  for (const v of variants) combos = combos.flatMap((c) => v.map((_, i) => [...c, i])).slice(0, 256);
+
+  const frees = goals.freeDay && !goals.daysOff?.length ? [0, 1, 2, 3, 4] : [-1];
+  const runs = combos.length * frees.length;
+  let best: { total: number; tier: number; key: string; combo: number[]; picks: Map<number, number>; slots: Slot[]; opts: Opt[]; hard: boolean } | null = null;
+
+  for (const hard of [true, false]) {
+    for (const combo of combos) for (const free of frees) {
+      const daysOff = new Set([...(goals.daysOff ?? []), ...(free >= 0 ? [free] : [])]);
+      const lessonCost = (ls: Lesson[]) => ls.reduce((c, l) => c + (daysOff.has(l.day) ? COST.dayOff : 0) + (isOutside(l, goals) ? COST.outside : 0), 0);
+      const fixed: Lesson[] = [];
+      const slots: Slot[] = [];
+      const opts: Opt[] = [];
+      codes.forEach((code, mi) => {
+        const lessons = variants[mi][combo[mi]].lessons;
+        const now = resolveChoice(lessons, current[code]);
+        for (const [type, byClass] of classesOf(lessons)) {
+          if (byClass.size === 1 || locked[code]?.includes(type)) { fixed.push(...byClass.get(now[type])!); continue; }
+          const slot: Slot = { code, type, now: now[type], opts: [] };
+          const seen = new Set<string>();
+          // the class the student has comes first, so it stands for any class at the same times
+          for (const [classNo, ls] of [...byClass].sort(([a], [b]) => +(b === now[type]) - +(a === now[type]))) {
+            const times = sameTimes(ls);
+            if (seen.has(times)) continue;
+            seen.add(times);
+            slot.opts.push(opts.length);
+            opts.push({ slot: slots.length, classNo, lessons: ls, times, cost: lessonCost(ls), move: classNo === now[type] ? 0 : COST.move });
+          }
+          slots.push(slot);
+        }
+      });
+      // which options clash with each other, and with the lessons that can't move
+      const conflicts = opts.map(() => [] as number[]);
+      for (let i = 0; i < opts.length; i++) for (let j = i + 1; j < opts.length; j++) {
+        if (opts[i].slot !== opts[j].slot && opts[i].lessons.some((a) => opts[j].lessons.some((b) => overlaps(a, b)))) { conflicts[i].push(j); conflicts[j].push(i); }
       }
-      slots.push({ code, type, now: now[type], options: [...seen.values()] });
+      const withFixed = opts.map((o) => o.lessons.reduce((n, a) => n + fixed.filter((b) => overlaps(a, b)).length, 0));
+      // clashes among lessons that can't move still count: another section may avoid them
+      const fixedCost = lessonCost(fixed);
+      const fixedClashes = clashes(fixed).length * COST.clash;
+      const sectionKey = codes.map((c, mi) => variants[mi][combo[mi]].section).join(',');
+      const keyOf = (picks: Map<number, number>) => `${sectionKey}\n${slots.map((s, i) => `${s.code} ${s.type} ${opts[picks.get(i)!].times}`).join('\n')}`;
+
+      // forward checking: `dead[o]` counts the chosen classes that rule option o out
+      const dead = new Int32Array(opts.length);
+      opts.forEach((o, i) => { if (hard && withFixed[i]) dead[i] = 1; });
+      const alive = (s: Slot) => s.opts.filter((o) => !dead[o]);
+      const picks = new Map<number, number>();
+      let left = Math.ceil(budget / runs);
+      const go = (spent: number, tier: number) => {
+        if (left-- <= 0) return;
+        const open = slots.map((s, i) => i).filter((i) => !picks.has(i));
+        if (!open.length) {
+          const chosen = [...fixed, ...[...picks.values()].flatMap((o) => opts[o].lessons)];
+          const total = spent + weekCost(chosen, goals);
+          const t = tier + (goals.maxPerDay ? weekCost(chosen, { maxPerDay: goals.maxPerDay }) : 0);
+          if (t > maxTier || total >= (best?.total ?? Infinity)) return;
+          const key = keyOf(picks);
+          if (!exclude.has(key)) best = { total, tier: t, key, combo, picks: new Map(picks), slots, opts, hard };
+          return;
+        }
+        // the lesson type with the fewest classes left next; a lesson type with none left ends the branch
+        let next = open[0], fewest = Infinity, bound = spent;
+        for (const i of open) {
+          const a = alive(slots[i]);
+          if (!a.length) return;
+          if (a.length < fewest) { fewest = a.length; next = i; }
+          bound += Math.min(...a.map((o) => opts[o].cost + opts[o].move));
+        }
+        if (bound >= (best?.total ?? Infinity) || tier > maxTier) return;
+        const clashCost = (o: number) => (hard ? 0 : (withFixed[o] + conflicts[o].filter((x) => [...picks.values()].includes(x)).length) * COST.clash);
+        const tries = alive(slots[next]).map((o) => ({ o, c: opts[o].cost + opts[o].move + clashCost(o) })).sort((a, b) => a.c - b.c);
+        for (const { o, c } of tries) {
+          picks.set(next, o);
+          if (hard) for (const x of conflicts[o]) dead[x]++;
+          go(spent + c, tier + opts[o].cost);
+          if (hard) for (const x of conflicts[o]) dead[x]--;
+          picks.delete(next);
+        }
+      };
+      go(fixedCost + fixedClashes, fixedCost);
     }
+    // a clash-free timetable was found: the fallback with clashes is not needed
+    if (best) break;
   }
-  slots.sort((a, b) => a.options.length - b.options.length || a.code.localeCompare(b.code) || a.type.localeCompare(b.type));
-  const keyOf = (picks: number[]) => slots.map((s, i) => `${s.code} ${s.type} ${s.options[picks[i]].times}`).join('\n');
-
-  const tierCost = (ls: Lesson[], placed: Lesson[], free: number) => {
-    let c = 0;
-    for (const l of ls) {
-      for (const p of placed) if (overlaps(l, p)) c += COST.clash;
-      if (goals.noEarly && l.start < EARLY) c += COST.early;
-      if (l.day === free) c += COST.freeDay;
-    }
-    return c;
-  };
-  const gapCost = (placed: Lesson[]) => (goals.compact ? Math.round((gapMinutes(placed) / 60) * COST.gapHour) : 0);
-
-  let best: { cost: number; tier: number; picks: number[] } | null = null;
-  const search = (free: number, steps: number) => {
-    const picks: number[] = [];
-    let left = steps;
-    const fixedTier = fixed.reduce((c, l, i) => c + tierCost([l], fixed.slice(0, i), free), 0);
-    const go = (i: number, placed: Lesson[], tier: number, moves: number) => {
-      if (tier > maxTier || tier + moves >= (best?.cost ?? Infinity) || left-- <= 0) return;
-      if (i === slots.length) {
-        const total = tier + moves + gapCost(placed);
-        if (total < (best?.cost ?? Infinity) && !exclude.has(keyOf(picks))) best = { cost: total, tier, picks: [...picks] };
-        return;
-      }
-      const s = slots[i];
-      const tries = s.options.map((o, k) => ({ k, o, t: tierCost(o.lessons, placed, free), m: o.classNo === s.now ? 0 : COST.move }))
-        .sort((a, b) => a.t + a.m - (b.t + b.m));
-      for (const { k, o, t, m } of tries) {
-        picks[i] = k;
-        go(i + 1, placed.concat(o.lessons), tier + t, moves + m);
-      }
-    };
-    go(0, fixed, fixedTier, 0);
-  };
-  const frees = goals.freeDay ? [0, 1, 2, 3, 4] : [-1];
-  for (const d of frees) search(d, Math.ceil(budget / frees.length));
   if (!best) return null;
-  const found = best as { cost: number; tier: number; picks: number[] };
+  const found = best as NonNullable<typeof best>;
 
+  const choice: Record<string, Record<string, string>> = {};
+  const section: Record<string, string> = {};
   const moves: ArrangeResult['moves'] = [];
-  slots.forEach((s, i) => {
-    const to = s.options[found.picks[i]].classNo;
+  codes.forEach((code, mi) => {
+    const v = variants[mi][found.combo[mi]];
+    choice[code] = resolveChoice(v.lessons, current[code]);
+    if (v.section) section[code] = v.section;
+  });
+  found.slots.forEach((s, i) => {
+    const to = found.opts[found.picks.get(i)!].classNo;
     if (to !== s.now) moves.push({ code: s.code, type: s.type, from: s.now, to });
     choice[s.code][s.type] = to;
   });
-  const result = Object.entries(mods).flatMap(([code, ls]) => chosenLessons(ls, choice[code]));
+  const result = codes.flatMap((code, mi) => chosenLessons(variants[mi][found.combo[mi]].lessons, choice[code]));
   return {
-    choice, moves, clashes: clashes(result).length,
-    early: result.filter((l) => l.start < EARLY).length, freeDay: firstFreeWeekday(result),
-    key: keyOf(found.picks), tier: found.tier,
+    choice, section, moves, clashes: clashes(result).length,
+    outside: result.filter((l) => isOutside(l, goals)).length, freeDay: firstFreeWeekday(result),
+    key: found.key, tier: found.tier,
   };
 };
 

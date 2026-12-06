@@ -29,7 +29,7 @@ export interface PlanContext {
   /** the degree's recommended terms: courses go exactly there */
   terms: Record<string, Term | Term[]>;
   /** a college's recommended terms: used when the semester has room, else the nearest one that does;
-   * a course read over several terms (NEP2001A) lists each */
+   * a course read over several terms (NEP3002) lists each */
   softTerms?: Record<string, Term | Term[]>;
   units: (code: string) => number;
   /** every code the data knows, for rows written as patterns (GEC*, NHS*) */
@@ -47,7 +47,21 @@ export interface PlanContext {
   /** semesters (Y1S1 … Y4S2) and the load to aim for */
   years?: number;
   load?: number;
+  /** pick modules that count for the most requirements, so fewer are needed */
+  share?: boolean;
+  /** electives go to the earlier years, so the final year is lighter */
+  lightFinal?: boolean;
 }
+
+/** The student's criteria for Generate Plan (saved under PLAN_GOALS_KEY). */
+export interface PlanGoals { load?: number; share?: boolean; lightFinal?: boolean }
+export const PLAN_GOALS_KEY = 'moderated.planGoals';
+/** Only the criteria a plan can use, each within its limits. */
+export const goalsOf = (raw: unknown): PlanGoals => {
+  const g = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const load = typeof g.load === 'number' && Number.isFinite(g.load) ? Math.round(Math.min(LOAD.max, Math.max(LOAD.underload - 6, g.load))) : undefined;
+  return { ...(load !== undefined ? { load } : {}), ...(g.share === true ? { share: true } : {}), ...(g.lightFinal === true ? { lightFinal: true } : {}) };
+};
 
 const UE = 'unrestricted-electives';
 const RULES_UNITS = 4;
@@ -124,6 +138,9 @@ export const generatePlan = (major: Major, ctx: PlanContext): DefaultPlanEntry[]
   };
   const intro = (c: string, row: Row) => Number(courseLevel(c) === 1000 && !literalIn(row, c) && row.rule.fulfilledBy.some((f) => /\d/.test(f) && !/^[A-Z]+1/.test(f)));
   const literalIn = (row: Row, c: string) => row.rule.fulfilledBy.includes(c);
+  // how many requirements a course counts for (with share on, the most go first)
+  const reachMemo = new Map<string, number>();
+  const reach = (c: string) => (ctx.share ? reachMemo.get(c) ?? reachMemo.set(c, rows.filter((r) => fits(c, r.rule)).length).get(c)! : 0);
   const candidates = (row: Row, left = 4) => {
     // a units row takes whole 4-unit courses while it needs 4 or more, then the closest fit (no overshoot)
     const fit = (c: string) => { const u = ctx.units(c); return u <= left ? Math.abs(u - Math.min(4, left)) : 100 + u; };
@@ -134,7 +151,7 @@ export const generatePlan = (major: Major, ctx: PlanContext): DefaultPlanEntry[]
       // fewest units for what the row still needs: recommended first, then the cheapest, then the row's own order
       // the code the row names exactly before a variant of it (GEA1000N, not GEA1000, for Reasoning with Data)
       // (a row counted in courses takes full 4-unit courses: a 2-unit one would leave its programme short)
-      .sort((a, b) => exact(b) - exact(a) || (rank.get(a) ?? 1e6) - (rank.get(b) ?? 1e6)
+      .sort((a, b) => exact(b) - exact(a) || reach(b) - reach(a) || (rank.get(a) ?? 1e6) - (rank.get(b) ?? 1e6)
         || (row.byUnits ? fit(a) - fit(b) : Math.abs(ctx.units(a) - 4) - Math.abs(ctx.units(b) - 4)) || literal.indexOf(a) - literal.indexOf(b)
         // an open elective row takes courses beyond the introductory level (LSM1301 is for non-majors)
         || intro(a, row) - intro(b, row));
@@ -242,7 +259,7 @@ export const generatePlan = (major: Major, ctx: PlanContext): DefaultPlanEntry[]
   const perTerm = Math.max(cap, Math.ceil(total / terms.length));
   const room = (t: Term, extra = 0) => Math.min(index(t) === 0 ? Y1S1_MAX : Infinity, perTerm + extra) - (load.get(key(t)) ?? 0);
 
-  // 1. courses read over several terms (NEP2001A) keep their spread
+  // 1. courses read over several terms (NEP3002) keep their spread
   const spread = [...chosen].filter(([code]) => soft(code) && asList(soft(code)!).length > 1);
   for (const [code, cat] of spread) for (const t of asList(soft(code)!)) put(code, cat, t, ctx.units(code));
   // 2. college courses are read early: two a semester from Y1S1 until they are done
@@ -470,11 +487,13 @@ export const generatePlan = (major: Major, ctx: PlanContext): DefaultPlanEntry[]
     }
     if (!moved) break;
   }
-  // unrestricted electives: fill the lightest semesters, later ones first
+  // unrestricted electives: fill the lightest semesters, later ones first (earlier ones first, and the
+  // final year counted a module heavier, for a lighter final year)
   const placedUnits = [...load.values()].reduce((a, b) => a + b, 0);
   let ue = Math.max(0, ctx.ueUnits ?? major.totalMcTarget - placedUnits - (ctx.credited ?? 0)), n = 0;
+  const weight = (t: Term) => (load.get(t.join('.')) ?? 0) + (ctx.lightFinal && t[0] === years ? RULES_UNITS : 0);
   while (ue > 0) {
-    const slot = [...terms].reverse().reduce((a, b) => ((load.get(b.join('.')) ?? 0) < (load.get(a.join('.')) ?? 0) ? b : a));
+    const slot = (ctx.lightFinal ? terms : [...terms].reverse()).reduce((a, b) => (weight(b) < weight(a) ? b : a));
     // a remainder under 4 units (programmes with 6-unit courses) is a 2-unit elective
     const u = ue >= 4 ? 4 : 2;
     put(u === 4 ? ueCode(++n) : `UEH${String(++n).padStart(3, '0')}`, UE, slot, u);

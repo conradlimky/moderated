@@ -23,6 +23,8 @@ import * as storage from '@shared/storage';
 import { useRoute, type Tab } from '../shell/route';
 
 interface Props {
+  undoGenerate?: () => void;
+  canUndoGenerate?: boolean;
   majors: Major[];
   major: Major;
   majorId: string;
@@ -64,6 +66,8 @@ interface Props {
 }
 
 export const StudyPlan = ({
+  undoGenerate,
+  canUndoGenerate,
   majors,
   major,
   majorId,
@@ -184,7 +188,7 @@ export const StudyPlan = ({
                         <div className="plan-head">
                           <div className="bookmark" aria-label="Planner"><span className="bm-body"><Found text="PLanner" salt="plan" scr={['w', 'k', 'w']} /></span></div>
                           <div className="plan-gen">
-                            {!isReviewMode && <GeneratePlan />}
+                            {!isReviewMode && <GeneratePlan onUndo={canUndoGenerate ? undoGenerate : undefined} />}
                             <ViewButton on={show === 'commitments'} onChange={(on) => setShow(on ? 'commitments' : 'modules')}>Commitment View</ViewButton>
                           </div>
                         </div>

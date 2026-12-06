@@ -51,7 +51,7 @@ export const ModuleCard = ({
 }: Props) => {
   const dc = doubleCount?.courses.get(module.code);
   const { setNodeRef: setDraggableNodeRef, listeners, attributes, transform, isDragging } = useDraggable({
-    // a course can sit in several semesters (NEP2001A), so the id names the placement
+    // a course can sit in several semesters (NEP3002), so the id names the placement
     id: `${module.code}@${fromYear}-${fromSem}`,
     data: { module, fromYear, fromSem },
     disabled: isOverlay,

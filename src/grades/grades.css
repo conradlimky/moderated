@@ -209,7 +209,10 @@ body.is-dragging, body.is-dragging * { cursor:grabbing!important;user-select:non
 .grades .pt-values { display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px }
 .grades .pt-top { display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 14px;text-align:center }
 .grades .pt-top .pt-name { margin:0;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase }
-.grades .pt-top .pt-pick { margin-top:4px;align-self:center;width:auto }
+.grades .pt-scheme { position:relative }
+/* a double degree's two SEP schemes: switched at the card's top right */
+.grades .pt-top .pt-pick { position:absolute;top:0;right:0;width:auto }
+@media (max-width:640px) { .grades .pt-top .pt-pick { position:static;align-self:center } }
 .grades .pt-big { font-size:72px;line-height:1;white-space:nowrap;display:flex;align-items:baseline }
 .grades .pt-big small { font-family:var(--mono);font-size:16px;font-weight:600;margin-left:6px;color:rgb(var(--muted)) }
 .grades .hilite { position:absolute;top:-26px;left:18px;display:flex;align-items:center;height:52px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));z-index:2 }

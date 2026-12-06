@@ -108,7 +108,7 @@
       ],
       "units": 8,
       "display": {
-        "code": "NEP2001",
+        "code": "NEP3002",
         "name": "Impact Experience Project",
         "units": 8
       },
@@ -229,7 +229,7 @@
     "NTW2035",
     "GEA1000N",
     "NPS2001A",
-    "NEP2001A",
+    "NEP3002",
     "NGN2001A",
     "NHS2053",
     "NST2001",
@@ -252,7 +252,7 @@
       1,
       2
     ],
-    "NEP2001A": [
+    "NEP3002": [
       [
         1,
         2

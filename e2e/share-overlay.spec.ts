@@ -27,7 +27,7 @@ const linkFrom = async (browser: Browser, baseURL: string, kind: 'Backup' | 'Sha
   const page = await ctx.newPage();
   await seed(page, FRIEND);
   await page.getByRole('button', { name: kind, exact: true }).click();
-  await expect(page.locator('.bc-links .bc-cap.done')).toHaveAttribute('title', 'Link copied');
+  await expect(page.locator('.bc-links .bc-cap.done')).toHaveAttribute('data-tip', 'Link copied');
   const link = await page.evaluate(() => navigator.clipboard.readText());
   await ctx.close();
   return link.replace(/^https?:\/\/[^/]+/, '');
