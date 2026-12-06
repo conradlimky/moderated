@@ -72,8 +72,25 @@ const ueCode = (n: number) => `UE${String(n).padStart(4, '0')}`;
 
 interface Row { rule: RequirementRule; categoryId: string; need: number; byUnits: boolean }
 
+/** A plan that can't keep every semester within the limit in its years (a double degree, a heavy
+ * second major or minor) gets another year, up to six: NUS extends candidature the same way. */
 export const generatePlan = (major: Major, ctx: PlanContext): DefaultPlanEntry[] => {
-  const years = ctx.years ?? 4, cap = ctx.load ?? LOAD.normal;
+  for (let years = ctx.years ?? 4; ; years++) {
+    const plan = generateIn(major, { ...ctx, years });
+    if (years >= MAX_YEARS) return plan;
+    const load = new Map<string, number>();
+    for (const e of plan) load.set(`${e.year}.${e.sem}`, (load.get(`${e.year}.${e.sem}`) ?? 0) + ctx.units(e.moduleCode));
+    const over = [...load.entries()].some(([t, u]) => u > (t === '1.1' ? LOAD.firstSemesterMax : LOAD.max));
+    // (a prerequisite the plan holds but couldn't place earlier is room, not data, missing)
+    const planned = new Set(plan.map((e) => courseBase(e.moduleCode)));
+    const late = prereqViolations(plan, ctx.waived).some(([code]) => plannedPrereqs(code, planned).length);
+    if (!over && !late) return plan;
+  }
+};
+const MAX_YEARS = 6;
+
+const generateIn = (major: Major, ctx: PlanContext & { years: number }): DefaultPlanEntry[] => {
+  const years = ctx.years, cap = ctx.load ?? LOAD.normal;
   const rank = new Map<string, number>();
   ctx.recommended.forEach((c, i) => { if (!rank.has(c)) rank.set(c, i); }); // the first (most specific) list wins
   const chosen = new Map<string, string>(); // code → bucket
@@ -374,8 +391,9 @@ export const generatePlan = (major: Major, ctx: PlanContext): DefaultPlanEntry[]
   for (let guard = 0; guard < 40; guard++) {
     const over = terms.find((t) => (load.get(key(t)) ?? 0) > Math.min(LOAD.max, ceiling));
     if (!over) break;
+    // (a college's courses keep their early place)
     const movable = plan.filter((e) => e.year === over[0] && e.sem === over[1] && !hard(e.moduleCode) && !spread.some(([c]) => c === e.moduleCode)
-      && deadline(e.moduleCode) > index(over))
+      && e.categoryId !== college && deadline(e.moduleCode) > index(over))
       .sort((a, b) => ctx.units(a.moduleCode) - ctx.units(b.moduleCode));
     const pick = movable.map((e) => {
       const u = ctx.units(e.moduleCode);
@@ -431,7 +449,7 @@ export const generatePlan = (major: Major, ctx: PlanContext): DefaultPlanEntry[]
       for (let i = at(bad) - 1; i >= 0 && !done; i--) {
         done = attempt([[p, terms[i]]], before);
         // that semester is full: swap with a course there that has no prerequisite tie
-        for (const x of plan.filter((x) => at(x) === i && !fixed(x) && !hard(x.moduleCode) && x !== p)) {
+        for (const x of plan.filter((x) => at(x) === i && !fixed(x) && !hard(x.moduleCode) && x.categoryId !== college && x !== p)) {
           if (done) break;
           done = attempt([[p, terms[i]], [x, [p.year, p.sem]]], before);
         }

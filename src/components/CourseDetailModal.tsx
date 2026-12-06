@@ -11,6 +11,7 @@ import { missingPrereqs, prereqBases } from '../lib/prereqs';
 import { courseBase } from '../lib/studyPlan';
 import type { NusModsModuleDetail } from '@shared/nusmods';
 import { MUTED } from '../lib/colors';
+import { Icon } from '../ui';
 
 interface Props {
   module: PlacedModule;
@@ -93,13 +94,8 @@ export const CourseDetailModal = ({
                   border: '1px solid rgba(180,83,9,0.2)',
                 }}
               >
-                <span className="font-semibold">Semester Misalignment: </span>
+                <span className="font-semibold">Out of order: </span>
                 {semAvailability.warning}
-                {currentSem && (
-                  <span className="mt-0.5 block opacity-80">
-                    You currently have this scheduled in {semesterName(currentSem)}.
-                  </span>
-                )}
               </div>
             )}
 
@@ -108,16 +104,13 @@ export const CourseDetailModal = ({
                 className="rounded-2xl px-3 py-2 text-xs leading-relaxed"
                 style={{ backgroundColor: 'rgb(254,243,199)', color: 'rgb(180,83,9)' }}
               >
-                <span className="font-semibold">Missing prerequisites: </span>
+                <span className="font-semibold">Prerequisites not met: </span>
                 {missing}
-                <span className="mt-0.5 block opacity-80">
-                  Based on modules scheduled before this one in your plan.
-                </span>
               </div>
             )}
 
             {dependents.length > 0 && (
-              <Section label="Unlocked in Your Plan">
+              <Section label="Unlocked in your plan">
                 <div className="flex flex-wrap gap-1.5">
                   {dependents.map((dep) => (
                     <span
@@ -131,14 +124,14 @@ export const CourseDetailModal = ({
                       <span className="font-bold">{dep.code}</span>
                       <span className="text-[10px] opacity-75 font-sans">(Y{dep.year}S{dep.sem})</span>
                       {dep.isScheduledEarlier && (
-                        <span className="text-[9px] font-bold text-amber-800">⚠️ Needs this</span>
+                        <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-amber-800"><Icon name="warn" /> Needs this</span>
                       )}
                     </span>
                   ))}
                 </div>
                 {dependents.some((d) => d.isScheduledEarlier) && (
-                  <p className="text-[10px] text-amber-800 font-medium">
-                    ⚠️ One or more downstream modules requiring this module are scheduled in an earlier or same semester.
+                  <p className="inline-flex items-center gap-1 text-[10px] text-amber-800 font-medium">
+                    <Icon name="warn" /> Needed by an earlier module
                   </p>
                 )}
               </Section>
@@ -191,7 +184,7 @@ export const CourseDetailModal = ({
               rel="noopener noreferrer"
               className="text-[11px] font-medium text-ink underline underline-offset-2 hover:opacity-70"
             >
-              View on NUSMods →
+              NUSMods
             </a>
           </div>
         )}

@@ -1115,7 +1115,6 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
                     key={id}
                     type="button"
                     onClick={() => setActiveDiscipline(active ? null : id)}
-                    title={info.description}
                     aria-pressed={active}
                     className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-all"
                     style={
@@ -1172,7 +1171,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
             type="button"
             onClick={fitView}
             className="ml-0.5 rounded-lg px-2 py-1 text-[10px] font-medium text-ink transition-colors hover:bg-ink/10"
-            title="Fit all nodes in view"
+            title="Fit"
           >
             Fit view
           </button>
@@ -1181,7 +1180,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
             type="button"
             onClick={() => setShowPhysicsMenu((open) => !open)}
             aria-pressed={showPhysicsMenu}
-            title="Adjust node spread & cluster gravity"
+            title="Spread and gravity"
             className={`flex items-center gap-1.5 rounded-lg px-2 py-1 text-[10px] font-medium transition-colors ${
               showPhysicsMenu || spread !== DEFAULT_SPREAD || gravity !== DEFAULT_GRAVITY
                 ? 'bg-ink text-canvas font-semibold'
@@ -1198,7 +1197,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
       {showPhysicsMenu && (
         <div className="pointer-events-auto absolute right-3 top-16 z-30 w-64 rounded-2xl border border-ink/15 bg-paper/95 p-3.5 text-ink shadow-lg backdrop-blur-md">
           <div className="flex items-center justify-between border-b border-ink/10 pb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-ink">Physics &amp; Spread</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-ink">Spread</span>
             {(spread !== DEFAULT_SPREAD || gravity !== DEFAULT_GRAVITY) && (
               <button
                 type="button"
@@ -1215,7 +1214,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
           <div className="mt-2.5 flex flex-col gap-3 text-xs">
             <div>
               <div className="flex justify-between text-[10px] font-medium text-muted">
-                <span>Node Spread (Spacing)</span>
+                <span>Node spread</span>
                 <span className="font-mono text-ink">{spread.toFixed(1)}×</span>
               </div>
               <input
@@ -1228,16 +1227,11 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
                 className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink/15 accent-[#605c4e]"
                 aria-label="Node spread slider"
               />
-              <div className="mt-0.5 flex justify-between text-[8px] text-muted/70">
-                <span>Dense</span>
-                <span>Default (2.5×)</span>
-                <span>Spacious</span>
-              </div>
             </div>
 
             <div>
               <div className="flex justify-between text-[10px] font-medium text-muted">
-                <span>Cluster Gravity (Pull)</span>
+                <span>Cluster gravity</span>
                 <span className="font-mono text-ink">{gravity.toFixed(1)}×</span>
               </div>
               <input
@@ -1250,11 +1244,6 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
                 className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink/15 accent-[#605c4e]"
                 aria-label="Cluster gravity slider"
               />
-              <div className="mt-0.5 flex justify-between text-[8px] text-muted/70">
-                <span>Loose</span>
-                <span>Default (0.7×)</span>
-                <span>Tight</span>
-              </div>
             </div>
           </div>
         </div>
@@ -1297,15 +1286,15 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
 
           <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-ink/10 pt-2.5 text-[11px]">
             <div>
-              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted">Units</div>
+              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted">AU</div>
               <div className="font-medium text-ink">{focalNode.mcs} AU</div>
             </div>
             <div>
-              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted">Semester Placement</div>
+              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted">Semester</div>
               <div className="font-medium text-ink">{focalNode.semesterLabel ?? 'Unplaced'}</div>
             </div>
             <div>
-              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted">Degree Status</div>
+              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status</div>
               <div className="font-medium text-ink">{STATUS_LABEL[focalNode.status]}</div>
             </div>
             <div>
@@ -1328,7 +1317,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
               Requires ({directPrereqs.length})
             </div>
             {directPrereqs.length === 0 ? (
-              <div className="mt-1 text-[10px] italic text-muted">No prerequisites required</div>
+              <div className="mt-1 text-[10px] italic text-muted">No prerequisites</div>
             ) : (
               <div className="mt-1 flex flex-wrap gap-1">
                 {directPrereqs.map((prereq) => (
@@ -1351,9 +1340,7 @@ export const ForceGraphView = ({ graph, timeline }: Props) => {
             <div className="text-[9px] font-bold uppercase tracking-wider text-[#c93d06]">
               Unlocks ({directUnlocks.length})
             </div>
-            {directUnlocks.length === 0 ? (
-              <div className="mt-1 text-[10px] italic text-muted">Terminal elective / research</div>
-            ) : (
+            {directUnlocks.length > 0 && (
               <div className="mt-1 flex flex-wrap gap-1">
                 {directUnlocks.map((unlock) => (
                   <button

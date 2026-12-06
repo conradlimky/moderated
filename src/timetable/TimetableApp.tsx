@@ -9,11 +9,12 @@ import { loadTimetable, pruneTimetableCache, searchNusModsModules, TIMETABLE_CAC
 import * as storage from '@shared/storage';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { COURSES, listedUnits } from '../lib/courses';
+import { spanOf, termUnits } from '../lib/studyPlan';
 import { familyMembers, isSectionCode } from '../lib/variants';
 import { Found } from '../lib/found';
 import {
   acadYearOf, arrange, assignColours, dropClass, variantClasses, examSchedule, termStart, toIcs, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
-  gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, typeShort, weeksLabel, type Exam, type Lesson, type Variant,
+  gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, termWeeksOf, typeShort, weeksLabel, type Exam, type Lesson, type Variant,
 } from '../lib/timetable';
 import { Button, Dialog, EmptyState, GenerateBlock, Icon, IconButton, PickChip, Segmented, Toggle, ViewButton, fieldClass } from '../ui';
 import { Criteria } from './Criteria';
@@ -75,7 +76,15 @@ export const TimetableApp = () => {
   const ay = acadYearOf(year, matric);
   const ledger = useMemo(() => Object.values(book), [book]);
   const terms = termsOf(ledger, view, nowYear);
-  const mods = useMemo(() => ledger.filter((e) => e.year === year && e.sem === sem).sort((a, b) => a.code.localeCompare(b.code)), [ledger, year, sem]);
+  // a module over several semesters (NEP3002) is listed once, where it starts; it is in the regular semesters after it too
+  const covers = (e: SyncEntry) => {
+    if (e.year === year && e.sem === sem) return true;
+    const span = spanOf(e.code);
+    if (span === 1 || sem > 2 || e.sem > 2) return false;
+    const gap = (year * 2 + sem) - (e.year * 2 + e.sem);
+    return gap > 0 && gap < span;
+  };
+  const mods = useMemo(() => ledger.filter(covers).map((e) => ({ ...e, units: termUnits(e.code, e.units) })).sort((a, b) => a.code.localeCompare(b.code)), [ledger, year, sem]); // eslint-disable-line react-hooks/exhaustive-deps
   const saved = state.terms[view] ?? {};
   // overlays that are on: other people's modules, classes and commitments in this academic year and term
   const ovTerms = useMemo(() => overlays.filter((o) => o.on).map((o) => ({ o, ...overlayTerm(o.data, ay, sem) })), [overlays, ay, sem]);
@@ -116,7 +125,7 @@ export const TimetableApp = () => {
   const start = { date: state.weekOne?.[view] ?? known.date, estimate: !state.weekOne?.[view] && known.estimate };
   const weeks = useMemo(() => weeksFor(ay, sem, start.date), [ay, sem, start.date]);
   const here = termId(ay, sem);
-  const weeksOf = (t: string) => (t === here ? weeks : weeksFor(t.slice(0, 9), +t.slice(10)));
+  const weeksOf = termWeeksOf(matric, state.weekOne);
   const today = todayIso();
   const thisWeek = weeks.find((w) => w.monday === mondayOf(today)) ?? null;
   const week: Week | null = weeks.find((w) => w.label === state.week?.[view]) ?? null;
@@ -200,7 +209,7 @@ export const TimetableApp = () => {
     const by: Record<string, Lesson[]> = { [own]: lessons[code] ?? [] }, of: Record<string, Variant> = { [own]: { module: code, ...(loadedSection(code) ? { section: own } : {}) } };
     const secs = await sectionLessons(code);
     for (const [k, ls] of Object.entries(secs ?? {})) { by[k] = ls; of[k] = { module: code, section: k }; }
-    const members = familyMembers(code).filter((m) => !mods.some((x) => x.code === m)); // (not one already in the term)
+    const members = familyMembers(code).filter((m) => !ledger.some((x) => x.code === m)); // (not one already in the plan)
     const all = await Promise.all(members.map((m) => loadTimetable(m, ay, sem, { own: isOwnModule })));
     all.forEach((r, i) => {
       if (r.status !== 'ok' || !r.data.semester.timetable?.length) return;
@@ -216,7 +225,7 @@ export const TimetableApp = () => {
   const takeVariant = (code: string, key: string, v: Variant, classes: Record<string, string>) => {
     let next = readTimetable();
     if (v.module === code) {
-      next = updateChoice(next, view, code, (x) => (key !== ownKey(code) ? { ...x, section: key, classes } : { ...x, classes: { ...x.classes, ...classes } }));
+      next = updateChoice(next, view, code, ({ locked, ...x }) => (key !== ownKey(code) ? { ...x, section: key, classes } : { ...x, ...(locked ? { locked } : {}), classes: { ...x.classes, ...classes } }));
     } else {
       const was = readLedger()[code];
       if (!was) return;
@@ -273,7 +282,11 @@ export const TimetableApp = () => {
     if (!r && keys.length) { keys = []; r = run(keys); } // every arrangement used: start again
     if (!r) return;
     setTried({ keys: [...keys, r.key], tier: tried.tier ?? r.tier });
-    let next = state;
+    // the loads took a moment: start from what is saved now, and only if the term is still on show
+    const fresh = readTimetable();
+    if ((fresh.view ?? view) !== view) return;
+    const before = fresh.terms[view] ?? {};
+    let next = fresh;
     for (const [code, c] of Object.entries(r.choice)) {
       if (!(code in lessons)) continue; // a commitment
       const section = r.section[code];
@@ -281,17 +294,25 @@ export const TimetableApp = () => {
         ? { ...x, section, classes: c } : { ...x, classes: { ...x.classes, ...c } }));
     }
     // an arrangement that changes nothing is no step to undo
-    if (JSON.stringify(next.terms?.[view]) === JSON.stringify(saved)) return;
-    setApplied([...applied, saved]);
+    if (JSON.stringify(next.terms?.[view]) === JSON.stringify(before)) return;
+    setApplied((a) => [...a, before]);
     save(next);
     setPicked(null);
   };
+  /** Back to the classes and sections before the last arrangement; locks, hidden modules and
+   * colours changed since stay as they are. */
   const undoArrange = () => {
     const last = applied[applied.length - 1];
     if (!last) return;
     const now = readTimetable();
-    save({ ...now, terms: { ...now.terms, [view]: last } });
-    setApplied(applied.slice(0, -1));
+    const cur = now.terms[view] ?? {};
+    const term = Object.fromEntries([...new Set([...Object.keys(cur), ...Object.keys(last)])].map((code) => {
+      const { classes: _c, section: _s, ...keep } = cur[code] ?? {};
+      const { classes, section } = last[code] ?? {};
+      return [code, { ...keep, ...(classes ? { classes } : {}), ...(section ? { section } : {}) }];
+    }));
+    save({ ...now, terms: { ...now.terms, [view]: term } });
+    setApplied((a) => a.slice(0, -1));
   };
 
   // the exams view and the calendar file
@@ -304,7 +325,7 @@ export const TimetableApp = () => {
       description: [typeLabel(c.type), c.org, c.notes].filter(Boolean).join('\n'),
     })))) : [];
     const ics = toIcs(shown.map((m) => ({
-      code: m.code, title: m.title, lessons: chosenLessons(lessons[m.code], choice[m.code]), exam: exams.find((e) => e.code === m.code),
+      code: m.code, title: m.title, lessons: chosenLessons(lessons[m.code], choice[m.code]).map((l) => datedLesson(l, weeks)), exam: exams.find((e) => e.code === m.code),
     })), start.date, sem, Date.now(), others);
     downloadFile(`moderated-${termName(year, sem)}-${ay}.ics`, ics, 'text/calendar');
     setExporting(false);
@@ -889,12 +910,9 @@ const ExamList = ({ exams, mods }: { exams: Exam[]; mods: SyncEntry[] }) => {
 const ExportDialog = ({ term, start, onStart, onClose, onDownload }: {
   term: string; start: { date: string; estimate: boolean }; onStart: (d: string) => void; onClose: () => void; onDownload: () => void;
 }) => (
-  <Dialog title={`Calendar file for ${term}`} subtitle="For Google Calendar, Apple Calendar or Outlook (.ics)" onClose={onClose} size="sm"
+  <Dialog title={`Calendar file for ${term}`} subtitle=".ics" onClose={onClose} size="sm"
     actions={[{ label: 'Cancel', onClick: onClose, variant: 'secondary' }, { label: 'Download', onClick: onDownload, variant: 'primary' }]}>
-    <label className="ui-label" htmlFor="tt-week1">Monday of week 1</label>
+    <label className="ui-label" htmlFor="tt-week1">Monday of week 1{start.estimate ? ' (estimated)' : ''}</label>
     <input id="tt-week1" type="date" className={fieldClass()} value={start.date} onChange={(e) => { if (e.target.value) onStart(e.target.value); }} />
-    <p className="tt-mod-note">{start.estimate
-      ? "Estimated: NUS's calendar for this term isn't in Moderated. Check it against NUS's academic calendar."
-      : 'From NUS\'s academic calendar.'} Recess week (after week 6) is skipped. Hidden modules are left out; commitments are put in.</p>
   </Dialog>
 );

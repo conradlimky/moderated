@@ -187,10 +187,15 @@ describe('the planner sync matches the legacy code', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('on generated ledgers, snapshots and mods', () => {
-    const entry = () => ({ code: pick(CODES), title: 'X', units: pick([4, 2]), year: pick([1, 2, 3]), sem: pick([1, 2]) });
-    const book = () => Object.fromEntries(Array.from({ length: Math.floor(rnd() * 6) }, entry).map((e) => [e.code, e]));
+    // (the new sync also carries AU changes between the tabs, which the legacy one did not: the
+    // generated lists agree with each mod's AU, so only the term logic is compared)
+    const entry = (S: GradesState) => { const code = pick(CODES); return { code, title: 'X', units: +(S.mods.find((m) => m.code === code)?.units ?? 4) || 4, year: pick([1, 2, 3]), sem: pick([1, 2]) }; };
+    const book = (S: GradesState) => Object.fromEntries(Array.from({ length: Math.floor(rnd() * 6) }, () => entry(S)).map((e) => [e.code, e]));
     for (let t = 0; t < 200; t++) {
-      const S = state(), ledger = book(), snap = book();
+      const S = state();
+      // (a mod before matriculation is kept in the list now, as year 1; the legacy sync left it out)
+      S.mods = S.mods.filter((m, i) => +m.ay.slice(0, 4) >= +S.matric.slice(0, 4) && S.mods.findIndex((x) => x.code === m.code) === i);
+      const ledger = book(S), snap = book(S);
       const set = () => { disk.clear(); disk.set('moderated.modules', JSON.stringify(ledger)); disk.set('moderated.sync.grades', JSON.stringify(snap)); };
       set();
       const mine = structuredClone(S);

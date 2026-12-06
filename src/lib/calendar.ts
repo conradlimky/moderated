@@ -75,7 +75,7 @@ export type Parsed = { ok: true; date: string } | { ok: false; error: string };
 /** "DD/MM/YY" (or DD/MM/YYYY, with - or . too) to a date, if it exists. */
 export const parseDate = (text: string): Parsed => {
   const m = text.trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/);
-  if (!m) return { ok: false, error: 'Type the date as DD/MM/YY, for example 21/01/27.' };
+  if (!m) return { ok: false, error: 'Use DD/MM/YY' };
   const [d, mo, y] = [+m[1], +m[2], m[3].length === 2 ? 2000 + +m[3] : +m[3]];
   const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const back = new Date(utc(iso));
@@ -87,14 +87,14 @@ const DAY_WORDS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 /** A week and day in a term ("W2 Thu", "week 2 thursday", "Recess Mon", "Exam1 Tue") to a date. */
 export const parseWeekDay = (text: string, ay: string, sem: number, calendars: Record<string, CalendarFile> = CALENDARS): Parsed => {
   const cal = calendars[ay];
-  if (!cal) return { ok: false, error: `There's no NUS calendar for AY${ay.slice(2, 4)}/${ay.slice(7, 9)} in Moderated yet. Use the date instead.` };
+  if (!cal) return { ok: false, error: `No calendar for AY${ay.slice(2, 4)}/${ay.slice(7, 9)}: use a date` };
   const m = text.trim().toLowerCase().match(/^(?:w|week\s*)?(\d{1,2}|recess|reading|exam\s*\d?)\s+([a-z]{3})[a-z]*$/);
-  if (!m || !DAY_WORDS.includes(m[2])) return { ok: false, error: 'Type a week and a day, for example W2 Thu, Recess Mon or Exam1 Tue.' };
+  if (!m || !DAY_WORDS.includes(m[2])) return { ok: false, error: 'Use a week and day, as in W2 Thu' };
   const word = m[1].replace(/\s+/g, '');
   const label = /^\d/.test(word) ? `W${+word}` : word === 'exam' ? 'Exam1' : word[0].toUpperCase() + word.slice(1);
   const weeks = termWeeks(cal, sem);
   const week = weeks.find((w) => w.label.toLowerCase() === label.toLowerCase());
-  if (!week) return { ok: false, error: `This term has no ${label}. Its weeks are ${weeks.map((w) => w.label).join(', ')}.` };
+  if (!week) return { ok: false, error: `This term has no ${label}` };
   return { ok: true, date: addDays(week.monday, DAY_WORDS.indexOf(m[2])) };
 };
 

@@ -167,7 +167,7 @@ describe('computeRequirements', () => {
     const empty = semesters([]);
     const [unfulfilled] = computeRequirements(gpSource, empty, [], {}, null);
     expect(unfulfilled.fulfilled).toBe(false);
-    expect(unfulfilled.info).toContain('Global pathway');
+    expect(unfulfilled.info).toContain('global pathway');
 
     const [sepFulfilled] = computeRequirements(gpSource, empty, [], {}, 'sep');
     expect(sepFulfilled.fulfilled).toBe(true);

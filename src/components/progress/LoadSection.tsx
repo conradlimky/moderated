@@ -9,11 +9,11 @@ import type { StudentSemester } from '@shared/types';
 import { academicTerm, HOME_KEY, readHomeProfile } from '@shared/host';
 import { loadTimetable, type TimetableLoad } from '@shared/nusmods';
 import * as storage from '@shared/storage';
-import { shortDate, weeksFor } from '../../lib/calendar';
+import { shortDate } from '../../lib/calendar';
 import { COMMITMENTS_KEY, datedLesson, entryDates, readCommitments, termIdLabel, termSpan } from '../../lib/commitments';
 import { GRADES_KEY, loadState } from '../../lib/grades/state';
 import { deadlinesOf, DEFAULT_HOURS_PER_AU, semesterLoad, weekLoad } from '../../lib/load';
-import { chosenLessons, lessonsOf, resolveChoice, termStart, type Lesson } from '../../lib/timetable';
+import { acadYearOf, chosenLessons, lessonsOf, resolveChoice, termWeeksOf, type Lesson } from '../../lib/timetable';
 import { readTimetable, TIMETABLE_KEY } from '../../timetable/state';
 import { fieldClass, Segmented } from '../../ui';
 import { Found } from '../../lib/found';
@@ -107,7 +107,9 @@ const WeekLoad = ({ ay, sem, year, codes, tick }: { ay: string; sem: number; yea
   }, [codes.join(','), ay, sem]); // eslint-disable-line react-hooks/exhaustive-deps
   const tt = readTimetable();
   const view = `${year}-${sem}`;
-  const weeks = weeksFor(ay, sem, tt.weekOne?.[view] ?? termStart(ay, sem).date);
+  const matric = readHomeProfile()?.matric ?? acadYearOf(2 - year, ay); // (the year of study is the term's own)
+  const weeksOf = termWeeksOf(matric, tt.weekOne);
+  const weeks = weeksOf(`${ay}:${sem}`);
   const span = termSpan(weeks);
   const commitments = readCommitments();
   void tick;
@@ -117,10 +119,9 @@ const WeekLoad = ({ ay, sem, year, codes, tick }: { ay: string; sem: number; yea
     const ls = lessonsOf(c, r.data.semester);
     return chosenLessons(ls, resolveChoice(ls, tt.terms[view]?.[c]?.classes)).map((l) => datedLesson(l, weeks));
   });
-  const weeksOf = (t: string) => { const [a, s] = t.split(':'); return /^[1-4]$/.test(s) ? weeksFor(a, +s, termStart(a, +s).date) : []; };
   const sessions: Lesson[] = span ? commitments.flatMap((c) => c.entries.map((e) => ({
     code: c.id, lessonType: e.id, classNo: '1', day: 0, start: e.start, end: e.end, venue: '',
-    weeks: { dates: entryDates(e, c, (t) => (t === `${ay}:${sem}` ? weeks : weeksOf(t))).filter((d) => d >= span.from && d <= span.to) },
+    weeks: { dates: entryDates(e, c, weeksOf).filter((d) => d >= span.from && d <= span.to) },
   }))) : [];
   const rows = weekLoad(weeks, lessons, sessions, deadlinesOf(loadState()));
   const teaching = rows.filter((r) => /^W\d/.test(r.label) && r.label !== 'W0');

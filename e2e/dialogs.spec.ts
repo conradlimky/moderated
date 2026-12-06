@@ -26,7 +26,7 @@ test('add and edit dialogs', async ({ page }) => {
   await P.locator('[aria-label="Add module to Y1S1"]').click();
   await page.getByRole('button', { name: /NUSMods doesn/ }).click();
   await page.getByLabel('Module code', { exact: true }).fill('YY1234');
-  await page.getByLabel('Units (AU)').fill('12');
+  await page.getByLabel('AU', { exact: true }).fill('12');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByText('Y1S1 max is 26 AU.')).toBeVisible();
   await page.keyboard.press('Escape');

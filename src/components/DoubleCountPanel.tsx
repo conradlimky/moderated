@@ -1,5 +1,6 @@
 import type { PlacedModule, SecondaryProgramme } from '@shared/types';
 import { allocationKey, doubleCountCap, mayDoubleCount, type AllocationReport } from '../lib/requirementAllocation';
+import { Icon } from '../ui';
 
 /** Per course: which programmes it may count towards alongside the primary degree,
  * whether it currently does, and the switch that lets the student say no. */
@@ -74,7 +75,7 @@ export const DoubleCountPanel = ({ allocation, info, modules, programmes, primar
             <div className="dc-head">
               <div>
                 <b>{primaryLabel} + {source.label}</b>
-                <span>{source.kind === 'double-degree' ? 'Double degree' : 'Second major'} · up to {cap} AU can count towards both</span>
+                <span>{source.kind === 'double-degree' ? 'Double degree' : 'Second major'} · up to {cap} AU for both</span>
               </div>
               <div className={`dc-meter${over ? ' over' : ''}`} aria-label={`${used} of ${cap} AU double-counted`}>
                 <span className="dc-num"><b>{used}</b> / {cap} AU</span>
@@ -83,12 +84,11 @@ export const DoubleCountPanel = ({ allocation, info, modules, programmes, primar
             </div>
             <p className="dc-empty">
               {codes.length
-                ? <>Counting for both: <b className="dc-codes">{codes.join(', ')}</b>. </>
-                : 'Nothing counts for both yet. '}
-              {source.doubleCountCodes ? `Eligible modules: ${source.doubleCountCodes.join(', ')}. ` : ''}
-              Use the switch on a module block to count it once instead.
+                ? <>Counts for both: <b className="dc-codes">{codes.join(', ')}</b></>
+                : 'Nothing counts for both yet'}
+              {source.doubleCountCodes ? ` · Eligible: ${source.doubleCountCodes.join(', ')}` : ''}
             </p>
-            {over && <p className="dc-warn">⚠ Over the {cap} AU limit: switch some modules off, or plan extra units.</p>}
+            {over && <p className="dc-warn"><Icon name="warn" /> Over the {cap} AU limit</p>}
           </div>
         );
       })}

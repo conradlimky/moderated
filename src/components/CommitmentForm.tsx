@@ -52,7 +52,7 @@ export const CommitmentForm = ({ initial, isNew, here, weeksOf, onSave, onDelete
     <Dialog title={isNew ? 'Add commitment' : `Edit ${initial.name || 'commitment'}`} onClose={onClose}
       actions={isNew
         ? [{ label: 'Cancel', onClick: onClose, variant: 'secondary' }, { label: 'Add commitment', onClick: () => { if (!problem) { onSave(named(c)); onClose(); } }, variant: 'primary' }]
-        : [...(onDelete ? [{ label: 'Delete', onClick: onDelete, variant: 'danger' as const }] : []), { label: 'Done', onClick: onClose, variant: 'primary' }]}>
+        : [...(onDelete ? [{ label: 'Remove', onClick: onDelete, variant: 'danger' as const }] : []), { label: 'Done', onClick: onClose, variant: 'primary' }]}>
       <div className="cm-form">
         <div className="cm-row">
           <label className="cm-f cm-wide"><span className="ui-label">Name</span>

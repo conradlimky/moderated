@@ -56,7 +56,7 @@ describe('dates in two forms', () => {
     expect(parseDate('tomorrow').ok).toBe(false);
     expect(parseWeekDay('W14 Mon', AY, 1)).toMatchObject({ ok: false, error: expect.stringContaining('This term has no W14') });
     expect(parseWeekDay('W0 Mon', AY, 2)).toMatchObject({ ok: false, error: expect.stringContaining('no W0') });
-    expect(parseWeekDay('W2 Thu', '2030-2031', 1)).toMatchObject({ ok: false, error: expect.stringContaining('no NUS calendar for AY30/31') });
+    expect(parseWeekDay('W2 Thu', '2030-2031', 1)).toMatchObject({ ok: false, error: expect.stringContaining('No calendar for AY30/31') });
     expect(parseWeekDay('W2', AY, 1).ok).toBe(false);
   });
 });

@@ -190,7 +190,7 @@ export const allocateRequirements = (
       preference(code) !== 'exclude' && (row.programme === 0 || !modules.get(code)?.excludedProgrammeIds?.includes(source.id)));
     const forced = allowed.filter(code => preference(code) === 'include');
     for (const code of codes) {
-      if (preference(code) === 'include' && !allowed.includes(code)) manualIssues.push(`${code} cannot be assigned to ${source.label} → ${row.name}. Clear its manual choice.`);
+      if (preference(code) === 'include' && !allowed.includes(code)) manualIssues.push(`${code} cannot count for ${source.label} · ${row.name}`);
     }
     const rest = allowed.filter(code => !forced.includes(code)).sort((a, b) => risk(a, row.programme) - risk(b, row.programme) || credit(a) - credit(b) || a.localeCompare(b));
     const options: Option[] = [];
@@ -287,7 +287,7 @@ export const allocateRequirements = (
     if (!next.length) {
       // Conflicting pins within a non-reuse group: keep the plan inspectable.
       const option = { codes: [] as string[], status: row.evaluate([]) };
-      manualIssues.push(`Conflicting manual choices in ${sources[row.programme].label} → ${row.name}. Clear a choice in this allocation group.`);
+      manualIssues.push(`Conflicting choices in ${sources[row.programme].label} · ${row.name}`);
       beam = beam.map(state => ({ ...state, choices: [...state.choices, option] }));
       return;
     }

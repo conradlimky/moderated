@@ -18,7 +18,7 @@ export const ImportModal = ({ payload, majorLabel, onConfirm, onReview, onCancel
 
   return (
     <Dialog size="md" title="Import shared plan" onClose={onCancel}
-      actions={unknownMajor ? [{ label: 'Close', onClick: onCancel }] : [
+      actions={unknownMajor ? [{ label: 'Done', onClick: onCancel }] : [
         { label: 'Cancel', onClick: onCancel },
         { label: 'Open in review', onClick: onReview },
         { label: 'Import plan', onClick: onConfirm, variant: 'primary' },
@@ -39,7 +39,7 @@ export const ImportModal = ({ payload, majorLabel, onConfirm, onReview, onCancel
             {payload.profile.matricNumber?.trim() && <li>Matric number {payload.profile.matricNumber.trim()}</li>}
           </ul>
           <p className="mt-4 text-xs text-muted">
-            Importing replaces your current {majorLabel} plan and profile. Review mode opens a temporary editable copy instead.
+            Replaces your {majorLabel} plan and profile.
           </p>
         </>
       )}

@@ -27,7 +27,7 @@ describe('Global Pathways and the graph requirement count', () => {
   it('does not relax the HSS/ST minimum just because SEP or GEx is selected', () => {
     const result = computeRequirements(mce, courses(['NHS2001', 'NST2001', 'NHT2001', 'NHT2002', 'NHT2003', 'NEX3001']), [], {}, ['sep', 'gex'])[0];
     expect(result.fulfilled).toBe(false);
-    expect(result.info).toContain('2 HSS & 2 ST');
+    expect(result.info).toContain('2 HSS and 2 ST');
   });
   it('limits SEP mappings to two per semester without rejecting extra modules', () => {
     const codes = ['NHS2001', 'NHS2002', 'NST2001', 'NST2002', 'NFB2001', 'NFB2002', 'NFC2001'];

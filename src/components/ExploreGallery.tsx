@@ -111,11 +111,7 @@ export const ExploreGallery = ({
                     title={programme.label}
                     typeLabel={programmeKindLabel(programme)}
                     faculty={programme.school}
-                    meta={
-                      programme.requirements.length > 0
-                        ? `${programme.mcTarget} AU`
-                        : `${programme.mcTarget} AU · Manual review`
-                    }
+                    meta={`${programme.mcTarget} AU`}
                     selected={selected}
                     selectedLabel={selected ? 'In plan' : undefined}
                     onDetails={() => setDetail({ kind: 'secondary', programme })}

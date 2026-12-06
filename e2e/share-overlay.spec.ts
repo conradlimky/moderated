@@ -93,6 +93,6 @@ test('an overlay shows faintly in the Planner and the Timetable, with free hours
   await expect(list.getByRole('listitem')).toHaveCount(1);
   await list.getByLabel('Name of overlay Alex Tan').fill('Alex (band)');
   await expect.poll(async () => JSON.parse((await saved(page))['moderated.overlays']).items[0].name).toBe('Alex (band)');
-  await list.getByRole('button', { name: 'Delete overlay Alex (band)' }).click();
+  await list.getByRole('button', { name: 'Remove overlay Alex (band)' }).click();
   await expect.poll(async () => JSON.parse((await saved(page))['moderated.overlays']).items).toEqual([]);
 });

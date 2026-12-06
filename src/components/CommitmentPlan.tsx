@@ -6,12 +6,12 @@ import { Fragment, useEffect, useState } from 'react';
 import type { StudentSemester } from '@shared/types';
 import { HOME_KEY, readHomeProfile, academicTerm } from '@shared/host';
 import * as storage from '@shared/storage';
-import { weeksFor } from '../lib/calendar';
 import {
   COMMITMENT_TYPES, COMMITMENTS_KEY, continueNext, deleteCommitment, newId, readCommitments, saveCommitment, termId, termIdLabel, typeLabel,
   weeklyHours, type Break, type Commitment, type CommitmentType,
 } from '../lib/commitments';
-import { acadYearOf, termStart } from '../lib/timetable';
+import { acadYearOf, termWeeksOf } from '../lib/timetable';
+import { readTimetable } from '../timetable/state';
 import { Button } from '../ui';
 import { CommitmentForm } from './CommitmentForm';
 
@@ -46,7 +46,7 @@ export const CommitmentPlan = ({ semesters }: { semesters: StudentSemester[] }) 
   const matric = home?.matric ?? `${now.year}-${now.year + 1}`;
   const columns = commitmentColumns(semesters, matric);
   const [editing, setEditing] = useState<{ c: Commitment; isNew: boolean; here: Column } | null>(null);
-  const weeksOf = (t: string) => { const [ay, s] = t.split(':'); return /^[1-4]$/.test(s) ? weeksFor(ay, +s, termStart(ay, +s).date) : []; };
+  const weeksOf = termWeeksOf(matric, readTimetable().weekOne);
   const add = (col: Column, type: CommitmentType) => setEditing({ here: col, isNew: true, c: { id: newId(), name: '', type, terms: [col.id], entries: [] } });
 
   return (

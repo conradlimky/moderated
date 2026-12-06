@@ -78,7 +78,7 @@ export const ExploreDetailDialog = ({
         ? { title: target.programme.label, subtitle: `${programmeKindLabel(target.programme)}${target.programme.school ? ` · ${target.programme.school}` : ''}` }
         : target.kind === 'noc'
           ? { title: 'NOC', subtitle: 'NUS Overseas Colleges · Global pathway' }
-          : { title: getPathwayInfo(target.id)?.label ?? target.id, subtitle: 'Global Pathway experience' };
+          : { title: getPathwayInfo(target.id)?.label ?? target.id, subtitle: 'Global pathway' };
 
   return (
     <Dialog size="lg" title={heading.title} subtitle={heading.subtitle} onClose={onClose} skipRestoreRef={skipRestoreRef}>
@@ -218,9 +218,6 @@ const MajorRequirementRow = ({ requirement }: { requirement: MajorRequirementIte
         Alternative: {requirement.alternatives.join(' · ')}
       </p>
     )}
-    {requirement.globalPathway && (
-      <p className="mt-0.5 text-xs leading-snug text-muted">Choose a pathway on the Home card.</p>
-    )}
   </li>
 );
 
@@ -244,18 +241,14 @@ const SecondaryDetails = ({
       <Fact label="Faculty" value={programme.school ?? 'Not listed'} />
     </dl>
 
-    {coverage.authored ? (
+    {coverage.authored && (
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold text-ink">Checklist coverage</h3>
+        <h3 className="text-sm font-semibold text-ink">Module requirements</h3>
         <div className="rounded-xl border border-ink/10 bg-paper/55 px-3 py-2.5">
           <p className="text-sm font-medium leading-relaxed text-ink">
             {coverage.allCovered
-              ? `All ${coverage.rows.length} module requirements are covered by your current plan.`
-              : `${coverage.covered} of ${coverage.rows.length} module requirements covered by your current plan${coverage.partial > 0 ? ` · ${coverage.partial} partly covered` : ''}.`}
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Checklist coverage only; transfers, substitutions, approvals and exact remaining units still
-            need manual review.
+              ? `All ${coverage.rows.length} requirements covered`
+              : `${coverage.covered} of ${coverage.rows.length} requirements covered${coverage.partial > 0 ? ` · ${coverage.partial} partly` : ''}`}
           </p>
         </div>
         <ul className="flex flex-col gap-1.5">
@@ -264,37 +257,9 @@ const SecondaryDetails = ({
           ))}
         </ul>
       </section>
-    ) : (
-      <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold text-ink">Module requirements</h3>
-        <div className="rounded-xl border border-ink/10 bg-paper/55 px-3 py-3">
-          <p className="text-sm font-medium leading-relaxed text-ink">
-            Manual review required — this planner does not store the module checklist for this programme.
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Target: {programme.mcTarget} AU. Confirm module rules, substitutions and eligibility with the
-            official source or the programme office before relying on this planning choice.
-          </p>
-        </div>
-      </section>
     )}
 
-    {programme.sourceUrl && (
-      <a
-        href={programme.sourceUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="w-fit text-sm font-medium text-ink underline underline-offset-2"
-      >
-        Official NUS requirements ↗
-      </a>
-    )}
-
-    {selected && (
-      <p className="text-xs text-muted">
-        Selected in your plan. Coverage updates as modules are placed, waived or removed.
-      </p>
-    )}
+    {selected && <p className="text-xs text-muted">In your plan</p>}
     {blockReason && <p className="text-xs font-medium text-amber-800">{blockReason}</p>}
 
     <div className="flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3">
@@ -306,11 +271,6 @@ const SecondaryDetails = ({
       >
         {selected ? 'Remove from plan' : `Add ${programmeKindLabel(programme).toLowerCase()}`}
       </button>
-      {selected && (
-        <span className="text-xs text-muted">
-          Removing is always available, even if the combination later needs review.
-        </span>
-      )}
     </div>
   </>
 );
@@ -327,7 +287,7 @@ const CoverageRow = ({ row }: { row: ProgrammeCoverageRow }) => (
       )}
     </div>
     <span className="shrink-0 text-right text-xs leading-snug text-muted">
-      {row.have}/{row.need}{row.units ? 'u' : ''}
+      {row.have}/{row.need}{row.units ? ' AU' : ''}
       <span className="block">{coverageStatusLabel[row.status]}</span>
     </span>
   </li>
@@ -358,15 +318,6 @@ const PathwayDetails = ({
 
   return (
     <>
-      <ul className="flex flex-col gap-1.5">
-        {info.effects.map((effect) => (
-          <li key={effect} className="flex items-start gap-2 text-sm leading-relaxed text-muted">
-            <span aria-hidden="true" className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-ink/50" />
-            <span>{effect}</span>
-          </li>
-        ))}
-      </ul>
-
       {preview && (
         <section className="rounded-xl border border-ink/10 bg-paper/55 px-3 py-2.5">
           <h3 className="text-sm font-semibold text-ink">Preview with {preview.label}</h3>
@@ -374,49 +325,25 @@ const PathwayDetails = ({
             <PreviewRow
               label="Making Connections"
               value={preview.waiverCount > 0
-                ? `${preview.defaultMceNeed} → ${preview.mceNeed} MCEs`
+                ? `${preview.mceNeed} MCEs (was ${preview.defaultMceNeed})`
                 : `${preview.defaultMceNeed} MCEs · no waiver`}
             />
             {preview.nusCollegeTarget !== null && preview.adjustedNusCollegeTarget !== null && (
               <PreviewRow
                 label="NUS College AU target"
                 value={preview.waiverCount > 0
-                  ? `${preview.nusCollegeTarget} → ${preview.adjustedNusCollegeTarget} AU`
+                  ? `${preview.adjustedNusCollegeTarget} AU (was ${preview.nusCollegeTarget})`
                   : `${preview.nusCollegeTarget} AU`}
               />
             )}
             <PreviewRow
               label="Unrestricted electives"
               value={preview.waiverCount > 0
-                ? `${preview.ueTarget} → ${preview.adjustedUeTarget} AU`
+                ? `${preview.adjustedUeTarget} AU (was ${preview.ueTarget})`
                 : `${preview.ueTarget} AU`}
             />
           </dl>
-          <p className="mt-2 text-xs leading-relaxed text-muted">
-            Previewed against your current primary major before any NOC adjustment. Choosing a different
-            NOC replaces only the previous NOC duration.
-          </p>
         </section>
-      )}
-
-      <div className="flex flex-wrap gap-x-4 gap-y-1">
-        {info.links.map((link) => (
-          <a
-            key={link.url}
-            href={link.url}
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm font-medium text-ink underline underline-offset-2"
-          >
-            {link.label} ↗
-          </a>
-        ))}
-      </div>
-
-      {otherNocLabel && !selected && (
-        <p className="text-xs text-muted">
-          Selecting {info.label} replaces {otherNocLabel}; other pathways stay selected.
-        </p>
       )}
 
       <div className="flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3">
@@ -452,16 +379,6 @@ const NocDetails = ({ specialProgrammes, nocPreviews, togglePathway }: {
   const label: Record<string, string> = { '3-month': '3 months', '6-month': '6 months', '1-year': '12 months' };
   return (
     <>
-      <ul className="flex flex-col gap-1.5">
-        {['Selecting NOC satisfies the planned Global Pathway requirement in your plan.',
-          'Longer NOCs waive Making Connections electives (MCEs); HSS/ST domain and taught-module minimums still apply.',
-          'Industry Experience credit needs an approved internship module placed on the plan.'].map((effect) => (
-          <li key={effect} className="flex items-start gap-2 text-sm leading-relaxed text-muted">
-            <span aria-hidden="true" className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-ink/50" />
-            <span>{effect}</span>
-          </li>
-        ))}
-      </ul>
       <div className="shrink-0 overflow-x-auto">
         <table className="noc-table">
           <thead>
@@ -488,11 +405,6 @@ const NocDetails = ({ specialProgrammes, nocPreviews, togglePathway }: {
             })}
           </tbody>
         </table>
-      </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1">
-        {(getPathwayInfo('noc-1-year')?.links ?? []).map((link) => (
-          <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-ink underline underline-offset-2">{link.label} ↗</a>
-        ))}
       </div>
       {current && (
         <div className="flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3">

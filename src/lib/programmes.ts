@@ -19,6 +19,5 @@ export const programmeRestriction = (programme: SecondaryProgramme, majorId: str
 };
 
 export const DDP_SOURCE = 'https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-degree-programmes';
-export const DDP_FRAMEWORK = `${DDP_SOURCE}/double-degree-programme-framework-and-guidelines`;
 /** The official double degree programmes (shared/data/rules/double-degree-programmes.json). */
 export const DOUBLE_DEGREES = officialDdps.programmes.map((p) => ({ id: p.id, label: p.label, primaryIds: p.sides[0], sourceUrl: DDP_SOURCE }));

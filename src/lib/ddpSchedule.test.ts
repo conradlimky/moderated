@@ -29,7 +29,9 @@ ids.forEach((h, i) => { pairs.add(`${h}|`); for (const k of [7, 13]) pairs.add(`
 describe('generated schedules', () => {
   it.each(combos)('%s + %s (%s)', (home, second, college) => {
     const m = plan(home, second, college);
-    const terms = [1, 2, 3, 4].flatMap((y) => [1, 2].map((s) => `${y}.${s}`));
+    // (a heavy pairing takes a fifth year rather than semesters over the limit)
+    const years = Math.max(...m.defaultPlan.map((e) => e.year));
+    const terms = Array.from({ length: years }, (_, i) => i + 1).flatMap((y) => [1, 2].map((s) => `${y}.${s}`));
     const by = (pred: (cat: string) => boolean) => Object.fromEntries(terms.map((t) => [t,
       m.defaultPlan.filter((e) => `${e.year}.${e.sem}` === t && pred(e.categoryId)).reduce((n, e) => n + (m.moduleCatalog[e.moduleCode]?.mcs ?? 4), 0)]));
     const all = by(() => true);
@@ -39,7 +41,7 @@ describe('generated schedules', () => {
     expect(prereqViolations(m.defaultPlan, [...(m.defaultWaivedModules ?? []), ...(m.autoWaivedModules ?? [])].map((w) => w.code))).toEqual([]);
     // college courses come early: none after the first semester with spare college room
     if (college) {
-      const col = m.defaultPlan.filter((e) => e.categoryId === college && e.moduleCode !== 'NEP2001A');
+      const col = m.defaultPlan.filter((e) => e.categoryId === college && !e.moduleCode.startsWith('NEP'));
       const last = Math.max(...col.map((e) => (e.year - 1) * 2 + e.sem));
       expect(last).toBeLessThanOrEqual(Math.ceil(col.length / 2) + 2);
     }
@@ -49,8 +51,10 @@ describe('generated schedules', () => {
       // (a second degree that mostly overlaps the first, like CS with AI, has little of its own to read)
       const own = Object.values(b).reduce((x, y) => x + y, 0);
       // (Y1S1 can be all first-degree when the second degree starts at level 2000)
-      if (own >= 64) for (const t of terms.slice(1, 6)) expect([t, a[t] > 0 && b[t] > 0]).toEqual([t, true]);
-      expect(Math.max(...Object.values(all))).toBeLessThanOrEqual(Math.ceil(Object.values(all).reduce((x, y) => x + y, 0) / 8) + 4);
+      // (over five or six years the turns are looser: each year of Y1–Y3 reads some of each)
+      if (own >= 64 && years === 4) for (const t of terms.slice(1, 6)) expect([t, a[t] > 0 && b[t] > 0]).toEqual([t, true]);
+      if (own >= 64 && years > 4) for (const y of [2, 3]) expect([y, a[`${y}.1`] + a[`${y}.2`] > 0 && b[`${y}.1`] + b[`${y}.2`] > 0]).toEqual([y, true]);
+      expect(Math.max(...Object.values(all))).toBeLessThanOrEqual(Math.min(26, Math.ceil(Object.values(all).reduce((x, y) => x + y, 0) / terms.length) + 4));
     }
   });
 });

@@ -27,7 +27,7 @@ const DueDate = ({ m, a, onDue }: { m: GradeMod; a: Assessment; onDue: (d: strin
       {a.due ? <><span className="due-set">Due {bothForms(a.due)}</span>
         <Button look="ghost" onClick={() => setOpen(true)} aria-label={`Change when ${a.name || 'this assessment'} is due`}>Change</Button>
         <Button look="ghost" onClick={() => onDue(null)} aria-label={`Clear when ${a.name || 'this assessment'} is due`}>Clear</Button></>
-        : <Button look="ghost" onClick={() => setOpen(true)} aria-label={`Add when ${a.name || 'this assessment'} is due`}>+ Due date</Button>}
+        : <Button look="ghost" onClick={() => setOpen(true)} aria-label={`Add when ${a.name || 'this assessment'} is due`} icon="plus">Due date</Button>}
     </div>
   );
   return (
@@ -92,14 +92,13 @@ const Prediction = ({ m, st, g }: { m: GradeMod; st: Stats | null; g: Grades }) 
   return (
     <div className="card" id="pred"><h2>Prediction</h2>
       <div className="bigg"><span className="g"><Found text={st.g} salt={'p' + m.code} /></span>
-        <span>{st.anyDone && <>total <b>{fmt(st.mu)}%</b>{st.sd > 0.01 ? ` ± ${fmt(st.sd)}` : ''}<br /></>}<span className="note">class {fmt(st.M)}%</span></span></div>
+        <span>{st.anyDone && <>total <b>{fmt(st.mu)}%</b>{st.sd > 0.01 ? ` ± ${fmt(st.sd)}` : ''}<br /></>}</span></div>
       <div className="probs">{st.probs.map((p, i) => <div key={i} className={`pb ${i === best ? 'top' : ''}`} style={{ height: `${Math.max(1.5, p / mx * 100)}%` }}>{p >= 0.005 && <span>{fmt(p * 100, 0)}%</span>}</div>)}</div>
       <div className="plab">{GRADES.map((x) => <span key={x.g}>{x.g}</span>)}</div>
       <div className="facts">
         {st.anyDone && <div><span className="k">So far</span><span>{fmt(st.soFar)}% vs {fmt(st.classSoFar)}% ({fmt(st.WC, 0)}% done){st.zSoFar != null ? `, z ${st.zSoFar >= 0 ? '+' : ''}${fmt(st.zSoFar, 2)}` : ''}</span></div>}
         <div><span className="k">Position</span><span>top {fmt(st.top * 100)}%{st.rank ? `, #${st.rank} of ${st.n}` : ''}</span></div>
-        {!!st.n && <div><span className="k">Cohort error</span><span>rank ±{fmt(st.dkw! * 100)} pts (95%, n={st.n}); cut-offs ±{fmt(st.se[5], 1)}–{fmt(st.se[0], 1)} marks</span></div>}
-        <div><span className="k">Grade point</span><span>{GRADES[st.gi].gp.toFixed(1)}{isSU(m, g.ctx) ? ` → ${S_OK.has(st.g) ? 'S' : 'U'}` : ''}</span></div>
+        <div><span className="k">Grade point</span><span>{GRADES[st.gi].gp.toFixed(1)}{isSU(m, g.ctx) ? ` · ${S_OK.has(st.g) ? 'S' : 'U'}` : ''}</span></div>
       </div>
     </div>
   );
@@ -115,10 +114,9 @@ const Target = ({ m, st, upm }: { m: GradeMod; st: Stats | null; upm: Up }) => {
     body = <p className="need">{st.mu >= cutv ? <><span className="ok">Cleared</span> by {fmt(st.mu - cutv)} marks</> : <><span className="bad">Short</span> by {fmt(cutv - st.mu)} marks</>}</p>;
   } else {
     const need = st.need(tIdx)!;
-    const remMean = st.rem.reduce((a, r) => a + r.w * r.mean, 0) / st.rem.reduce((a, r) => a + r.w, 0) * 100;
     const verdict = need <= 0 ? <span className="ok">Secured</span>
       : need > 100 ? <><span className="bad">Out of reach</span> ({fmt(need, 0)}% needed)</>
-        : <><span className="v">{fmt(need, 0)}%</span> on what’s left <span className="note">(class ~{fmt(remMean, 0)}%)</span></>;
+        : <><span className="v">{fmt(need, 0)}%</span> on what’s left</>;
     body = <><p className="need">{verdict}</p>
       {need > 0 && need <= 100 && <ul className="needlist">{st.rem.map((r) => <li key={r.a.id}><span>{r.a.name || '—'}</span><b>{fmt(need / 100 * r.mx, 1)} / {r.mx}</b></li>)}</ul>}</>;
   }
@@ -152,12 +150,12 @@ export const ModulePage = ({ m, g, go }: { m: GradeMod; g: Grades; go: (v: strin
   return (
     <>
       <section className="board">
-        <button className="back" onClick={() => go('home')}>← {termLabel(m.ay, m.sem)}</button>
+        <button className="back" onClick={() => go('home')} aria-label={`Back to ${termLabel(m.ay, m.sem)}`}>{termLabel(m.ay, m.sem)}</button>
         <div className="hero">
           <div className="big" style={{ fontSize: 'clamp(44px,8.5vw,104px)' }}><Found text={m.code} salt="m" /></div>
           <div className="side">
             <div className="t">{m.title || ''}</div>
-            <div className="m">{m.units} units{m.faculty ? ' · ' + m.faculty : ''} · {termLabel(m.ay, m.sem)}</div>
+            <div className="m">{m.units} AU{m.faculty ? ' · ' + m.faculty : ''} · {termLabel(m.ay, m.sem)}</div>
           </div>
         </div>
         <SvgBox id="modsvg" draw={(W) => curveSvg(W, st, (st && st.n) || n || 200)} />
@@ -188,7 +186,7 @@ export const ModulePage = ({ m, g, go }: { m: GradeMod; g: Grades; go: (v: strin
               <select className="ui-field" value={m.actual} onChange={(e) => upm((_, t) => { t.actual = e.target.value; })}><option value="">Unreleased</option>
                 {(m.mode === 'cscu' ? ['CS', 'CU'] : GRADES.map((x) => x.g)).map((x) => <option key={x}>{x}</option>)}</select></div>
             <div className="row" style={{ marginTop: 12, justifyContent: 'space-between' }}>
-              <div className="row"><Button look="pin" onClick={() => { selectLast.current = true; upm((_, t) => { t.assess.push({ id: uid(), name: 'New assessment', w: 0, s: '', max: 100, mean: '', sd: '', _m: 74 }); }); }}>+ Add assessment</Button>
+              <div className="row"><Button look="pin" onClick={() => { selectLast.current = true; upm((_, t) => { t.assess.push({ id: uid(), name: 'New assessment', w: 0, s: '', max: 100, mean: '', sd: '', _m: 74 }); }); }} icon="plus">Add assessment</Button>
                 <Button look="ghost" onClick={() => upm((_, t) => { t.showSD = !t.showSD; })}>{m.showSD ? 'Hide SD' : 'Add SD'}</Button></div>
               <Button look="ghost" onClick={() => void reguess()}>Reset scheme</Button>
             </div>

@@ -6,7 +6,7 @@ import * as storage from '@shared/storage';
 import { COMMITMENTS_KEY, readCommitments } from '../lib/commitments';
 import { HOME_DATA } from '../lib/home/data';
 import { appliesTo, score, type EntriesPart, type Scheme } from '../lib/points/engine';
-import { changeChoices, entriesFor, inputsFor, POINTS_KEY, readPoints, SCHEMES, semestersDone, type SchemeChoices } from '../lib/points/inputs';
+import { changeChoices, entriesFor, inputsFor, POINTS_KEY, readPicks, readPoints, SCHEMES, semestersDone, writePick, type SchemeChoices } from '../lib/points/inputs';
 import { newId } from '../lib/commitments';
 import { Button, Icon, IconButton, fieldClass, Segmented } from '../ui';
 import { Found } from '../lib/found';
@@ -67,13 +67,14 @@ const PointsCard = ({ id, label, head, list, gpa, commitments, choices, matric }
   id: string; label: string; head: ReactNode; list: Option[]; gpa: number | null;
   commitments: ReturnType<typeof readCommitments>; choices: ReturnType<typeof readPoints>; matric?: string;
 }) => {
-  const [pick, setPick] = useState(list[0].key);
+  const [pick, setPick] = useState(() => readPicks()[id] ?? list[0].key);
   const o = list.find((x) => x.key === pick) ?? list[0];
+  const choose = (key: string) => { setPick(key); writePick(id, key); };
   return (
     <section className={`card tab points ${id}`} aria-label={label}>
       {head}
       <SchemeCard s={o.scheme} title={o.title} c={choices[o.scheme.id] ?? {}} gpa={gpa} commitments={commitments} matric={matric}
-        pick={list.length > 1 && <Segmented label="Degree" className="pt-pick" value={o.key} onChange={setPick} options={list.map((x) => ({ id: x.key, label: x.owner }))} />} />
+        pick={list.length > 1 && <Segmented label="Degree" className="pt-pick" value={o.key} onChange={choose} options={list.map((x) => ({ id: x.key, label: x.owner }))} />} />
     </section>
   );
 };
@@ -85,7 +86,7 @@ const SchemeCard = ({ s, title, pick, c, gpa, commitments, matric }: { s: Scheme
   const first = +(matric ?? '2025').slice(0, 4);
   const years = Array.from({ length: 6 }, (_, i) => `${first + i}-${first + i + 1}`);
   const field = (label: string, value: number | undefined | null, placeholder: string, onChange: (v: number | null) => void) => (
-    <input className={fieldClass('num')} inputMode="decimal" aria-label={label} placeholder={placeholder} value={value ?? ''} onChange={(e) => onChange(num(e.target.value))} />
+    <NumField key={label} label={label} value={value ?? null} placeholder={placeholder} onChange={onChange} />
   );
   return (
     <article className="pt-scheme" aria-label={title}>
@@ -116,6 +117,13 @@ const SchemeCard = ({ s, title, pick, c, gpa, commitments, matric }: { s: Scheme
   );
 };
 
+/** A number typed as text, saved as each keystroke makes a number (so "4." stays while "4.25" is typed). */
+const NumField = ({ label, value, placeholder, onChange }: { label: string; value: number | null; placeholder: string; onChange: (v: number | null) => void }) => {
+  const [text, setText] = useState(value === null ? '' : String(value));
+  useEffect(() => { if (num(text) !== value) setText(value === null ? '' : String(value)); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <input className={fieldClass('num')} inputMode="decimal" aria-label={label} placeholder={placeholder} value={text}
+    onChange={(e) => { setText(e.target.value); onChange(num(e.target.value)); }} />;
+};
 const setValue = (vs: Record<string, number> | undefined, k: string, v: number | null) => {
   const out = { ...vs };
   if (v === null) delete out[k]; else out[k] = v;
@@ -153,7 +161,7 @@ const EntriesBlock = ({ p, head, c, commitments, dropped, years, set }: {
                 onChange={(ev) => set((x) => ({ ...x, levels: { ...x.levels, [e.key]: ev.target.value } }))}>
                 {p.levels.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
               </select>
-              {!e.commitment && <IconButton kind="remove" quiet label={`Delete ${e.label || 'entry'}`} onClick={() => manual((l) => l.filter((x) => x.id !== e.id))} />}
+              {!e.commitment && <IconButton kind="remove" quiet label={`Remove ${e.label || 'entry'}`} onClick={() => manual((l) => l.filter((x) => x.id !== e.id))} />}
               {why && <small className="pt-why" role="alert"><Icon name="warn" /> {why[0].toUpperCase() + why.slice(1)}</small>}
             </li>
           );

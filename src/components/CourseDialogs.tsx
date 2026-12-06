@@ -24,7 +24,7 @@ const label = 'text-xs text-muted';
 /** whole units only; 0 is a real value (STR1000, STR2000) */
 const parseUnits = (raw: string): number | null => (/^\d{1,2}$/.test(raw.trim()) ? Number(raw.trim()) : null);
 const UnitsInput = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
-  <input type="number" min="0" max="40" step="1" inputMode="numeric" value={value} aria-label="Units (AU)" className={field}
+  <input type="number" min="0" max="40" step="1" inputMode="numeric" value={value} aria-label="AU" className={field}
     onKeyDown={(e) => { if (['-', '+', '.', 'e', 'E', ','].includes(e.key)) e.preventDefault(); }}
     onChange={(e) => onChange(e.target.value)} />
 );
@@ -84,7 +84,7 @@ export const AddCourseDialog = ({ title, major, onAdd, onClose }: {
     const c = code.trim().toUpperCase();
     if (!c) return;
     const mcs = units.trim() === '' ? major.moduleCatalog[c]?.mcs ?? 4 : parseUnits(units);
-    if (mcs === null) { setError('Units must be a whole number, 0 or more.'); return; }
+    if (mcs === null) { setError('AU must be a whole number, 0 or more.'); return; }
     const err = onAdd({ code: c, name: name.trim() || major.moduleCatalog[c]?.name || c, mcs, categoryId: categoryId === AUTO ? autoCategoryId(major, c) : categoryId });
     if (err) setError(err);
   };
@@ -121,13 +121,13 @@ export const AddCourseDialog = ({ title, major, onAdd, onClose }: {
         )}
         <button type="button" onClick={() => { setCustom(!custom); setSuggestions([]); setOpen(false); }}
           className="self-start text-xs font-medium text-muted underline-offset-2 hover:text-ink hover:underline">
-          {custom ? '← Search instead' : '+ Add module NUSMods doesn’t list'}
+          {custom ? 'Search instead' : 'Add module NUSMods doesn’t list'}
         </button>
-        <label className={label}>Units (AU)</label>
+        <label className={label}>AU</label>
         <UnitsInput value={units} onChange={(v) => { setError(null); setUnits(v); }} />
         <label className={label}>Counts toward</label>
         <Dropdown variant="field" ariaLabel="Counts toward" value={categoryId} onChange={setCategoryId} className={field}
-          options={[{ value: AUTO, label: `Auto → ${autoLabel}` }, ...major.categories.map((cat) => ({ value: cat.id, label: cat.label }))]} />
+          options={[{ value: AUTO, label: `Auto (${autoLabel})` }, ...major.categories.map((cat) => ({ value: cat.id, label: cat.label }))]} />
         {error && <p className="text-xs font-medium leading-snug text-red-700">{error}</p>}
         <Buttons save="Add" onCancel={onClose} disabled={!code.trim()} />
       </form>
@@ -164,7 +164,7 @@ export const EditCourseDialog = ({ module, major, destinations, current, onSave,
         <input autoFocus value={code} onChange={(e) => setCode(e.target.value)} className={field} aria-label={`Module code for ${module.code}`} />
         <label className={label}>Module name</label>
         <input value={name} onChange={(e) => setName(e.target.value)} className={field} aria-label={`Module name for ${module.code}`} />
-        <label className={label}>Units (AU)</label>
+        <label className={label}>AU</label>
         <UnitsInput value={units} onChange={setUnits} />
         <label className={label}>Counts toward</label>
         <Dropdown variant="field" ariaLabel={`Requirement bucket for ${module.code}`} value={categoryId} onChange={setCategoryId} className={field}

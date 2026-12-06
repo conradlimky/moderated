@@ -7,9 +7,10 @@ import { Found } from '../lib/found';
 import { HOME_DATA, type HomeDegree } from '../lib/home/data';
 import {
   ADMISSION, PATHWAYS, barcodeBars, blocked, degreeMatches, degreeOf, initials, loadProfile, nameSize,
-  saveProfile, secondMatches, secondSub, setDegree, setSecond, yearOf, type Profile,
+  degreeDataNote, saveProfile, secondMatches, secondSub, setDegree, setSecond, yearOf, type Profile,
 } from '../lib/home/profile';
-import { applyAcademic, applySnapshot, copyText, isSavedKey, isSnapshot, kindOf, linkFor, presetIn, replaced, snapshot, unpack, whoIn, type LinkKind, type Snapshot } from '../lib/saveLink';
+import { missingCalendars } from '../lib/calendar';
+import { applyAcademic, applySnapshot, copyText, isSavedKey, isSnapshot, kindOf, linkFor, presetIn, replaced, shareSnapshot, snapshot, unpack, whoIn, type LinkKind, type Snapshot } from '../lib/saveLink';
 import { addOverlay, changeOverlay, OVERLAYS_KEY, readOverlays, writeOverlays } from '../lib/overlays';
 import { newId } from '../lib/commitments';
 import { navigate } from '../shell/route';
@@ -44,6 +45,10 @@ export const Home = () => {
   for (let y = now - 6; y <= now + 1; y++) ays.push(`${y}-${y + 1}`);
   const deg = degreeOf(P);
   const sub2 = secondSub(P);
+  const thisAy = `${now}-${now + 1}`;
+  const dataNote = degreeDataNote(deg, P.matric, thisAy);
+  // week dates in the Timetable are estimated until NUS's calendar for the year is in Moderated
+  const noCalendar = missingCalendars([thisAy, `${now + 1}-${now + 2}`]);
 
   // ---- the name box grows with its text ----
   const nameRef = useRef<HTMLTextAreaElement>(null);
@@ -112,7 +117,7 @@ export const Home = () => {
   /** Saved data from a link or a file: the student decides what to do with it. */
   const offer = (data: Snapshot, from: 'link' | 'file') => { setOverlayNote(''); setPreset({ data, who: whoIn(data), from }); };
   const overlay = (data: Snapshot) => {
-    const r = addOverlay(readOverlays(), data, new Date().toISOString(), newId());
+    const r = addOverlay(readOverlays(), shareSnapshot(data), new Date().toISOString(), newId());
     writeOverlays(r.list);
     const name = whoIn(data) || 'This plan';
     setOverlayNote(`${r.refreshed ? `${name}'s overlay is updated` : `${name} is added as an overlay`}. It shows faintly in the Planner and the Timetable.`);
@@ -179,6 +184,7 @@ export const Home = () => {
               onChange={(e) => { const next = setSecond(setDegree(P, e.target.value), P.secondDegree || ''); update(next); draw('deg', next, e.target.value); }}
               onKeyDown={onAcKey('deg')} onBlur={() => hideAc('deg')} />
             <small id="h-degsub">{deg ? `${deg.d} · ${deg.s}` : ''}</small>
+            {dataNote && <small className="stale" role="alert">{dataNote}</small>}
 </div>{acList('deg')}</label>
           <label className="idf"><span>Second degree</span><div>
             <input id="h-deg2" value={P.secondDegree || ''} placeholder={P.degree ? 'None, or start typing' : 'Enter your degree first'} autoComplete="off" aria-label="Second degree"
@@ -270,6 +276,7 @@ export const Home = () => {
         <input ref={linkRef} id="linkout" readOnly aria-label="Save link" value={manualLink?.link ?? ''} />
       </div>
       {fileError && <div className="savefile-err" role="alert">{fileError}</div>}
+      {noCalendar.length > 0 && <div className="calnote" role="status">No NUS calendar for {noCalendar.map(ayShort).join(' and ')} yet: week dates are estimated.</div>}
       {overlays.length > 0 && (
         <section className="overlays" aria-label="Overlays">
           <h2>Overlays</h2>
@@ -279,7 +286,7 @@ export const Home = () => {
                 <input aria-label={`Name of overlay ${o.name}`} value={o.name} onChange={(e) => changeOverlay(o.id, (x) => ({ ...x, name: e.target.value }))} />
                 <small>{o.savedAt ? `Updated ${o.savedAt.slice(8, 10)}/${o.savedAt.slice(5, 7)}/${o.savedAt.slice(2, 4)}` : ''}</small>
                 <Toggle tone="dark" checked={o.on} onChange={(on) => changeOverlay(o.id, (x) => ({ ...x, on }))} inputProps={{ 'aria-label': `Show ${o.name}` }}>Show</Toggle>
-                <IconButton kind="remove" label={`Delete overlay ${o.name}`} onClick={() => changeOverlay(o.id, () => null)} />
+                <IconButton kind="remove" label={`Remove overlay ${o.name}`} onClick={() => changeOverlay(o.id, () => null)} />
               </li>
             ))}
           </ul>
@@ -308,7 +315,7 @@ const PresetPrompt = ({ preset, onClose, onEntire, onAcademic, onOverlay }: {
       <ul className="preset-opts">
         {kind === 'backup' && <li><Button look="tape-pin" onClick={go(onEntire)}>Load entire plan</Button><span>Everything in it. {what('entire')}</span></li>}
         <li><Button look={kind === 'share' ? 'tape-pin' : 'tape'} onClick={go(onAcademic)}>Load academic plan</Button>
-          <span>Its modules, waivers, degree, majors and minors. {what('academic')} Your name, commitments, timetable, grades and journal stay.</span></li>
+          <span>Its modules, waivers, degree, majors and minors. {what('academic')} Your name, commitments, timetable and grades stay.</span></li>
         <li><Button look="tape" onClick={go(onOverlay)}>Overlay plan</Button><span>Show it faintly beside yours in the Planner and the Timetable. Nothing of yours is replaced.</span></li>
         <li><Button look="tape" onClick={onClose}>Keep mine</Button><span>Close this and change nothing.</span></li>
       </ul>

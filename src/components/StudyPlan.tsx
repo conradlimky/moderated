@@ -166,7 +166,7 @@ export const StudyPlan = ({
                 <div className="mx-auto flex max-w-[2560px] w-full flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-sky-950">
                     <span className="rounded-full bg-sky-950 px-2 py-0.5 font-medium text-canvas">Review mode</span>
-                    <span className="leading-snug">Reviewing {reviewLabel}. Edits stay temporary.</span>
+                    <span className="leading-snug">Reviewing {reviewLabel}</span>
                   </div>
                   {onExitReviewMode && (
                     <button

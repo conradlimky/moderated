@@ -121,6 +121,9 @@ export const linkFor = async (kind: LinkKind) => `${pageURL()}#preset=${await pa
 export const applyAcademic = (data: Snapshot) => storage.quietly(() => {
   const mine = snapshot();
   for (const k of Object.keys(mine)) if (keyGroup(k) === 'academic' && k !== 'studyplan:profile') storage.remove(k);
+  // each tab reconciles with the new shared list from scratch: the Calculator's modules stay and
+  // join the plan, rather than reading as removed
+  storage.removeWhere('moderated.sync.');
   for (const [k, v] of Object.entries(data)) if (isSavedKey(k) && keyGroup(k) === 'academic' && k !== 'studyplan:profile') storage.write(k, v);
   const keep = (() => { try { return JSON.parse(mine['moderated.profile'] ?? '{}'); } catch { return {}; } })();
   for (const f of ACADEMIC_PROFILE) delete keep[f];

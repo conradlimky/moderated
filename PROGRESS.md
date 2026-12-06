@@ -499,3 +499,36 @@ skill suggestion list; the panel's look on phones.
   grid names the section. A clicked lesson shows the same lesson type in every section and in every
   module of its family (the pattern a college row names: NTW*, NHS*, NST*, UTC11*, RVX*…); clicking
   one takes that section, or swaps that module into the plan. Dragging does the same by nearest time.
+
+## Review round (before the redesign)
+A sweep of 1,300 generated plans (every degree × college × plain / minor / second major / double
+degree) and two code audits (wording and design rules; logic and data flow). What was fixed:
+- **Generate Plan:** a plan that can't keep every semester at or under 26 AU in four years, or
+  would place a module before its prerequisite, takes a fifth or sixth year (127 five-year and 6
+  six-year plans in the sweep, such as Data Science + Law). College modules keep their early place.
+- **Module sync:** moving the matriculation year later no longer deletes the Calculator's modules
+  from the plan (a term before matriculation is published as year 1); an AU edit in either tab
+  reaches the other and the Timetable's total; a module added in the Calculator or the Timetable goes
+  in the plan even if the Planner had it waived; NEP3002 is listed with its 8 AU and shown in each of
+  its four semesters in the Timetable (2 AU each).
+- **Save links:** "Load academic plan" keeps the Calculator's grades (the sync starts afresh, so its
+  modules join the loaded plan instead of reading as removed); "Overlay plan" keeps only what a share
+  link holds of the other person (never their matric number, grades or resume).
+- **Timetable:** Generate Timetable applies to the term and choices as they are after its loads, not
+  as they were at the click; Undo restores classes and sections only (locks, hidden modules and
+  colours changed since stay); a section change drops locks made on the old section; the calendar
+  file dates lessons as the grid does (from NUS's calendar or the student's week 1); a family module
+  planned in another term isn't offered as a variant.
+- **Commitments:** one `termWeeksOf` for every tab (Timetable, Planner, Progress), reading the
+  student's week 1 and NUS's calendar alike; a one-time commitment with no term still counts for
+  points; odd/even weeks count as half a term.
+- **Calculator:** points fields take decimals as typed ("4.25"); a double degree's SEP scheme pick is
+  saved (`picks` in `moderated.points`).
+- **Planner:** the Columns / Rows layout is saved (`moderated.planner`); removing a special term asks
+  in a dialog, not the browser's prompt.
+- **Home:** the degree-data warning ("Check with your faculty…") and the missing-calendar warning
+  are shown (they were computed but never drawn).
+- **Wording:** AU everywhere ("units", "u", "Credits", "AUs" are gone); notes, disclaimers, source
+  links and instructions removed from Explore, the Planner's dialogs and cards, Progress, the
+  Calculator's module page and the calendar-file dialog, per the design rules; "Remove" for taking
+  things out, "Done" to close; sentence case for labels.

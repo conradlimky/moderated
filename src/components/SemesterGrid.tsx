@@ -4,6 +4,7 @@ import type { AddOrMoveModule, UpdateModule } from './CourseDialogs';
 import { DndContext, DragEndEvent, DragOverlay, DragStartEvent, MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { useDroppable } from '@dnd-kit/core';
 import type { Major, PlacedModule, StudentSemester, WaivedModule } from '@shared/types';
+import * as storage from '@shared/storage';
 import { prereqBases } from '../lib/prereqs';
 import { RULES } from '../lib/rules';
 import { courseBase, semesterLabel } from '../lib/studyPlan';
@@ -30,6 +31,9 @@ interface Props extends CourseSharingProps {
   addSpecialTerm: (year: number, sem: number) => void;
   deleteSpecialTerm: (year: number, sem: number) => void;
 }
+
+/** The Planner's own view settings (its layout). */
+const PLANNER_KEY = 'moderated.planner';
 
 export const SemesterGrid = ({
   semesters,
@@ -144,7 +148,9 @@ export const SemesterGrid = ({
   })();
   const yearBreak = (i: number) => i > 0 && semesters[i].year !== semesters[i - 1].year;
 
-  const [viewMode, setViewMode] = useState<'columns' | 'rows'>('columns');
+  // the layout is kept (`moderated.planner`), as the Timetable keeps its own
+  const [viewMode, setViewModeState] = useState<'columns' | 'rows'>(() => (storage.readJSON<{ layout?: string }>(PLANNER_KEY, {}).layout === 'rows' ? 'rows' : 'columns'));
+  const setViewMode = (layout: 'columns' | 'rows') => { setViewModeState(layout); storage.writeJSON(PLANNER_KEY, { ...storage.readJSON<object>(PLANNER_KEY, {}), layout }); };
 
   return (
     <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
@@ -446,19 +452,26 @@ const YearDivider = ({ prev, next, options, onAdd, orientation, last = false, ad
 
 /** Special terms and semesters past Y4 can be taken out again: a black button at the foot of the term. */
 const RemoveTermButton = ({ semester, onDelete }: { semester: StudentSemester; onDelete?: (year: number, sem: number) => void }) => {
+  const [asking, setAsking] = useState(false);
   if (!onDelete || !(semester.sem === 3 || semester.sem === 4 || semester.year > 4)) return null;
   const label = semesterLabel(semester.year, semester.sem);
-  return (
+  const n = semester.modules.length;
+  return (<>
     <button
       type="button"
       className="term-remove"
-      onClick={() => {
-        if (semester.modules.length === 0 || window.confirm(`Delete ${label} and all its modules?`)) onDelete(semester.year, semester.sem);
-      }}
-      aria-label={`Delete ${label}`}
-      title={`Delete ${label}`}
+      onClick={() => (n === 0 ? onDelete(semester.year, semester.sem) : setAsking(true))}
+      aria-label={`Remove ${label}`}
+      title={`Remove ${label}`}
     >
       <XIcon />
     </button>
+    {asking && (
+      <Dialog size="sm" title={`Remove ${label}?`} onClose={() => setAsking(false)}
+        actions={[{ label: 'Cancel', onClick: () => setAsking(false), variant: 'secondary' }, { label: 'Remove', onClick: () => { setAsking(false); onDelete(semester.year, semester.sem); }, variant: 'primary' }]}>
+        <p className="text-sm leading-relaxed text-muted">Its {n} module{n === 1 ? '' : 's'} go with it.</p>
+      </Dialog>
+    )}
+  </>
   );
 };

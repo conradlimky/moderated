@@ -33,7 +33,7 @@ const Criteria = ({ goals, onClose }: { goals: PlanGoals; onClose: () => void })
           <Toggle tone="dark" checked={goals.lightTerm !== undefined} onChange={(on) => set({ lightTerm: on ? '3.1' : undefined })}>Lighter</Toggle>
           <select className={fieldClass()} aria-label="Lighter semester" value={goals.lightTerm ?? '3.1'} disabled={goals.lightTerm === undefined}
             onChange={(e) => set({ lightTerm: e.target.value })}>
-            {[1, 2, 3, 4].flatMap((y) => [1, 2].map((s) => <option key={`${y}.${s}`} value={`${y}.${s}`}>Y{y}S{s}</option>))}
+            {[1, 2, 3, 4, 5, 6].flatMap((y) => [1, 2].map((s) => <option key={`${y}.${s}`} value={`${y}.${s}`}>Y{y}S{s}</option>))}
           </select>
         </div>
         <div className="ui-crit-row">

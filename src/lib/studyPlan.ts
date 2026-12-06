@@ -31,6 +31,8 @@ export const compareTerms = (a: { year: number; sem: number }, b: { year: number
 const SPANNING = [{ match: /^NEP\d{4}/, terms: 4, units: 8 }];
 const spanning = (code: string) => SPANNING.find((s) => s.match.test(code));
 export const spanOf = (code: string): number => spanning(code)?.terms ?? 1;
+/** A module's units over its whole span (what the other tabs count it as). */
+export const fullUnits = (code: string, units: number): number => spanning(code)?.units ?? units;
 /** A module's units in one semester it sits in. */
 export const termUnits = (code: string, units: number): number => { const s = spanning(code); return s ? s.units / s.terms : units; };
 
@@ -119,10 +121,12 @@ export const defaultPlanToSemesters = (
   major: Major,
   options: { lockedOnly?: boolean; template?: PlanTemplate } = {},
 ): StudentSemester[] => {
-  const semesters = createEmptySemesters();
   const planEntries = options.template
     ? getPlanTemplateEntries(major, options.template)
     : major.defaultPlan;
+  // a plan past Year 4 (a double degree) brings its years with it
+  const semesters = createEmptySemesters();
+  for (let y = 5; y <= Math.max(4, ...planEntries.map((e) => e.year)); y++) for (const sem of [1, 2]) semesters.push({ year: y, sem, modules: [] });
   for (const entry of planEntries) {
     if (options.lockedOnly && !entry.locked) continue;
     const sem = semesters.find((s) => s.year === entry.year && s.sem === entry.sem);
@@ -442,7 +446,7 @@ export const computeRequirements = (
 
     if (!fulfilled && req.hint) info = req.hint;
     if (isGlobalPathwayReq && !fulfilled) {
-      info = 'Choose a Global pathway on Home';
+      info = 'No global pathway chosen';
     }
 
     if (req.name === 'Making Connections') {
@@ -455,11 +459,10 @@ export const computeRequirements = (
       const needsTaught = isNocWaiver && (nocDuration === '1-year' ? !taughtHss && !taughtSt : !taughtHss || !taughtSt);
       if (hssCount < minDomain || stCount < minDomain) {
         fulfilled = false;
-        info = `Need at least ${minDomain} HSS & ${minDomain} ST modules (${hssCount} HSS, ${stCount} ST on plan)`;
+        info = `${minDomain} HSS and ${minDomain} ST modules (${hssCount} HSS, ${stCount} ST)`;
       } else if (needsTaught) {
         fulfilled = false;
-        info = nocDuration === '1-year' ? 'Read at least one NHS/NST module in NUSC' : 'Read at least one NHS and one NST module in NUSC';
-
+        info = nocDuration === '1-year' ? 'One NHS or NST module' : 'One NHS and one NST module';
       }
     }
 
@@ -510,7 +513,7 @@ export const applyPwwWaiver = (major: Major, waivers = 3): Major => {
         : c.id === 'unrestricted-electives' && c.mcTarget !== undefined ? { ...c, mcTarget: c.mcTarget + freed } : c),
     requirements: major.requirements.map((r, i) => (i === index ? {
       ...r, count, pwwWaivers: waivers,
-      hint: `Programme with waiver: ${waivers} of ${count + waivers} are waived. Read at least one taught NHS (HSS) and one taught NST (ST) module; at most one can be mapped from overseas.`,
+      hint: `${waivers} of ${count + waivers} waived`,
     } : r)),
   };
 };
@@ -637,9 +640,9 @@ export const computeBreadthDepth = (
     const teUnits = sum(all.filter((m) => teCodes.has(m.code)));
     constraints.push({
       id: 'technical-electives',
-      label: `≥ ${cfg.technicalElectives.minUnits} units from the Technical Electives list`,
+      label: `≥ ${cfg.technicalElectives.minUnits} AU from the Technical Electives list`,
       short: 'Tech electives',
-      detail: `${teUnits}/${cfg.technicalElectives.minUnits}u`,
+      detail: `${teUnits}/${cfg.technicalElectives.minUnits} AU`,
       fulfilled: teUnits >= cfg.technicalElectives.minUnits,
     });
   }
@@ -647,18 +650,18 @@ export const computeBreadthDepth = (
   constraints.push(
     {
       id: 'level-4000',
-      label: `≥ ${cfg.minLevel4000Units} units at level-4000+`,
+      label: `≥ ${cfg.minLevel4000Units} AU at level 4000 or above`,
       short: 'L4000+',
-      detail: `${level4000Units}/${cfg.minLevel4000Units}u`,
+      detail: `${level4000Units}/${cfg.minLevel4000Units} AU`,
       fulfilled: level4000Units >= cfg.minLevel4000Units,
     },
     {
       id: 'industry-experience',
-      label: 'Industry Experience (6–12 units, or CP4101 dissertation)',
+      label: 'Industry Experience (6–12 AU, or CP4101 dissertation)',
       short: 'Industry exp',
       detail: major.categories.some((c) => c.id === 'noc')
-        ? 'satisfied via NOC'
-        : (hasDissertation ? `via ${dissCode}` : `${ieUnits}/${minUnits}–${maxUnits}u`),
+        ? 'via NOC'
+        : (hasDissertation ? `via ${dissCode}` : `${ieUnits}/${minUnits}–${maxUnits} AU`),
       fulfilled: major.categories.some((c) => c.id === 'noc') || hasDissertation || (ieUnits >= minUnits && ieUnits <= maxUnits),
       warn: !major.categories.some((c) => c.id === 'noc') && !hasDissertation && ieUnits > maxUnits,
     },
@@ -672,17 +675,17 @@ export const computeBreadthDepth = (
     },
     {
       id: 'cp-cap',
-      label: `≤ ${cfg.maxCpUnits} units ${cfg.cpPrefix}-coded (excl. Industry Experience)`,
-      short: `${cfg.cpPrefix} ≤${cfg.maxCpUnits}u`,
-      detail: `${cpUnits}/${cfg.maxCpUnits}u`,
+      label: `≤ ${cfg.maxCpUnits} AU ${cfg.cpPrefix}-coded (excl. Industry Experience)`,
+      short: `${cfg.cpPrefix} ≤ ${cfg.maxCpUnits} AU`,
+      detail: `${cpUnits}/${cfg.maxCpUnits} AU`,
       fulfilled: cpUnits <= cfg.maxCpUnits,
       warn: cpUnits > cfg.maxCpUnits,
     },
     {
       id: 'total',
-      label: `${cfg.totalUnits} units total`,
+      label: `${cfg.totalUnits} AU total`,
       short: 'Total',
-      detail: `${totalUnits}/${cfg.totalUnits}u`,
+      detail: `${totalUnits}/${cfg.totalUnits} AU`,
       fulfilled: totalUnits >= cfg.totalUnits,
     },
   );
@@ -765,9 +768,9 @@ export const computeProgrammeElectives = (
 
   constraints.push({
     id: 'total',
-    label: `${cfg.totalUnits} units total`,
+    label: `${cfg.totalUnits} AU total`,
     short: 'Total',
-    detail: `${totalUnits}/${cfg.totalUnits}u`,
+    detail: `${totalUnits}/${cfg.totalUnits} AU`,
     fulfilled: totalUnits >= cfg.totalUnits,
   });
 

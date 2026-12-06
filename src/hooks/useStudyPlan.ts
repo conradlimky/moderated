@@ -729,7 +729,10 @@ export const useStudyPlan = () => {
   /** Apply module changes made in the Grade Predictor (see shared/moduleSync). */
   const applyExternalModules = useCallback((changes: SyncChanges) => {
     if (!major) return;
-    const waived = new Set(waivedModules.map((m) => m.code));
+    // a module the student added in another tab goes in the plan even if it was waived here: the
+    // later action is the one that counts
+    const unwaive = new Set(changes.add.map((e) => e.code).filter((code) => waivedModules.some((w) => w.code === code)));
+    if (unwaive.size) setWaivedModules((prev) => prev.filter((w) => !unwaive.has(w.code)));
     setSemesters((prev) => {
       let next = prev;
       const ensure = (year: number, sem: number) => {
@@ -738,13 +741,14 @@ export const useStudyPlan = () => {
       };
       for (const code of changes.remove) next = removeModule(next, code);
       for (const e of changes.move) {
-        const found = next.flatMap((s) => s.modules).find((m) => m.code === e.code);
-        if (!found) continue;
+        const was = next.flatMap((s) => s.modules).find((m) => m.code === e.code);
+        if (!was) continue;
+        const found = Number.isInteger(e.units) && e.units >= 0 ? { ...was, mcs: termUnits(e.code, e.units) } : was;
         ensure(e.year, e.sem);
         next = spanOf(e.code) > 1 ? placeSpanning(next, e.year, e.sem, found) : upsertModule(next, e.year, e.sem, found);
       }
       for (const e of changes.add) {
-        if (waived.has(e.code) || next.some((s) => s.modules.some((m) => m.code === e.code))) continue;
+        if (next.some((s) => s.modules.some((m) => m.code === e.code))) continue;
         ensure(e.year, e.sem);
         const added = { code: e.code, name: e.title || e.code, mcs: Number.isInteger(e.units) && e.units >= 0 ? e.units : 4, categoryId: autoCategoryId(major, e.code) };
         next = spanOf(e.code) > 1 ? placeSpanning(next, e.year, e.sem, added) : upsertModule(next, e.year, e.sem, added);

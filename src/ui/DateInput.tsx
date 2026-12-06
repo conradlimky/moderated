@@ -24,7 +24,7 @@ export const DateInput = ({ label, value, onChange, term, id }: {
   const [touched, setTouched] = useState(false);
   const where = (value && termOf(value)) || term;
   const parse = (t: string): Parsed => (mode === 'date' ? parseDate(t)
-    : where ? parseWeekDay(t, where.ay, where.sem) : { ok: false, error: 'Pick a date first: there is no term to read the week in.' });
+    : where ? parseWeekDay(t, where.ay, where.sem) : { ok: false, error: 'No term: use a date' });
   // the value changed from outside: show it, unless the text already says it
   const textNow = useRef(text);
   textNow.current = text;
@@ -67,7 +67,7 @@ export const DateInput = ({ label, value, onChange, term, id }: {
       </div>
       <p id={`${field}-both`} className={`ui-date-both${touched && p && !p.ok ? ' bad' : ''}`} aria-live="polite">
         {touched && p && !p.ok ? p.error
-          : vacation ? `${shortDate(value)} is in a vacation, so it has no week and day. Type a week and day to choose a date in the next term.`
+          : vacation ? `${shortDate(value)} is in a vacation: no week and day`
             : value ? bothForms(value) : ''}
       </p>
     </div>

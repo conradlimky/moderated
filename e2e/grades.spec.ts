@@ -23,7 +23,7 @@ test('add, drag between terms, and sync with the planner', async ({ page }) => {
   await G.locator('#c_units').fill('2');
   await G.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(G.locator('.mod .code', { hasText: 'XX9999' })).toBeVisible();
-  await expect(G.locator('.mod', { hasText: 'XX9999' })).toContainText('2 units');
+  await expect(G.locator('.mod', { hasText: 'XX9999' })).toContainText('2 AU');
   // both are in the shared ledger
   await expect.poll(async () => Object.keys(JSON.parse((await saved(page))['moderated.modules'] ?? '{}')).sort()).toEqual(['CS2030S', 'XX9999']);
   // drag CS2030S onto the ST1 tab

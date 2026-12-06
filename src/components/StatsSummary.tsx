@@ -185,7 +185,7 @@ export const StatsSummary = ({
               color={cat.color}
               isOpen={openId === cat.id}
               controlsId={`category-panel-${cat.id}`}
-              detail={isUe && target === 0 ? 'Not needed: your other programmes cover the total' : undefined}
+              detail={isUe && target === 0 ? 'Covered' : undefined}
               badge={isUe && apcUnits > 0 ? `+${apcUnits} APC` : undefined}
               cuts={major.targetCuts?.[cat.id]}
               onClick={() => setOpenId((current) => (current === cat.id ? null : cat.id))}
@@ -214,7 +214,6 @@ export const StatsSummary = ({
             ) : (
               // a programme listed without its course rules: the courses the student filed to it
               <>
-                <p className="mb-3 text-xs text-muted">This programme's module rules aren't in the planner yet. Choose it under "Counts toward" when you edit a module to count it here; check the requirements with the faculty.</p>
                 {openPart.owned.length ? (
                   <ul className="grid items-start gap-2 grid-cols-1 sm:grid-cols-3 xl:grid-cols-6">
                     {openPart.owned.map((code) => <ModuleStatusRow key={code} module={{ code, name: lookup(code)?.name ?? nameOf(code) ?? '', mcs: lookup(code)?.mcs ?? 4 }} fulfilled />)}
@@ -419,7 +418,7 @@ const TotalStatCard = ({
   const totalEffective = value + apcUnits;
   return (
     <div className="total-hero">
-      <div className="th-num"><Found text={String(totalEffective)} salt="total" /><span className="th-of">/ {target} Academic Units</span></div>
+      <div className="th-num"><Found text={String(totalEffective)} salt="total" /><span className="th-of">/ {target} AU</span></div>
       <Ticks value={totalEffective} target={target} />
       <div className="th-sub">
         {remaining ? <span>{remaining} to go</span> : null}
@@ -856,7 +855,7 @@ export const RequirementRow = ({
           {subtitle && <span className="text-[11px] text-muted leading-snug">{subtitle}</span>}
           {suggestions.length > 0 && <Suggestions options={suggestions} />}
           {req.warning && (
-            <span className="text-[10px] text-amber-800 font-medium leading-snug mt-0.5">⚠ {req.warning}</span>
+            <span className="text-[10px] text-amber-800 font-medium leading-snug mt-0.5"><Icon name="warn" /> {req.warning}</span>
           )}
           {req.info && !req.fulfilled && (
             <span className="text-[10px] text-amber-800 font-medium leading-snug mt-0.5">
@@ -892,7 +891,7 @@ export const RequirementRow = ({
             return (
               <span
                 key={code}
-                title={dormant ? 'Not currently on your planner — not counting' : undefined}
+                title={dormant ? 'Not in your plan' : undefined}
                 className={`inline-flex items-center gap-1 rounded-full bg-ink/10 px-2 py-0.5 text-[10px] ${
                   dormant ? 'opacity-40' : ''
                 }`}

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GENERATE_KEY, HOME_KEY, readHomeProfile, writeHomeProfile, yearOfStudy } from '@shared/host';
 import * as storage from '@shared/storage';
+import { fullUnits } from './lib/studyPlan';
 import { collegeIdFromHome } from './lib/compose';
 import { migrateMajorId } from './lib/migrate';
 import { normalizeDoubleDegreeId } from './hooks/useStudyPlan';
@@ -55,8 +56,8 @@ const App = () => {
   useLayoutEffect(() => {
     if (plan.isReviewMode) return;
     const book: SyncBook = {};
-    // a course in several semesters (NEP3002) is listed once, in the semester it starts
-    for (const s of plan.semesters) for (const m of s.modules) if (!book[m.code]) book[m.code] = { code: m.code, title: m.name, units: m.mcs, year: s.year, sem: s.sem };
+    // a course in several semesters (NEP3002) is listed once, in the semester it starts, with its AU over the whole span
+    for (const s of plan.semesters) for (const m of s.modules) if (!book[m.code]) book[m.code] = { code: m.code, title: m.name, units: fullUnits(m.code, m.mcs), year: s.year, sem: s.sem };
     // changes taken in from the shared list reach the plan on the next render; a run before then
     // (a second write, React running effects twice) reads the plan as if they had, or it would
     // take a mod not yet placed for one the student removed here
@@ -250,7 +251,7 @@ const App = () => {
       )}
       {plan.hasAiUndo && (
         <div className="app-toast fixed bottom-6 left-1/2 z-50 -translate-x-1/2 flex items-center gap-2 rounded-2xl bg-ink px-4 py-3 text-sm text-canvas shadow-lg">
-          <span>Study plan updated from advisor</span>
+          <span>Plan updated</span>
           <button
             type="button"
             onClick={plan.undoAiPlan}

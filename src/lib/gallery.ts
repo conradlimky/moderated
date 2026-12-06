@@ -103,7 +103,7 @@ export const buildMajorRequirementGroups = (major: Major): MajorRequirementGroup
     const courses = requirement.fulfilledBy.filter(Boolean);
     const amount =
       requirement.minUnits !== undefined
-        ? `${requirement.minUnits} units`
+        ? `${requirement.minUnits} AU`
         : (requirement.count ?? 1) > 1
           ? `${requirement.count} modules`
           : undefined;
@@ -228,7 +228,7 @@ export const secondarySelectionBlock = (
   );
   if (restriction) return restriction;
   if (programme.kind === 'minor' && context.minorIds.length >= cap) {
-    return `You already have ${cap} minors selected. Remove one first.`;
+    return `Already ${cap} minors`;
   }
   return undefined;
 };
@@ -288,111 +288,22 @@ export const buildNocPreviews = (majors: Major[], majorId: string): NocPreview[]
   });
 };
 
-export interface PathwayLink {
-  label: string;
-  url: string;
-}
-
 export interface PathwayInfo {
   id: SpecialProgramme;
   label: string;
   kind: 'experience' | 'noc';
   /** who runs it, when it belongs to one (GEx and Regional IEx are NUS College's); SEP and SIIP belong to none */
   faculty?: string;
-  /** One-line plan effect shown on the gallery card (NOC: its waiver). */
-  /** Concrete plan effects, one sentence each. */
-  effects: string[];
-  links: PathwayLink[];
 }
 
-export const NUSC_ACADEMIC_INFO_URL =
-  'https://nuscollege.nus.edu.sg/academics/the-nusc-curriculum/nusc-academic-info/';
-export const NUSC_PWW_CURRICULUM_URL =
-  'https://nuscollege.nus.edu.sg/wp-content/uploads/2025/07/NUSC-curriculum-requirements_AY2025onwards_v2.pdf';
-export const NOC_INTERNSHIP_URL =
-  'https://enterprise.nus.edu.sg/education-programmes/nus-overseas-colleges/programmes/curriculum-overview/internship-courses-cde-soc/';
-
-const EXPERIENCE_LINKS: PathwayLink[] = [
-  { label: 'NUSC academic information', url: NUSC_ACADEMIC_INFO_URL },
-];
-
-const NOC_LINKS: PathwayLink[] = [
-  { label: 'NUSC academic information', url: NUSC_ACADEMIC_INFO_URL },
-  { label: 'NUSC Programme-With-Waivers curriculum', url: NUSC_PWW_CURRICULUM_URL },
-  { label: 'NOC internship modules', url: NOC_INTERNSHIP_URL },
-];
-
-const experienceEffects = (selection: string): string[] => [
-  `Selecting ${selection} satisfies the planned Global Pathway requirement in your plan.`,
-];
-
 export const PATHWAY_INFO: PathwayInfo[] = [
-  {
-    id: 'sep',
-    label: 'SEP',
-    kind: 'experience',
-    effects: [
-      ...experienceEffects('SEP'),
-      'SEP selection does not relax the Making Connections HSS/ST domain minimums.',
-    ],
-    links: [],
-  },
-  {
-    id: 'gex',
-    label: 'GEx',
-    kind: 'experience',
-    faculty: 'NUS College',
-    effects: experienceEffects('GEx'),
-    links: EXPERIENCE_LINKS,
-  },
-  {
-    id: 'regional-iex',
-    label: 'Regional IEx',
-    kind: 'experience',
-    faculty: 'NUS College',
-    effects: experienceEffects('Regional IEx'),
-    links: EXPERIENCE_LINKS,
-  },
-  {
-    id: 'siip',
-    label: 'SIIP',
-    kind: 'experience',
-    effects: experienceEffects('SIIP'),
-    links: [],
-  },
-  {
-    id: 'noc-3-month',
-    label: NOC_DURATION_LABELS['3-month'],
-    kind: 'noc',
-    effects: [
-      'Selecting NOC satisfies the planned Global Pathway requirement in your plan.',
-      'A 3-month NOC waives no Making Connections electives (MCEs).',
-      'Industry Experience credit needs an approved internship module placed on the plan.',
-    ],
-    links: NOC_LINKS,
-  },
-  {
-    id: 'noc-6-month',
-    label: NOC_DURATION_LABELS['6-month'],
-    kind: 'noc',
-    effects: [
-      'Selecting NOC satisfies the planned Global Pathway requirement in your plan.',
-      'A 6-month NOC reduces Making Connections from 6 to 4 MCEs.',
-      'HSS/ST domain and taught-module minimums still apply; approved internship modules are needed for industry credit.',
-    ],
-    links: NOC_LINKS,
-  },
-  {
-    id: 'noc-1-year',
-    label: NOC_DURATION_LABELS['1-year'],
-    kind: 'noc',
-    effects: [
-      'Selecting NOC satisfies the planned Global Pathway requirement in your plan.',
-      'A 12-month NOC reduces Making Connections from 6 to 2 MCEs.',
-      'HSS/ST domain and taught-module minimums still apply; approved internship modules are needed for industry credit.',
-    ],
-    links: NOC_LINKS,
-  },
+  { id: 'sep', label: 'SEP', kind: 'experience' },
+  { id: 'gex', label: 'GEx', kind: 'experience', faculty: 'NUS College' },
+  { id: 'regional-iex', label: 'Regional IEx', kind: 'experience', faculty: 'NUS College' },
+  { id: 'siip', label: 'SIIP', kind: 'experience' },
+  { id: 'noc-3-month', label: NOC_DURATION_LABELS['3-month'], kind: 'noc' },
+  { id: 'noc-6-month', label: NOC_DURATION_LABELS['6-month'], kind: 'noc' },
+  { id: 'noc-1-year', label: NOC_DURATION_LABELS['1-year'], kind: 'noc' },
 ];
 
 export const getPathwayInfo = (id: SpecialProgramme): PathwayInfo | undefined =>

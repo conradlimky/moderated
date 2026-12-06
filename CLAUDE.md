@@ -40,15 +40,16 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 
 ## Saved data: never rename or drop these keys
 - `moderated.profile`: the Home profile (`HOME_KEY` in `shared/host.ts`). `college` drives requirements; `hall` (a Hall of Residence id) has no academic effect.
-- `moderated.modules`: the Calculator's modules and grades, synced with the planner by a three-way merge (`shared/moduleSync.ts`, and `syncModules` in the Grade Predictor)
+- `moderated.modules`: the Calculator's modules and grades, synced with the planner by a three-way merge (`shared/moduleSync.ts`, and `syncModules` in the Grade Predictor); a term change or an AU edit in one tab reaches the other, a module before the matriculation year is published as year 1, a module added in another tab goes in the plan even if it was waived there, and a module over several semesters (NEP3002) is listed once, where it starts, with its AU over the whole span
 - `moderated.generate`: a one-time, expiring request for a generated plan
 - `moderated.commitments`: commitments (CCAs, committees, work, personal plans) and their one-time and recurring times (`src/lib/commitments.ts`), shared by the Timetable and the Planner
 - `moderated.journal`: the semester journal (goals and dated entries per term; no longer shown); private, never in a share link
 - `moderated.load`: the hours-per-AU rate Progress once let the student set (no longer read)
 - `moderated.resume`: the Resume's contact details, edited text (`edits`, `added`), own entries, layout (`sections`, and per section `order`, `enabled`, `seen`), options, relevant modules and skills (`src/lib/resume.ts`); private
-- `moderated.points`: the points calculators' choices per scheme (own GPA figure, entries added by hand, levels, entries switched off, counts, filled-in values; `src/lib/points/inputs.ts`); private
+- `moderated.points`: the points calculators' choices per scheme (own GPA figure, entries added by hand, levels, entries switched off, counts, filled-in values) and which scheme each card shows (`picks`; `src/lib/points/inputs.ts`); private
 - `moderated.overlays`: other people's plans opened as overlays (`src/lib/overlays.ts`): name, on/off, their link's data; private, never in a share link
 - `moderated.planGoals`: Generate Plan's criteria (`load`, `share`, `lightTerm`, `lightFinal`; `goalsOf` in `src/lib/generate.ts`)
+- `moderated.planner`: the Planner's own view settings (`layout`: columns or rows)
 - `moderated.timetable`: the Timetable's classes, locks, hidden modules, Auto-arrange preferences, view and week-1 dates (`src/timetable/state.ts`)
 - `moderated.migrated`, `moderated.appliedV…`, `moderated.autoWaived:<major>:<mod>`, `moderated.bridgeRemoved:<major>:<mod>`
 - `studyplan:<majorId>`: one plan per major. Also `studyplan:lastMajorId` and `studyplan:profile`.
@@ -106,7 +107,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Prerequisite warnings and highlighting; module details dialog (prerequisites, corequisites, preclusions, offered in, faculty, description)
 - Requirement buckets and allocation, double counting, double-degree panel
 - Specialisation panel; suggestions; plan generator; import of shared plans; print view
-- Semester load limits; programme restrictions; migration of legacy ids; mobile layout
+- Semester load limits (no semester above 26 AU: a generated plan that can't keep to that in four years, such as a double degree or a heavy second major, takes a fifth or sixth year, `generatePlan` in `lib/generate.ts`); programme restrictions; migration of legacy ids; mobile layout
 - A Commitment View button (eye icon, as wide as Generate Plan, under it): commitments by term, with the December (`Y1ST1`) and May–July (`Y1ST2`) break columns, cards by type, Academics linking back, Continue next term; in that view the big number is the count of non-academic commitments, with a card per type; commitments never count toward the AU limits
 
 **Explore** (its own tab, drawn by the Planner)

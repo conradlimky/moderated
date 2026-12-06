@@ -199,9 +199,7 @@ export const ModuleCard = ({
               role="switch"
               aria-checked={!module.noDoubleCount}
               className={`dc-chip${dc.counted ? ' counted' : ''}`}
-              title={module.noDoubleCount
-                ? `Counts once. Switch on to count towards ${dc.with.join(' and ')} too.`
-                : `Counts towards both your degree and ${dc.with.join(' and ')}. Switch off to count it once.`}
+              title={module.noDoubleCount ? 'Counts once' : 'Counts for both'}
               aria-label={`Count ${module.code} towards both your degree and ${dc.with.join(' and ')}`}
               onClick={(e) => { e.stopPropagation(); setShowTooltip(false); doubleCount?.onToggle(module.code); }}
               onPointerDown={(e) => e.stopPropagation()}
@@ -283,7 +281,6 @@ export const ModuleCard = ({
                 <span className="text-[9px] leading-tight block">{prereqWarning}</span>
               </div>
             )}
-            <div className="mt-1 pt-1 border-t border-canvas/10 text-[8px] text-canvas/40">Click ⓘ for full details</div>
           </div>,
           document.body,
         )}

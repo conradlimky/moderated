@@ -12,13 +12,18 @@ import { isNum } from './util';
 export const syncModules = (S: GradesState): boolean => {
   const cur: SyncBook = {};
   for (const m of S.mods) {
-    const y = yearOf(m.ay, S.matric);
-    if (y >= 1) cur[m.code] = { code: m.code, title: m.title || '', units: isNum(m.units) ? +m.units : 4, year: y, sem: +m.sem };
+    // a term before matriculation (the matriculation year moved later) is published as year 1:
+    // nothing the student keeps here is ever taken as removed
+    const y = Math.max(1, yearOf(m.ay, S.matric));
+    cur[m.code] = { code: m.code, title: m.title || '', units: isNum(m.units) ? +m.units : 4, year: y, sem: +m.sem };
   }
   const { add, remove, move } = reconcileModules('grades', cur);
   if (!add.length && !remove.length && !move.length) return false;
   if (remove.length) S.mods = S.mods.filter((m) => !remove.includes(m.code));
-  for (const e of move) S.mods.filter((m) => m.code === e.code).forEach((m) => { m.ay = ayOfYear(e.year, S.matric); m.sem = e.sem; });
+  for (const e of move) S.mods.filter((m) => m.code === e.code).forEach((m) => {
+    if (yearOf(m.ay, S.matric) !== e.year || +m.sem !== e.sem) { m.ay = ayOfYear(e.year, S.matric); m.sem = e.sem; }
+    if (isNum(e.units) && +m.units !== e.units) m.units = e.units;
+  });
   for (const e of add) {
     if (S.mods.some((m) => m.code === e.code)) continue;
     const m = buildModule(e.code, null, { ay: ayOfYear(e.year, S.matric), sem: e.sem }, { title: e.title, units: e.units });

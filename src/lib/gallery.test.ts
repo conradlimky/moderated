@@ -79,10 +79,8 @@ describe('Explore gallery catalogue', () => {
     expect(majors.every((major) => major.collegeId === 'nus-college' || !major.categories.some((c) => c.id === 'nus-college'))).toBe(true);
   });
 
-  it('describes overseas pathways with official links and NOC-specific effects', () => {
+  it('lists the four experiences and three NOC durations, with their faculties', () => {
     expect(PATHWAY_INFO).toHaveLength(7);
-    expect(PATHWAY_INFO.every((info) => info.links.every((link) => link.url.startsWith('https://')))).toBe(true);
-    expect(PATHWAY_INFO.find((info) => info.id === 'sep')?.effects.join(' ')).not.toContain('credit');
     expect(PATHWAY_INFO.filter((info) => info.kind === 'experience').map((info) => [info.id, info.faculty ?? ''])).toEqual([['sep', ''], ['gex', 'NUS College'], ['regional-iex', 'NUS College'], ['siip', '']]);
     expect(matchesPathwayQuery(PATHWAY_INFO.find((info) => info.id === 'gex')!, 'gex')).toBe(true);
     expect(matchesPathwayQuery(PATHWAY_INFO[0], 'no-such-pathway')).toBe(false);
@@ -218,9 +216,9 @@ describe('Explore gallery rendering', () => {
       semesters: planned(['EC1101E', 'EC2101']),
       target: { kind: 'secondary', programme: economics },
     }));
-    expect(authored).toContain('module requirements covered by your current plan');
+    expect(authored).toContain('requirements covered');
     expect(authored).toContain('Partly covered');
-    expect(authored).toContain('need manual review');
+    expect(authored).not.toContain('manual review');
 
     const noc = renderToStaticMarkup(createElement(ExploreDetailDialog, {
       ...detailProps,
@@ -228,8 +226,7 @@ describe('Explore gallery rendering', () => {
       target: { kind: 'pathway', id: 'noc-6-month' },
     }));
     expect(noc).toContain('Making Connections');
-    expect(noc).toContain('6 → 4 MCEs');
-    expect(noc).toContain('before any NOC adjustment');
+    expect(noc).toContain('4 MCEs (was 6)');
     expect(noc).not.toContain('credit or approvals');
     expect(JSON.stringify(planned(['EC1101E', 'EC2101']))).toBe(before);
   });

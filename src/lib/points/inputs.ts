@@ -2,6 +2,7 @@
  * entries and choices (saved under `moderated.points`, private: never in a share link), and entries
  * made from their commitments (a CCA in each academic year it runs). */
 import * as storage from '@shared/storage';
+import { ayStart } from '@shared/common';
 import type { Commitment } from '../commitments';
 import { termDates } from '../resume';
 import { levelFor, type Entry, type EntriesPart, type Inputs, type Scheme } from './engine';
@@ -50,7 +51,10 @@ export const normalizePoints = (v: unknown): PointsState => {
   return out;
 };
 export const readPoints = () => normalizePoints(storage.readJSON<unknown>(POINTS_KEY, null));
-export const writePoints = (s: PointsState) => { storage.writeJSON(POINTS_KEY, { v: 1, schemes: s }); };
+/** Which scheme each card shows (a double degree's SEP card has two), by card. */
+export const readPicks = (): Record<string, string> => { const v = storage.readJSON<unknown>(POINTS_KEY, null); return isObj(v) ? strs(v.picks) : {}; };
+export const writePoints = (s: PointsState) => { storage.writeJSON(POINTS_KEY, { v: 1, schemes: s, picks: readPicks() }); };
+export const writePick = (card: string, key: string) => { storage.writeJSON(POINTS_KEY, { v: 1, schemes: readPoints(), picks: { ...readPicks(), [card]: key } }); };
 /** One change to one scheme's choices, saved at once. */
 export const changeChoices = (id: string, fn: (c: SchemeChoices) => SchemeChoices) => {
   const all = readPoints();
@@ -63,14 +67,15 @@ export const weeksOf = (c: Commitment) => {
   const span = (a: string, b: string) => Math.floor((Date.parse(b) - Date.parse(a)) / 864e5 / 7) + 1;
   const once = c.entries.flatMap((e) => (e.kind === 'once' ? [e.date] : [])).sort();
   const spans = c.entries.map((e) => (e.kind === 'once' ? span(once[0], once[once.length - 1])
-    : e.repeat.mode === 'range' ? span(e.repeat.from, e.repeat.to) : e.repeat.mode === 'chosen' ? e.repeat.weeks.length : 13));
+    : e.repeat.mode === 'range' ? span(e.repeat.from, e.repeat.to) : e.repeat.mode === 'chosen' ? e.repeat.weeks.length : e.repeat.mode === 'teaching' ? 13 : 7));
   return spans.length ? Math.max(...spans) : null;
 };
 
+const ayOf = (date: string) => { const y = ayStart(new Date(date)); return `${y}-${y + 1}`; };
 /** Entries made from commitments for a part: one per commitment of its types per academic year it runs. */
 export const fromCommitments = (p: EntriesPart, commitments: Commitment[]): (Entry & { commitment: string })[] =>
   commitments.filter((c) => p.from?.includes(c.type)).flatMap((c) =>
-    [...new Set(c.terms.map((t) => t.slice(0, 9)))].sort().slice(p.per === 'commitment' ? -1 : 0).map((ay) => ({
+    [...new Set([...c.terms.map((t) => t.slice(0, 9)), ...c.entries.flatMap((e) => (e.kind === 'once' ? [ayOf(e.date)] : []))])].sort().slice(p.per === 'commitment' ? -1 : 0).map((ay) => ({
       id: p.per === 'commitment' ? c.id : `${c.id}@${ay}`, commitment: c.id, ay,
       label: `${c.name || 'Untitled'}${c.role ? ` (${c.role})` : ''}`,
       level: levelFor(c.role, p.levels), weeks: weeksOf(c),

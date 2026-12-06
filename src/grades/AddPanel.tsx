@@ -88,7 +88,7 @@ export const AddPanel = ({ S, ui, setUi, update }: {
     const pre = { code: c, title, units };
     const err = (!CODE_RE.test(c) ? 'Enter a module code, e.g. CS1010.' : '')
       || (termMods(S.mods, S.term.ay, S.term.sem).some((x) => x.code === c) ? `${c} is already in ${termLabel(S.term.ay, S.term.sem)}.` : '')
-      || (!/^\d{1,2}$/.test(units) ? 'Units must be a whole number, 0 or more.' : '');
+      || (!/^\d{1,2}$/.test(units) ? 'AU must be a whole number, 0 or more.' : '');
     if (err) { setUi({ ...ui, err, pre }); return; }
     update((S2) => { S2.mods.push(buildModule(c, null, S2.term, { title, units })); });
     close();
@@ -129,7 +129,7 @@ export const AddPanel = ({ S, ui, setUi, update }: {
       <div className="cform">
         <div><span className="ui-label">Code</span><input className="ui-field" id="c_code" value={form.code} placeholder="CS1010" onKeyDown={enter} onChange={(e) => setForm({ ...form, code: e.target.value })} /></div>
         <div className="nm"><span className="ui-label">Name</span><input className="ui-field" id="c_title" value={form.title} placeholder="Programming Methodology" onKeyDown={enter} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-        <div><span className="ui-label">Units</span><input className="ui-field ui-field--num" id="c_units" inputMode="numeric" value={form.units} onKeyDown={enter} onChange={(e) => setForm({ ...form, units: e.target.value })} /></div>
+        <div><span className="ui-label">AU</span><input className="ui-field ui-field--num" id="c_units" inputMode="numeric" value={form.units} onKeyDown={enter} onChange={(e) => setForm({ ...form, units: e.target.value })} /></div>
       </div>
       {ui.err && <div className="err">{ui.err}</div>}
       <div className="row" style={{ marginTop: 10 }}>

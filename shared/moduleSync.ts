@@ -8,13 +8,15 @@
 import * as storage from './storage';
 export interface SyncEntry { code: string; title: string; units: number; year: number; sem: number }
 export type SyncBook = Record<string, SyncEntry>;
+/** `move`: a module's new term or AU, as the other tab has it. */
 export interface SyncChanges { add: SyncEntry[]; remove: string[]; move: SyncEntry[] }
 
 export const LEDGER_KEY = 'moderated.modules';
 const snapKey = (app: string) => `moderated.sync.${app}`;
 const read = (key: string): SyncBook | null => storage.readJSON<SyncBook | null>(key, null);
 const write = (key: string, v: SyncBook) => { storage.writeJSON(key, v); };
-const sameTerm = (a: SyncEntry, b: SyncEntry) => a.year === b.year && a.sem === b.sem;
+/** The same place and weight: a term change or an AU edit in one tab reaches the other. */
+const same = (a: SyncEntry, b: SyncEntry) => a.year === b.year && a.sem === b.sem && a.units === b.units;
 
 export const reconcileModules = (app: 'planner' | 'grades', current: SyncBook): SyncChanges => {
   const ledger: SyncBook = { ...(read(LEDGER_KEY) || {}) };
@@ -26,9 +28,9 @@ export const reconcileModules = (app: 'planner' | 'grades', current: SyncBook): 
     if (a && !s) ledger[code] = a;                                   // added here
     else if (!a && s) delete ledger[code];                           // removed here
     else if (a && s) {
-      if (!sameTerm(a, s)) ledger[code] = a;                         // moved here
+      if (!same(a, s)) ledger[code] = a;                             // moved or changed here
       else if (!l) out.remove.push(code);                            // removed elsewhere
-      else if (!sameTerm(l, s)) out.move.push(l);                    // moved elsewhere
+      else if (!same(l, s)) out.move.push(l);                        // moved or changed elsewhere
     } else if (l) out.add.push(l);                                   // added elsewhere
   }
   const changed = JSON.stringify(ledger) !== JSON.stringify(read(LEDGER_KEY) || {});

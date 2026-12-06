@@ -41,8 +41,7 @@ export const CompetencyExplorer = ({ major, semesters, waivedModules, studentYea
       {graph.nodes.length === 0 ? (
         <div className="flex h-[320px] flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-ink/20 bg-[#f6f8fc]/55 px-6 text-center">
           <div>
-            <h2 className="text-sm font-semibold text-ink">No modules placed yet</h2>
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-muted">Add modules to your semester plan to see the river and the network.</p>
+            <h2 className="text-sm font-semibold text-ink">No modules in your plan yet</h2>
           </div>
           <button type="button" onClick={openPlanner}
             className="rounded-xl bg-ink px-3 py-1.5 text-xs font-medium text-canvas transition-opacity hover:opacity-85">

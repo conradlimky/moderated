@@ -78,7 +78,7 @@ const ModRow = ({ m, g, go, onEdit }: { m: GradeMod; g: Grades; go: (v: string) 
     <div className={`mod ${drag.cls}`} data-id={m.id} ref={drag.ref} {...drag.attributes} {...drag.listeners} role={undefined} tabIndex={undefined}
       onClick={(e) => { if (!(e.target as Element).closest('[data-stop],button')) go(m.id); }}>
       <span className="code">{m.code}</span>
-      <span className="tt">{m.title || '—'}<small>{m.units} units{m.mode === 'cscu' ? ' · CS/CU' : ''}{suTxt}</small></span>
+      <span className="tt">{m.title || '—'}<small>{m.units} AU{m.mode === 'cscu' ? ' · CS/CU' : ''}{suTxt}</small></span>
       <span className="sucell" data-stop="1">{m.mode === 'letter' && <><SuWarnings m={m} g={g} /><Toggle tone="dark" checked={m.su} onChange={(on) => update((S2) => { S2.mods.find((x) => x.id === m.id)!.su = on; })}>S/U</Toggle></>}</span>
       <span className="gcell" data-stop="1">{gcell}</span>
       <IconButton kind="edit" label="Edit module" onClick={onEdit} />
@@ -94,7 +94,7 @@ const EditRow = ({ m, g, err, setErr, done }: { m: GradeMod; g: Grades; err: str
     const [ay, sem] = f.term.split('|');
     const e = (!CODE_RE.test(code) ? 'Enter a module code, e.g. CS1010.' : '')
       || (g.S.mods.some((x) => x.id !== m.id && x.code === code && x.ay === ay && +x.sem === +sem) ? `${code} is already in ${termLabel(ay, sem)}.` : '')
-      || (!/^\d{1,2}$/.test(units) ? 'Units must be a whole number, 0 or more.' : '');
+      || (!/^\d{1,2}$/.test(units) ? 'AU must be a whole number, 0 or more.' : '');
     if (e) { setErr(e); return; }
     g.update((S2) => {
       const t = S2.mods.find((x) => x.id === m.id);
@@ -111,7 +111,7 @@ const EditRow = ({ m, g, err, setErr, done }: { m: GradeMod; g: Grades; err: str
     <div className="medit" data-id={m.id}>
       <div><span className="ui-label">Code</span><input className="ui-field" id="e_code" autoFocus value={f.code} onKeyDown={enter} onChange={(e) => setF({ ...f, code: e.target.value })} /></div>
       <div className="nm"><span className="ui-label">Name</span><input className="ui-field" id="e_title" value={f.title} onKeyDown={enter} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
-      <div><span className="ui-label">Units</span><input className="ui-field ui-field--num" id="e_units" inputMode="numeric" value={f.units} onKeyDown={enter} onChange={(e) => setF({ ...f, units: e.target.value })} /></div>
+      <div><span className="ui-label">AU</span><input className="ui-field ui-field--num" id="e_units" inputMode="numeric" value={f.units} onKeyDown={enter} onChange={(e) => setF({ ...f, units: e.target.value })} /></div>
       <div className="two"><span className="ui-label">Semester</span><select className="ui-field" id="e_term" value={f.term} onChange={(e) => setF({ ...f, term: e.target.value })}><TermOptions g={g} /></select></div>
       <div><span className="ui-label">Grading</span><select className="ui-field" id="e_mode" value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value as GradeMod['mode'] })}><option value="letter">A-F</option><option value="cscu">CS/CU</option></select></div>
       <Toggle tone="dark" className="full" inputProps={{ id: 'e_su' }} checked={f.su} onChange={(on) => setF({ ...f, su: on })}>S/U allowed</Toggle>
@@ -153,7 +153,7 @@ export const TermBoard = ({ g, go, ui, setUi }: { g: Grades; go: (v: string) => 
             <div className="big" id="cg"><CgText v={c.v} /></div>
           </div>
           <div className="side">
-            <div className="t" id="cgu">{A.au ? `${A.au} Academic Units` : ''}</div>
+            <div className="t" id="cgu">{A.au ? `${A.au} AU` : ''}</div>
             <div style={{ marginTop: 12 }}><Toggle checked={S.preSU} onChange={(on) => update((S2) => { S2.preSU = on; })}>pre-S/U</Toggle></div>
           </div>
         </div>

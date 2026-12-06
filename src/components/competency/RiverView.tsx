@@ -217,7 +217,6 @@ export const RiverView = ({ data }: Props) => {
             <span
               key={discipline}
               className="inline-flex items-center gap-1 rounded-full border border-ink/10 bg-white/35 px-2 py-0.5 text-[10px] leading-none text-ink"
-              title={info.description}
             >
               <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: info.color }} />
               <span className="font-medium">{info.shortLabel}</span>
@@ -238,7 +237,7 @@ export const RiverView = ({ data }: Props) => {
           className="h-full w-full"
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={`River across ${data.columns.length} semesters, carrying ${data.totalMcs} AUs across seven disciplines.`}
+          aria-label={`River across ${data.columns.length} semesters, carrying ${data.totalMcs} AU across seven disciplines.`}
         >
           <defs>
             {DISCIPLINE_ORDER.map((discipline) => {
@@ -383,7 +382,7 @@ export const RiverView = ({ data }: Props) => {
                   onMouseLeave={() => setHover(null)}
                 >
                   <title>
-                    {`${DISCIPLINES[band.discipline].label}: ${data.columns[columnIndex]?.byDiscipline[band.discipline] ?? 0} AUs in ${data.columns[columnIndex]?.label ?? ''}`}
+                    {`${DISCIPLINES[band.discipline].label}: ${data.columns[columnIndex]?.byDiscipline[band.discipline] ?? 0} AU in ${data.columns[columnIndex]?.label ?? ''}`}
                   </title>
                 </rect>
               );
@@ -459,7 +458,7 @@ export const RiverView = ({ data }: Props) => {
             letterSpacing="1.1"
             fill="rgb(var(--muted))"
           >
-            {mode === 'workload' ? 'CURRENT SEMESTER LOAD' : 'ACCUMULATED KNOWLEDGE'}
+            {mode === 'workload' ? 'Semester' : 'Accumulated'}
           </text>
         </svg>
       </div>
@@ -497,7 +496,7 @@ export const RiverView = ({ data }: Props) => {
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-ink/10 pt-2 text-[10px]">
                   <div>
-                    <div className="text-[9px] uppercase tracking-wide text-muted">Credits</div>
+                    <div className="text-[9px] uppercase tracking-wide text-muted">AU</div>
                     <div className="font-medium">{hoveredPebbleInfo.pebble.mcs} AU</div>
                   </div>
                   <div>
@@ -541,8 +540,8 @@ export const RiverView = ({ data }: Props) => {
                 </div>
                 <p className="mt-2 border-t border-ink/10 pt-2 text-[10px] leading-relaxed text-ink">
                   {mode === 'workload'
-                    ? `${hoveredStreamInfo.semesterMcs} AUs in ${hoveredStreamInfo.column.label}`
-                    : `${hoveredStreamInfo.cumulativeMcs} AUs accumulated by ${hoveredStreamInfo.column.label}`}
+                    ? `${hoveredStreamInfo.semesterMcs} AU in ${hoveredStreamInfo.column.label}`
+                    : `${hoveredStreamInfo.cumulativeMcs} AU accumulated by ${hoveredStreamInfo.column.label}`}
                 </p>
                 <p className="mt-1 text-[10px] leading-relaxed text-muted">
                   {hoveredStreamInfo.pebbles.length > 0
