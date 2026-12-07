@@ -45,14 +45,11 @@ test('the resume is built from the app, edited in place, reordered, switched and
   });
   await page.reload();
   await expect(lead.getByRole('textbox', { name: 'Vice President: point' })).toHaveText('Led 40 members in two concerts');
-  await expect(lead.getByText('edited')).toBeVisible();
-  await lead.getByRole('button', { name: 'Reset to Moderated data' }).click();
-  await expect(lead.getByRole('textbox', { name: 'Vice President: point' })).toHaveText('Led 50 members');
+  await expect(lead.getByText('edited')).toHaveCount(0); // edits are not marked
 
-  // the panel: planned items, reorder sections, switch an entry off, pick a skill
+  // the panel: reorder sections, switch an entry off, pick a skill, add a section of one's own
   const P = R.getByRole('complementary', { name: 'Resume sections' });
-  await P.getByText('Planned modules and commitments').click();
-  await expect(doc.getByRole('region', { name: 'Experience' })).toContainText('Intern');
+  await expect(P.getByText('Planned modules and commitments')).toHaveCount(0);
   const handleOf = (title: string) => P.locator('.rs-sections > li').filter({ has: page.locator('.rs-sec-h b', { hasText: title }) }).locator('.rs-sec-h .rs-handle');
   const from = (await handleOf('Leadership & Activities').boundingBox())!, to = (await handleOf('Education').boundingBox())!;
   await page.mouse.move(from.x + 4, from.y + 4);
@@ -61,15 +58,21 @@ test('the resume is built from the app, edited in place, reordered, switched and
   await page.mouse.up();
   await page.waitForTimeout(100); // dnd-kit swallows clicks for 50 ms after a drop
   await expect(doc.locator('.rs-sec h2').first()).toHaveText('Leadership & Activities');
-  await P.getByRole('checkbox', { name: 'Show Intern' }).uncheck();
-  await expect(doc.getByRole('region', { name: 'Experience' })).toHaveCount(0);
+  await P.getByRole('checkbox', { name: 'Show Vice President' }).uncheck();
+  await P.getByRole('checkbox', { name: 'Show Treasurer' }).uncheck();
+  await expect(doc.getByRole('region', { name: 'Leadership & Activities' })).toHaveCount(0);
   await P.getByRole('group', { name: 'Suggested skills' }).getByRole('button', { name: 'Machine Learning' }).click();
   await expect(doc.getByRole('region', { name: 'Skills' })).toContainText('Machine Learning');
   await P.getByRole('button', { name: '+ Add Projects' }).click();
   await doc.getByRole('region', { name: 'Projects' }).getByRole('textbox', { name: 'Projects: title' }).fill('Timetable app');
+  await P.getByRole('button', { name: 'Add section' }).click();
+  await P.getByRole('textbox', { name: 'Section title' }).fill('Volunteering');
+  await P.getByRole('button', { name: '+ Add Volunteering' }).click();
+  await doc.getByRole('region', { name: 'Volunteering' }).getByRole('textbox', { name: 'Volunteering: title' }).fill('Tutor');
   const s = await resume(page);
   expect(s.layout.sections.slice(0, 2)).toEqual(['leadership', 'education']);
-  expect(s.layout.enabled.experience).toEqual([]);
+  expect(s.layout.enabled.leadership).toEqual([]);
+  expect(s.custom.map((c: { title: string }) => c.title)).toEqual(['Volunteering']);
   expect(s.own.projects[0].title).toBe('Timetable app');
   await page.screenshot({ path: '/private/tmp/claude-501/s/483679998764/scratchpad/p6.png', fullPage: true });
 
@@ -82,6 +85,7 @@ test('the resume is built from the app, edited in place, reordered, switched and
   const tex = readFileSync((await dl.path())!, 'utf8');
   expect(tex).toContain('\\textbf{\\Huge \\scshape Tan Ah Kow}');
   expect(tex).toContain('{Timetable app}');
+  expect(tex).toContain('\\section{Volunteering}');
   expect(tex).not.toContain('Intern');
 });
 

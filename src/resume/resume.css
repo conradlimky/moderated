@@ -30,9 +30,6 @@
 .rs-edit:hover { background:#f2f4fa }
 .rs-edit:focus { background:#fff6d8;box-shadow:0 0 0 1px #e0b84a }
 .rs-edit:empty::before { content:attr(data-placeholder);color:#aab }
-.rs-edited { font-family:var(--mono);font-size:9px;color:rgb(var(--pin-d));margin-left:6px }
-.rs-edited button { text-decoration:underline;color:inherit }
-.rs-entry > .rs-edited { display:block;text-align:right;margin:1px 0 0 }
 
 .rs-panel { display:grid;gap:12px;font-size:13px;margin-top:30px } /* level with the page, below its hanging tab */
 .rs-box, .rs-sections > li { background:#fff;border-radius:3px;padding:12px 14px;box-shadow:0 2px 0 rgba(0,0,0,.18);display:grid;gap:8px }
@@ -54,11 +51,13 @@
 .rs-points > li.over { outline:2px dashed rgb(var(--pin)) }
 .rs-points .ui-field { flex:1;min-width:0;padding:3px 6px;font-size:12px }
 .rs-sub-box { display:grid;gap:6px;border-top:1px solid rgb(var(--line));padding-top:8px }
-.rs-sub-box h4 { margin:0;font-size:12px;font-weight:600 }
+.rs-sec-h + .rs-sub-box { border-top:0;padding-top:0 }
 .rs-field-row { display:flex;align-items:center;gap:4px }
 .rs-field-row .ui-field { flex:1;min-width:0 }
 .rs-field-name { border:0;border-bottom:1px dashed rgb(var(--line));background:none;font:inherit;color:inherit;padding:0;width:100% }
 .rs-add-field { justify-self:start }
+.rs-add-section { justify-self:stretch }
+.rs-sec-name { flex:1;min-width:0;border:0;border-bottom:1px dashed rgb(var(--line));background:none;font:inherit;font-weight:700;color:inherit;padding:0 }
 .rs-entries > li.off .rs-e-name { opacity:.45;text-decoration:line-through }
 .rs-e-name { flex:1 1 140px;min-width:0 }
 .rs-e-row .rs-link { white-space:nowrap }
@@ -80,7 +79,7 @@
   .rs-tab { display:none !important }
   .rs-sheet { padding:0;width:auto }
   .rs-entry li:has(> .rs-edit:empty) { display:none }
-  .rs-edited, .rs-edit:empty, .rs-contact > span.empty { display:none }
+  .rs-edit:empty, .rs-contact > span.empty { display:none }
   .rs-contact > span + span::before { content:none }
   .rs-contact > span:not(.empty) ~ span:not(.empty)::before { content:' | ' }
   .rs-edit:hover, .rs-edit:focus { background:none;box-shadow:none }

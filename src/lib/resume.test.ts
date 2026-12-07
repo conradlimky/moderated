@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Commitment } from './commitments';
 import {
-  blankResume, build, isEdited, isOn, moveEntry, movePoint, moveSection, normalizeResume, ordered, resetEntry, setOn, suggestSkills, termDates, termRange, texEscape, toTex, type ResumeState, type Sources,
+  addSection, blankResume, build, isEdited, removeSection, renameSection, isOn, moveEntry, movePoint, moveSection, normalizeResume, ordered, resetEntry, setOn, suggestSkills, termDates, termRange, texEscape, toTex, type ResumeState, type Sources,
 } from './resume';
 
 const cm = (id: string, type: Commitment['type'], o: Partial<Commitment> = {}): Commitment => ({ id, name: id, type, terms: ['2025-2026:1'], entries: [], ...o });
@@ -104,6 +104,21 @@ describe('resume', () => {
     s = { ...s, own: { ...s.own, projects: [{ id: 'p', title: 'App', subtitle: '', dates: '', location: '', bullets: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }] }] } };
     const own = section(build(SRC, s), 'projects').entries[0];
     expect(movePoint(s, 'projects', own, 'b', 0).own.projects[0].bullets.map((b) => b.text)).toEqual(['B', 'A']);
+  });
+  it('adds, titles and deletes a section of the student\'s own, kept when saved', () => {
+    let s = renameSection(addSection(blankResume(), 'x:v'), 'x:v', 'Volunteering');
+    s = { ...s, own: { ...s.own, 'x:v': [{ id: 'e', title: 'Tutor', subtitle: 'NUS', dates: '', location: '', bullets: [] }] } };
+    const sec = build(SRC, s).find((x) => x.id === 'x:v')!;
+    expect(sec).toMatchObject({ title: 'Volunteering', custom: true });
+    expect(sec.entries.map((e) => e.fields.title)).toEqual(['Tutor']);
+    const back = normalizeResume(JSON.parse(JSON.stringify(s)));
+    expect(back.custom).toEqual([{ id: 'x:v', title: 'Volunteering' }]);
+    expect(back.own['x:v'][0].title).toBe('Tutor');
+    expect(back.layout.sections.at(-1)).toBe('x:v');
+    expect(toTex('Tan', s.contact, build(SRC, s))).toContain('\\section{Volunteering}');
+    s = removeSection(s, 'x:v');
+    expect(s.custom).toEqual([]);
+    expect(build(SRC, s).map((x) => x.id)).not.toContain('x:v');
   });
   it('suggests skills from module titles', () => {
     expect(suggestSkills(SRC.modules)).toEqual(['Data Structures & Algorithms', 'Machine Learning']);

@@ -22,8 +22,10 @@ const USUAL_YEARS = Math.ceil(university.degreeUnits / 40);
 export const RESUME_KEY = 'moderated.resume';
 
 export const SECTIONS = ['education', 'experience', 'leadership', 'awards', 'projects', 'skills'] as const;
-export type SectionId = (typeof SECTIONS)[number];
-export const SECTION_TITLES: Record<SectionId, string> = {
+type BuiltIn = (typeof SECTIONS)[number];
+/** A section the app has, or one the student added (`x:<id>`, its title in `custom`). */
+export type SectionId = BuiltIn | `x:${string}`;
+export const SECTION_TITLES: Record<BuiltIn, string> = {
   education: 'Education', experience: 'Experience', leadership: 'Leadership & Activities', awards: 'Awards & Competitions', projects: 'Projects', skills: 'Skills',
 };
 /** Which commitment types fill which section. */
@@ -53,6 +55,8 @@ export interface ResumeState {
   added: Record<string, Bullet[]>;
   /** the order of a generated entry's points, as the student dragged them (bullet ids) */
   points: Record<string, string[]>;
+  /** sections the student added, with the titles they gave them */
+  custom: { id: `x:${string}`; title: string }[];
   /** entries the student added, by section */
   own: Record<SectionId, OwnEntry[]>;
   layout: {
@@ -71,7 +75,7 @@ export interface ResumeState {
 
 const bySection = <T>(f: () => T) => Object.fromEntries(SECTIONS.map((s) => [s, f()])) as Record<SectionId, T>;
 export const blankResume = (): ResumeState => ({
-  contact: { email: '', phone: '', extra: [] }, edits: {}, added: {}, points: {}, own: bySection(() => []),
+  contact: { email: '', phone: '', extra: [] }, edits: {}, added: {}, points: {}, custom: [], own: bySection(() => []),
   layout: { sections: [...SECTIONS], order: bySection(() => []), enabled: bySection(() => []), seen: bySection(() => []) },
   options: { gpa: true, relevant: true, planned: false }, relevant: [], skills: [],
 });
@@ -80,7 +84,7 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const strs = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 const bullets = (v: unknown): Bullet[] => (Array.isArray(v) ? v.filter(isObj).filter((b) => typeof b.id === 'string').map((b) => ({ id: b.id as string, text: str(b.text) })) : []);
-const ids = (v: unknown) => Object.fromEntries(SECTIONS.map((s) => [s, isObj(v) ? strs(v[s]) : []])) as Record<SectionId, string[]>;
+const ids = (v: unknown, all: SectionId[]) => Object.fromEntries(all.map((s) => [s, isObj(v) ? strs(v[s]) : []])) as Record<SectionId, string[]>;
 
 export const normalizeResume = (v: unknown): ResumeState => {
   const out = blankResume();
@@ -98,12 +102,14 @@ export const normalizeResume = (v: unknown): ResumeState => {
   if (isObj(v.edits)) out.edits = Object.fromEntries(Object.entries(v.edits).filter((e): e is [string, string] => typeof e[1] === 'string'));
   if (isObj(v.added)) out.added = Object.fromEntries(Object.entries(v.added).map(([k, b]) => [k, bullets(b)]));
   if (isObj(v.points)) out.points = Object.fromEntries(Object.entries(v.points).map(([k, b]) => [k, strs(b)]));
-  if (isObj(v.own)) for (const s of SECTIONS) out.own[s] = (Array.isArray(v.own[s]) ? v.own[s] as unknown[] : []).filter(isObj).filter((e) => typeof e.id === 'string')
+  if (Array.isArray(v.custom)) out.custom = v.custom.filter(isObj).filter((c) => typeof c.id === 'string' && c.id.startsWith('x:')).map((c) => ({ id: c.id as `x:${string}`, title: str(c.title) }));
+  const all: SectionId[] = [...SECTIONS, ...out.custom.map((c) => c.id)];
+  const own = isObj(v.own) ? v.own : {};
+  for (const s of all) out.own[s] = (Array.isArray(own[s]) ? own[s] as unknown[] : []).filter(isObj).filter((e) => typeof e.id === 'string')
     .map((e) => ({ id: e.id as string, title: str(e.title), subtitle: str(e.subtitle), dates: str(e.dates), location: str(e.location), bullets: bullets(e.bullets) }));
-  if (isObj(v.layout)) {
-    const secs = strs(v.layout.sections).filter((s): s is SectionId => (SECTIONS as readonly string[]).includes(s));
-    out.layout = { sections: [...new Set([...secs, ...SECTIONS])], order: ids(v.layout.order), enabled: ids(v.layout.enabled), seen: ids(v.layout.seen) };
-  }
+  const layout = isObj(v.layout) ? v.layout : {};
+  const secs = strs(layout.sections).filter((s): s is SectionId => (all as string[]).includes(s));
+  out.layout = { sections: [...new Set([...secs, ...all])], order: ids(layout.order, all), enabled: ids(layout.enabled, all), seen: ids(layout.seen, all) };
   if (isObj(v.options)) out.options = { gpa: v.options.gpa !== false, relevant: v.options.relevant !== false, planned: v.options.planned === true };
   out.relevant = strs(v.relevant);
   out.skills = strs(v.skills);
@@ -324,6 +330,20 @@ export const moveEntry = (r: ResumeState, s: SectionId, all: string[], id: strin
   list.splice(Math.max(0, Math.min(to, list.length)), 0, id);
   return { ...r, layout: { ...r.layout, order: { ...r.layout.order, [s]: list } } };
 };
+/** A new section of the student's own, last, titled as they type (`id` starts `x:`). */
+export const addSection = (r: ResumeState, id: `x:${string}`, title = ''): ResumeState => ({
+  ...r, custom: [...r.custom, { id, title }], own: { ...r.own, [id]: [] },
+  layout: { sections: [...r.layout.sections, id], order: { ...r.layout.order, [id]: [] }, enabled: { ...r.layout.enabled, [id]: [] }, seen: { ...r.layout.seen, [id]: [] } },
+});
+export const renameSection = (r: ResumeState, id: SectionId, title: string): ResumeState => ({ ...r, custom: r.custom.map((c) => (c.id === id ? { ...c, title } : c)) });
+/** Deletes a section the student added, with its entries. */
+export const removeSection = (r: ResumeState, id: SectionId): ResumeState => {
+  const drop = <T>(o: Record<SectionId, T>) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== id)) as Record<SectionId, T>;
+  return { ...r, custom: r.custom.filter((c) => c.id !== id), own: drop(r.own),
+    layout: { sections: r.layout.sections.filter((x) => x !== id), order: drop(r.layout.order), enabled: drop(r.layout.enabled), seen: drop(r.layout.seen) } };
+};
+/** A section's title: the app's, or the one the student gave theirs. */
+export const sectionTitle = (r: ResumeState, s: SectionId) => (s.startsWith('x:') ? r.custom.find((c) => c.id === s)?.title || 'New section' : SECTION_TITLES[s as BuiltIn]);
 export const moveSection = (r: ResumeState, s: SectionId, to: number): ResumeState => {
   const list = r.layout.sections.filter((x) => x !== s);
   list.splice(Math.max(0, Math.min(to, list.length)), 0, s);
@@ -335,11 +355,11 @@ export const build = (src: Sources, r: ResumeState) => {
   const gen = generate(src, r);
   return r.layout.sections.map((s) => {
     const all: Shown[] = [
-      ...gen[s].map((g) => applyEdits(g, r)),
-      ...r.own[s].map((e): Shown => ({ id: e.id, own: true, fields: { title: e.title, dates: e.dates, subtitle: e.subtitle, location: e.location }, bullets: e.bullets.map((b) => ({ ...b, edited: false, added: true })), edited: [], on: true })),
+      ...(gen[s] ?? []).map((g) => applyEdits(g, r)),
+      ...(r.own[s] ?? []).map((e): Shown => ({ id: e.id, own: true, fields: { title: e.title, dates: e.dates, subtitle: e.subtitle, location: e.location }, bullets: e.bullets.map((b) => ({ ...b, edited: false, added: true })), edited: [], on: true })),
     ];
     const order = ordered(all.map((e) => e.id), r.layout.order[s]);
-    return { id: s, title: SECTION_TITLES[s], entries: order.map((id) => all.find((e) => e.id === id)!).map((e) => ({ ...e, on: isOn(r, s, e.id) })) };
+    return { id: s, title: sectionTitle(r, s), custom: s.startsWith('x:'), entries: order.map((id) => all.find((e) => e.id === id)!).map((e) => ({ ...e, on: isOn(r, s, e.id) })) };
   });
 };
 

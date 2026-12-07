@@ -16,7 +16,7 @@ import { getDegree } from '../lib/compose';
 import { HOME_DATA, type HomeDegree } from '../lib/home/data';
 import { fromBusinessMajors } from '../lib/specialisations';
 import {
-  build, CONTACT_KINDS, CONTACT_LABELS, datesBeside, isEdited, modulesSoFar, moveEntry, movePoint, moveSection, readResume, resetEntry, RESUME_KEY, SECTION_PLACE, setOn, suggestSkills, toTex, writeResume,
+  addSection, build, CONTACT_KINDS, CONTACT_LABELS, datesBeside, modulesSoFar, moveEntry, movePoint, moveSection, readResume, removeSection, renameSection, RESUME_KEY, SECTION_PLACE, setOn, suggestSkills, toTex, writeResume,
   type ContactField, type ContactKind, type DegreeSource, type Field, type ResumeState, type SectionId, type Shown, type Sources,
 } from '../lib/resume';
 import { Button, IconButton, PickChip, Toggle } from '../ui';
@@ -90,7 +90,6 @@ export const ResumeApp = () => {
     <article className="rs-page" aria-label="Resume page">
       <header className="rs-head">
         <h1><Editable label="Name" value={name} onChange={(t) => save((x) => ({ ...x, edits: { ...x.edits, 'header.name': t } }))} placeholder="Your name" /></h1>
-        {r.edits['header.name'] !== undefined && <EditedMark onReset={() => save((x) => resetEntry(x, 'header'))} />}
         <p className="rs-contact">
           {(['phone', 'email'] as const).map((k) => (
             <span key={k} className={r.contact[k].trim() ? undefined : 'empty'}><ContactIcon kind={k} />
@@ -110,8 +109,7 @@ export const ResumeApp = () => {
           <section key={s.id} className="rs-sec" aria-label={s.title}>
             <h2>{s.title}</h2>
             {s.id === 'skills' ? on.map((e) => (
-              <p key={e.id} className="rs-skills"><b>Skills: </b><Editable label="Skills" value={e.fields.subtitle} onChange={(t) => setText(e, s.id, 'subtitle', t)} />
-                {!e.own && isEdited(e.id, r) && <EditedMark onReset={() => save((x) => resetEntry(x, e.id))} />}</p>
+              <p key={e.id} className="rs-skills"><b>Skills: </b><Editable label="Skills" value={e.fields.subtitle} onChange={(t) => setText(e, s.id, 'subtitle', t)} /></p>
             )) : on.map((e) => (
               <div key={e.id} className={`rs-entry${e.under ? ' rs-under' : ''}`}>
                 {!e.under && <div className="rs-row"><b><Editable label={`${s.title}: title`} value={e.fields.title} placeholder="Title" onChange={(t) => setText(e, s.id, 'title', t)} /></b>
@@ -121,7 +119,6 @@ export const ResumeApp = () => {
                 {e.bullets.length > 0 && <ul>{e.bullets.map((b) => (
                   <li key={b.id}><Editable label={`${e.fields.title}: point`} value={b.text} placeholder="What you did" onChange={(t) => setBullet(e, s.id, b, t)} /></li>
                 ))}</ul>}
-                {!e.own && isEdited(e.id, r) && <EditedMark onReset={() => save((x) => resetEntry(x, e.id))} />}
               </div>
             ))}
           </section>
@@ -168,9 +165,6 @@ const fieldName = (f: ContactField) => (f.kind === 'other' ? f.label || 'Own fie
 const setField = (x: ResumeState, id: string, patch: Partial<ContactField>): ResumeState =>
   ({ ...x, contact: { ...x.contact, extra: x.contact.extra.map((f) => (f.id === id ? { ...f, ...patch } : f)) } });
 
-const EditedMark = ({ onReset }: { onReset: () => void }) => (
-  <span className="rs-edited">edited · <button type="button" onClick={onReset}>Reset to Moderated data</button></span>
-);
 
 /** A section lands on a section, an entry on an entry, a point on a point (each sits inside the row above it). */
 const kindOf = (id: string) => (id.startsWith('sec:') ? 'sec' : id.startsWith('pt:') ? 'pt' : 'entry');
@@ -218,18 +212,25 @@ const Panel = ({ r, src, sections, save, addBullet, setBullet }: {
           {sections.map((s) => (
             <DragRow key={s.id} id={`sec:${s.id}`} className="rs-section">
               {(handle) => <>
-                <div className="rs-sec-h">{handle}<b>{s.title}</b></div>
-                <ul className="rs-entries">
+                <div className="rs-sec-h">{handle}
+                  {s.custom
+                    ? <>
+                      <input className="rs-sec-name" aria-label="Section title" placeholder="Section title" autoFocus={!r.custom.find((c) => c.id === s.id)?.title}
+                        value={r.custom.find((c) => c.id === s.id)?.title ?? ''} onChange={(e) => { const t = e.target.value; save((x) => renameSection(x, s.id, t)); }} />
+                      <IconButton kind="remove" quiet label={`Delete section ${s.title}`} onClick={() => save((x) => removeSection(x, s.id))} />
+                    </>
+                    : <b>{s.title}</b>}
+                </div>
+                {s.id !== 'skills' && <ul className="rs-entries">
                   {s.entries.map((e) => (
                     <DragRow key={e.id} id={`${s.id}|${e.id}`} className={e.on ? undefined : 'off'}>
                       {(h) => <>
                         <div className="rs-e-row">
                           {h}
                           <input type="checkbox" checked={e.on} aria-label={`Show ${e.fields.title || 'untitled entry'}`} onChange={(ev) => { const on = ev.target.checked; save((x) => setOn(x, s.id, e.id, on)); }} />
-                          <span className="rs-e-name">{s.id === 'skills' ? 'Skills line' : e.fields.title || e.fields.subtitle || 'Untitled'}{!e.own && isEdited(e.id, r) && <small> · edited</small>}</span>
-                          {s.id !== 'skills' && <button type="button" className="rs-link" onClick={() => addBullet(e, s.id)}>+ Add info</button>}
+                          <span className="rs-e-name">{e.fields.title || e.fields.subtitle || 'Untitled'}</span>
+                          <button type="button" className="rs-link" onClick={() => addBullet(e, s.id)}>+ Add info</button>
                           <span className="rs-e-end">
-                            {!e.own && isEdited(e.id, r) && <button type="button" className="rs-link" onClick={() => save((x) => resetEntry(x, e.id))}>Reset to Moderated data</button>}
                             {e.own && <IconButton kind="remove" quiet label={`Delete ${e.fields.title || 'entry'}`} onClick={() => save((x) => ({ ...x, own: { ...x.own, [s.id]: x.own[s.id].filter((o) => o.id !== e.id) } }))} />}
                           </span>
                         </div>
@@ -250,7 +251,7 @@ const Panel = ({ r, src, sections, save, addBullet, setBullet }: {
                       </>}
                     </DragRow>
                   ))}
-                </ul>
+                </ul>}
                 {s.id !== 'skills' && <button type="button" className="rs-link rs-add" onClick={() => save((x) => ({ ...x, own: { ...x.own, [s.id]: [...x.own[s.id], { id: newId(), title: '', subtitle: '', dates: '', location: SECTION_PLACE[s.id] ?? '', bullets: [{ id: newId(), text: '' }] }] } }))}>
                   + Add {s.title}</button>}
                 {s.id === 'education' && <IncludeBox r={r} src={src} save={save} />}
@@ -260,6 +261,7 @@ const Panel = ({ r, src, sections, save, addBullet, setBullet }: {
           ))}
         </ol>
       </DndContext>
+      <Button look="line" icon="plus" className="rs-add-section" onClick={() => save((x) => addSection(x, `x:${newId()}`))}>Add section</Button>
     </aside>
   );
 };
@@ -303,7 +305,6 @@ const IncludeBox = ({ r, src, save }: { r: ResumeState; src: Sources; save: Save
   const mods = modulesSoFar(src, true);
   return (
     <div className="rs-sub-box">
-      <h4>Include</h4>
       <Toggle tone="dark" checked={r.options.gpa} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, gpa: on } }))}>
         GPA{src.gpa === null ? '' : ` (${src.gpa.toFixed(2)})`}</Toggle>
       <Toggle tone="dark" checked={r.options.relevant} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, relevant: on } }))}>Relevant modules</Toggle>
@@ -313,7 +314,6 @@ const IncludeBox = ({ r, src, save }: { r: ResumeState; src: Sources; save: Save
             onClick={() => save((x) => ({ ...x, relevant: x.relevant.includes(m.code) ? x.relevant.filter((c) => c !== m.code) : [...x.relevant, m.code] }))}>{m.code}</PickChip>)}
         </div>
       )}
-      <Toggle tone="dark" checked={r.options.planned} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, planned: on } }))}>Planned modules and commitments</Toggle>
     </div>
   );
 };
