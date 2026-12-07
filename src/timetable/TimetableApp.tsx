@@ -14,7 +14,7 @@ import { familyMembers, isSectionCode } from '../lib/variants';
 import { Found } from '../lib/found';
 import {
   acadYearOf, arrange, assignColours, dropClass, variantClasses, examSchedule, termStart, toIcs, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
-  gridShape, lanes, lessonsOf, parseTerm, resolveChoice, termKey, termName, termWeeksOf, typeShort, weeksLabel, type Exam, type Lesson, type Variant,
+  gridShape, lanes, lessonsOf, ownLessons, parseTerm, resolveChoice, termKey, termName, termWeeksOf, typeShort, weeksLabel, type Exam, type Lesson, type Variant,
 } from '../lib/timetable';
 import { Button, Dialog, EmptyState, GenerateBlock, Icon, IconButton, PickChip, Segmented, Toggle, ViewButton, fieldClass } from '../ui';
 import { Criteria } from './Criteria';
@@ -28,7 +28,7 @@ import { changeOverlay, freeSlots, overlayTerm, OVERLAYS_KEY, readOverlays, type
 import { deadlinesOf, dueSoon, type Deadline } from '../lib/load';
 import { GRADES_KEY, loadState } from '../lib/grades/state';
 import { downloadFile } from '../lib/download';
-import { dropChoice, readTimetable, TIMETABLE_KEY, updateChoice, writeTimetable, type ArrangePrefs, type ModChoice, type TimetableState } from './state';
+import { dropChoice, readTimetable, TIMETABLE_KEY, updateChoice, writeTimetable, type ArrangePrefs, type ModChoice, type OwnLesson, type TimetableState } from './state';
 import './timetable.css';
 
 const lessonId = (l: Lesson) => `${l.variant ?? l.code}|${l.lessonType}|${l.classNo}|${l.day}|${l.start}`;
@@ -104,8 +104,9 @@ export const TimetableApp = () => {
   const loadedSection = (code: string) => { const r = loads[code]; return r?.status === 'ok' && r.data.sections?.length ? r.data.code : undefined; };
   const lessons = useMemo(() => Object.fromEntries(mods.map((m) => {
     const r = loads[m.code];
-    return [m.code, r?.status === 'ok' ? lessonsOf(m.code, r.data.semester, r.data.sections?.length ? r.data.code : undefined) : []];
-  })), [mods, loads]);
+    return [m.code, r?.status === 'ok' ? lessonsOf(m.code, r.data.semester, r.data.sections?.length ? r.data.code : undefined)
+      : r?.status === 'none' ? ownLessons(m.code, saved[m.code]?.own) : []];
+  })), [mods, loads, saved]);
   const choice = Object.fromEntries(mods.map((m) => [m.code, resolveChoice(lessons[m.code], saved[m.code]?.classes)]));
   const colours = assignColours(mods.map((m) => m.code), Object.fromEntries(mods.map((m) => [m.code, saved[m.code]?.colour])));
   // a mod keeps its colour: save the ones just given out
@@ -317,6 +318,7 @@ export const TimetableApp = () => {
 
   // the exams view and the calendar file
   const mode = state.mode ?? 'week';
+  const [ownOf, setOwnOf] = useState<SyncEntry | null>(null);
   const [exporting, setExporting] = useState(false);
   const downloadIcs = () => {
     // every commitment time in the term, past ones included
@@ -353,7 +355,7 @@ export const TimetableApp = () => {
   const commitmentHours = recurring.reduce((n, x) => n + (x.end - x.start), 0) / 60;
 
   const offline = mods.filter((m) => loads[m.code]?.status === 'offline');
-  const none = mods.filter((m) => loads[m.code]?.status === 'none');
+  const none = mods.filter((m) => loads[m.code]?.status === 'none' && !lessons[m.code]?.length);
   const mobile = useIsMobile();
 
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPicked(null); };
@@ -418,24 +420,30 @@ export const TimetableApp = () => {
 
         <section className="tt-side" aria-label="Modules this term">
           <Warnings offline={offline.map((m) => m.code)} none={none.map((m) => m.code)} examClashes={examClash} />
+          {mods.length > 0 && <h3 className="tt-side-head">Modules</h3>}
           <div className="tt-side-cards">
             {mods.map((m) => (
               <ModPanel key={m.code} mod={m} load={loads[m.code]} lessons={lessons[m.code]} choice={choice[m.code]} colour={colours[m.code]}
                 hidden={!!saved[m.code]?.hidden} locked={saved[m.code]?.locked ?? []} clashIds={clashIds}
                 onClass={(t, c) => setClass(m.code, t, c)} onLock={(t) => toggleLock(m.code, t)} onHide={() => toggleHidden(m.code)} onRemove={() => removeMod(m.code)}
-                onSection={(code) => save(updateChoice(state, view, m.code, (c) => ({ ...c, section: code, classes: undefined, locked: undefined })))} />
+                onSection={(code) => save(updateChoice(state, view, m.code, (c) => ({ ...c, section: code, classes: undefined, locked: undefined })))}
+                onOwn={() => setOwnOf(m)} />
             ))}
             {soon.length > 0 && <DueSoon items={soon} />}
-            {termCommitments.length > 0 && (
-              <CommitmentList items={termCommitments} today={today} showPast={showPast} clashIds={clashIds} sessions={sessions}
-                onShowPast={(on) => save({ ...state, showPast: on || undefined })} onEdit={(c) => setEditing({ c, isNew: false })} />
-            )}
           </div>
+          {termCommitments.length > 0 && (
+            <CommitmentList items={termCommitments} today={today} showPast={showPast} clashIds={clashIds} sessions={sessions}
+              onShowPast={(on) => save({ ...state, showPast: on || undefined })} onEdit={(c) => setEditing({ c, isNew: false })} />
+          )}
         </section>
       </div>
       {editing && (
         <CommitmentForm key={editing.c.id} initial={editing.c} isNew={editing.isNew} here={{ ay, sem }} weeksOf={weeksOf}
           onSave={saveCommitment} onDelete={() => { deleteCommitment(editing.c.id); setEditing(null); }} onClose={() => setEditing(null)} />
+      )}
+      {ownOf && (
+        <OwnTimes code={ownOf.code} term={termName(year, sem)} times={saved[ownOf.code]?.own ?? []} onClose={() => setOwnOf(null)}
+          onChange={(own) => save(updateChoice(readTimetable(), view, ownOf.code, (c) => ({ ...c, own: own.length ? own : undefined })))} />
       )}
       {exporting && (
         <ExportDialog term={termName(year, sem)} start={start} onStart={(d) => save({ ...state, weekOne: { ...state.weekOne, [view]: d } })}
@@ -722,7 +730,8 @@ const DueSoon = ({ items }: { items: Deadline[] }) => (
   </section>
 );
 
-/** This term's commitments in the side list: each time, past one-time events hidden unless asked for. */
+/** This term's commitments in the side list, under their own heading, a card each: each time, past
+ * one-time events hidden unless asked for. */
 const CommitmentList = ({ items, today, showPast, clashIds, sessions, onShowPast, onEdit }: {
   items: Commitment[]; today: string; showPast: boolean; clashIds: Set<string>; sessions: Session[];
   onShowPast: (on: boolean) => void; onEdit: (c: Commitment) => void;
@@ -730,9 +739,9 @@ const CommitmentList = ({ items, today, showPast, clashIds, sessions, onShowPast
   const past = items.reduce((n, c) => n + c.entries.filter((e) => isPast(e, today)).length, 0);
   return (
     <section className="tt-cms" aria-label="Commitments this term">
-      <div className="tt-cms-head"><h3>Commitments</h3>
+      <div className="tt-cms-head"><h3 className="tt-side-head">Commitments</h3>
         {past > 0 && <Toggle checked={showPast} onChange={onShowPast}>Show past ({past})</Toggle>}</div>
-      {items.map((c) => {
+      <div className="tt-side-cards">{items.map((c) => {
         const clash = sessions.some((x) => x.commitment.id === c.id && clashIds.has(lessonId(x)));
         const entries = c.entries.filter((e) => showPast || !isPast(e, today));
         return (
@@ -746,17 +755,17 @@ const CommitmentList = ({ items, today, showPast, clashIds, sessions, onShowPast
               : <p className="tt-mod-note">{c.entries.length ? 'Only past times.' : 'No times yet.'}</p>}
           </div>
         );
-      })}
+      })}</div>
     </section>
   );
 };
 
 /** A mod in the side list: its classes (a choice per lesson type, each lockable), exam, AU. */
-const ModPanel = ({ mod, load, lessons, choice, colour, hidden, locked, clashIds, onClass, onLock, onHide, onRemove, onSection }: {
+const ModPanel = ({ mod, load, lessons, choice, colour, hidden, locked, clashIds, onClass, onLock, onHide, onRemove, onSection, onOwn }: {
   mod: SyncEntry; load: TimetableLoad | undefined; lessons: Lesson[]; choice: Record<string, string>; colour: number;
   hidden: boolean; locked: string[]; clashIds: Set<string>;
   onClass: (type: string, classNo: string) => void; onLock: (type: string) => void; onHide: () => void; onRemove: () => void;
-  onSection: (code: string) => void;
+  onSection: (code: string) => void; onOwn: () => void;
 }) => {
   const classes = classesOf(lessons);
   const ok = load?.status === 'ok' ? load.data : null;
@@ -771,7 +780,13 @@ const ModPanel = ({ mod, load, lessons, choice, colour, hidden, locked, clashIds
       </div>
       {!load ? <p className="tt-mod-note">Loading lessons…</p>
         : load.status === 'offline' ? <p className="tt-mod-note">Offline: no lessons kept for this module.</p>
-          : load.status === 'none' ? <p className="tt-mod-note">No lessons this semester.</p>
+          : load.status === 'none' ? (
+            <div className="tt-own">
+              {lessons.length ? <ul className="tt-cm-times">{lessons.map((l) => <li key={`${l.lessonType}${l.day}${l.start}`}>{l.lessonType} · {DAY_SHORT[l.day]} {clock(l.start)}–{clock(l.end)}</li>)}</ul>
+                : <p className="tt-mod-note">No lessons this semester.</p>}
+              <Button look="ghost" onClick={onOwn} aria-label={`Edit ${mod.code} lesson times`}>Edit</Button>
+            </div>
+          )
             : (
               <ul className="tt-types">
                 {ok?.sections && ok.sections.length > 1 && (
@@ -916,3 +931,29 @@ const ExportDialog = ({ term, start, onStart, onClose, onDownload }: {
     <input id="tt-week1" type="date" className={fieldClass()} value={start.date} onChange={(e) => { if (e.target.value) onStart(e.target.value); }} />
   </Dialog>
 );
+
+const toMinutes = (t: string) => (/^\d{2}:\d{2}$/.test(t) ? +t.slice(0, 2) * 60 + +t.slice(3, 5) : null);
+/** A module's own lesson times, for one NUSMods has no lessons for this term: each saved as it is
+ * changed, every teaching week. */
+const OwnTimes = ({ code, term, times, onChange, onClose }: { code: string; term: string; times: OwnLesson[]; onChange: (own: OwnLesson[]) => void; onClose: () => void }) => {
+  const set = (id: string, patch: Partial<OwnLesson>) => onChange(times.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+  return (
+    <Dialog size="md" title={`${code} lesson times`} subtitle={term} onClose={onClose} actions={[{ label: 'Done', onClick: onClose, variant: 'primary' }]}>
+      <ul className="tt-own-rows">
+        {times.map((t) => (
+          <li key={t.id}>
+            <input className={fieldClass()} aria-label="Lesson" placeholder="Lesson" value={t.type} onChange={(e) => set(t.id, { type: e.target.value })} />
+            <select className={fieldClass()} aria-label="Day" value={t.day} onChange={(e) => set(t.id, { day: +e.target.value })}>
+              {DAY_SHORT.map((d, i) => <option key={d} value={i}>{d}</option>)}
+            </select>
+            <input className={fieldClass()} type="time" step={900} aria-label="Start" value={clock(t.start)} onChange={(e) => { const m = toMinutes(e.target.value); if (m !== null) set(t.id, { start: m }); }} />
+            <input className={fieldClass()} type="time" step={900} aria-label="End" value={clock(t.end)} onChange={(e) => { const m = toMinutes(e.target.value); if (m !== null) set(t.id, { end: m }); }} />
+            <IconButton kind="remove" label={`Remove ${t.type || 'lesson'} ${DAY_SHORT[t.day]} ${clock(t.start)}`} onClick={() => onChange(times.filter((x) => x.id !== t.id))} />
+            {t.end <= t.start && <small className="tt-own-bad">Ends before it starts</small>}
+          </li>
+        ))}
+      </ul>
+      <Button look="ghost" icon="plus" onClick={() => onChange([...times, { id: newId(), type: '', day: 0, start: 10 * 60, end: 12 * 60 }])}>Add time</Button>
+    </Dialog>
+  );
+};

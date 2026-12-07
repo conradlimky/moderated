@@ -162,3 +162,16 @@
 /* a lesson can be dragged to another time: it lands on its own type's nearest class */
 .tt-lesson.movable { cursor:grab }
 .tt-lesson.held { cursor:grabbing; pointer-events:none; z-index:50 !important; box-shadow:0 8px 18px rgba(0,0,0,.35); opacity:.9 }
+
+/* the side list: modules, then commitments, each under a small heading on the page; a card each */
+.tt-side-head { margin:0; color:#fff; font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase }
+.tt-cms { margin-top:6px; display:grid; gap:8px }
+.tt-cms .tt-cms-head { margin:0; color:#fff }
+.tt-cm-item { background:rgb(var(--paper)) }
+/* a module's own lesson times */
+.tt-own { display:flex; flex-direction:column; align-items:flex-start; gap:4px }
+.tt-own .ui-btn { padding:2px 8px; font-size:12px }
+.tt-own-rows { list-style:none; margin:0 0 10px; padding:0; display:grid; gap:8px }
+.tt-own-rows li { display:grid; grid-template-columns:minmax(0,1fr) 76px 124px 124px auto; gap:6px; align-items:center }
+.tt-own-bad { grid-column:1 / -1; color:rgb(var(--bad)); font-size:12px }
+@media (max-width: 560px) { .tt-own-rows li { grid-template-columns:1fr 1fr } }

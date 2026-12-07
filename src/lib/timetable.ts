@@ -37,6 +37,12 @@ export interface Lesson {
   variant?: string;
 }
 
+/** A module's lessons from the times the student entered: each meets every teaching week (W1–W13),
+ * one class per kind of lesson. A time whose end is not after its start is left out. */
+export const ownLessons = (code: string, own: { type: string; day: number; start: number; end: number }[] = []): Lesson[] => own
+  .filter((l) => l.end > l.start)
+  .map((l) => ({ code, lessonType: l.type.trim() || 'Lesson', classNo: '1', day: l.day, start: l.start, end: l.end, weeks: { numbers: Array.from({ length: 13 }, (_, i) => i + 1) }, venue: '' }));
+
 /** "1430" → 870 */
 export const minutes = (hhmm: string) => +hhmm.slice(0, 2) * 60 + +hhmm.slice(2, 4);
 

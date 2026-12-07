@@ -112,3 +112,22 @@ describe('the grid', () => {
     expect(clock(570)).toBe('09:30');
   });
 });
+
+describe('own lesson times', () => {
+  it('meet every teaching week, one class per kind, and drop a time that ends before it starts', async () => {
+    const { ownLessons } = await import('./timetable');
+    const ls = ownLessons('CFG1002', [
+      { type: 'Seminar', day: 0, start: 600, end: 720 }, { type: '', day: 2, start: 840, end: 900 }, { type: 'Lab', day: 3, start: 900, end: 840 },
+    ]);
+    expect(ls.map((l) => `${l.lessonType} ${l.classNo} ${l.day} ${l.start}-${l.end}`)).toEqual(['Seminar 1 0 600-720', 'Lesson 1 2 840-900']);
+    expect(ls[0].weeks).toEqual({ numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] });
+  });
+});
+
+describe('saved own lesson times', () => {
+  it('load as saved, with malformed ones left out', async () => {
+    const { normalizeTimetable } = await import('../timetable/state');
+    const s = normalizeTimetable({ terms: { '1-1': { CFG1002: { own: [{ id: 'a', type: 'Seminar', day: 0, start: 600, end: 720 }, { id: 'b', day: 9, start: 1, end: 2 }, 'x'] } } } });
+    expect(s.terms['1-1'].CFG1002.own).toEqual([{ id: 'a', type: 'Seminar', day: 0, start: 600, end: 720 }]);
+  });
+});

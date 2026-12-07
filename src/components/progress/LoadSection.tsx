@@ -13,7 +13,7 @@ import { shortDate } from '../../lib/calendar';
 import { COMMITMENTS_KEY, datedLesson, entryDates, readCommitments, termIdLabel, termSpan } from '../../lib/commitments';
 import { GRADES_KEY, loadState } from '../../lib/grades/state';
 import { deadlinesOf, DEFAULT_HOURS_PER_AU, readStudyHours, semesterLoad, STUDY_HOURS_KEY, weekLoad } from '../../lib/load';
-import { acadYearOf, chosenLessons, lessonsOf, resolveChoice, termWeeksOf, type Lesson } from '../../lib/timetable';
+import { acadYearOf, chosenLessons, lessonsOf, ownLessons, resolveChoice, termWeeksOf, type Lesson } from '../../lib/timetable';
 import { readTimetable, TIMETABLE_KEY } from '../../timetable/state';
 import { fieldClass, Segmented } from '../../ui';
 import { Found } from '../../lib/found';
@@ -116,8 +116,8 @@ const WeekLoad = ({ ay, sem, year, codes, tick }: { ay: string; sem: number; yea
   void tick;
   const lessons: Lesson[] = codes.flatMap((c) => {
     const r = loads[c];
-    if (r?.status !== 'ok' || tt.terms[view]?.[c]?.hidden) return [];
-    const ls = lessonsOf(c, r.data.semester);
+    if (!r || r.status === 'offline' || tt.terms[view]?.[c]?.hidden) return [];
+    const ls = r.status === 'ok' ? lessonsOf(c, r.data.semester) : ownLessons(c, tt.terms[view]?.[c]?.own);
     return chosenLessons(ls, resolveChoice(ls, tt.terms[view]?.[c]?.classes)).map((l) => datedLesson(l, weeks));
   });
   const sessions: Lesson[] = span ? commitments.flatMap((c) => c.entries.map((e) => ({
