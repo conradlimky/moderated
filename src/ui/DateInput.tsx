@@ -1,4 +1,4 @@
-/** A date, typed or picked in either of two forms that always convert into each other: a date
+/** A date, picked from a calendar or typed as a week and day, two forms that always convert into each other: a date
  * ("21/01/27") or a week and day of NUS's calendar ("W2 Thu"). Switching keeps the same day. The
  * date is always shown in both forms; a date in a vacation has no week and day. */
 import { useEffect, useId, useRef, useState } from 'react';
@@ -51,19 +51,18 @@ export const DateInput = ({ label, value, onChange, term, id }: {
           options={[{ id: 'date', label: 'Date' }, { id: 'week', label: 'Week/Day' }]} />
       </div>
       <div className="ui-date-row">
-        <input id={field} className={fieldClass()} value={text} autoComplete="off" spellCheck={false}
-          placeholder={mode === 'date' ? 'DD/MM/YY' : 'W2 Thu'} list={mode === 'week' ? `${field}-weeks` : undefined}
-          aria-invalid={!!(touched && p && !p.ok)} aria-describedby={`${field}-both`}
-          onChange={(e) => type(e.target.value)} onBlur={() => setTouched(true)} />
-        {mode === 'date' && (
-          <input type="date" className={`${fieldClass()} ui-date-pick`} aria-label={`${label}: pick from a calendar`} value={value}
+        {mode === 'date' ? (
+          <input id={field} type="date" className={fieldClass()} value={value} aria-describedby={`${field}-both`}
             onChange={(e) => { if (e.target.value) { onChange(e.target.value); setText(shortDate(e.target.value)); } }} />
-        )}
-        {mode === 'week' && (
+        ) : <>
+          <input id={field} className={fieldClass()} value={text} autoComplete="off" spellCheck={false}
+            placeholder="W2 Thu" list={`${field}-weeks`}
+            aria-invalid={!!(touched && p && !p.ok)} aria-describedby={`${field}-both`}
+            onChange={(e) => type(e.target.value)} onBlur={() => setTouched(true)} />
           <datalist id={`${field}-weeks`}>
             {weeks.flatMap((w) => DAY_NAMES.map((d) => <option key={w.label + d} value={`${w.label} ${d}`} />))}
           </datalist>
-        )}
+        </>}
       </div>
       <p id={`${field}-both`} className={`ui-date-both${touched && p && !p.ok ? ' bad' : ''}`} aria-live="polite">
         {touched && p && !p.ok ? p.error

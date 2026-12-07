@@ -38,6 +38,8 @@
 .tt-lesson .v { color:rgb(var(--ink) / .7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .tt-lesson .lk { display:inline; width:10px; height:10px; vertical-align:-1px }
 .tt-lesson:hover { filter:brightness(1.03); box-shadow:inset 0 0 0 1px rgb(var(--ink) / .4) }
+/* a lesson under a clashing one comes to the front when pointed at, so it can be clicked and dragged */
+.tt-lesson:not(.alt):hover, .tt-lesson:focus-visible { z-index:20 !important }
 .tt-lesson:focus-visible { outline:2px solid rgb(var(--pin)) }
 .tt-lesson.on { box-shadow:inset 0 0 0 2px rgb(var(--ink)) }
 .tt-lesson.clash { box-shadow:inset 0 0 0 2px rgb(var(--bad)); background-image:repeating-linear-gradient(135deg, transparent 0 6px, rgb(var(--bad) / .12) 6px 12px) }
@@ -171,10 +173,8 @@
 /* a module's own lesson times */
 .tt-own { display:flex; flex-direction:column; align-items:flex-start; gap:4px }
 .tt-own .ui-btn { padding:2px 8px; font-size:12px }
-.tt-own-rows { list-style:none; margin:0 0 10px; padding:0; display:grid; gap:8px }
-.tt-own-rows li { display:grid; grid-template-columns:minmax(0,1fr) 104px 124px 124px auto; gap:6px; align-items:center }
+.tt-own-foot { display:flex; justify-content:space-between; gap:8px; margin-top:12px }
 .tt-own-bad { grid-column:1 / -1; color:rgb(var(--bad)); font-size:12px }
-@media (max-width: 560px) { .tt-own-rows li { grid-template-columns:1fr 1fr } }
 /* Add module, in its popup: the search box, then its results as a list under it */
 #tt-q { width:100% }
 [role="dialog"] .tt-results { position:static; margin-top:8px; box-shadow:none; border:1px solid rgb(var(--line)); max-height:320px; overflow:auto }

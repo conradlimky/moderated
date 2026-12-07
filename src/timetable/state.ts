@@ -24,7 +24,8 @@ export interface ModChoice {
 /** A lesson time the student entered: a day (0 = Monday … 6 = Sunday, or EVERY_DAY), start and end
  * in minutes after midnight, and what it is ("Lecture"; empty reads as "Lesson"). It meets every
  * teaching week. */
-export interface OwnLesson { id: string; type: string; day: number; start: number; end: number }
+/** A lesson time the student set: its kind, a day (or every weekday), times, venue and teaching weeks (none saved: W1–W13). */
+export interface OwnLesson { id: string; type: string; day: number; start: number; end: number; venue?: string; weeks?: number[] }
 
 /** Generate Timetable's criteria (`ArrangeGoals`). An older save's "no lessons before 9am" reads as
  * an earliest time of 9:00. */
@@ -72,7 +73,12 @@ export const normalizeTimetable = (v: unknown): TimetableState => {
         const own = c.own.filter(isObj).flatMap((l): OwnLesson[] => {
           const ok = typeof l.id === 'string' && [l.day, l.start, l.end].every((n) => typeof n === 'number' && Number.isInteger(n))
             && (l.day as number) >= 0 && (l.day as number) <= EVERY_DAY && (l.start as number) >= 0 && (l.end as number) <= 24 * 60;
-          return ok ? [{ id: l.id as string, type: typeof l.type === 'string' ? l.type : '', day: l.day as number, start: l.start as number, end: l.end as number }] : [];
+          if (!ok) return [];
+          const o: OwnLesson = { id: l.id as string, type: typeof l.type === 'string' ? l.type : '', day: l.day as number, start: l.start as number, end: l.end as number };
+          if (typeof l.venue === 'string' && l.venue) o.venue = l.venue;
+          const weeks = Array.isArray(l.weeks) ? [...new Set(l.weeks.filter((w): w is number => Number.isInteger(w) && w >= 1 && w <= 13))].sort((a, b) => a - b) : [];
+          if (weeks.length) o.weeks = weeks;
+          return [o];
         });
         if (own.length) m.own = own;
       }

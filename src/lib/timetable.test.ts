@@ -123,13 +123,14 @@ describe('own lesson times', () => {
     expect(ls[0].weeks).toEqual({ numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] });
     expect(ownLessons('X', [{ type: 'Lab', day: 7, start: 540, end: 600 }]).map((l) => l.day)).toEqual([0, 1, 2, 3, 4]); // every day: Mon to Fri
     expect(ownLessons('X', [{ type: '', day: 0, start: 600, end: 720 }, { type: 'Lesson', day: 0, start: 600, end: 720 }])).toHaveLength(1); // the same time once
+    expect(ownLessons('X', [{ type: 'Tutorial', day: 1, start: 600, end: 660, venue: 'COM1-0204', weeks: [3, 5] }])[0]).toMatchObject({ venue: 'COM1-0204', weeks: { numbers: [3, 5] } });
   });
 });
 
 describe('saved own lesson times', () => {
   it('load as saved, with malformed ones left out', async () => {
     const { normalizeTimetable } = await import('../timetable/state');
-    const s = normalizeTimetable({ terms: { '1-1': { CFG1002: { own: [{ id: 'a', type: 'Seminar', day: 0, start: 600, end: 720 }, { id: 'b', day: 9, start: 1, end: 2 }, 'x'] } } } });
-    expect(s.terms['1-1'].CFG1002.own).toEqual([{ id: 'a', type: 'Seminar', day: 0, start: 600, end: 720 }]);
+    const s = normalizeTimetable({ terms: { '1-1': { CFG1002: { own: [{ id: 'a', type: 'Seminar', day: 0, start: 600, end: 720, venue: 'LT19', weeks: [2, 1, 99, 2] }, { id: 'b', day: 9, start: 1, end: 2 }, 'x'] } } } });
+    expect(s.terms['1-1'].CFG1002.own).toEqual([{ id: 'a', type: 'Seminar', day: 0, start: 600, end: 720, venue: 'LT19', weeks: [1, 2] }]);
   });
 });

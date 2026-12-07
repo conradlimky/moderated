@@ -240,7 +240,15 @@ export const TimetableApp = () => {
   // a lesson dragged on the grid takes the class of its type nearest where it was let go, from any variant
   const moveLesson = async (l: Lesson, day: number, minute: number) => {
     const code = l.code;
-    if (saved[code]?.own?.length) return; // the student's own times are changed in their Edit dialog
+    const own = saved[code]?.own;
+    if (own?.length) { // the student's own time moves where it was let go, by quarter hours; an every-day time keeps its days
+      const t = own.find((x) => (x.type.trim() || 'Lesson') === l.lessonType && x.start === l.start && x.end === l.end && (x.day === l.day || x.day === EVERY_DAY));
+      if (!t) return;
+      const start = Math.max(0, Math.min(24 * 60 - (t.end - t.start), Math.round(minute / 15) * 15));
+      save(updateChoice(readTimetable(), view, code, (c) => ({ ...c, own: (c.own ?? []).map((x) => (x.id === t.id
+        ? { ...x, day: x.day === EVERY_DAY ? EVERY_DAY : day, start, end: start + (t.end - t.start) } : x)) })));
+      return;
+    }
     setBusy(true);
     const { by, of } = await loadVariants(code).finally(() => setBusy(false));
     const r = dropClass(by, { section: ownKey(code), classes: choice[code], lessons: chosenLessons(lessons[code], choice[code]) }, l.lessonType, day, minute);
@@ -958,30 +966,83 @@ const ExportDialog = ({ term, start, onStart, onClose, onDownload }: {
 const toMinutes = (t: string) => (/^\d{2}:\d{2}$/.test(t) ? +t.slice(0, 2) * 60 + +t.slice(3, 5) : null);
 /** A module's own lesson times, which replace its NUSMods classes: each saved as it is changed, every
  * teaching week. */
+/** The kinds of lesson a time can be, as NUSMods names them. */
+const LESSON_KINDS = ['Lecture', 'Tutorial', 'Laboratory', 'Recitation', 'Sectional Teaching', 'Seminar-Style Module Class', 'Workshop', 'Lesson'];
+const TEACHING_WEEKS = Array.from({ length: 13 }, (_, i) => i + 1);
+type WeeksMode = 'teaching' | 'odd' | 'even' | 'chosen';
+const weeksMode = (w?: number[]): WeeksMode => (!w?.length ? 'teaching'
+  : w.every((n) => n % 2) && w.length === 7 ? 'odd' : w.every((n) => !(n % 2)) && w.length === 6 ? 'even' : 'chosen');
+
+const blankTime = (): OwnLesson => ({ id: newId(), type: 'Lesson', day: 0, start: 10 * 60, end: 12 * 60 });
+/** A module's own lesson times, laid out like a commitment's: a card per time. With none yet, one blank
+ * time is ready to fill in; it is saved once the student changes it (only opening the dialog changes nothing). */
 const OwnTimes = ({ code, term, times: initial, onChange, onClose }: { code: string; term: string; times: OwnLesson[]; onChange: (own: OwnLesson[]) => void; onClose: () => void }) => {
   // each change starts from the latest list, so quick changes never undo each other
-  const latest = useRef(initial);
-  const [times, setTimes] = useState(initial);
+  const latest = useRef(initial.length ? initial : [blankTime()]);
+  const [times, setTimes] = useState(latest.current);
   const commit = (next: OwnLesson[]) => { latest.current = next; setTimes(next); onChange(next); };
   const set = (id: string, patch: Partial<OwnLesson>) => commit(latest.current.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+  const [chosen, setChosen] = useState<Record<string, boolean>>({});
   return (
-    <Dialog size="md" title={`${code} lesson times`} subtitle={term} onClose={onClose} actions={[{ label: 'Done', onClick: onClose, variant: 'primary' }]}>
-      <ul className="tt-own-rows">
-        {times.map((t) => (
-          <li key={t.id}>
-            <input className={fieldClass()} aria-label="Lesson" placeholder="Lesson" value={t.type} onChange={(e) => set(t.id, { type: e.target.value })} />
-            <select className={fieldClass()} aria-label="Day" value={t.day} onChange={(e) => set(t.id, { day: +e.target.value })}>
-              {DAY_SHORT.map((d, i) => <option key={d} value={i}>{d}</option>)}
-              <option value={EVERY_DAY}>Every day</option>
-            </select>
-            <input className={fieldClass()} type="time" step={900} aria-label="Start" value={clock(t.start)} onChange={(e) => { const m = toMinutes(e.target.value); if (m !== null) set(t.id, { start: m }); }} />
-            <input className={fieldClass()} type="time" step={900} aria-label="End" value={clock(t.end)} onChange={(e) => { const m = toMinutes(e.target.value); if (m !== null) set(t.id, { end: m }); }} />
-            <IconButton kind="remove" label={`Remove ${t.type || 'lesson'} ${t.day === EVERY_DAY ? 'every day' : DAY_SHORT[t.day]} ${clock(t.start)}`} onClick={() => commit(latest.current.filter((x) => x.id !== t.id))} />
+    <Dialog size="md" title={code} subtitle={term} onClose={onClose}>
+      {times.map((t, i) => {
+        const kind = t.type.trim() || 'Lesson', mode = chosen[t.id] ? 'chosen' : weeksMode(t.weeks);
+        return (
+          <div key={t.id} className="cm-entry" role="group" aria-label={`Time ${i + 1}`}>
+            <div className="cm-entry-head">
+              <span className="ui-label">Time {i + 1}</span>
+              <IconButton kind="remove" label={`Remove time ${i + 1}`} onClick={() => commit(latest.current.filter((x) => x.id !== t.id))} />
+            </div>
+            <div className="cm-row">
+              <label className="cm-f"><span className="ui-label">Kind</span>
+                <select className={fieldClass()} aria-label="Kind" value={kind} onChange={(e) => set(t.id, { type: e.target.value })}>
+                  {[...new Set([...LESSON_KINDS, kind])].map((k) => <option key={k} value={k}>{k}</option>)}
+                </select></label>
+              <label className="cm-f"><span className="ui-label">Day</span>
+                <select className={fieldClass()} aria-label="Day" value={t.day} onChange={(e) => set(t.id, { day: +e.target.value })}>
+                  {DAYS.map((d, n) => <option key={d} value={n}>{d}</option>)}
+                  <option value={EVERY_DAY}>Every day (Mon–Fri)</option>
+                </select></label>
+              <label className="cm-f cm-narrow"><span className="ui-label">From</span>
+                <input className={fieldClass()} type="time" step={900} aria-label="From" value={clock(t.start)} onChange={(e) => { const m = toMinutes(e.target.value); if (m !== null) set(t.id, { start: m }); }} /></label>
+              <label className="cm-f cm-narrow"><span className="ui-label">To</span>
+                <input className={fieldClass()} type="time" step={900} aria-label="To" value={clock(t.end)} onChange={(e) => { const m = toMinutes(e.target.value); if (m !== null) set(t.id, { end: m }); }} /></label>
+              <label className="cm-f"><span className="ui-label">Venue</span>
+                <input className={fieldClass()} aria-label="Venue" value={t.venue ?? ''} onChange={(e) => set(t.id, { venue: e.target.value || undefined })} /></label>
+            </div>
             {t.end <= t.start && <small className="tt-own-bad">Ends before it starts</small>}
-          </li>
-        ))}
-      </ul>
-      <Button look="ghost" icon="plus" onClick={() => commit([...latest.current, { id: newId(), type: '', day: 0, start: 10 * 60, end: 12 * 60 }])}>Add time</Button>
+            <div className="cm-repeat">
+              <label className="cm-f"><span className="ui-label">Weeks</span>
+                <select className={fieldClass()} aria-label="Weeks" value={mode} onChange={(e) => {
+                  const m = e.target.value as WeeksMode;
+                  setChosen((c) => ({ ...c, [t.id]: m === 'chosen' }));
+                  set(t.id, { weeks: m === 'odd' ? TEACHING_WEEKS.filter((n) => n % 2) : m === 'even' ? TEACHING_WEEKS.filter((n) => !(n % 2)) : m === 'chosen' ? t.weeks : undefined });
+                }}>
+                  <option value="teaching">All teaching weeks (W1–W13)</option>
+                  <option value="odd">Odd teaching weeks</option>
+                  <option value="even">Even teaching weeks</option>
+                  <option value="chosen">Select weeks…</option>
+                </select></label>
+              {mode === 'chosen' && (
+                <div className="cm-chips" role="group" aria-label="Weeks picked">
+                  {TEACHING_WEEKS.map((n) => {
+                    const on = !!t.weeks?.includes(n);
+                    return <PickChip key={n} square on={on} aria-pressed={on} onClick={() => {
+                      const w = (latest.current.find((x) => x.id === t.id)?.weeks ?? []);
+                      const next = on ? w.filter((x) => x !== n) : [...w, n].sort((a, b) => a - b);
+                      set(t.id, { weeks: next.length ? next : undefined });
+                    }}>W{n}</PickChip>;
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+      <div className="tt-own-foot">
+        <Button look="line" icon="plus" onClick={() => commit([...latest.current, blankTime()])}>Add time</Button>
+        <Button look="ink" onClick={onClose}>Done</Button>
+      </div>
     </Dialog>
   );
 };

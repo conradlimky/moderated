@@ -30,7 +30,7 @@ export type Repeat =
   | { mode: 'chosen'; weeks: string[] }
   | { mode: 'range'; from: string; to: string };
 export const REPEAT_LABELS: Record<Repeat['mode'], string> = {
-  teaching: 'All teaching weeks (W1–W13)', odd: 'Odd teaching weeks', even: 'Even teaching weeks', chosen: 'Chosen weeks', range: 'From one date to another',
+  teaching: 'All teaching weeks (W1–W13)', odd: 'Odd teaching weeks', even: 'Even teaching weeks', chosen: 'Select weeks…', range: 'Select dates…',
 };
 
 interface EntryBase { id: string; start: number; end: number; venue?: string }

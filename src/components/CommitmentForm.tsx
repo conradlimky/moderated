@@ -10,7 +10,7 @@ import {
 import { DAYS } from '../lib/timetable';
 import { readHomeProfile } from '@shared/host';
 import { DIRECTORY, pickList, residenceOf } from '../lib/ccas';
-import { Button, DateInput, Dialog, fieldClass, IconButton, PickChip, Toggle } from '../ui';
+import { Button, DateInput, Dialog, fieldClass, IconButton, PickChip } from '../ui';
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const toMin = (v: string) => { const [h, m] = v.split(':').map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null; };
@@ -80,9 +80,7 @@ export const CommitmentForm = ({ initial, isNew, here, weeksOf, onSave, onDelete
           {c.entries.map((e, i) => (
             <div key={e.id} className="cm-entry" role="group" aria-label={`Time ${i + 1}`}>
               <div className="cm-entry-head">
-                <Toggle tone="dark" checked={e.kind === 'weekly'} inputProps={{ 'aria-label': `Time ${i + 1}: recurs weekly` }} onChange={(weekly) => setEntry(e.id, (x) => !weekly
-                  ? (x.kind === 'once' ? x : { id: x.id, start: x.start, end: x.end, venue: x.venue, kind: 'once', date: entryDates(x, c, weeksOf)[0] || '' })
-                  : (x.kind === 'weekly' ? x : { id: x.id, start: x.start, end: x.end, venue: x.venue, kind: 'weekly', day: x.date ? weekday(x.date) : 0, repeat: { mode: 'teaching' } }))}>Recurs weekly</Toggle>
+                <span className="ui-label">Time {i + 1}</span>
                 <IconButton kind="remove" label={`Remove time ${i + 1}`} onClick={() => set('entries', c.entries.filter((x) => x.id !== e.id))} />
               </div>
               <div className="cm-row">
@@ -101,17 +99,21 @@ export const CommitmentForm = ({ initial, isNew, here, weeksOf, onSave, onDelete
                 <label className="cm-f"><span className="ui-label">Venue</span>
                   <input aria-label="Venue" className={fieldClass()} value={e.venue ?? ''} onChange={(ev) => setEntry(e.id, (x) => ({ ...x, venue: ev.target.value || undefined }))} /></label>
               </div>
-              {e.kind === 'weekly' && (
-                <div className="cm-repeat">
+              <div className="cm-repeat">
                   <label className="cm-f"><span className="ui-label">Weeks</span>
-                    <select aria-label="Weeks" className={fieldClass()} value={e.repeat.mode} onChange={(ev) => {
-                      const mode = ev.target.value as Repeat['mode'];
-                      setEntry(e.id, (x) => ({ ...x, repeat: mode === 'chosen' ? { mode, weeks: [] } : mode === 'range' ? { mode, from: '', to: '' } : { mode } } as ScheduleEntry));
+                    <select aria-label="Weeks" className={fieldClass()} value={e.kind === 'once' ? 'once' : e.repeat.mode} onChange={(ev) => {
+                      const mode = ev.target.value as Repeat['mode'] | 'once';
+                      setEntry(e.id, (x) => (mode === 'once'
+                        ? (x.kind === 'once' ? x : { id: x.id, start: x.start, end: x.end, venue: x.venue, kind: 'once', date: entryDates(x, c, weeksOf)[0] || '' })
+                        : { id: x.id, start: x.start, end: x.end, venue: x.venue, kind: 'weekly', day: x.kind === 'weekly' ? x.day : x.date ? weekday(x.date) : 0,
+                          repeat: mode === 'chosen' ? { mode, weeks: [] } : mode === 'range' ? { mode, from: '', to: '' } : { mode } }));
                     }}>
                       {(Object.keys(REPEAT_LABELS) as Repeat['mode'][]).map((m) => <option key={m} value={m}>{REPEAT_LABELS[m]}</option>)}
+                      <option value="once">One date</option>
                     </select></label>
+              {e.kind === 'weekly' && (<>
                   {e.repeat.mode === 'chosen' && (
-                    <div className="cm-chips" role="group" aria-label="Chosen weeks">
+                    <div className="cm-chips" role="group" aria-label="Weeks picked">
                       {labels.map((l) => {
                         const r = e.repeat as Extract<Repeat, { mode: 'chosen' }>, on = r.weeks.includes(l);
                         return <PickChip key={l} square on={on} aria-pressed={on}
@@ -128,8 +130,8 @@ export const CommitmentForm = ({ initial, isNew, here, weeksOf, onSave, onDelete
                       ))}
                     </div>
                   )}
-                </div>
-              )}
+              </>)}
+              </div>
             </div>
           ))}
           <Button look="line" icon="plus" onClick={addEntry}>Add time</Button>
