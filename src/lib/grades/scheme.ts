@@ -1,5 +1,4 @@
-/** A new mod: its assessment scheme guessed from NUSMods, its class size per semester.
- * Ported as-is from legacy/grade-predictor/moderated.html. */
+/** A new mod: its assessment scheme guessed from NUSMods, its class size per semester. */
 import type { Assessment, GradeMod, SemInfo } from './types';
 import { cap, isNum, uid, type Num } from './util';
 

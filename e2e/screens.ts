@@ -1,9 +1,9 @@
 // The screens of the app, walked the same way in any build: every tab and dialog, at desktop and
-// phone size, with a pixel comparison of two sets of pictures. Used by parity.spec.ts (against the
-// old build) and screens.spec.ts (before and after a change).
+// phone size, with a pixel comparison of two sets of pictures. Used by screens.spec.ts (before and
+// after a change).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Browser, FrameLocator, Locator, Page } from '@playwright/test';
+import type { Browser, Locator, Page } from '@playwright/test';
 import { DEG } from './helpers';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -19,10 +19,10 @@ export const open = async (browser: Browser, url: string, data: Record<string, s
   await ctx.route((u) => u.hostname.includes('nusmods') || u.hostname.includes('fonts.g'), (r) =>
     r.request().url().includes('moduleList') ? r.fulfill({ json: ML, headers: { 'access-control-allow-origin': '*' } }) : r.abort());
   if (data) await ctx.addInitScript((d) => {
-    if (sessionStorage.getItem('parity.seeded') || window !== window.top) return;
+    if (sessionStorage.getItem('screens.seeded') || window !== window.top) return;
     localStorage.clear();
     for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v);
-    sessionStorage.setItem('parity.seeded', '1');
+    sessionStorage.setItem('screens.seeded', '1');
   }, data);
   const page = await ctx.newPage();
   page.on('dialog', (d) => void d.accept());
@@ -31,7 +31,7 @@ export const open = async (browser: Browser, url: string, data: Record<string, s
 };
 
 /** The same steps in either build: where each tab's content lives, and how to reach it. */
-export interface Build { page: Page; planner: Locator | FrameLocator; dialogs: Locator | FrameLocator; grades: Locator | FrameLocator; tab: (t: string) => Promise<void>; scroll: (y: number) => Promise<void> }
+export interface Build { page: Page; planner: Locator; dialogs: Locator; grades: Locator; tab: (t: string) => Promise<void>; scroll: (y: number) => Promise<void> }
 export const appBuild = (page: Page): Build => ({
   page, planner: page.locator('#p-planner, #p-progress, #p-explore'), grades: page.locator('#p-calculator'), dialogs: page.locator('body'),
   tab: async (t) => {
@@ -77,7 +77,7 @@ export const STEPS: [string, (b: Build) => Promise<void>][] = [
 ];
 
 /** Both pictures side by side and the share of pixels that differ (a channel off by more than 24). */
-export const compare = async (browser: Browser, out: string, name: string, a: Buffer, b: Buffer, names = ['backup', 'app']) => {
+export const compare = async (browser: Browser, out: string, name: string, a: Buffer, b: Buffer, names: string[]) => {
   writeFileSync(join(out, `${name}.${names[0]}.png`), a);
   writeFileSync(join(out, `${name}.${names[1]}.png`), b);
   const ctx = await browser.newContext();

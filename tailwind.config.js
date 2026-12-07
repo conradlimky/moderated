@@ -5,9 +5,6 @@ export default {
     './src/**/*.{ts,tsx}',
     './admin/src/**/*.{ts,tsx}',
     './admin/index.html',
-    // the old build is kept for reference until the final cleanup; never scan it
-    '!./backup/**',
-    '!./legacy/**',
   ],
   theme: {
     extend: {

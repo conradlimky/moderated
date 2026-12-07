@@ -1,32 +1,24 @@
 # Moderated — project guide
 
-Moderated is a planning site for NUS students: **Home** (profile and degree setup, opened from the wordmark) and the tabs **Calculator** (was the Grade Predictor), **Planner** (was the Module Planner), **Timetable**, **Resume**, **Progress** and **Explore**. `NEXT.md` lists the work in progress and `PROGRESS.md` logs it. Until now it was delivered as one self-contained HTML file. It is being turned into a TypeScript + React app that runs on localhost. The new app lives at the top level of this folder.
+Moderated is a planning site for NUS students: **Home** (profile and degree setup, opened from the wordmark) and the tabs **Calculator** (was the Grade Predictor), **Planner** (was the Module Planner), **Timetable**, **Resume**, **Progress** and **Explore**. It is one TypeScript + React app (Vite, React 19, Tailwind 3, vitest, Playwright) that runs on localhost; `README.md` says how to run and check it.
+
+It was once one self-contained HTML file. That build and its source were deleted in the final cleanup; they are in the first commit (`8e5e2af`), and the source from before the reverted plotted-sheet redesign is tagged `pre-redesign`.
 
 ## Folders
 
-| Path | What it is | May you edit it? |
-|---|---|---|
-| `backup/moderated-nus.html` | The last working build, opened by double-clicking. Used as the reference for parity checks. | **Never.** Don't change it. It's deleted only in the final cleanup, after the user confirms. |
-| `legacy/` | The exact source of that build. It's the reference for every port. | **Never.** Read it only. It's deleted only in the final cleanup, after the user confirms. |
-| `legacy/shell.html` | Home and the tab bar: plain JS, about 450 lines | |
-| `legacy/grade-predictor/moderated.html` | The Grade Predictor: plain JS, about 1,300 lines | |
-| `legacy/planner/` | The Module Planner: Vite + React 19 + TypeScript + Tailwind 3. vitest has 1,178 passing tests. Has its own README. | |
-| `legacy/planner/shared/data/` | All JSON data: 78 degree files, faculties, colleges, minors, second majors, double degrees, BBA majors, `rules/`, `courses.json`. Has its own README. | |
-| `legacy/common.js`, `common.css` | Helpers and styles that Home and the Grade Predictor share (`$`, `esc`, `hash`, `FONTS`, `found()`, `ayStart`, `ayShort`, `.fl`) | |
-| `legacy/shim.js` | Keeps data in memory when browser storage is blocked (only needed inside sandboxed viewers) | |
-| `legacy/build.py` | Old build: embeds the apps into the shell as base64 iframes | |
-| `legacy/tests-py/` | 26 Playwright (Python) browser checks of the old build. Their paths point at `/home/claude/...`. Treat them as a description of what to test. | |
-| `legacy/tools/` | `unused.py` (finds unused exports), `dups.py` (finds duplicated code) | |
-| Everything else at the top level (`src/`, `shared/`, `scripts/`, `e2e/`, configs, `package.json`) | **The new app.** Started as a copy of `legacy/planner/`, then grown. | Yes |
-
-Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's tools: vitest, `tsconfig`, Tailwind `content` and Playwright. Otherwise tests run twice and old files get scanned.
+| Path | What it is |
+|---|---|
+| `src/` | The app: `shell/` (frame and tabs), `home/`, `grades/` (Calculator), `components/` (Planner, Progress, Explore, shared dialogs), `timetable/`, `resume/`, `ui/` (shared controls), `lib/` (the rules, as pure functions with tests), `styles/` |
+| `shared/` | Code the tabs share (`host.ts`, `storage.ts`, `moduleSync.ts`, `share.ts`, `glossary.ts`) and `shared/data/`: every JSON file (degrees, faculties, colleges, halls, minors, second majors, double degrees, BBA majors, `rules/`, `courses.json`, `calendar/`, `ccas/`, `points/`, `resume/`). Has its own README. |
+| `scripts/` | `update-data`, `update-ccas`, `check-terms`, `check-unused`, with their tests |
+| `e2e/` | Playwright checks; `screens.spec.ts` takes before-and-after pictures of every screen into `shots/` |
 
 ## The user's standing rules (apply them everywhere)
 - No notes, earmarks, disclaimers, sources or long instructions in the product; only short warnings about what the student entered. See README "Design rules".
 - Every design element uses black, white and orange (`--pin`) only.
 - Write general rules, not special cases: one rule that covers every case, not a list of if/else exceptions.
 - **The user's action is final.** Never override it or go back to an earlier saved state. Save immediately after every user action.
-- Never remove a detail or feature that exists in `legacy/` unless the user asks.
+- Never remove an existing detail or feature unless the user asks.
 - If you are told the user's weekly usage is near its limit (95%), stop at a clean point, commit, and say where you stopped.
 
 ## Wording (glossary)
@@ -55,7 +47,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - `moderated.migrated`, `moderated.appliedV…`, `moderated.autoWaived:<major>:<mod>`, `moderated.bridgeRemoved:<major>:<mod>`
 - `studyplan:<majorId>`: one plan per major. Also `studyplan:lastMajorId` and `studyplan:profile`.
 
-**Save links.** `moderated.list.*` keys hold cached NUSMods lists and are left out of save links. Home's barcode copies a **Backup** link, which packs every other saved key (anything starting `moderated.` or `studyplan`) into `#preset=<data>`: `z` followed by deflate-raw + base64url, or `j` followed by plain base64url. Home's **Share** link packs only the name, academic setup, plan, timetable and commitments (no matric number, grades, journal, load rate, resume or overlays) and records `"$kind":"share"`; a link without it is a backup (`keyGroup`, `shareSnapshot` in `src/lib/saveLink.ts`). The planner's own share link uses `#import=` / `#i=` (`shared/share.ts`). The new app must accept all three, so a link copied from the backup file opens on localhost with everything in it.
+**Save links.** `moderated.list.*` keys hold cached NUSMods lists and are left out of save links. Home's barcode copies a **Backup** link, which packs every other saved key (anything starting `moderated.` or `studyplan`) into `#preset=<data>`: `z` followed by deflate-raw + base64url, or `j` followed by plain base64url. Home's **Share** link packs only the name, academic setup, plan, timetable and commitments (no matric number, grades, journal, load rate, resume or overlays) and records `"$kind":"share"`; a link without it is a backup (`keyGroup`, `shareSnapshot` in `src/lib/saveLink.ts`). The planner's own share link uses `#import=` / `#i=` (`shared/share.ts`). The app accepts all three, so a link copied from the old single-file build opens with everything in it.
 
 ## How the planner works (key modules)
 - `lib/compose.ts`: `catalogFrom(data)` takes mod names and AU from `courses.json`, cached in a WeakMap.
@@ -73,7 +65,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
   - Disciplines come from `getDiscipline()` in `competencyData.ts`.
 - `tsconfig` has `noUnusedLocals: true`.
 
-## Features that must survive (parity checklist)
+## Features that must survive
 **Home**
 - Name, matric number and matriculated term
 - Degree, with its sub-option; second degree; second major; up to 3 minors
@@ -138,9 +130,14 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Built from Home, the plan, released grades and commitments (work → Experience; CCAs and committees → Leadership & Activities, whose place is always National University of Singapore, added entries too; competitions → Awards); Projects and skills added by the student; the matric number never appears
 - Education: NUS once with its place, then each degree in full on its own line ("Bachelor of Business Administration in Applied Business Analytics") with its dates and the relevant modules its own requirements name; the home degree carries the GPA, second major, minors and college
 - An A4 page in the Jake's Resume style (MIT, credited), edited in place; edited text is kept over the app's data, unmarked (no Reset)
-- Download PDF and .tex under the page; the side panel (below on phones) starts level with the page: a Contact card (not dragged; Email, Mobile no., then Add field: LinkedIn, Website, GitHub or the student's own, each removable; each shown on the page with a small black line icon, and in the .tex with fontawesome5), then the section cards, dragged into order (no arrow buttons); each entry has "+ Add info" beside its name and its points listed under it, edited, dragged into order and removed (X). Education holds the GPA and Relevant modules toggles, with no heading ( and relevant modules on by default, chips from every module in the plan; no planned-items toggle, so planned commitments stay off); Skills holds only the suggested and own skills (no entry row); Add section under the last card adds a section of the student's own (titled in the panel, like Volunteering, deleted with its X)
+- Download PDF and .tex under the page; the side panel (below on phones) starts level with the page: a Contact card (not dragged; Email, Mobile no., then Add field: LinkedIn, Website, GitHub or the student's own, each removable; each shown on the page with a small black line icon, and in the .tex with fontawesome5), then the section cards, dragged into order (no arrow buttons); each entry has "+ Add info" beside its name and its points listed under it, edited, dragged into order and removed (X). Education holds the GPA and Relevant modules toggles, with no heading (both on by default; chips from every module in the plan; changing either brings its point back fresh); commitments show once they have begun; Skills holds only the suggested and own skills (no entry row); Add section under the last card adds a section of the student's own (titled in the panel, like Volunteering, deleted with its X)
 - Download PDF (print stylesheet, A4) and .tex (escaped)
 
-## Open items that are NOT part of the current job (keep, don't do)
-- **Disciplines rework.** The plan is to set disciplines per degree. For CS: Theory & Algorithms, Systems & Networks, Software & Craft, AI & Data Science, Mathematics & Science. College mods go to Inquiry & Society. UEs are decided later. "General & Electives" is to be removed.
-- **`EXACT_DISCIPLINE`:** ST2334 and ST2131 are split between disciplines (the other known wrong tags and the retired codes were fixed in NEXT.md Phase 0).
+## Open items (keep, don't do unless asked)
+- **Disciplines rework.** The plan is to set the Progress tab's disciplines per degree instead of from one CS-based list. For CS: Theory & Algorithms, Systems & Networks, Software & Craft, AI & Data Science, Mathematics & Science. College modules go to Inquiry & Society. UEs are decided later. "General & Electives" is to be removed. Open questions: where theses and projects go, hand-tagging the most common degrees first, how second majors and minors are treated, and the line between faculty core modules and general education.
+- **`EXACT_DISCIPLINE`:** ST2334 and ST2131 are split between disciplines (the other known wrong tags and the retired codes are fixed).
+- **NUSync's CCA directory needs the student's sign-in.** NUSync lists groups only to signed-in students, so `npm run update-ccas` can't fetch it. To add NUSync's groups and categories: sign in at nusync.nus.edu.sg, open the group list (club_signup?view=all, every group shown), save it as HTML only, then run `npm run update-ccas -- <saved file>`. The reader is tested on sample markup only.
+- **Points calculators:** the Business School's GPA-to-points rule is assumed (GPA ÷ 5 × 60), and the FASS seniority rule is Moderated's estimate.
+- **Academic calendars:** `shared/data/calendar/` has AY2026/27 and AY2027/28; add each new year's file when NUS publishes it (Home warns when this or next year has none).
+- **To look at:** whether Auto-arrange's priorities (free day over no early lessons over compact) are the ones wanted.
+- **Colours:** Home, the Calculator and the design tokens still carry the greys and pale blue tints of the old build (`--line`, `#cdd7ff`, `#eef1f6`…); bringing them to black, white and orange is a pass of its own.

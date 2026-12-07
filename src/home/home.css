@@ -1,5 +1,5 @@
-/* Home: a student ID on a lanyard. Ported as-is from legacy/shell.html; every rule is scoped to
-   .home because the planner uses some of the same names (--line, --ink) with other values. */
+/* Home: a student ID on a lanyard. Every rule is scoped to .home
+   because the planner uses some of the same names (--line, --ink) with other values. */
 .home { font-family: var(--sans); font-size: 15px; color: rgb(var(--ink)); line-height: 1.4; }
 .home ::placeholder { color: #757575; opacity: 1; }
 .home { display:flex;flex-direction:column;align-items:center;padding:0 16px 70px;min-height:calc(100dvh - var(--bar)) }

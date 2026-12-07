@@ -1,5 +1,5 @@
-/* The Grade Predictor. Ported as-is from legacy/grade-predictor/moderated.html, as it showed inside
-   the site (its own top bar hidden). Every rule is scoped to .grades because the planner uses
+/* The Calculator (was the Grade Predictor), as it showed inside the site (its own top bar
+   hidden). Every rule is scoped to .grades because the planner uses
    some of the same class and variable names. */
 .grades * { box-sizing:border-box }
 .grades { font-family:var(--sans); font-size:15px; color:rgb(var(--ink)); line-height:1.4 }

@@ -14,8 +14,6 @@ export default defineConfig({
   server: {
     port: PORT,
     strictPort: true,
-    // the old build is kept for reference until the final cleanup; don't watch it
-    watch: { ignored: ['**/backup/**', '**/legacy/**'] },
   },
   preview: { port: PORT, strictPort: true },
   // only the app's own page is scanned for dependencies, not the old HTML files

@@ -7,7 +7,6 @@ const PORT = 5181; // its own port: the tests never touch the data saved at loca
 
 export default defineConfig({
   testDir: 'e2e',
-  testIgnore: ['**/backup/**', '**/legacy/**'],
   fullyParallel: true,
   timeout: 60_000,
   reporter: [['list']],

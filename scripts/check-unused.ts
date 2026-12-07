@@ -5,8 +5,7 @@
  *     npm run check-unused
  *
  * Fails on dead code: a file nothing imports, or an export used nowhere (not in its own file, not
- * in a test). An export used only in its own file or by tests is listed as a note. A port of the
- * old legacy/tools/unused.py, which listed both.
+ * in a test). An export used only in its own file or by tests is listed as a note.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';

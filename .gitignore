@@ -33,5 +33,4 @@ coverage
 .github/skills
 test-results/
 playwright-report/
-parity/
 shots/

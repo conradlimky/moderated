@@ -1,5 +1,4 @@
-/** Everything the student saved, as one link (`#preset=`) or one file. Ported from
- * legacy/shell.html. The link holds `z` + deflate-raw + base64url, or `j` + plain base64url when
+/** Everything the student saved, as one link (`#preset=`) or one file. The link holds `z` + deflate-raw + base64url, or `j` + plain base64url when
  * the browser can't compress. */
 import * as storage from '@shared/storage';
 

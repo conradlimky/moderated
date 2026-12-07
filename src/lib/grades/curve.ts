@@ -1,5 +1,4 @@
-/** The grade curve the Grade Predictor assumes, and the normal-distribution maths it needs.
- * Ported as-is from legacy/grade-predictor/moderated.html. */
+/** The grade curve the Grade Predictor assumes, and the normal-distribution maths it needs. */
 
 export interface Grade { g: string; gp: number; p: number; cum: number }
 

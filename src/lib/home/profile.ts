@@ -1,4 +1,4 @@
-/** Home's rules, ported one for one from legacy/shell.html: the profile and its old forms, the
+/** Home's rules: the profile and its old forms, the
  * degree and second-degree choices, why a programme can't be taken, the autocomplete lists. */
 import { ayShort, ayStart, hash } from '@shared/common';
 import { HOME_KEY, type HomeProfile } from '@shared/host';
