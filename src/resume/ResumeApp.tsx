@@ -12,10 +12,12 @@ import { downloadFile, today as todayLocal } from '../lib/download';
 import { gpaOf } from '../lib/grades/gpa';
 import { GRADES_KEY, loadState } from '../lib/grades/state';
 import { modGrade } from '../lib/grades/stats';
-import { HOME_DATA } from '../lib/home/data';
+import { getDegree } from '../lib/compose';
+import { HOME_DATA, type HomeDegree } from '../lib/home/data';
+import { fromBusinessMajors } from '../lib/specialisations';
 import {
-  build, isEdited, modulesSoFar, moveEntry, moveSection, readResume, resetEntry, RESUME_KEY, setOn, suggestSkills, toTex, writeResume,
-  type Field, type ResumeState, type SectionId, type Shown, type Sources,
+  build, datesBeside, isEdited, modulesSoFar, moveEntry, moveSection, readResume, resetEntry, RESUME_KEY, setOn, suggestSkills, toTex, writeResume,
+  type DegreeSource, type Field, type ResumeState, type SectionId, type Shown, type Sources,
 } from '../lib/resume';
 import { Button, IconButton, PickChip, Toggle } from '../ui';
 import { Found } from '../lib/found';
@@ -30,13 +32,22 @@ const releasedGpa = () => {
   return gpaOf(done, false, { rho: S.rho, valid: new Set(done.filter((m) => m.su).map((m) => m.id)) }).v;
 };
 
+/** Module codes named anywhere in a degree's data (its requirements, its majors). */
+const codesIn = (x: unknown) => [...new Set(JSON.stringify(x ?? null).match(/\b[A-Z]{2,4}\d{4}[A-Z]{0,2}\b/g) ?? [])];
+const MAJORS_KEY = 'moderated.bbaMajors:';
+/** A Home degree as the Resume reads it: the majors picked within it in the Planner, and its codes. */
+const degreeSource = (d: HomeDegree): DegreeSource => {
+  const majors = fromBusinessMajors(d.p ? storage.readJSON<string[]>(`${MAJORS_KEY}${d.p}`, []) : []);
+  return { name: d.d, label: d.l, majors: majors.map((m) => m.label), codes: codesIn([getDegree(d.p), majors]) };
+};
+
 const readSources = (): Sources => {
   const home = readHomeProfile();
   const deg = HOME_DATA.degrees.find((d) => d.l === home?.degree || (!!home?.majorId && d.p === home.majorId));
+  const second = home?.secondDegree ? HOME_DATA.degrees.find((d) => d.l === home.secondDegree) : undefined;
   return {
     name: home?.name ?? '',
-    degree: deg ? { name: deg.d, label: deg.l } : null,
-    secondDegree: home?.secondDegree || undefined,
+    degrees: [deg, second].filter((d): d is HomeDegree => !!d).map(degreeSource),
     secondMajor: HOME_DATA.secondMajors.find((p) => p.id === home?.secondMajorId)?.label,
     minors: (home?.minorIds ?? []).map((id) => HOME_DATA.minors.find((p) => p.id === id)?.label).filter((x): x is string => !!x),
     college: home?.college ?? null,
@@ -53,7 +64,7 @@ export const ResumeApp = () => {
   const [src, setSrc] = useState<Sources>(readSources);
   useEffect(() => storage.subscribe((k) => {
     if (k === null || k === RESUME_KEY) setR(readResume());
-    if (k === null || [HOME_KEY, LEDGER_KEY, COMMITMENTS_KEY, GRADES_KEY].includes(k)) setSrc(readSources());
+    if (k === null || [HOME_KEY, LEDGER_KEY, COMMITMENTS_KEY, GRADES_KEY].includes(k) || k.startsWith(MAJORS_KEY)) setSrc(readSources());
   }), []);
   /** Every change, saved at once, made to what is saved now (so two quick changes never undo each other). */
   const save = (fn: (r: ResumeState) => ResumeState) => { const next = fn(readResume()); setR(next); writeResume(next); };
@@ -63,6 +74,8 @@ export const ResumeApp = () => {
   const setText = (e: Shown, s: SectionId, field: Field, text: string) => save((x) => (e.own
     ? { ...x, own: { ...x.own, [s]: x.own[s].map((o) => (o.id === e.id ? { ...o, [field]: text } : o)) } }
     : { ...x, edits: { ...x.edits, [`${e.id}.${field}`]: text } }));
+  const dates = (e: Shown, s: SectionId) => <Editable label={`${e.fields.title || e.fields.subtitle}: dates`} value={e.fields.dates} placeholder="Dates" onChange={(t) => setText(e, s, 'dates', t)} />;
+  const place = (e: Shown, s: SectionId) => <Editable label={`${e.fields.title}: place`} value={e.fields.location} placeholder="Place" onChange={(t) => setText(e, s, 'location', t)} />;
   const setBullet = (e: Shown, s: SectionId, b: Shown['bullets'][number], text: string | null) => save((x) => {
     if (e.own) return { ...x, own: { ...x.own, [s]: x.own[s].map((o) => (o.id === e.id ? { ...o, bullets: text === null ? o.bullets.filter((y) => y.id !== b.id) : o.bullets.map((y) => (y.id === b.id ? { ...y, text } : y)) } : o)) } };
     if (b.added) return { ...x, added: { ...x.added, [e.id]: text === null ? (x.added[e.id] ?? []).filter((y) => y.id !== b.id) : (x.added[e.id] ?? []).map((y) => (y.id === b.id ? { ...y, text } : y)) } };
@@ -95,11 +108,11 @@ export const ResumeApp = () => {
               <p key={e.id} className="rs-skills"><b>Skills: </b><Editable label="Skills" value={e.fields.subtitle} onChange={(t) => setText(e, s.id, 'subtitle', t)} />
                 {!e.own && isEdited(e.id, r) && <EditedMark onReset={() => save((x) => resetEntry(x, e.id))} />}</p>
             )) : on.map((e) => (
-              <div key={e.id} className="rs-entry">
-                <div className="rs-row"><b><Editable label={`${s.title}: title`} value={e.fields.title} placeholder="Title" onChange={(t) => setText(e, s.id, 'title', t)} /></b>
-                  <span><Editable label={`${e.fields.title}: dates`} value={e.fields.dates} placeholder="Dates" onChange={(t) => setText(e, s.id, 'dates', t)} /></span></div>
-                <div className="rs-row rs-sub"><i><Editable label={`${e.fields.title}: organisation`} value={e.fields.subtitle} placeholder="Organisation" onChange={(t) => setText(e, s.id, 'subtitle', t)} /></i>
-                  <i><Editable label={`${e.fields.title}: place`} value={e.fields.location} placeholder="Place" onChange={(t) => setText(e, s.id, 'location', t)} /></i></div>
+              <div key={e.id} className={`rs-entry${e.under ? ' rs-under' : ''}`}>
+                {!e.under && <div className="rs-row"><b><Editable label={`${s.title}: title`} value={e.fields.title} placeholder="Title" onChange={(t) => setText(e, s.id, 'title', t)} /></b>
+                  <span>{datesBeside(s.id) ? place(e, s.id) : dates(e, s.id)}</span></div>}
+                <div className="rs-row rs-sub"><i><Editable label={`${e.fields.title || s.title}: ${s.id === 'education' ? 'degree' : 'organisation'}`} value={e.fields.subtitle} placeholder="Organisation" onChange={(t) => setText(e, s.id, 'subtitle', t)} /></i>
+                  <i>{datesBeside(s.id) ? dates(e, s.id) : place(e, s.id)}</i></div>
                 {e.bullets.length > 0 && <ul>{e.bullets.map((b) => (
                   <li key={b.id}><Editable label={`${e.fields.title}: point`} value={b.text} placeholder="What you did" onChange={(t) => setBullet(e, s.id, b, t)} /></li>
                 ))}</ul>}
@@ -236,7 +249,7 @@ const Panel = ({ r, src, sections, save, addBullet }: {
                       {(h) => <>
                         {h}
                         <input type="checkbox" checked={e.on} aria-label={`Show ${e.fields.title || 'untitled entry'}`} onChange={(ev) => { const on = ev.target.checked; save((x) => setOn(x, s.id, e.id, on)); }} />
-                        <span className="rs-e-name">{s.id === 'skills' ? 'Skills line' : e.fields.title || 'Untitled'}{!e.own && isEdited(e.id, r) && <small> · edited</small>}</span>
+                        <span className="rs-e-name">{s.id === 'skills' ? 'Skills line' : e.fields.title || e.fields.subtitle || 'Untitled'}{!e.own && isEdited(e.id, r) && <small> · edited</small>}</span>
                         <button type="button" className="rs-mv" aria-label={`Move ${e.fields.title || 'entry'} up`} disabled={i === 0} onClick={() => save((x) => moveEntry(x, s.id, s.entries.map((y) => y.id), e.id, i - 1))}>↑</button>
                         <button type="button" className="rs-mv" aria-label={`Move ${e.fields.title || 'entry'} down`} disabled={i === s.entries.length - 1} onClick={() => save((x) => moveEntry(x, s.id, s.entries.map((y) => y.id), e.id, i + 1))}>↓</button>
                         {s.id !== 'skills' && <button type="button" className="rs-link" onClick={() => addBullet(e, s.id)}>+ Point</button>}

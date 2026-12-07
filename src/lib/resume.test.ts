@@ -6,7 +6,7 @@ import {
 
 const cm = (id: string, type: Commitment['type'], o: Partial<Commitment> = {}): Commitment => ({ id, name: id, type, terms: ['2025-2026:1'], entries: [], ...o });
 const SRC: Sources = {
-  name: 'Tan Ah Kow', degree: { name: 'BComp (Hons)', label: 'Computer Science' }, minors: ['Statistics', 'Economics'], college: 'NUS College', matric: '2025-2026', secondMajor: 'Mathematics',
+  name: 'Tan Ah Kow', degrees: [{ name: 'BComp (Hons)', label: 'Computer Science', codes: ['CS2040S', 'CS3244'] }], minors: ['Statistics', 'Economics'], college: 'NUS College', matric: '2025-2026', secondMajor: 'Mathematics',
   modules: [
     { code: 'CS2040S', title: 'Data Structures and Algorithms', units: 4, year: 1, sem: 2 },
     { code: 'CS3244', title: 'Machine Learning', units: 4, year: 3, sem: 1 },
@@ -34,7 +34,7 @@ describe('resume', () => {
   it('builds each section from the app\'s data; planned items only when asked', () => {
     let r = build(SRC, blankResume());
     const edu = section(r, 'education').entries[0];
-    expect(edu.fields.subtitle).toBe('BComp (Hons) in Computer Science, Second Major in Mathematics, Minors in Statistics and Economics; NUS College');
+    expect(edu.fields.subtitle).toBe('Bachelor of Computing in Computer Science, Second Major in Mathematics, Minors in Statistics and Economics; NUS College');
     expect(edu.fields.dates).toMatch(/^Aug 2025 – May 2029 \(expected\)$/); // the plan ends in Y3, but a degree takes 4 years
     const longer = build({ ...SRC, modules: [...SRC.modules, { code: 'CS4248', title: 'NLP', units: 4, year: 5, sem: 1 }] }, blankResume());
     expect(section(longer, 'education').entries[0].fields.dates).toMatch(/– Dec 2029 \(expected\)$/);
@@ -48,7 +48,24 @@ describe('resume', () => {
     r = build(SRC, { ...blankResume(), options: { gpa: true, relevant: true, planned: true }, relevant: ['CS2040S', 'CS3244'] });
     expect(section(r, 'experience').entries[0].fields).toMatchObject({ title: 'Software Engineering Intern', subtitle: 'Shopee', dates: 'May 2027 – Jul 2027' });
     expect(section(r, 'leadership').entries.map((e) => e.id)).toEqual(['c:future', 'c:band']);
-    expect(section(r, 'education').entries[0].bullets.map((b) => b.text)).toEqual(['GPA: 4.24 / 5.00', 'Relevant modules: CS2040S Data Structures and Algorithms, CS3244 Machine Learning']);
+    expect(section(r, 'education').entries[0].bullets.map((b) => b.text)).toEqual(['GPA: 4.24 / 5.00', 'Relevant modules: Data Structures and Algorithms, Machine Learning']);
+  });
+  it('writes a double degree as one university with a line, dates and modules per degree', () => {
+    const src: Sources = {
+      ...SRC, secondMajor: undefined, minors: [], college: null,
+      degrees: [{ name: 'BComp (Hons)', label: 'Computer Science', codes: ['CS1231S', 'CS2040S'] },
+        { name: 'BBA (Hons)', label: 'Business Administration', majors: ['Applied Business Analytics'], codes: ['MKT1705', 'CS2040'] }],
+      modules: [...SRC.modules, { code: 'MKT1705A', title: 'Principles of Marketing', units: 4, year: 1, sem: 1 }],
+    };
+    const r = build(src, { ...blankResume(), options: { gpa: true, relevant: true, planned: false }, relevant: ['CS2040S', 'MKT1705A'] });
+    const [nus, bba] = section(r, 'education').entries;
+    expect(nus.fields).toMatchObject({ title: 'National University of Singapore', location: 'Singapore', subtitle: 'Bachelor of Computing in Computer Science' });
+    expect(nus.bullets.map((b) => b.text)).toEqual(['GPA: 4.24 / 5.00', 'Relevant modules: Data Structures and Algorithms']); // named by both: the home degree's
+    expect(bba).toMatchObject({ id: 'edu:nus:2', under: true, fields: { title: '', subtitle: 'Bachelor of Business Administration in Applied Business Analytics', dates: nus.fields.dates } });
+    expect(bba.bullets.map((b) => b.text)).toEqual(['Relevant modules: Principles of Marketing']);
+    const tex = toTex('Tan', blankResume().contact, r);
+    expect(tex).toContain('\\resumeSubheading\n    {National University of Singapore}{Singapore}\n    {Bachelor of Computing in Computer Science}{Aug 2025 --');
+    expect(tex).toContain('\\resumeSubSubheading\n    {Bachelor of Business Administration in Applied Business Analytics}{Aug 2025 --');
   });
   it('keeps the student\'s edits when the source changes, until they reset that entry', () => {
     let s: ResumeState = { ...blankResume(), edits: { 'c:band.title': 'Band President', 'c:band.b.n1': '' }, added: { 'c:band': [{ id: 'x', text: 'Raised $5k' }] } };

@@ -126,9 +126,8 @@ export const begun = (terms: string[], today: string) => terms.some((t) => termD
 /** What the Resume reads from the rest of the app. */
 export interface Sources {
   name: string;
-  /** the degree's name and its label on Home ("BComp (Hons)", "Computer Science") */
-  degree?: { name: string; label: string } | null;
-  secondDegree?: string;
+  /** the degrees, the home one first */
+  degrees: DegreeSource[];
   secondMajor?: string;
   minors: string[];
   college?: string | null;
@@ -141,8 +140,13 @@ export interface Sources {
   today: string;
 }
 
-/** A generated entry, before the student's edits. */
-export interface Generated { id: string; fields: Record<Field, string>; bullets: Bullet[] }
+/** A degree: its name and label on Home ("BComp (Hons)", "Computer Science"), the majors picked
+ * within it (a BBA major), and the module codes its requirements and majors name. */
+export interface DegreeSource { name: string; label: string; majors?: string[]; codes?: string[] }
+
+/** A generated entry, before the student's edits. `under`: drawn as another line of the entry above
+ * it (a double degree's second degree, under the university). */
+export interface Generated { id: string; fields: Record<Field, string>; bullets: Bullet[]; under?: boolean }
 
 const ayOf = (matric: string, year: number) => { const a = +matric.slice(0, 4) + year - 1; return `${a}-${a + 1}`; };
 const termOfModule = (m: SyncEntry, matric: string) => `${ayOf(matric, m.year)}:${m.sem}`;
@@ -158,12 +162,31 @@ export const suggestSkills = (mods: SyncEntry[]) => skillData.skills
 
 const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
-/** The education entry: NUS, the degree with its second major, minors and college, and the years. */
+/** The full name of each award in a degree's name ("BComp (Hons)" → "Bachelor of Computing"). */
+const AWARDS: Record<string, string> = {
+  BA: 'Bachelor of Arts', BBA: 'Bachelor of Business Administration', BComp: 'Bachelor of Computing', BEng: 'Bachelor of Engineering',
+  BES: 'Bachelor of Environmental Studies', BMus: 'Bachelor of Music', BPharm: 'Bachelor of Pharmacy', BSc: 'Bachelor of Science',
+  BSocSci: 'Bachelor of Social Sciences', LLB: 'Bachelor of Laws',
+};
+/** A degree as a resume writes it: its awards in full, then "in" its majors, else its label, unless the
+ * name already says it ("Bachelor of Business Administration in Applied Business Analytics"). */
+export const degreeLine = (d: DegreeSource) => {
+  const name = d.name.replace(/\s*\([^)]*\)/g, '').split(/\s*\/\s*/).map((x) => AWARDS[x.trim()] ?? x.trim()).join(' / ');
+  const subject = d.majors?.length ? and(d.majors) : d.label;
+  return name.toLowerCase().includes(subject.toLowerCase()) ? name : `${name} in ${subject}`;
+};
+/** The base of a module code, without its letter suffix (CS1231S → CS1231). */
+const base = (code: string) => code.replace(/[A-Z]+$/, '');
+const names = (codes: string[] | undefined, code: string) => !!codes?.some((c) => c === code || base(c) === base(code));
+
+/** The education entry: NUS and the home degree with its second major, minors and college; a second
+ * degree as a line of its own under it. Each degree has the years, and the relevant modules its
+ * requirements name (the home degree has those no other degree names, and the GPA). */
 const education = (src: Sources, r: ResumeState): Generated[] => {
-  if (!src.degree && !src.matric) return [];
-  const deg = src.degree ? `${src.degree.name} in ${src.degree.label}` : '';
+  if (!src.degrees.length && !src.matric) return [];
+  const [home, ...others] = src.degrees;
   const parts = [
-    [deg, src.secondDegree && `${src.secondDegree} (double degree)`].filter(Boolean).join(' and '),
+    home && degreeLine(home),
     src.secondMajor && `Second Major in ${src.secondMajor}`,
     src.minors.length && `${src.minors.length > 1 ? 'Minors' : 'Minor'} in ${and(src.minors)}`,
   ].filter(Boolean) as string[];
@@ -176,13 +199,17 @@ const education = (src: Sources, r: ResumeState): Generated[] => {
     const end = termDates(endTerm).to;
     dates = `${monthYear(start)} – ${monthYear(end)}${end >= src.today ? ' (expected)' : ''}`;
   }
-  const bl: Bullet[] = [];
-  if (r.options.gpa && src.gpa !== null) bl.push({ id: 'gpa', text: `GPA: ${src.gpa.toFixed(2)} / 5.00` });
-  if (r.options.relevant) {
-    const mods = modulesSoFar(src, r.options.planned).filter((m) => r.relevant.includes(m.code));
-    if (mods.length) bl.push({ id: 'relevant', text: `Relevant modules: ${mods.map((m) => `${m.code} ${m.title}`).join(', ')}` });
-  }
-  return [{ id: 'edu:nus', fields: { title: 'National University of Singapore', dates, subtitle: [parts.join(', '), src.college].filter(Boolean).join('; '), location: 'Singapore' }, bullets: bl }];
+  const mods = r.options.relevant ? modulesSoFar(src, r.options.planned).filter((m) => r.relevant.includes(m.code)) : [];
+  const degreeOf = (code: string) => Math.max(0, others.findIndex((d) => names(d.codes, code) && !names(home?.codes, code)) + 1);
+  const relevant = (i: number): Bullet[] => {
+    const mine = mods.filter((m) => degreeOf(m.code) === i);
+    return mine.length ? [{ id: 'relevant', text: `Relevant modules: ${mine.map((m) => m.title).join(', ')}` }] : [];
+  };
+  const gpa: Bullet[] = r.options.gpa && src.gpa !== null ? [{ id: 'gpa', text: `GPA: ${src.gpa.toFixed(2)} / 5.00` }] : [];
+  return [
+    { id: 'edu:nus', fields: { title: 'National University of Singapore', dates, subtitle: [parts.join(', '), src.college].filter(Boolean).join('; '), location: 'Singapore' }, bullets: [...gpa, ...relevant(0)] },
+    ...others.map((d, i): Generated => ({ id: `edu:nus:${i + 2}`, under: true, fields: { title: '', dates, subtitle: degreeLine(d), location: '' }, bullets: relevant(i + 1) })),
+  ];
 };
 
 /** A commitment's entry: its role and organisation, its terms as dates, its notes as bullets. */
@@ -223,6 +250,8 @@ export interface Shown {
   /** fields the student edited */
   edited: Field[];
   on: boolean;
+  /** drawn as another line of the entry above it */
+  under?: boolean;
 }
 
 export const applyEdits = (g: Generated, r: ResumeState): Shown => {
@@ -232,7 +261,7 @@ export const applyEdits = (g: Generated, r: ResumeState): Shown => {
     const e = r.edits[`${g.id}.b.${b.id}`];
     return e === '' ? [] : [{ id: b.id, text: e ?? b.text, edited: e !== undefined, added: false }];
   });
-  return { id: g.id, own: false, fields, bullets: [...gen, ...(r.added[g.id] ?? []).map((b) => ({ ...b, edited: false, added: true }))], edited, on: true };
+  return { id: g.id, own: false, fields, bullets: [...gen, ...(r.added[g.id] ?? []).map((b) => ({ ...b, edited: false, added: true }))], edited, on: true, ...(g.under ? { under: true } : {}) };
 };
 
 /** Whether the student changed anything in a generated entry (what "Reset to Moderated data" undoes). */
@@ -279,6 +308,10 @@ export const build = (src: Sources, r: ResumeState) => {
   });
 };
 
+/** Where the dates go: in Education, beside the degree (the place beside the university, as in
+ * Jake's Resume); elsewhere beside the title. */
+export const datesBeside = (s: SectionId) => s === 'education';
+
 // ── LaTeX ───────────────────────────────────────────────────────────────────────────────────────
 
 /** Text made safe for LaTeX: its special characters written as commands. */
@@ -300,7 +333,10 @@ export const toTex = (name: string, contact: ResumeState['contact'], sections: R
     if (s.id === 'skills') return `\\section{${e(s.title)}}\n\\begin{itemize}[leftmargin=0.15in, label={}]\n  \\small{\\item{${entries.map((x) => e(x.fields.subtitle || x.fields.title)).join(' \\\\ ')}}}\n\\end{itemize}\n`;
     const items = entries.map((x) => {
       const bl = x.bullets.filter((b) => b.text.trim());
-      return `  \\resumeSubheading\n    {${e(x.fields.title)}}{${e(x.fields.dates)}}\n    {${e(x.fields.subtitle)}}{${e(x.fields.location)}}\n${bl.length ? `    \\resumeItemListStart\n${bl.map((b) => `      \\resumeItem{${e(b.text)}}`).join('\n')}\n    \\resumeItemListEnd\n` : ''}`;
+      const f = x.fields, [right, subRight] = datesBeside(s.id) ? [f.location, f.dates] : [f.dates, f.location];
+      const head = x.under ? `  \\resumeSubSubheading\n    {${e(f.subtitle)}}{${e(f.dates)}}\n`
+        : `  \\resumeSubheading\n    {${e(f.title)}}{${e(right)}}\n    {${e(f.subtitle)}}{${e(subRight)}}\n`;
+      return `${head}${bl.length ? `    \\resumeItemListStart\n${bl.map((b) => `      \\resumeItem{${e(b.text)}}`).join('\n')}\n    \\resumeItemListEnd\n` : ''}`;
     }).join('');
     return `\\section{${e(s.title)}}\n  \\resumeSubHeadingListStart\n${items}  \\resumeSubHeadingListEnd\n`;
   }).filter(Boolean).join('\n');
@@ -334,6 +370,12 @@ export const toTex = (name: string, contact: ResumeState['contact'], sections: R
     \\begin{tabular*}{0.97\\textwidth}[t]{l@{\\extracolsep{\\fill}}r}
       \\textbf{#1} & #2 \\\\
       \\textit{\\small#3} & \\textit{\\small #4} \\\\
+    \\end{tabular*}\\vspace{-7pt}
+}
+\\newcommand{\\resumeSubSubheading}[2]{
+    \\item
+    \\begin{tabular*}{0.97\\textwidth}{l@{\\extracolsep{\\fill}}r}
+      \\textit{\\small#1} & \\textit{\\small #2} \\\\
     \\end{tabular*}\\vspace{-7pt}
 }
 \\renewcommand\\labelitemii{$\\vcenter{\\hbox{\\tiny$\\bullet$}}$}

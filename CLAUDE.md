@@ -132,6 +132,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 
 **Resume**
 - Built from Home, the plan, released grades and commitments (work → Experience; CCAs and committees → Leadership & Activities; competitions → Awards); Projects and skills added by the student; the matric number never appears
+- Education: NUS once with its place, then each degree in full on its own line ("Bachelor of Business Administration in Applied Business Analytics") with its dates and the relevant modules its own requirements name; the home degree carries the GPA, second major, minors and college
 - An A4 page in the Jake's Resume style (MIT, credited), edited in place; edited text is kept over the app's data and marked, with "Reset to Moderated data" per entry
 - Download PDF and .tex under the page; the side panel (below on phones) starts level with the page: contact, GPA (off by default), relevant modules, planned items (off by default), suggested and own skills, sections and entries dragged or moved, switched on and off, added and deleted
 - Download PDF (print stylesheet, A4) and .tex (escaped)
