@@ -8,7 +8,7 @@ import { HOME_DATA } from '../lib/home/data';
 import { appliesTo, score, type EntriesPart, type Scheme } from '../lib/points/engine';
 import { changeChoices, entriesFor, inputsFor, POINTS_KEY, readPicks, readPoints, SCHEMES, semestersDone, writePick, type SchemeChoices } from '../lib/points/inputs';
 import { newId } from '../lib/commitments';
-import { Button, Icon, IconButton, fieldClass, Segmented } from '../ui';
+import { Button, Icon, fieldClass, Segmented } from '../ui';
 import { Found } from '../lib/found';
 
 const ayLabel = (ay: string) => `AY${ay.slice(2, 4)}/${ay.slice(7, 9)}`;
@@ -124,6 +124,12 @@ const NumField = ({ label, value, placeholder, onChange }: { label: string; valu
   return <input className={fieldClass('num')} inputMode="decimal" aria-label={label} placeholder={placeholder} value={text}
     onChange={(e) => { setText(e.target.value); onChange(num(e.target.value)); }} />;
 };
+/** A name given to an entry, or (empty) the commitment's own again. */
+const setText = (vs: Record<string, string> | undefined, k: string, v: string) => {
+  const out = { ...vs };
+  if (v.trim()) out[k] = v; else delete out[k];
+  return out;
+};
 const setValue = (vs: Record<string, number> | undefined, k: string, v: number | null) => {
   const out = { ...vs };
   if (v === null) delete out[k]; else out[k] = v;
@@ -134,40 +140,57 @@ const EntriesBlock = ({ p, head, c, commitments, dropped, years, set }: {
   years: string[]; set: (fn: (c: SchemeChoices) => SchemeChoices) => void;
 }) => {
   const list = entriesFor(p, commitments, c);
+  const [open, setOpen] = useState<string[]>([]);
+  const toggle = (k: string) => setOpen((o) => (o.includes(k) ? o.filter((x) => x !== k) : [...o, k]));
   const manual = (fn: (l: NonNullable<SchemeChoices['manual']>[string]) => NonNullable<SchemeChoices['manual']>[string]) =>
     set((x) => ({ ...x, manual: { ...x.manual, [p.id]: fn(x.manual?.[p.id] ?? []) } }));
+  const add = () => {
+    const id = newId();
+    manual((l) => [...l, { id, label: '', ay: years.find((y) => y >= String(new Date().getFullYear() - 1)) ?? years[0], level: p.levels[0]?.id ?? null }]);
+    setOpen((o) => [...o, `${p.id}:${id}`]);
+  };
   return (
     <div className="pt-part">{head}
       <ul className="pt-entries">
         {list.map((e) => {
           const why = dropped.find((d) => d.id === e.id)?.why
             ?? (p.minWeeks && e.weeks != null && e.weeks < p.minWeeks ? `shorter than ${p.minWeeks} weeks` : undefined);
+          const name = e.label || 'Untitled', at = ayLabel(e.ay), isOpen = open.includes(e.key);
           return (
-            <li key={e.id} className={!e.on || why ? 'out' : undefined}>
-              {e.commitment ? (
-                <label className="pt-on"><input type="checkbox" checked={e.on} aria-label={`Count ${e.label}, ${ayLabel(e.ay)}`}
+            <li key={e.key} className={`pt-card${!e.on || why ? ' out' : ''}`}>
+              <div className="pt-card-h">
+                <input type="checkbox" checked={e.on} aria-label={`Count ${name}, ${at}`}
                   onChange={(ev) => set((x) => ({ ...x, off: ev.target.checked ? (x.off ?? []).filter((k) => k !== e.key) : [...(x.off ?? []), e.key] }))} />
-                  <span>{e.label}</span></label>
-              ) : (
-                <input className="ui-field pt-name" aria-label="Entry name" value={e.label} placeholder="What it was"
-                  onChange={(ev) => manual((l) => l.map((x) => (x.id === e.id ? { ...x, label: ev.target.value } : x)))} />
-              )}
-              {e.commitment ? <small>{ayLabel(e.ay)}</small> : (
-                <select className="ui-field" aria-label={`Year of ${e.label || 'entry'}`} value={e.ay} onChange={(ev) => manual((l) => l.map((x) => (x.id === e.id ? { ...x, ay: ev.target.value } : x)))}>
-                  {years.map((y) => <option key={y} value={y}>{ayLabel(y)}</option>)}
-                </select>
-              )}
-              <select className="ui-field" aria-label={`Level of ${e.label || 'entry'}, ${ayLabel(e.ay)}`} value={e.level ?? ''}
-                onChange={(ev) => set((x) => ({ ...x, levels: { ...x.levels, [e.key]: ev.target.value } }))}>
-                {p.levels.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
-              </select>
-              {!e.commitment && <IconButton kind="remove" quiet label={`Remove ${e.label || 'entry'}`} onClick={() => manual((l) => l.filter((x) => x.id !== e.id))} />}
+                <button type="button" className="pt-card-t" aria-expanded={isOpen} aria-label={`${name}, ${at}: ${isOpen ? 'close' : 'edit'}`} onClick={() => toggle(e.key)}>
+                  <b>{name}</b>
+                  <small>{at} · {p.levels.find((l) => l.id === e.level)?.label ?? ''}</small>
+                  <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg>
+                </button>
+              </div>
               {why && <small className="pt-why" role="alert"><Icon name="warn" /> {why[0].toUpperCase() + why.slice(1)}</small>}
+              {isOpen && (
+                <div className="pt-card-b">
+                  <label className="pt-f wide"><span>Name</span>
+                    <input className="ui-field" aria-label="Entry name" value={e.label} placeholder={e.commitment ? '' : 'What it was'}
+                      onChange={(ev) => { const v = ev.target.value; if (e.commitment) set((x) => ({ ...x, labels: setText(x.labels, e.key, v) })); else manual((l) => l.map((x) => (x.id === e.id ? { ...x, label: v } : x))); }} /></label>
+                  <label className="pt-f"><span>Year</span>
+                    <select className="ui-field" aria-label={`Year of ${name}`} value={e.ay} disabled={!!e.commitment}
+                      onChange={(ev) => manual((l) => l.map((x) => (x.id === e.id ? { ...x, ay: ev.target.value } : x)))}>
+                      {(years.includes(e.ay) ? years : [e.ay, ...years]).map((y) => <option key={y} value={y}>{ayLabel(y)}</option>)}
+                    </select></label>
+                  <label className="pt-f"><span>Level</span>
+                    <select className="ui-field" aria-label={`Level of ${name}, ${at}`} value={e.level ?? ''}
+                      onChange={(ev) => set((x) => ({ ...x, levels: { ...x.levels, [e.key]: ev.target.value } }))}>
+                      {p.levels.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+                    </select></label>
+                  {!e.commitment && <Button look="line" className="pt-del" onClick={() => manual((l) => l.filter((x) => x.id !== e.id))}>Delete entry</Button>}
+                </div>
+              )}
             </li>
           );
         })}
       </ul>
-      <Button look="line" icon="plus" onClick={() => manual((l) => [...l, { id: newId(), label: '', ay: years.find((y) => y >= String(new Date().getFullYear() - 1)) ?? years[0], level: p.levels[0]?.id ?? null }])}>Add {p.label}</Button>
+      <Button look="line" icon="plus" onClick={add}>Add {p.label}</Button>
     </div>
   );
 };

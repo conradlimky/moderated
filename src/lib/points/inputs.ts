@@ -20,8 +20,10 @@ export interface SchemeChoices {
   manual?: Record<string, Entry[]>;
   /** a level chosen for an entry (by `<part>:<entry id>`), over the one its role suggests */
   levels?: Record<string, string>;
-  /** entries from commitments switched off (`<part>:<entry id>`) */
+  /** entries switched off (`<part>:<entry id>`), from commitments or added by hand */
   off?: string[];
+  /** a name given here to an entry from a commitment (`<part>:<entry id>`) */
+  labels?: Record<string, string>;
   counts?: Record<string, number>;
   /** values filled in where the scheme publishes none */
   values?: Record<string, number>;
@@ -43,6 +45,7 @@ export const normalizePoints = (v: unknown): PointsState => {
       ...(typeof c.gpa === 'number' || c.gpa === null ? { gpa: c.gpa as number | null } : {}),
       manual: isObj(c.manual) ? Object.fromEntries(Object.entries(c.manual).map(([k, l]) => [k, Array.isArray(l) ? l.flatMap(entry) : []])) : {},
       levels: strs(c.levels),
+      labels: strs(c.labels),
       off: Array.isArray(c.off) ? c.off.filter((x): x is string => typeof x === 'string') : [],
       counts: nums(c.counts),
       values: nums(c.values),
@@ -72,21 +75,32 @@ export const weeksOf = (c: Commitment) => {
 };
 
 const ayOf = (date: string) => { const y = ayStart(new Date(date)); return `${y}-${y + 1}`; };
-/** Entries made from commitments for a part: one per commitment of its types per academic year it runs. */
+/** Commitments of the same type, name and role are one appointment (a term carried on to the next
+ * is saved as a new commitment): one commitment over all their terms and times, by the first's id. */
+export const appointments = (commitments: Commitment[]): Commitment[] => {
+  const by = new Map<string, Commitment>();
+  for (const c of commitments) {
+    const k = [c.type, c.name, c.role ?? ''].map((x) => x.trim().toLowerCase()).join('|');
+    const had = by.get(k);
+    by.set(k, had ? { ...had, terms: [...new Set([...had.terms, ...c.terms])].sort(), entries: [...had.entries, ...c.entries] } : c);
+  }
+  return [...by.values()];
+};
+/** Entries made from commitments for a part: one per appointment of its types per academic year it runs. */
 export const fromCommitments = (p: EntriesPart, commitments: Commitment[]): (Entry & { commitment: string })[] =>
-  commitments.filter((c) => p.from?.includes(c.type)).flatMap((c) =>
+  appointments(commitments).filter((c) => p.from?.includes(c.type)).flatMap((c) =>
     [...new Set([...c.terms.map((t) => t.slice(0, 9)), ...c.entries.flatMap((e) => (e.kind === 'once' ? [ayOf(e.date)] : []))])].sort().slice(p.per === 'commitment' ? -1 : 0).map((ay) => ({
       id: p.per === 'commitment' ? c.id : `${c.id}@${ay}`, commitment: c.id, ay,
       label: `${c.name || 'Untitled'}${c.role ? ` (${c.role})` : ''}`,
       level: levelFor(c.role, p.levels), weeks: weeksOf(c),
     })));
 
-/** Every entry a part has: from commitments (unless switched off) and by hand, with chosen levels.
+/** Every entry a part has: from commitments and by hand, each on unless switched off, with chosen names and levels.
  * Choices are kept per part (`key`), so one commitment can be at different levels in different parts. */
 export const entriesFor = (p: EntriesPart, commitments: Commitment[], c: SchemeChoices) => {
-  const auto = fromCommitments(p, commitments).map((e) => ({ ...e, key: `${p.id}:${e.id}` })).map((e) => ({ ...e, on: !c.off?.includes(e.key) }));
-  const manual = (c.manual?.[p.id] ?? []).map((e) => ({ ...e, key: `${p.id}:${e.id}`, commitment: null as string | null, on: true }));
-  return [...auto, ...manual].map((e) => ({ ...e, level: c.levels?.[e.key] ?? e.level }));
+  const auto = fromCommitments(p, commitments).map((e) => ({ ...e, key: `${p.id}:${e.id}` })).map((e) => ({ ...e, label: c.labels?.[e.key] || e.label }));
+  const manual = (c.manual?.[p.id] ?? []).map((e) => ({ ...e, key: `${p.id}:${e.id}`, commitment: null as string | null }));
+  return [...auto, ...manual].map((e) => ({ ...e, on: !c.off?.includes(e.key), level: c.levels?.[e.key] ?? e.level }));
 };
 
 /** Semesters 1 and 2 finished (exams over) between matriculating and today. */

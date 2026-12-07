@@ -26,16 +26,36 @@ test('a Business School student sees the exchange points from their commitments,
   await s.getByLabel('GPA for Business School exchange (SEP) points').fill('4');
   // GPA 48 + CCA 3 + leadership 5 (President) + achievement 5 (Champion) = 61
   await expect(s.getByRole('status')).toHaveText('61/100');
+  await s.getByRole('button', { name: 'Jazz Band (President), AY26/27: edit' }).first().click();
   await s.getByLabel('Level of Jazz Band (President), AY26/27').first().selectOption({ label: '2+ long-term activities' });
   await expect(s.getByRole('status')).toHaveText('63/100');
   await s.getByRole('button', { name: 'Add Caring for Community' }).click();
-  await s.getByLabel('Entry name').fill('Food bank');
+  await s.getByLabel('Entry name').last().fill('Food bank');
   await expect(s.getByRole('status')).toHaveText('64/100');
-  await page.screenshot({ path: '/private/tmp/claude-501/s/483679998764/scratchpad/p5.png', fullPage: true });
+  // a card switched off stops counting; one given a new name keeps its level
+  await s.getByRole('checkbox', { name: /^Count Food bank/ }).uncheck();
+  await expect(s.getByRole('status')).toHaveText('63/100');
+  await s.getByRole('checkbox', { name: /^Count Food bank/ }).check();
+  await s.getByLabel('Entry name').first().fill('NUS Jazz Band');
+  await expect(s.getByRole('button', { name: 'NUS Jazz Band, AY26/27: close' })).toBeVisible();
+  await expect(s.getByRole('status')).toHaveText('64/100');
   const c = (await points(page))['bba-sep'];
   expect(c.gpa).toBe(4);
   expect(c.levels['cca:band']).toBe('long2');
   expect(c.manual.community[0].label).toBe('Food bank');
+  expect(c.labels['cca:band']).toBe('NUS Jazz Band');
+  expect(c.off).toEqual([]);
+});
+
+test('a commitment carried on to the next term counts once', async ({ page }) => {
+  await page.route(/api\.nusmods\.com/, (r) => r.abort());
+  const head = (id: string, term: string) => ({ id, name: 'BizConnect', type: 'committee', role: 'Events Head', terms: [term], entries: [] });
+  await seed(page, {
+    'moderated.profile': { v: 1, name: 'Tester', matric: '2025-2026', minorIds: [], pathways: [], degree: DEG['business-administration'], majorId: 'business-administration' },
+    'moderated.commitments': { v: 1, items: [head('s1', '2025-2026:1'), head('s2', '2025-2026:2')] },
+  }, '#calculator');
+  const s = page.getByRole('region', { name: 'SEP points' });
+  await expect(s.getByRole('checkbox', { name: /^Count BizConnect/ })).toHaveCount(1);
 });
 
 test('a hall resident gets Hall points first, worked out with nothing to look up; a student it does not apply to sees none', async ({ page }) => {

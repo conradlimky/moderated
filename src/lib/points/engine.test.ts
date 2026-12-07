@@ -73,9 +73,15 @@ describe('points engine', () => {
     });
     expect(list.map((e) => [e.id, e.level, e.on])).toEqual([['band@2026-2027', 'member', false], ['m1', 'leader', true]]);
   });
+  it('counts commitments of the same type, name and role once, over all their terms', async () => {
+    const { appointments } = await import('./inputs');
+    const c = (id: string, term: string, role = 'Events Head') => ({ id, name: 'BizConnect', type: 'committee' as const, role, terms: [term], entries: [] });
+    const a = appointments([c('s1', '2025-2026:1'), c('s2', '2025-2026:2'), c('x', '2025-2026:2', 'Member')]);
+    expect(a.map((x) => [x.id, x.terms])).toEqual([['s1', ['2025-2026:1', '2025-2026:2']], ['x', ['2025-2026:2']]]);
+  });
   it('reads saved choices, leaving out anything malformed', () => {
     expect(normalizePoints({ v: 1, schemes: { a: { gpa: 4, counts: { x: 2, y: 'no' }, manual: { cca: [{ id: 'm', label: 'L', ay: '2026-2027' }, 5] } } } }))
-      .toEqual({ a: { gpa: 4, counts: { x: 2 }, values: {}, levels: {}, off: [], manual: { cca: [{ id: 'm', label: 'L', ay: '2026-2027', level: null }] } } });
+      .toEqual({ a: { gpa: 4, counts: { x: 2 }, values: {}, levels: {}, labels: {}, off: [], manual: { cca: [{ id: 'm', label: 'L', ay: '2026-2027', level: null }] } } });
   });
   it('every scheme file is well formed: a status, a source, parts that add up', () => {
     for (const s of SCHEMES) {
