@@ -74,13 +74,15 @@ export interface ResumeState {
   relevant: string[];
   /** skills on the resume: picked suggestions and the student's own */
   skills: string[];
+  /** the line (group) each of the student's own skills goes on, by skill: "Languages" */
+  skillGroups: Record<string, string>;
 }
 
 const bySection = <T>(f: () => T) => Object.fromEntries(SECTIONS.map((s) => [s, f()])) as Record<SectionId, T>;
 export const blankResume = (): ResumeState => ({
   contact: { email: '', phone: '', extra: [] }, edits: {}, removed: [], added: {}, points: {}, custom: [], own: bySection(() => []),
   layout: { sections: [...SECTIONS], order: bySection(() => []), enabled: bySection(() => []), seen: bySection(() => []) },
-  options: { gpa: true, relevant: true }, relevant: [], skills: [],
+  options: { gpa: true, relevant: true }, relevant: [], skills: [], skillGroups: {},
 });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -123,6 +125,14 @@ export const normalizeResume = (v: unknown): ResumeState => {
   if (isObj(v.options)) out.options = { gpa: v.options.gpa !== false, relevant: v.options.relevant !== false };
   out.relevant = strs(v.relevant);
   out.skills = strs(v.skills);
+  if (isObj(v.skillGroups)) out.skillGroups = Object.fromEntries(Object.entries(v.skillGroups).filter((e): e is [string, string] => typeof e[1] === 'string' && !!e[1].trim()));
+  // an older save had one Skills line, which the student may have edited: its skills become theirs
+  const line = out.edits['skills.subtitle'];
+  if (line !== undefined) {
+    const { 'skills.subtitle': _, ...edits } = out.edits;
+    out.edits = edits;
+    out.skills = [...new Set(line.split(',').map((x) => x.trim()).filter(Boolean))];
+  }
   return out;
 };
 export const readResume = () => normalizeResume(storage.readJSON<unknown>(RESUME_KEY, null));
@@ -191,6 +201,13 @@ const ayOf = (matric: string, year: number) => { const a = +matric.slice(0, 4) +
 /** Every module in the plan, in the order they are taken. */
 export const planModules = (src: Sources) =>
   !src.matric ? [] : [...src.modules].sort((a, b) => a.year - b.year || a.sem - b.sem || a.code.localeCompare(b.code));
+
+/** The line a skill goes on under Skills: the student's own group for it, else its group in the
+ * skills data, else "Skills". */
+export const skillGroup = (r: ResumeState, skill: string) =>
+  r.skillGroups[skill]?.trim() || skillData.skills.find((s) => s.skill === skill)?.group || 'Skills';
+/** Every group in the skills data and the student's own, A to Z. */
+export const skillGroupNames = (r: ResumeState) => [...new Set([...skillData.skills.map((s) => s.group), ...Object.values(r.skillGroups)])].sort();
 
 /** Skills suggested by module titles (one rule: a skill's word appears in a title), A to Z. */
 export const suggestSkills = (mods: SyncEntry[]) => skillData.skills
@@ -277,7 +294,9 @@ export const generate = (src: Sources, r: ResumeState): Record<SectionId, Genera
       .sort((a, b) => latest(b.terms).localeCompare(latest(a.terms)) || a.name.localeCompare(b.name))
       .map((c) => fromCommitment(c, src.today, SECTION_PLACE[s]));
   }
-  if (r.skills.length) out.skills = [{ id: 'skills', fields: { title: 'Skills', dates: '', subtitle: r.skills.join(', '), location: '' }, bullets: [] }];
+  // a line per group, in the order the student first picked a skill of it
+  const groups = [...new Set(r.skills.map((s) => skillGroup(r, s)))];
+  out.skills = groups.map((g) => ({ id: `skills:${g}`, fields: { title: g, dates: '', subtitle: r.skills.filter((s) => skillGroup(r, s) === g).join(', '), location: '' }, bullets: [] }));
   return out;
 };
 
@@ -379,8 +398,43 @@ export const texEscape = (t: string) => t
   .replace(/([&%$#_{}])/g, '\\$1')
   .replace(/~/g, '\\textasciitilde{}')
   .replace(/\^/g, '\\textasciicircum{}')
+  .replace(/</g, '\\textless{}').replace(/>/g, '\\textgreater{}')
   .replace(/\u0000/g, '\\textbackslash{}')
-  .replace(/–/g, '--').replace(/—/g, '---');
+  .replace(/–/g, '--').replace(/—/g, '---')
+  .replace(/‘/g, '`').replace(/’/g, "'").replace(/“/g, '``').replace(/”/g, "''")
+  .replace(/…/g, '\\ldots{}').replace(/[\u00a0\u2007\u202f]/g, ' ');
+
+/** Bold in a point: the text between two `**`, made bold on the page and in the .tex. */
+export const boldParts = (t: string): { text: string; bold: boolean }[] => {
+  const parts = t.split('**');
+  // an unclosed ** is only text
+  if (parts.length % 2 === 0) parts.splice(-2, 2, `${parts[parts.length - 2]}**${parts[parts.length - 1]}`);
+  return parts.map((text, i) => ({ text, bold: i % 2 === 1 })).filter((p) => p.text);
+};
+const fromParts = (parts: { text: string; bold: boolean }[]) => {
+  const merged: { text: string; bold: boolean }[] = [];
+  for (const p of parts) { const last = merged[merged.length - 1]; if (last && last.bold === p.bold) last.text += p.text; else if (p.text) merged.push({ ...p }); }
+  return merged.map((p) => (p.bold ? `**${p.text}**` : p.text)).join('');
+};
+/** Where the `i`th character of a point (marks included) falls in its plain text. */
+export const plainOffset = (t: string, i: number) => {
+  const marks: number[] = [];
+  for (let j = t.indexOf('**'); j >= 0; j = t.indexOf('**', j + 2)) marks.push(j);
+  if (marks.length % 2) marks.pop(); // an unclosed ** is only text
+  let n = 0;
+  for (let j = 0; j < i && j < t.length; j++) if (marks.includes(j)) j++; else n++;
+  return n;
+};
+/** Bold or not, characters `a` to `b` of a point's plain text: all bold already, they stop being
+ * bold; otherwise they all become bold. */
+export const toggleBold = (t: string, a: number, b: number) => {
+  const chars = boldParts(t).flatMap((p) => [...p.text].map((c) => ({ c, bold: p.bold })));
+  const lo = Math.max(0, Math.min(a, b)), hi = Math.min(chars.length, Math.max(a, b));
+  if (lo >= hi) return t;
+  const on = !chars.slice(lo, hi).every((x) => x.bold);
+  return fromParts(chars.map((x, i) => ({ text: x.c, bold: i >= lo && i < hi ? on : x.bold })));
+};
+const texRich = (t: string) => boldParts(t).map((p) => (p.bold ? `\\textbf{${texEscape(p.text)}}` : texEscape(p.text))).join('');
 
 /** The resume as a LaTeX file in the style of Jake's Resume (MIT licence, github.com/jakegut/resume). */
 /** The contact line's icon in LaTeX (fontawesome5), as on the page. */
@@ -396,13 +450,13 @@ export const toTex = (name: string, contact: Contact, sections: ReturnType<typeo
   const body = sections.map((s) => {
     const entries = s.entries.filter((x) => x.on);
     if (!entries.length) return '';
-    if (s.id === 'skills') return `\\section{${e(s.title)}}\n\\begin{itemize}[leftmargin=0.15in, label={}]\n  \\small{\\item{${entries.map((x) => e(x.fields.subtitle || x.fields.title)).join(' \\\\ ')}}}\n\\end{itemize}\n`;
+    if (s.id === 'skills') return `\\section{${e(s.title)}}\n\\begin{itemize}[leftmargin=0.15in, label={}]\n  \\small{\\item{\n${entries.map((x) => `    \\textbf{${e(x.fields.title)}}{: ${e(x.fields.subtitle)}}`).join(' \\\\\n')}\n  }}\n\\end{itemize}\n`;
     const items = entries.map((x) => {
       const bl = x.bullets.filter((b) => b.text.trim());
       const f = x.fields, [right, subRight] = datesBeside(s.id) ? [f.location, f.dates] : [f.dates, f.location];
       const head = x.under ? `  \\resumeSubSubheading\n    {${e(f.subtitle)}}{${e(f.dates)}}\n`
         : `  \\resumeSubheading\n    {${e(f.title)}}{${e(right)}}\n    {${e(f.subtitle)}}{${e(subRight)}}\n`;
-      return `${head}${bl.length ? `    \\resumeItemListStart\n${bl.map((b) => `      \\resumeItem{${e(b.text)}}`).join('\n')}\n    \\resumeItemListEnd\n` : ''}`;
+      return `${head}${bl.length ? `    \\resumeItemListStart\n${bl.map((b) => `      \\resumeItem{${texRich(b.text)}}`).join('\n')}\n    \\resumeItemListEnd\n` : ''}`;
     }).join('');
     return `\\section{${e(s.title)}}\n  \\resumeSubHeadingListStart\n${items}  \\resumeSubHeadingListEnd\n`;
   }).filter(Boolean).join('\n');

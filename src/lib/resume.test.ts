@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Commitment } from './commitments';
 import {
-  addSection, blankResume, build, freshPoint, removeSection, renameSection, isOn, moveEntry, movePoint, moveSection, normalizeResume, ordered, setOn, suggestSkills, termDates, termRange, texEscape, toTex, type ResumeState, type Sources,
+  addSection, blankResume, boldParts, build, freshPoint, plainOffset, toggleBold, removeSection, renameSection, isOn, moveEntry, movePoint, moveSection, normalizeResume, ordered, setOn, suggestSkills, termDates, termRange, texEscape, toTex, type ResumeState, type Sources,
 } from './resume';
 
 const cm = (id: string, type: Commitment['type'], o: Partial<Commitment> = {}): Commitment => ({ id, name: id, type, terms: ['2025-2026:1'], entries: [], ...o });
@@ -123,6 +123,22 @@ describe('resume', () => {
   it('suggests skills from module titles', () => {
     expect(suggestSkills(SRC.modules)).toEqual(['Data Structures & Algorithms', 'Machine Learning']);
   });
+  it('puts skills on a line per group, in the order first picked; an older edited Skills line becomes the student\'s skills', () => {
+    const s: ResumeState = { ...blankResume(), skills: ['Machine Learning', 'Python', 'Programming', 'Figma'], skillGroups: { Python: 'Languages', Figma: ' ' } };
+    expect(section(build(SRC, s), 'skills').entries.map((e) => [e.id, e.fields.title, e.fields.subtitle])).toEqual([
+      ['skills:Data & AI', 'Data & AI', 'Machine Learning'], ['skills:Languages', 'Languages', 'Python'], ['skills:Computing', 'Computing', 'Programming'], ['skills:Skills', 'Skills', 'Figma']]);
+    const old = normalizeResume({ skills: ['A'], edits: { 'skills.subtitle': 'Python, SQL,  Python', 'c:band.title': 'X' } });
+    expect([old.skills, old.edits]).toEqual([['Python', 'SQL'], { 'c:band.title': 'X' }]);
+  });
+  it('makes selected words of a point bold, or not, with ** marks', () => {
+    expect(boldParts('Cut costs by **30%** in **Q1**')).toEqual([{ text: 'Cut costs by ', bold: false }, { text: '30%', bold: true }, { text: ' in ', bold: false }, { text: 'Q1', bold: true }]);
+    expect(boldParts('a ** b')).toEqual([{ text: 'a ** b', bold: false }]); // unclosed: only text
+    expect(toggleBold('Cut costs by 30%', 13, 16)).toBe('Cut costs by **30%**');
+    expect(toggleBold('Cut costs by **30%**', 13, 16)).toBe('Cut costs by 30%');
+    expect(toggleBold('Cut **costs** by 30%', 0, 9)).toBe('**Cut costs** by 30%'); // partly bold: all bold
+    expect(toggleBold('abc', 1, 1)).toBe('abc');
+    expect(plainOffset('a **bc** d', 5)).toBe(3); // marks don't count
+  });
   it('reads saved data, leaving out anything malformed', () => {
     const s = normalizeResume({ contact: { email: 'a@b.c', phone: 3 }, layout: { sections: ['skills', 'nope'], order: { education: ['x', 1] } }, own: { projects: [{ id: 'p', title: 'App', bullets: [{ id: 'b', text: 'Built' }, 2] }] } });
     expect(s.contact).toEqual({ email: 'a@b.c', phone: '', extra: [] });
@@ -136,7 +152,8 @@ describe('resume', () => {
   });
   it('escapes text for LaTeX and writes the Jake\'s Resume structure', () => {
     expect(texEscape('R&D 50% $5 #1 a_b {x} ~ ^ \\ Aug – May')).toBe('R\\&D 50\\% \\$5 \\#1 a\\_b \\{x\\} \\textasciitilde{} \\textasciicircum{} \\textbackslash{} Aug -- May');
-    const tex = toTex('Tan & Co', { email: 'a@b.c', phone: '9123 4567', extra: [{ id: 'l', kind: 'linkedin', label: '', value: 'linkedin.com/in/tan' }, { id: 'e', kind: 'github', label: '', value: '' }] }, build(SRC, { ...blankResume(), skills: ['C++', 'R&D'] }));
+    expect(texEscape('“Best” team’s demo… a<b>c\u00a0d')).toBe("``Best'' team's demo\\ldots{} a\\textless{}b\\textgreater{}c d");
+    const tex = toTex('Tan & Co', { email: 'a@b.c', phone: '9123 4567', extra: [{ id: 'l', kind: 'linkedin', label: '', value: 'linkedin.com/in/tan' }, { id: 'e', kind: 'github', label: '', value: '' }] }, build(SRC, { ...blankResume(), skills: ['C++', 'R&D', 'Programming'], own: { ...blankResume().own, projects: [{ id: 'p', title: 'App', subtitle: '', dates: '', location: '', bullets: [{ id: 'b', text: 'Grew users **50%**' }] }] } }));
     expect(tex).toContain('\\textbf{\\Huge \\scshape Tan \\& Co}');
     expect(tex).toContain('\\faPhone~9123 4567 $|$ \\faEnvelope~a@b.c $|$ \\faLinkedin~linkedin.com/in/tan');
     expect(tex).not.toContain('faGithub'); // an empty field is left out
@@ -144,8 +161,9 @@ describe('resume', () => {
     expect(tex).toContain('\\resumeSubheading\n    {President}{Aug 2025 -- Present}\n    {NUS Jazz Band}{National University of Singapore}');
     expect(tex).toContain('\\resumeItem{Led 40 members}');
     expect(tex).toContain('\\section{Skills}');
-    expect(tex).toContain('C++, R\\&D');
-    expect(tex).not.toContain('\\section{Projects}'); // empty sections are left out
+    expect(tex).toContain('\\textbf{Skills}{: C++, R\\&D} \\\\\n    \\textbf{Computing}{: Programming}');
+    expect(tex).toContain('\\resumeItem{Grew users \\textbf{50\\%}}');
+    expect(tex).not.toContain('\\section{Experience}'); // empty sections are left out
     expect(tex).toContain('jakegut/resume');
   });
 });

@@ -5,17 +5,6 @@ the **Calculator**, the **Planner** (with Progress and Explore), the **Timetable
 **Resume**. React 19 + TypeScript + Vite + Tailwind, no backend: everything is saved in
 the browser's storage.
 
-## Design rules
-
-- **No notes in the product.** No earmarks, notes, disclaimers, sources, "how it is
-  calculated" text or long instructions anywhere the app shows text. Labels, values and
-  controls only. The one exception is a **warning** about something the student entered
-  (a clash, a CCA under the minimum length, an entry that isn't counted). Show it next to
-  that thing, in a few words.
-- **Black, white and orange.** Every design element (the stationery headers, icons, buttons,
-  accents) uses the site's colours: ink black, paper white and the orange `--pin`, on the
-  blue page. No new hues. A highlighter is orange, a clip is black, a tag is orange.
-
 ## Setup
 
 You need [Node.js](https://nodejs.org) 20 or newer (`node -v` to check).

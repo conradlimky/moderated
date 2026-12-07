@@ -16,7 +16,7 @@ import { getDegree } from '../lib/compose';
 import { HOME_DATA, type HomeDegree } from '../lib/home/data';
 import { fromBusinessMajors } from '../lib/specialisations';
 import {
-  addSection, build, CONTACT_KINDS, CONTACT_LABELS, datesBeside, freshPoint, planModules, moveEntry, movePoint, moveSection, readResume, removeSection, renameSection, RESUME_KEY, SECTION_PLACE, setOn, suggestSkills, toTex, writeResume,
+  addSection, build, CONTACT_KINDS, CONTACT_LABELS, boldParts, datesBeside, freshPoint, planModules, plainOffset, skillGroupNames, toggleBold, moveEntry, movePoint, moveSection, readResume, removeSection, renameSection, RESUME_KEY, SECTION_PLACE, setOn, suggestSkills, toTex, writeResume,
   type ContactField, type ContactKind, type DegreeSource, type Field, type ResumeState, type SectionId, type Shown, type Sources,
 } from '../lib/resume';
 import { Button, IconButton, PickChip, Toggle } from '../ui';
@@ -110,7 +110,7 @@ export const ResumeApp = () => {
           <section key={s.id} className="rs-sec" aria-label={s.title}>
             <h2>{s.title}</h2>
             {s.id === 'skills' ? on.map((e) => (
-              <p key={e.id} className="rs-skills"><b>Skills: </b><Editable label="Skills" value={e.fields.subtitle} onChange={(t) => setText(e, s.id, 'subtitle', t)} /></p>
+              <p key={e.id} className="rs-skills"><b>{e.fields.title}: </b><Editable label={`Skills: ${e.fields.title}`} value={e.fields.subtitle} onChange={(t) => setText(e, s.id, 'subtitle', t)} /></p>
             )) : on.map((e) => (
               <div key={e.id} className={`rs-entry${e.under ? ' rs-under' : ''}`}>
                 {!e.under && <div className="rs-row"><b><Editable label={`${s.title}: title`} value={e.fields.title} placeholder="Title" onChange={(t) => setText(e, s.id, 'title', t)} /></b>
@@ -118,7 +118,7 @@ export const ResumeApp = () => {
                 <div className="rs-row rs-sub"><i><Editable label={`${e.fields.title || s.title}: ${s.id === 'education' ? 'degree' : 'organisation'}`} value={e.fields.subtitle} placeholder="Organisation" onChange={(t) => setText(e, s.id, 'subtitle', t)} /></i>
                   <i>{datesBeside(s.id) ? dates(e, s.id) : place(e, s.id)}</i></div>
                 {e.bullets.length > 0 && <ul>{e.bullets.map((b) => (
-                  <li key={b.id}><Editable label={`${e.fields.title}: point`} value={b.text} placeholder="What you did" onChange={(t) => setBullet(e, s.id, b, t)} /></li>
+                  <li key={b.id}><Editable rich label={`${e.fields.title}: point`} value={b.text} placeholder="What you did" onChange={(t) => setBullet(e, s.id, b, t)} /></li>
                 ))}</ul>}
               </div>
             ))}
@@ -146,18 +146,53 @@ export const ResumeApp = () => {
 };
 
 /** Text on the page, edited in place; saved on every keystroke. While it has focus the page never
- * rewrites it (so the cursor stays put). Enter finishes the line. */
-const Editable = ({ value, onChange, label, placeholder }: { value: string; onChange: (t: string) => void; label: string; placeholder?: string }) => {
+ * rewrites it (so the cursor stays put). Enter finishes the line. A `rich` text (a point) shows its
+ * bold, and ⌘B / Ctrl+B makes the selected words bold or not. */
+const Editable = ({ value, onChange, label, placeholder, rich }: { value: string; onChange: (t: string) => void; label: string; placeholder?: string; rich?: boolean }) => {
   const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (el && document.activeElement !== el && el.textContent !== value) el.textContent = value;
-  }, [value]);
+    if (el && document.activeElement !== el && read(el, rich) !== value) draw(el, value, rich);
+  }, [value, rich]);
   return (
     <span ref={ref} className="rs-edit" role="textbox" aria-label={label} contentEditable="plaintext-only" suppressContentEditableWarning tabIndex={0}
-      data-placeholder={placeholder} onInput={(e) => onChange((e.currentTarget.textContent ?? '').replace(/\n/g, ' '))}
-      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} />
+      data-placeholder={placeholder} onInput={(e) => onChange(read(e.currentTarget, rich))}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); }
+        if (rich && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+          e.preventDefault();
+          const el = e.currentTarget, [a, b] = selectionIn(el);
+          const next = toggleBold(read(el, true), a, b);
+          draw(el, next, true);
+          select(el, a, b);
+          onChange(next);
+        }
+      }} />
   );
+};
+/** An editable's text: with bold marks (`**`) around its bold runs when rich. */
+const read = (el: HTMLElement, rich?: boolean) => (!rich ? el.textContent ?? ''
+  : [...el.childNodes].map((n) => (n.nodeName === 'B' ? `**${n.textContent}**` : n.textContent)).join('').replace(/\*{4}/g, '')).replace(/\n/g, ' ');
+const draw = (el: HTMLElement, value: string, rich?: boolean) => {
+  if (!rich) { el.textContent = value; return; }
+  el.replaceChildren(...boldParts(value).map((p) => { if (!p.bold) return document.createTextNode(p.text); const b = document.createElement('b'); b.textContent = p.text; return b; }));
+};
+/** The selection in an editable, as offsets in its plain text. */
+const selectionIn = (el: HTMLElement): [number, number] => {
+  const sel = window.getSelection();
+  if (!sel?.rangeCount) return [0, 0];
+  const r = sel.getRangeAt(0), at = (node: Node, offset: number) => { const x = document.createRange(); x.setStart(el, 0); x.setEnd(node, offset); return x.toString().length; };
+  return [at(r.startContainer, r.startOffset), at(r.endContainer, r.endOffset)];
+};
+const select = (el: HTMLElement, a: number, b: number) => {
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange();
+  let n = 0, start = false;
+  for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+    const len = t.textContent?.length ?? 0;
+    if (!start && a <= n + len) { r.setStart(t, a - n); start = true; }
+    if (start && b <= n + len) { r.setEnd(t, b - n); window.getSelection()?.removeAllRanges(); window.getSelection()?.addRange(r); return; }
+    n += len;
+  }
 };
 
 const FIXED_LABEL = { phone: 'Mobile no.', email: 'Email' } as const;
@@ -242,7 +277,13 @@ const Panel = ({ r, src, sections, save, addBullet, setBullet }: {
                                 {(ph) => <>
                                   {ph}
                                   <input className="ui-field" aria-label={`${e.fields.title || e.fields.subtitle || s.title}: point`} placeholder="What you did" value={b.text}
-                                    onChange={(ev) => setBullet(e, s.id, b, ev.target.value)} />
+                                    onChange={(ev) => setBullet(e, s.id, b, ev.target.value)}
+                                    onKeyDown={(ev) => {
+                                      if (!(ev.metaKey || ev.ctrlKey) || ev.key.toLowerCase() !== 'b') return;
+                                      ev.preventDefault();
+                                      const t = ev.currentTarget, v = t.value;
+                                      setBullet(e, s.id, b, toggleBold(v, plainOffset(v, t.selectionStart ?? 0), plainOffset(v, t.selectionEnd ?? 0)));
+                                    }} />
                                   <IconButton kind="remove" quiet label={`Remove point ${b.text || ''}`.trim()} onClick={() => setBullet(e, s.id, b, null)} />
                                 </>}
                               </DragRow>
@@ -322,8 +363,11 @@ const IncludeBox = ({ r, src, save }: { r: ResumeState; src: Sources; save: Save
 /** Under Skills: skills suggested by the modules so far, and the student's own. */
 const SkillsBox = ({ r, src, save }: { r: ResumeState; src: Sources; save: Save }) => {
   const suggested = suggestSkills(planModules(src));
-  const [skill, setSkill] = useState('');
-  const addSkill = (t: string) => { const v = t.trim(); if (v) save((x) => ({ ...x, skills: x.skills.includes(v) ? x.skills : [...x.skills, v] })); };
+  const [skill, setSkill] = useState(''), [group, setGroup] = useState('');
+  const addSkill = (t: string) => {
+    const v = t.trim(), g = group.trim();
+    if (v) save((x) => ({ ...x, skills: x.skills.includes(v) ? x.skills : [...x.skills, v], skillGroups: g ? { ...x.skillGroups, [v]: g } : x.skillGroups }));
+  };
   const own = r.skills.filter((s) => !suggested.includes(s));
   return (
     <div className="rs-sub-box">
@@ -333,12 +377,14 @@ const SkillsBox = ({ r, src, save }: { r: ResumeState; src: Sources; save: Save 
         </div>
       )}
       <form className="rs-add-skill" onSubmit={(e) => { e.preventDefault(); addSkill(skill); setSkill(''); }}>
+        <input className="ui-field rs-group" aria-label="Skill group" placeholder="Group" list="rs-groups" value={group} onChange={(e) => setGroup(e.target.value)} />
+        <datalist id="rs-groups">{skillGroupNames(r).map((g) => <option key={g} value={g} />)}</datalist>
         <input className="ui-field" aria-label="Add skill" placeholder="Add skill" value={skill} onChange={(e) => setSkill(e.target.value)} />
         <Button look="line" icon="plus" type="submit">Add skill</Button>
       </form>
       {own.length > 0 && (
         <div className="rs-chips">{own.map((s) => (
-          <span key={s} className="rs-own-skill">{s}<IconButton kind="remove" quiet label={`Remove ${s}`} onClick={() => save((x) => ({ ...x, skills: x.skills.filter((y) => y !== s) }))} /></span>
+          <span key={s} className="rs-own-skill">{s}<IconButton kind="remove" quiet label={`Remove ${s}`} onClick={() => save((x) => { const { [s]: _, ...skillGroups } = x.skillGroups; return { ...x, skills: x.skills.filter((y) => y !== s), skillGroups }; })} /></span>
         ))}</div>
       )}
     </div>

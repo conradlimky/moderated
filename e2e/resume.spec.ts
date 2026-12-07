@@ -62,9 +62,23 @@ test('the resume is built from the app, edited in place, reordered, switched and
   await P.getByRole('checkbox', { name: 'Show Treasurer' }).uncheck();
   await expect(doc.getByRole('region', { name: 'Leadership & Activities' })).toHaveCount(0);
   await P.getByRole('group', { name: 'Suggested skills' }).getByRole('button', { name: 'Machine Learning' }).click();
-  await expect(doc.getByRole('region', { name: 'Skills' })).toContainText('Machine Learning');
+  await expect(doc.getByRole('region', { name: 'Skills' })).toContainText('Data & AI: Machine Learning');
+  await P.getByRole('combobox', { name: 'Skill group' }).fill('Languages');
+  await P.getByRole('textbox', { name: 'Add skill' }).fill('Python');
+  await P.getByRole('button', { name: 'Add skill' }).click();
+  await expect(doc.getByRole('region', { name: 'Skills' })).toContainText('Languages: Python');
   await P.getByRole('button', { name: '+ Add Projects' }).click();
   await doc.getByRole('region', { name: 'Projects' }).getByRole('textbox', { name: 'Projects: title' }).fill('Timetable app');
+  // ⌘B / Ctrl+B makes the selected words of a point bold
+  const projectPoint = doc.getByRole('region', { name: 'Projects' }).getByRole('textbox', { name: 'Timetable app: point' });
+  await projectPoint.click();
+  await page.keyboard.type('Grew users 50%');
+  await page.keyboard.press('Shift+ArrowLeft');
+  await page.keyboard.press('Shift+ArrowLeft');
+  await page.keyboard.press('Shift+ArrowLeft');
+  await page.keyboard.press('ControlOrMeta+b');
+  await expect(projectPoint.locator('b')).toHaveText('50%');
+  await expect.poll(async () => (await resume(page)).own.projects[0].bullets[0].text).toBe('Grew users **50%**');
   await P.getByRole('button', { name: 'Add section' }).click();
   await P.getByRole('textbox', { name: 'Section title' }).fill('Volunteering');
   await P.getByRole('button', { name: '+ Add Volunteering' }).click();
@@ -74,7 +88,6 @@ test('the resume is built from the app, edited in place, reordered, switched and
   expect(s.layout.enabled.leadership).toEqual([]);
   expect(s.custom.map((c: { title: string }) => c.title)).toEqual(['Volunteering']);
   expect(s.own.projects[0].title).toBe('Timetable app');
-  await page.screenshot({ path: '/private/tmp/claude-501/s/483679998764/scratchpad/p6.png', fullPage: true });
 
   // downloads: PDF is the browser's print of the page; .tex in the Jake's Resume style
   await page.evaluate(() => { (window as unknown as { printed: number }).printed = 0; window.print = () => { (window as unknown as { printed: number }).printed++; }; });
@@ -85,6 +98,8 @@ test('the resume is built from the app, edited in place, reordered, switched and
   const tex = readFileSync((await dl.path())!, 'utf8');
   expect(tex).toContain('\\textbf{\\Huge \\scshape Tan Ah Kow}');
   expect(tex).toContain('{Timetable app}');
+  expect(tex).toContain('\\resumeItem{Grew users \\textbf{50\\%}}');
+  expect(tex).toContain('\\textbf{Languages}{: Python}');
   expect(tex).toContain('\\section{Volunteering}');
   expect(tex).not.toContain('Intern');
 });
