@@ -11,20 +11,28 @@
   background:rgb(var(--pin));border-radius:6px 6px 2px 2px;transform:rotate(-2deg);box-shadow:0 3px 0 rgba(0,0,0,.25) }
 .rs-tab .staple { width:4px;height:22px;background:rgb(var(--ink));border-radius:2px;box-shadow:1px 1px 0 rgba(255,255,255,.35) }
 
+.resume { --rs-serif:'Latin Modern Roman','CMU Serif','Computer Modern',Georgia,'Times New Roman',serif }
 .rs-page { width:210mm;min-height:297mm;margin:0 auto;background:#fff;color:#000;padding:13mm 14mm;box-shadow:0 2px 0 rgba(0,0,0,.18),0 20px 40px -20px rgba(0,0,0,.6);
-  font-family:'Latin Modern Roman','CMU Serif','Computer Modern',Georgia,'Times New Roman',serif;font-size:10.5pt;line-height:1.28 }
+  font-family:var(--rs-serif);font-size:10.5pt;line-height:1.28 }
 .rs-head { text-align:center;margin-bottom:6px }
+/* a block moved to the next sheet (paginate) */
+.rs-head, .rs-page .rs-entry, .rs-page .rs-skills { margin-top:var(--push, 0px) }
+.rs-page { position:relative }
+/* where one A4 sheet ends and the next begins */
+.rs-break { position:absolute;left:0;right:0;height:14px;margin-top:-7px;background:rgb(var(--felt));box-shadow:inset 0 3px 3px -2px rgba(0,0,0,.35), inset 0 -3px 3px -2px rgba(0,0,0,.35) }
 .rs-head h1 { font-size:24pt;font-variant:small-caps;font-weight:700;margin:0;line-height:1.1 }
 .rs-contact { margin:3px 0 0;font-size:9.5pt }
 .rs-contact > span + span::before { content:' | ' }
 .rs-contact > span { white-space:nowrap }
 .rs-icon { display:inline-block;width:1em;height:1em;vertical-align:-.13em;margin-right:.3em;color:#000 }
-.rs-sec h2 { font-variant:small-caps;font-size:13pt;font-weight:400;border-bottom:1px solid #000;margin:10px 0 4px;padding-bottom:1px }
+.rs-sec h2 { font-variant:small-caps;font-size:13pt;font-weight:400;border-bottom:1px solid #000;margin:calc(10px + var(--push, 0px)) 0 4px;padding-bottom:1px }
 .rs-entry { margin:0 0 5px 10px;position:relative }
 .rs-row { display:flex;justify-content:space-between;gap:12px }
 .rs-row > :last-child { text-align:right;flex:none;max-width:45% }
 .rs-sub { font-size:9.5pt }
 .rs-entry ul { margin:2px 0 0;padding-left:20px;list-style:disc;font-size:9.5pt }
+/* a point is inline, so its bullet sits on its first line */
+.rs-entry li > .rs-edit { display:inline }
 .rs-skills { margin:0 0 0 10px;font-size:9.5pt }
 .rs-edit { outline:none;border-radius:2px;min-width:1ch;display:inline-block }
 .rs-edit:hover { background:rgb(var(--ink) / .05) }
@@ -43,14 +51,41 @@
 .rs-sections > li.over, .rs-entries > li.over { outline:2px dashed rgb(var(--pin)) }
 .rs-sec-h { display:flex;align-items:center;gap:6px }
 .rs-sec-h b { flex:1 }
-.rs-entries { list-style:none;margin:0;padding:0;display:grid;gap:4px }
-.rs-entries > li { display:grid;gap:4px;padding:3px 0;border-top:1px dashed rgb(var(--line));background:#fff }
-.rs-e-row { display:flex;flex-wrap:wrap;align-items:center;gap:6px }
-.rs-e-end { display:flex;align-items:center;gap:6px;margin-left:auto }
-.rs-points { list-style:none;margin:0 0 2px 22px;padding:0;display:grid;gap:3px }
-.rs-points > li { display:flex;align-items:center;gap:5px;background:#fff }
+.rs-sec-title, .rs-section .rs-sec-name { font-variant:small-caps;font-size:15px;letter-spacing:.02em }
+.rs-section > .rs-sec-h { padding-bottom:5px;border-bottom:1px solid rgb(var(--ink)) }
+.rs-fold { display:grid;place-items:center;width:20px;height:20px;border-radius:3px;color:rgb(var(--ink)) }
+.rs-fold:hover { background:rgb(var(--ink) / .06) }
+.rs-fold svg { width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .15s }
+.rs-fold[aria-expanded="false"] svg { transform:rotate(-90deg) }
+.rs-count { font-size:12px;color:rgb(var(--muted));font-variant-numeric:tabular-nums }
+.rs-entries { list-style:none;margin:0;padding:0;display:grid;gap:8px }
+/* an entry: a card, its handle and switch at the left, opening to every field */
+.rs-card { display:grid;grid-template-columns:auto 1fr;background:#fff;border:1px solid rgb(var(--line));border-left:3px solid rgb(var(--line));border-radius:3px }
+.rs-card.open { border-left-color:rgb(var(--pin)) }
+.rs-card-side { display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 6px;border-right:1px solid rgb(var(--line)) }
+.rs-card-side input { accent-color:rgb(var(--pin)) }
+.rs-card-main { min-width:0 }
+.rs-card-head { display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;text-align:left;font-family:var(--rs-serif) }
+.rs-card-head:hover { background:rgb(var(--ink) / .03) }
+.rs-card-l { display:grid;gap:2px;min-width:0 }
+.rs-card-l b { font-size:14px }
+.rs-card-l i { font-size:12.5px;color:rgb(var(--muted)) }
+.rs-card-r { flex:none;font-size:12.5px;color:rgb(var(--muted)) }
+.rs-card.off .rs-card-l, .rs-card.off .rs-card-r { opacity:.45;text-decoration:line-through }
+.rs-card-body { display:grid;gap:8px;padding:10px 12px 12px;border-top:1px solid rgb(var(--line)) }
+.rs-card-fields { display:grid;grid-template-columns:1fr 1fr;gap:8px }
+.rs-card-fields .rs-field { grid-column:1 / -1 }
+.rs-card-fields .rs-field.half { grid-column:auto }
+.rs-card-foot { display:flex;justify-content:space-between;align-items:center }
+.rs-del { color:rgb(var(--pin-d)) }
+.rs-points { list-style:none;margin:0;padding:0;display:grid;gap:6px }
+.rs-points > li { display:flex;align-items:flex-start;gap:5px;background:#fff }
+.rs-points > li > .rs-handle { padding-top:8px }
 .rs-points > li.over { outline:2px dashed rgb(var(--pin)) }
-.rs-points .ui-field { flex:1;min-width:0;padding:3px 6px;font-size:12px }
+.rs-points textarea { flex:1;min-width:0;resize:vertical;font-size:12.5px;line-height:1.4;field-sizing:content;min-height:calc(2lh + 12px) }
+.rs-point-tools { display:flex;flex-direction:column;align-items:center;gap:2px }
+.rs-bold { width:24px;height:24px;border-radius:3px;font-weight:800;font-family:var(--rs-serif) }
+.rs-bold:hover { background:rgb(var(--ink) / .06) }
 .rs-sub-box { display:grid;gap:6px;border-top:1px solid rgb(var(--line));padding-top:8px }
 .rs-sec-h + .rs-sub-box { border-top:0;padding-top:0 }
 .rs-field-row { display:flex;align-items:center;gap:4px }
@@ -59,21 +94,23 @@
 .rs-add-field { justify-self:start }
 .rs-add-section { justify-self:stretch }
 .rs-sec-name { flex:1;min-width:0;border:0;border-bottom:1px dashed rgb(var(--line));background:none;font:inherit;font-weight:700;color:inherit;padding:0 }
-.rs-entries > li.off .rs-e-name { opacity:.45;text-decoration:line-through }
-.rs-e-name { flex:1 1 140px;min-width:0 }
-.rs-e-row .rs-link { white-space:nowrap }
 .rs-handle { cursor:grab;color:rgb(var(--muted));letter-spacing:-2px;touch-action:none;user-select:none }
 .rs-link { color:rgb(var(--pin-d));font-size:12px;text-decoration:underline }
 .rs-add { justify-self:start }
 
 /* Download PDF: only the page, on A4, as it looks on screen */
 @media print {
-  @page { size:A4;margin:0 }
+  @page { size:A4;margin:13mm 14mm }
+  /* print breaks the sheets itself, with the same rule */
+  .rs-page * { --push:0px !important }
+  .rs-break { display:none !important }
+  .rs-entry, .rs-skills, .rs-head { break-inside:avoid }
+  .rs-sec h2 { break-after:avoid }
   header.bar, .pane:not(#p-resume), .rs-actions, .rs-panel { display:none !important }
   html, body, #p-resume { background:#fff !important;margin:0;padding:0 }
   .resume { display:block;padding:0;margin:0;max-width:none }
   .rs-main { overflow:visible }
-  .rs-page { margin:0;box-shadow:none;min-height:0 }
+  .rs-page { margin:0;box-shadow:none;min-height:0 !important;padding:0 }
   .rs-tab { display:none !important }
   .rs-sheet { padding:0;width:auto }
   .rs-entry li:has(> .rs-edit:empty) { display:none }

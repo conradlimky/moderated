@@ -68,6 +68,8 @@ export interface ResumeState {
     enabled: Record<SectionId, string[]>;
     /** ids the student switched on or off at least once (any other entry is on: a new commitment shows up) */
     seen: Record<SectionId, string[]>;
+    /** sections folded shut in the side panel */
+    collapsed: SectionId[];
   };
   options: { gpa: boolean; relevant: boolean };
   /** module codes picked for the Relevant modules line */
@@ -81,7 +83,7 @@ export interface ResumeState {
 const bySection = <T>(f: () => T) => Object.fromEntries(SECTIONS.map((s) => [s, f()])) as Record<SectionId, T>;
 export const blankResume = (): ResumeState => ({
   contact: { email: '', phone: '', extra: [] }, edits: {}, removed: [], added: {}, points: {}, custom: [], own: bySection(() => []),
-  layout: { sections: [...SECTIONS], order: bySection(() => []), enabled: bySection(() => []), seen: bySection(() => []) },
+  layout: { sections: [...SECTIONS], order: bySection(() => []), enabled: bySection(() => []), seen: bySection(() => []), collapsed: [] },
   options: { gpa: true, relevant: true }, relevant: [], skills: [], skillGroups: {},
 });
 
@@ -121,7 +123,8 @@ export const normalizeResume = (v: unknown): ResumeState => {
     .map((e) => ({ id: e.id as string, title: str(e.title), subtitle: str(e.subtitle), dates: str(e.dates), location: str(e.location), bullets: bullets(e.bullets) }));
   const layout = isObj(v.layout) ? v.layout : {};
   const secs = strs(layout.sections).filter((s): s is SectionId => (all as string[]).includes(s));
-  out.layout = { sections: [...new Set([...secs, ...all])], order: ids(layout.order, all), enabled: ids(layout.enabled, all), seen: ids(layout.seen, all) };
+  out.layout = { sections: [...new Set([...secs, ...all])], order: ids(layout.order, all), enabled: ids(layout.enabled, all), seen: ids(layout.seen, all),
+    collapsed: strs(layout.collapsed).filter((s): s is SectionId => (all as string[]).includes(s)) };
   if (isObj(v.options)) out.options = { gpa: v.options.gpa !== false, relevant: v.options.relevant !== false };
   out.relevant = strs(v.relevant);
   out.skills = strs(v.skills);
@@ -356,14 +359,14 @@ export const moveEntry = (r: ResumeState, s: SectionId, all: string[], id: strin
 /** A new section of the student's own, last, titled as they type (`id` starts `x:`). */
 export const addSection = (r: ResumeState, id: `x:${string}`, title = ''): ResumeState => ({
   ...r, custom: [...r.custom, { id, title }], own: { ...r.own, [id]: [] },
-  layout: { sections: [...r.layout.sections, id], order: { ...r.layout.order, [id]: [] }, enabled: { ...r.layout.enabled, [id]: [] }, seen: { ...r.layout.seen, [id]: [] } },
+  layout: { ...r.layout, sections: [...r.layout.sections, id], order: { ...r.layout.order, [id]: [] }, enabled: { ...r.layout.enabled, [id]: [] }, seen: { ...r.layout.seen, [id]: [] } },
 });
 export const renameSection = (r: ResumeState, id: SectionId, title: string): ResumeState => ({ ...r, custom: r.custom.map((c) => (c.id === id ? { ...c, title } : c)) });
 /** Deletes a section the student added, with its entries. */
 export const removeSection = (r: ResumeState, id: SectionId): ResumeState => {
   const drop = <T>(o: Record<SectionId, T>) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== id)) as Record<SectionId, T>;
   return { ...r, custom: r.custom.filter((c) => c.id !== id), own: drop(r.own),
-    layout: { sections: r.layout.sections.filter((x) => x !== id), order: drop(r.layout.order), enabled: drop(r.layout.enabled), seen: drop(r.layout.seen) } };
+    layout: { sections: r.layout.sections.filter((x) => x !== id), order: drop(r.layout.order), enabled: drop(r.layout.enabled), seen: drop(r.layout.seen), collapsed: r.layout.collapsed.filter((x) => x !== id) } };
 };
 /** A section's title: the app's, or the one the student gave theirs. */
 export const sectionTitle = (r: ResumeState, s: SectionId) => (s.startsWith('x:') ? r.custom.find((c) => c.id === s)?.title || 'New section' : SECTION_TITLES[s as BuiltIn]);

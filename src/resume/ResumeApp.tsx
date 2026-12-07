@@ -87,8 +87,15 @@ export const ResumeApp = () => {
     ? { ...x, own: { ...x.own, [s]: x.own[s].map((o) => (o.id === e.id ? { ...o, bullets: [...o.bullets, { id: newId(), text: '' }] } : o)) } }
     : { ...x, added: { ...x.added, [e.id]: [...(x.added[e.id] ?? []), { id: newId(), text: '' }] } }));
 
+  // the page as A4 sheets, laid out again after every change and once the fonts are in
+  const pageRef = useRef<HTMLElement>(null);
+  const [sheets, setSheets] = useState(1), [, fontsIn] = useState(0);
+  useEffect(() => { void document.fonts?.ready.then(() => fontsIn((n) => n + 1)); }, []);
+  useLayoutEffect(() => { if (pageRef.current) setSheets(paginate(pageRef.current)); });
+
   const page = (
-    <article className="rs-page" aria-label="Resume page">
+    <article ref={pageRef} className="rs-page" aria-label="Resume page" style={{ minHeight: sheets * SHEET }}>
+      {Array.from({ length: sheets - 1 }, (_, i) => <div key={i} className="rs-break" style={{ top: (i + 1) * SHEET }} aria-hidden="true" />)}
       <header className="rs-head">
         <h1><Editable label="Name" value={name} onChange={(t) => save((x) => ({ ...x, edits: { ...x.edits, 'header.name': t } }))} placeholder="Your name" /></h1>
         <p className="rs-contact">
@@ -140,9 +147,28 @@ export const ResumeApp = () => {
           <Button look="line" icon="download" onClick={() => downloadFile(`resume-${todayLocal()}.tex`, toTex(name, r.contact, sections), 'application/x-tex')}>Download .tex</Button>
         </div>
       </div>
-      <Panel r={r} src={src} sections={sections} save={save} addBullet={addBullet} setBullet={setBullet} />
+      <Panel r={r} src={src} name={name} sections={sections} save={save} setText={setText} addBullet={addBullet} setBullet={setBullet} />
     </div>
   );
+};
+
+const MM = 96 / 25.4, SHEET = 297 * MM, MARGIN = 13 * MM;
+/** Lays the page out on A4 sheets, as print does: a block (the heading, an entry, a skills line; a
+ * section's heading together with its first block) that would cross the foot of a sheet starts at
+ * the top of the next one. Returns how many sheets it takes. */
+const paginate = (page: HTMLElement) => {
+  const blocks = [...page.querySelectorAll<HTMLElement>('.rs-head, .rs-sec > h2, .rs-entry, .rs-skills')];
+  blocks.forEach((b) => b.style.removeProperty('--push'));
+  const top0 = page.getBoundingClientRect().top;
+  let end = 0;
+  blocks.forEach((b, i) => {
+    const box = b.getBoundingClientRect(), top = box.top - top0;
+    const bottom = (b.tagName === 'H2' && blocks[i + 1] ? blocks[i + 1].getBoundingClientRect().bottom : box.bottom) - top0;
+    const sheet = Math.floor(top / SHEET), foot = (sheet + 1) * SHEET - MARGIN;
+    if (bottom > foot && bottom - top <= SHEET - 2 * MARGIN && top > sheet * SHEET + MARGIN + 1) b.style.setProperty('--push', `${(sheet + 1) * SHEET + MARGIN - top}px`);
+    end = Math.max(end, b.getBoundingClientRect().bottom - top0);
+  });
+  return Math.max(1, Math.ceil((end + MARGIN) / SHEET));
 };
 
 /** Text on the page, edited in place; saved on every keystroke. While it has focus the page never
@@ -218,11 +244,15 @@ const DragRow = ({ id, children, className }: { id: string; children: (handle: R
   );
 };
 
-const Panel = ({ r, src, sections, save, addBullet, setBullet }: {
-  r: ResumeState; src: Sources; sections: ReturnType<typeof build>; save: (fn: (r: ResumeState) => ResumeState) => void;
+const Panel = ({ r, src, name, sections, save, setText, addBullet, setBullet }: {
+  r: ResumeState; src: Sources; name: string; sections: ReturnType<typeof build>; save: Save;
+  setText: (e: Shown, s: SectionId, field: Field, text: string) => void;
   addBullet: (e: Shown, s: SectionId) => void; setBullet: (e: Shown, s: SectionId, b: Shown['bullets'][number], text: string | null) => void;
 }) => {
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 4 } }), useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }));
+  // the entries open in the panel (`<section>|<entry>`)
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const flip = (k: string, on = !open.has(k)) => setOpen((o) => { const n = new Set(o); if (on) n.add(k); else n.delete(k); return n; });
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
     const [a, b] = [String(active.id), String(over.id)];
@@ -240,67 +270,49 @@ const Panel = ({ r, src, sections, save, addBullet, setBullet }: {
     const ids = s.entries.map((e) => e.id);
     save((x) => moveEntry(x, s.id, ids, a.split('|')[1], ids.indexOf(b.split('|')[1])));
   };
+  const addEntry = (s: SectionId) => {
+    const id = newId();
+    save((x) => ({ ...x, own: { ...x.own, [s]: [...x.own[s], { id, title: '', subtitle: '', dates: '', location: SECTION_PLACE[s] ?? '', bullets: [{ id: newId(), text: '' }] }] } }));
+    flip(`${s}|${id}`, true);
+  };
   return (
     <aside className="rs-panel" aria-label="Resume sections">
-      <ContactBox r={r} save={save} />
+      <ContactBox r={r} name={name} save={save} />
       <DndContext sensors={sensors} onDragEnd={onDragEnd} collisionDetection={sameKind}>
         <ol className="rs-sections">
-          {sections.map((s) => (
-            <DragRow key={s.id} id={`sec:${s.id}`} className="rs-section">
-              {(handle) => <>
-                <div className="rs-sec-h">{handle}
-                  {s.custom
-                    ? <>
-                      <input className="rs-sec-name" aria-label="Section title" placeholder="Section title" autoFocus={!r.custom.find((c) => c.id === s.id)?.title}
-                        value={r.custom.find((c) => c.id === s.id)?.title ?? ''} onChange={(e) => { const t = e.target.value; save((x) => renameSection(x, s.id, t)); }} />
-                      <IconButton kind="remove" quiet label={`Delete section ${s.title}`} onClick={() => save((x) => removeSection(x, s.id))} />
-                    </>
-                    : <b>{s.title}</b>}
-                </div>
-                {s.id !== 'skills' && <ul className="rs-entries">
-                  {s.entries.map((e) => (
-                    <DragRow key={e.id} id={`${s.id}|${e.id}`} className={e.on ? undefined : 'off'}>
-                      {(h) => <>
-                        <div className="rs-e-row">
-                          {h}
-                          <input type="checkbox" checked={e.on} aria-label={`Show ${e.fields.title || 'untitled entry'}`} onChange={(ev) => { const on = ev.target.checked; save((x) => setOn(x, s.id, e.id, on)); }} />
-                          <span className="rs-e-name">{e.fields.title || e.fields.subtitle || 'Untitled'}</span>
-                          <button type="button" className="rs-link" onClick={() => addBullet(e, s.id)}>+ Add info</button>
-                          <span className="rs-e-end">
-                            {e.own && <IconButton kind="remove" quiet label={`Delete ${e.fields.title || 'entry'}`} onClick={() => save((x) => ({ ...x, own: { ...x.own, [s.id]: x.own[s.id].filter((o) => o.id !== e.id) } }))} />}
-                          </span>
-                        </div>
-                        {e.bullets.length > 0 && (
-                          <ul className="rs-points">
-                            {e.bullets.map((b) => (
-                              <DragRow key={b.id} id={`pt:${s.id}|${e.id}|${b.id}`}>
-                                {(ph) => <>
-                                  {ph}
-                                  <input className="ui-field" aria-label={`${e.fields.title || e.fields.subtitle || s.title}: point`} placeholder="What you did" value={b.text}
-                                    onChange={(ev) => setBullet(e, s.id, b, ev.target.value)}
-                                    onKeyDown={(ev) => {
-                                      if (!(ev.metaKey || ev.ctrlKey) || ev.key.toLowerCase() !== 'b') return;
-                                      ev.preventDefault();
-                                      const t = ev.currentTarget, v = t.value;
-                                      setBullet(e, s.id, b, toggleBold(v, plainOffset(v, t.selectionStart ?? 0), plainOffset(v, t.selectionEnd ?? 0)));
-                                    }} />
-                                  <IconButton kind="remove" quiet label={`Remove point ${b.text || ''}`.trim()} onClick={() => setBullet(e, s.id, b, null)} />
-                                </>}
-                              </DragRow>
-                            ))}
-                          </ul>
-                        )}
-                      </>}
-                    </DragRow>
-                  ))}
-                </ul>}
-                {s.id !== 'skills' && <button type="button" className="rs-link rs-add" onClick={() => save((x) => ({ ...x, own: { ...x.own, [s.id]: [...x.own[s.id], { id: newId(), title: '', subtitle: '', dates: '', location: SECTION_PLACE[s.id] ?? '', bullets: [{ id: newId(), text: '' }] }] } }))}>
-                  + Add {s.title}</button>}
-                {s.id === 'education' && <IncludeBox r={r} src={src} save={save} />}
-                {s.id === 'skills' && <SkillsBox r={r} src={src} save={save} />}
-              </>}
-            </DragRow>
-          ))}
+          {sections.map((s) => {
+            const shut = r.layout.collapsed.includes(s.id), hasEntries = s.id !== 'skills';
+            return (
+              <DragRow key={s.id} id={`sec:${s.id}`} className="rs-section">
+                {(handle) => <>
+                  <div className="rs-sec-h">{handle}
+                    <button type="button" className="rs-fold" aria-expanded={!shut} aria-label={`${s.title}: ${shut ? 'open' : 'fold'}`}
+                      onClick={() => save((x) => ({ ...x, layout: { ...x.layout, collapsed: shut ? x.layout.collapsed.filter((y) => y !== s.id) : [...x.layout.collapsed, s.id] } }))}>
+                      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3" /></svg></button>
+                    {s.custom
+                      ? <>
+                        <input className="rs-sec-name" aria-label="Section title" placeholder="Section title" autoFocus={!r.custom.find((c) => c.id === s.id)?.title}
+                          value={r.custom.find((c) => c.id === s.id)?.title ?? ''} onChange={(e) => { const t = e.target.value; save((x) => renameSection(x, s.id, t)); }} />
+                        <IconButton kind="remove" quiet label={`Delete section ${s.title}`} onClick={() => save((x) => removeSection(x, s.id))} />
+                      </>
+                      : <b className="rs-sec-title">{s.title}</b>}
+                    {hasEntries && s.entries.length > 0 && <span className="rs-count">{s.entries.filter((e) => e.on).length}/{s.entries.length}</span>}
+                  </div>
+                  {!shut && <>
+                    {hasEntries && <ul className="rs-entries">
+                      {s.entries.map((e) => (
+                        <EntryCard key={e.id} s={s} e={e} open={open.has(`${s.id}|${e.id}`)} onFlip={() => flip(`${s.id}|${e.id}`)}
+                          save={save} setText={setText} addBullet={addBullet} setBullet={setBullet} />
+                      ))}
+                    </ul>}
+                    {hasEntries && <button type="button" className="rs-link rs-add" onClick={() => addEntry(s.id)}>+ Add {s.title}</button>}
+                    {s.id === 'education' && <IncludeBox r={r} src={src} save={save} />}
+                    {s.id === 'skills' && <SkillsBox r={r} src={src} save={save} />}
+                  </>}
+                </>}
+              </DragRow>
+            );
+          })}
         </ol>
       </DndContext>
       <Button look="line" icon="plus" className="rs-add-section" onClick={() => save((x) => addSection(x, `x:${newId()}`))}>Add section</Button>
@@ -308,16 +320,81 @@ const Panel = ({ r, src, sections, save, addBullet, setBullet }: {
   );
 };
 
+/** An entry in the panel: a card showing its title, organisation and dates, which opens to every
+ * field and its points (each also edited on the page). */
+const EntryCard = ({ s, e, open, onFlip, save, setText, addBullet, setBullet }: {
+  s: ReturnType<typeof build>[number]; e: Shown; open: boolean; onFlip: () => void; save: Save;
+  setText: (e: Shown, s: SectionId, field: Field, text: string) => void;
+  addBullet: (e: Shown, s: SectionId) => void; setBullet: (e: Shown, s: SectionId, b: Shown['bullets'][number], text: string | null) => void;
+}) => {
+  const edu = s.id === 'education', name = e.fields.title || e.fields.subtitle || 'Untitled';
+  const fields: [Field, string][] = e.under ? [['subtitle', 'Degree'], ['dates', 'Dates']]
+    : [['title', edu ? 'Institution' : 'Title'], ['subtitle', edu ? 'Degree' : 'Organisation'], ['location', 'Place'], ['dates', 'Dates']];
+  return (
+    <DragRow id={`${s.id}|${e.id}`} className={`rs-card${e.on ? '' : ' off'}${open ? ' open' : ''}`}>
+      {(h) => <>
+        <div className="rs-card-side">{h}
+          <input type="checkbox" checked={e.on} aria-label={`Show ${e.fields.title || 'untitled entry'}`} onChange={(ev) => { const on = ev.target.checked; save((x) => setOn(x, s.id, e.id, on)); }} /></div>
+        <div className="rs-card-main">
+          <button type="button" className="rs-card-head" aria-expanded={open} aria-label={`${name}: ${open ? 'close' : 'edit'}`} onClick={onFlip}>
+            <span className="rs-card-l"><b>{e.under ? e.fields.subtitle : e.fields.title || 'Untitled'}</b>{!e.under && e.fields.subtitle && <i>{e.fields.subtitle}</i>}</span>
+            <span className="rs-card-r">{e.fields.dates}</span>
+          </button>
+          {open && <div className="rs-card-body">
+            <div className="rs-card-fields">
+              {fields.map(([f, label]) => (
+                <label key={f} className={`rs-field${f === 'location' || f === 'dates' ? ' half' : ''}`}>{label}
+                  <input className="ui-field" value={e.fields[f]} onChange={(ev) => setText(e, s.id, f, ev.target.value)} /></label>
+              ))}
+            </div>
+            {e.bullets.length > 0 && <ul className="rs-points">
+              {e.bullets.map((b) => (
+                <DragRow key={b.id} id={`pt:${s.id}|${e.id}|${b.id}`}>
+                  {(ph) => <>{ph}<PointBox label={`${e.fields.title || e.fields.subtitle || s.title}: point`} text={b.text} onChange={(t) => setBullet(e, s.id, b, t)} /></>}
+                </DragRow>
+              ))}
+            </ul>}
+            <div className="rs-card-foot">
+              <button type="button" className="rs-link" onClick={() => addBullet(e, s.id)}>+ Add bullet</button>
+              {e.own && <button type="button" className="rs-link rs-del" onClick={() => save((x) => ({ ...x, own: { ...x.own, [s.id]: x.own[s.id].filter((o) => o.id !== e.id) } }))}>Delete entry</button>}
+            </div>
+          </div>}
+        </div>
+      </>}
+    </DragRow>
+  );
+};
+
+/** A point in the panel: its text (one line; ⌘B / Ctrl+B or B makes the selected words bold), B and remove. */
+const PointBox = ({ label, text, onChange }: { label: string; text: string; onChange: (t: string | null) => void }) => {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const bold = () => { const t = ref.current; if (t) onChange(toggleBold(t.value, plainOffset(t.value, t.selectionStart), plainOffset(t.value, t.selectionEnd))); };
+  return <>
+    <textarea ref={ref} className="ui-field" rows={2} aria-label={label} placeholder="What you did" value={text}
+      onChange={(ev) => onChange(ev.target.value.replace(/\n/g, ' '))}
+      onKeyDown={(ev) => {
+        if (ev.key === 'Enter') ev.preventDefault();
+        if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'b') { ev.preventDefault(); bold(); }
+      }} />
+    <span className="rs-point-tools">
+      <button type="button" className="rs-bold" aria-label={`${label}: bold`} onMouseDown={(ev) => ev.preventDefault()} onClick={bold}>B</button>
+      <IconButton kind="remove" quiet label={`Remove point ${text || ''}`.trim()} onClick={() => onChange(null)} />
+    </span>
+  </>;
+};
+
 type Save = (fn: (r: ResumeState) => ResumeState) => void;
 
 /** Email and Mobile no., then the fields the student added (LinkedIn, Website, GitHub or their own). */
-const ContactBox = ({ r, save }: { r: ResumeState; save: Save }) => {
+const ContactBox = ({ r, name, save }: { r: ResumeState; name: string; save: Save }) => {
   const [adding, setAdding] = useState(false);
   const add = (kind: ContactKind) => { save((x) => ({ ...x, contact: { ...x.contact, extra: [...x.contact.extra, { id: newId(), kind, label: '', value: '' }] } })); setAdding(false); };
   const taken = new Set(r.contact.extra.map((f) => f.kind));
   return (
     <div className="rs-box">
       <div className="rs-sec-h"><b>Contact</b></div>
+      <label className="rs-field">Name
+        <input className="ui-field" value={name} onChange={(e) => { const v = e.target.value; save((x) => ({ ...x, edits: { ...x.edits, 'header.name': v } })); }} /></label>
       {(['email', 'phone'] as const).map((k) => (
         <label key={k} className="rs-field">{FIXED_LABEL[k]}
           <input className="ui-field" type={k === 'email' ? 'email' : 'tel'} value={r.contact[k]} onChange={(e) => { const v = e.target.value; save((x) => ({ ...x, contact: { ...x.contact, [k]: v } })); }} /></label>

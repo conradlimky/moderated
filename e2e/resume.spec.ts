@@ -121,3 +121,33 @@ test('entries can be dragged into a new order', async ({ page }) => {
   await expect(rows.first()).toContainText('Treasurer');
   expect((await resume(page)).layout.order.leadership).toEqual(['c:tutor', 'c:band']);
 });
+
+test('an entry opens in the panel to every field and its points; sections fold; a long resume runs onto a second A4 sheet', async ({ page }) => {
+  await start(page);
+  const R = page.locator('#p-resume'), P = R.getByRole('complementary', { name: 'Resume sections' }), doc = R.getByRole('article', { name: 'Resume page' });
+  await P.getByRole('button', { name: 'President: edit' }).click();
+  await P.getByRole('textbox', { name: 'Organisation' }).fill('NUS Jazz Orchestra');
+  await expect(doc).toContainText('NUS Jazz Orchestra');
+  const pt = P.getByRole('textbox', { name: 'President: point' }).first();
+  await pt.click();
+  await pt.press('ControlOrMeta+a');
+  await P.getByRole('button', { name: 'President: point: bold' }).first().click();
+  await expect(doc.locator('.rs-entry li b').first()).toHaveText('Led 40 members');
+  await P.getByRole('button', { name: 'Leadership & Activities: fold' }).click();
+  await expect(P.getByRole('button', { name: 'President: close' })).toHaveCount(0);
+  expect((await resume(page)).layout.collapsed).toEqual(['leadership']);
+  await expect(R.locator('.rs-break')).toHaveCount(0);
+  // enough points for two sheets: the entry that would cross the foot starts the second
+  for (let i = 0; i < 6; i++) await P.getByRole('button', { name: '+ Add Projects' }).click();
+  await page.evaluate(() => {
+    const r = JSON.parse(localStorage.getItem('moderated.resume')!);
+    r.own.projects = r.own.projects.map((e: object, i: number) => ({ ...e, title: `Project ${i}`, bullets: Array.from({ length: 6 }, (_, j) => ({ id: `b${j}`, text: 'Built and shipped a thing that many people used every single day of the week, twice' })) }));
+    localStorage.setItem('moderated.resume', JSON.stringify(r));
+  });
+  await page.reload();
+  await expect(R.locator('.rs-break')).toHaveCount(1);
+  const sheet = 297 * 96 / 25.4, top = await doc.evaluate((el) => el.getBoundingClientRect().top);
+  for (const box of await doc.locator('.rs-entry').evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return [b.top, b.bottom]; }))) {
+    expect(Math.floor((box[0] - top) / sheet)).toBe(Math.floor((box[1] - top - 1) / sheet)); // no entry crosses a sheet's foot
+  }
+});
