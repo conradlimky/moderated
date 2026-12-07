@@ -53,8 +53,13 @@ test('the resume is built from the app, edited in place, reordered, switched and
   const P = R.getByRole('complementary', { name: 'Resume sections' });
   await P.getByText('Planned modules and commitments').click();
   await expect(doc.getByRole('region', { name: 'Experience' })).toContainText('Intern');
-  await P.getByRole('button', { name: 'Move Leadership & Activities up' }).click();
-  await P.getByRole('button', { name: 'Move Leadership & Activities up' }).click();
+  const handleOf = (title: string) => P.locator('.rs-sections > li').filter({ has: page.locator('.rs-sec-h b', { hasText: title }) }).locator('.rs-sec-h .rs-handle');
+  const from = (await handleOf('Leadership & Activities').boundingBox())!, to = (await handleOf('Education').boundingBox())!;
+  await page.mouse.move(from.x + 4, from.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 4, to.y + 4, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(100); // dnd-kit swallows clicks for 50 ms after a drop
   await expect(doc.locator('.rs-sec h2').first()).toHaveText('Leadership & Activities');
   await P.getByRole('checkbox', { name: 'Show Intern' }).uncheck();
   await expect(doc.getByRole('region', { name: 'Experience' })).toHaveCount(0);
@@ -93,6 +98,7 @@ test('entries can be dragged into a new order', async ({ page }) => {
   await page.mouse.move(from!.x + 4, from!.y - 4, { steps: 3 });
   await page.mouse.move(to!.x + 40, to!.y + to!.height / 2, { steps: 8 });
   await page.mouse.up();
+  await page.waitForTimeout(100); // dnd-kit swallows clicks for 50 ms after a drop
   await expect(rows.first()).toContainText('Treasurer');
   expect((await resume(page)).layout.order.leadership).toEqual(['c:tutor', 'c:band']);
 });

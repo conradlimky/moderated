@@ -39,12 +39,12 @@ const isOwnModule = (code: string) => listedUnits(code) !== undefined && !isSect
 const hoursLabel = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
 
 /** The terms to choose from: four years of two semesters (more when the plan has later years),
- * and a special term when the plan has mods in it or it is on show. */
+ * and a special term when the plan has mods in it or it is on show, each after its semester (S1, ST1, S2, ST2). */
 const termsOf = (ledger: SyncEntry[], view: string, now: number) => {
   const years = Math.max(4, now, ...ledger.map((e) => e.year));
   const used = new Set([...ledger.map((e) => termKey(e.year, e.sem)), view]);
   const out: string[] = [];
-  for (let y = 1; y <= years; y++) for (let s = 1; s <= 4; s++) if (s <= 2 || used.has(termKey(y, s))) out.push(termKey(y, s));
+  for (let y = 1; y <= years; y++) for (const s of [1, 3, 2, 4]) if (s <= 2 || used.has(termKey(y, s))) out.push(termKey(y, s));
   return out;
 };
 
@@ -352,11 +352,12 @@ export const TimetableApp = () => {
   /** From the grid: in the typical week a weekly time on that day, in a chosen week a one-time event on
    * that date. With commitments saved, the student first picks which one the time is for (or a new one). */
   const [choosing, setChoosing] = useState<Commitment['entries'][number] | null>(null);
+  const thisTerm = commitments.filter((c) => c.terms.includes(here)).sort((a, b) => a.name.localeCompare(b.name));
   const addFromGrid = (day: number, from: number, to: number) => {
     const entry: Commitment['entries'][number] = week
       ? { id: newId(), kind: 'once', date: addDays(week.monday, day), start: from, end: to }
       : { id: newId(), kind: 'weekly', day, start: from, end: to, repeat: { mode: 'teaching' } };
-    if (commitments.length) setChoosing(entry);
+    if (thisTerm.length) setChoosing(entry);
     else setEditing({ isNew: true, c: blank([entry]) });
   };
   /** The picked commitment's form, with the new time added and this term among its terms. */
@@ -455,7 +456,7 @@ export const TimetableApp = () => {
         <Dialog size="sm" title="Add time" subtitle={`${DAY_SHORT[choosing.kind === 'weekly' ? choosing.day : (Date.parse(choosing.date) - Date.parse(mondayOf(choosing.date))) / 864e5]} ${clock(choosing.start)}–${clock(choosing.end)}`}
           onClose={() => setChoosing(null)}>
           <ul className="tt-pick">
-            {[...commitments].sort((a, b) => +b.terms.includes(here) - +a.terms.includes(here) || a.name.localeCompare(b.name)).map((c) => (
+            {thisTerm.map((c) => (
               <li key={c.id}><Button look="line" className="tt-pick-item" onClick={() => { addTimeTo(c, choosing); setChoosing(null); }}>
                 <b>{c.name || 'Untitled'}</b><small>{[typeLabel(c.type), c.org, c.role].filter(Boolean).join(' · ')}</small></Button></li>
             ))}

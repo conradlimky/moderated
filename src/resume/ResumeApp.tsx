@@ -16,11 +16,12 @@ import { getDegree } from '../lib/compose';
 import { HOME_DATA, type HomeDegree } from '../lib/home/data';
 import { fromBusinessMajors } from '../lib/specialisations';
 import {
-  build, datesBeside, isEdited, modulesSoFar, moveEntry, moveSection, readResume, resetEntry, RESUME_KEY, SECTION_PLACE, setOn, suggestSkills, toTex, writeResume,
-  type DegreeSource, type Field, type ResumeState, type SectionId, type Shown, type Sources,
+  build, CONTACT_KINDS, CONTACT_LABELS, datesBeside, isEdited, modulesSoFar, moveEntry, movePoint, moveSection, readResume, resetEntry, RESUME_KEY, SECTION_PLACE, setOn, suggestSkills, toTex, writeResume,
+  type ContactField, type ContactKind, type DegreeSource, type Field, type ResumeState, type SectionId, type Shown, type Sources,
 } from '../lib/resume';
 import { Button, IconButton, PickChip, Toggle } from '../ui';
 import { Found } from '../lib/found';
+import { ContactIcon } from './ContactIcon';
 import './resume.css';
 
 const todayIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Singapore' });
@@ -91,10 +92,14 @@ export const ResumeApp = () => {
         <h1><Editable label="Name" value={name} onChange={(t) => save((x) => ({ ...x, edits: { ...x.edits, 'header.name': t } }))} placeholder="Your name" /></h1>
         {r.edits['header.name'] !== undefined && <EditedMark onReset={() => save((x) => resetEntry(x, 'header'))} />}
         <p className="rs-contact">
-          {(['phone', 'email', 'links'] as const).map((k) => (
-            <span key={k} className={r.contact[k].trim() ? undefined : 'empty'}>
-              <Editable label={{ phone: 'Phone', email: 'Email', links: 'LinkedIn or website' }[k]} value={r.contact[k]} placeholder={{ phone: 'Phone', email: 'Email', links: 'LinkedIn or website' }[k]}
+          {(['phone', 'email'] as const).map((k) => (
+            <span key={k} className={r.contact[k].trim() ? undefined : 'empty'}><ContactIcon kind={k} />
+              <Editable label={FIXED_LABEL[k]} value={r.contact[k]} placeholder={FIXED_LABEL[k]}
                 onChange={(t) => save((x) => ({ ...x, contact: { ...x.contact, [k]: t } }))} /></span>
+          ))}
+          {r.contact.extra.map((f) => (
+            <span key={f.id} className={f.value.trim() ? undefined : 'empty'}><ContactIcon kind={f.kind} />
+              <Editable label={fieldName(f)} value={f.value} placeholder={fieldName(f)} onChange={(t) => save((x) => setField(x, f.id, { value: t }))} /></span>
           ))}
         </p>
       </header>
@@ -137,7 +142,7 @@ export const ResumeApp = () => {
           <Button look="line" icon="download" onClick={() => downloadFile(`resume-${todayLocal()}.tex`, toTex(name, r.contact, sections), 'application/x-tex')}>Download .tex</Button>
         </div>
       </div>
-      <Panel r={r} src={src} sections={sections} save={save} addBullet={addBullet} />
+      <Panel r={r} src={src} sections={sections} save={save} addBullet={addBullet} setBullet={setBullet} />
     </div>
   );
 };
@@ -157,12 +162,19 @@ const Editable = ({ value, onChange, label, placeholder }: { value: string; onCh
   );
 };
 
+const FIXED_LABEL = { phone: 'Mobile no.', email: 'Email' } as const;
+/** A contact field's name: its kind's, or the one the student gave their own. */
+const fieldName = (f: ContactField) => (f.kind === 'other' ? f.label || 'Own field' : CONTACT_LABELS[f.kind]);
+const setField = (x: ResumeState, id: string, patch: Partial<ContactField>): ResumeState =>
+  ({ ...x, contact: { ...x.contact, extra: x.contact.extra.map((f) => (f.id === id ? { ...f, ...patch } : f)) } });
+
 const EditedMark = ({ onReset }: { onReset: () => void }) => (
   <span className="rs-edited">edited · <button type="button" onClick={onReset}>Reset to Moderated data</button></span>
 );
 
-/** A section lands on a section, an entry on an entry (the entries sit inside their section's row). */
-const sameKind: CollisionDetection = (args) => pointerWithin(args).filter((h) => String(h.id).startsWith('sec:') === String(args.active.id).startsWith('sec:'));
+/** A section lands on a section, an entry on an entry, a point on a point (each sits inside the row above it). */
+const kindOf = (id: string) => (id.startsWith('sec:') ? 'sec' : id.startsWith('pt:') ? 'pt' : 'entry');
+const sameKind: CollisionDetection = (args) => pointerWithin(args).filter((h) => kindOf(String(h.id)) === kindOf(String(args.active.id)));
 
 /** One row the student can drag (by its handle) onto another row of the same list. */
 const DragRow = ({ id, children, className }: { id: string; children: (handle: ReactNode) => ReactNode; className?: string }) => {
@@ -176,96 +188,158 @@ const DragRow = ({ id, children, className }: { id: string; children: (handle: R
   );
 };
 
-const Panel = ({ r, src, sections, save, addBullet }: {
+const Panel = ({ r, src, sections, save, addBullet, setBullet }: {
   r: ResumeState; src: Sources; sections: ReturnType<typeof build>; save: (fn: (r: ResumeState) => ResumeState) => void;
-  addBullet: (e: Shown, s: SectionId) => void;
+  addBullet: (e: Shown, s: SectionId) => void; setBullet: (e: Shown, s: SectionId, b: Shown['bullets'][number], text: string | null) => void;
 }) => {
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 4 } }), useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }));
-  const mods = modulesSoFar(src, r.options.planned);
-  const suggested = suggestSkills(mods);
-  const [skill, setSkill] = useState('');
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
     const [a, b] = [String(active.id), String(over.id)];
-    if (a.startsWith('sec:') && b.startsWith('sec:')) { save((x) => moveSection(x, a.slice(4) as SectionId, x.layout.sections.indexOf(b.slice(4) as SectionId))); return; }
+    if (kindOf(a) !== kindOf(b)) return;
+    if (kindOf(a) === 'sec') { save((x) => moveSection(x, a.slice(4) as SectionId, x.layout.sections.indexOf(b.slice(4) as SectionId))); return; }
+    if (kindOf(a) === 'pt') {
+      const [sa, ea, pa] = a.slice(3).split('|'), [sb, eb, pb] = b.slice(3).split('|');
+      const e = sections.find((x) => x.id === sa)?.entries.find((y) => y.id === ea);
+      if (!e || sa !== sb || ea !== eb) return;
+      save((x) => movePoint(x, sa as SectionId, e, pa, e.bullets.findIndex((y) => y.id === pb)));
+      return;
+    }
     const s = sections.find((x) => x.entries.some((e) => `${x.id}|${e.id}` === a));
     if (!s || !b.startsWith(`${s.id}|`)) return;
     const ids = s.entries.map((e) => e.id);
     save((x) => moveEntry(x, s.id, ids, a.split('|')[1], ids.indexOf(b.split('|')[1])));
   };
-  const addSkill = (t: string) => { const v = t.trim(); if (v) save((x) => ({ ...x, skills: x.skills.includes(v) ? x.skills : [...x.skills, v] })); };
   return (
     <aside className="rs-panel" aria-label="Resume sections">
-      <div className="rs-box">
-        <h3>Contact</h3>
-        {(['email', 'phone', 'links'] as const).map((k) => (
-          <label key={k} className="rs-field">{{ email: 'Email', phone: 'Phone', links: 'LinkedIn or website' }[k]}
-            <input className="ui-field" value={r.contact[k]} onChange={(e) => { const v = e.target.value; save((x) => ({ ...x, contact: { ...x.contact, [k]: v } })); }} /></label>
-        ))}
-      </div>
-      <div className="rs-box">
-        <h3>Include</h3>
-        <Toggle tone="dark" checked={r.options.gpa} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, gpa: on } }))}>
-          GPA{src.gpa === null ? '' : ` (${src.gpa.toFixed(2)})`}</Toggle>
-        <Toggle tone="dark" checked={r.options.relevant} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, relevant: on } }))}>Relevant modules</Toggle>
-        {r.options.relevant && (
-          <div className="rs-chips" role="group" aria-label="Relevant modules">
-            {mods.length ? mods.map((m) => <PickChip key={m.code} on={r.relevant.includes(m.code)} title={m.title}
-              onClick={() => save((x) => ({ ...x, relevant: x.relevant.includes(m.code) ? x.relevant.filter((c) => c !== m.code) : [...x.relevant, m.code] }))}>{m.code}</PickChip>)
-              : null}
-          </div>
-        )}
-        <Toggle tone="dark" checked={r.options.planned} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, planned: on } }))}>Planned modules and commitments</Toggle>
-      </div>
-      <div className="rs-box">
-        <h3>Skills</h3>
-        {suggested.length > 0 && <>
-          <div className="rs-chips" role="group" aria-label="Suggested skills">
-            {suggested.map((s) => <PickChip key={s} on={r.skills.includes(s)} onClick={() => save((x) => ({ ...x, skills: x.skills.includes(s) ? x.skills.filter((y) => y !== s) : [...x.skills, s] }))}>{s}</PickChip>)}
-          </div>
-        </>}
-        <form className="rs-add-skill" onSubmit={(e) => { e.preventDefault(); addSkill(skill); setSkill(''); }}>
-          <input className="ui-field" aria-label="Add skill" placeholder="Add skill" value={skill} onChange={(e) => setSkill(e.target.value)} />
-          <Button look="line" icon="plus" type="submit">Add</Button>
-        </form>
-        {r.skills.filter((s) => !suggested.includes(s)).length > 0 && (
-          <div className="rs-chips">{r.skills.filter((s) => !suggested.includes(s)).map((s) => (
-            <span key={s} className="rs-own-skill">{s}<IconButton kind="remove" quiet label={`Remove ${s}`} onClick={() => save((x) => ({ ...x, skills: x.skills.filter((y) => y !== s) }))} /></span>
-          ))}</div>
-        )}
-      </div>
+      <ContactBox r={r} save={save} />
       <DndContext sensors={sensors} onDragEnd={onDragEnd} collisionDetection={sameKind}>
         <ol className="rs-sections">
-          {sections.map((s, si) => (
+          {sections.map((s) => (
             <DragRow key={s.id} id={`sec:${s.id}`} className="rs-section">
               {(handle) => <>
-                <div className="rs-sec-h">{handle}<b>{s.title}</b>
-                  <button type="button" className="rs-mv" aria-label={`Move ${s.title} up`} disabled={si === 0} onClick={() => save((x) => moveSection(x, s.id, si - 1))}>↑</button>
-                  <button type="button" className="rs-mv" aria-label={`Move ${s.title} down`} disabled={si === sections.length - 1} onClick={() => save((x) => moveSection(x, s.id, si + 1))}>↓</button>
-                </div>
+                <div className="rs-sec-h">{handle}<b>{s.title}</b></div>
                 <ul className="rs-entries">
-                  {s.entries.map((e, i) => (
+                  {s.entries.map((e) => (
                     <DragRow key={e.id} id={`${s.id}|${e.id}`} className={e.on ? undefined : 'off'}>
                       {(h) => <>
-                        {h}
-                        <input type="checkbox" checked={e.on} aria-label={`Show ${e.fields.title || 'untitled entry'}`} onChange={(ev) => { const on = ev.target.checked; save((x) => setOn(x, s.id, e.id, on)); }} />
-                        <span className="rs-e-name">{s.id === 'skills' ? 'Skills line' : e.fields.title || e.fields.subtitle || 'Untitled'}{!e.own && isEdited(e.id, r) && <small> · edited</small>}</span>
-                        <button type="button" className="rs-mv" aria-label={`Move ${e.fields.title || 'entry'} up`} disabled={i === 0} onClick={() => save((x) => moveEntry(x, s.id, s.entries.map((y) => y.id), e.id, i - 1))}>↑</button>
-                        <button type="button" className="rs-mv" aria-label={`Move ${e.fields.title || 'entry'} down`} disabled={i === s.entries.length - 1} onClick={() => save((x) => moveEntry(x, s.id, s.entries.map((y) => y.id), e.id, i + 1))}>↓</button>
-                        {s.id !== 'skills' && <button type="button" className="rs-link" onClick={() => addBullet(e, s.id)}>+ Point</button>}
-                        {!e.own && isEdited(e.id, r) && <button type="button" className="rs-link" onClick={() => save((x) => resetEntry(x, e.id))}>Reset to Moderated data</button>}
-                        {e.own && <IconButton kind="remove" quiet label={`Delete ${e.fields.title || 'entry'}`} onClick={() => save((x) => ({ ...x, own: { ...x.own, [s.id]: x.own[s.id].filter((o) => o.id !== e.id) } }))} />}
+                        <div className="rs-e-row">
+                          {h}
+                          <input type="checkbox" checked={e.on} aria-label={`Show ${e.fields.title || 'untitled entry'}`} onChange={(ev) => { const on = ev.target.checked; save((x) => setOn(x, s.id, e.id, on)); }} />
+                          <span className="rs-e-name">{s.id === 'skills' ? 'Skills line' : e.fields.title || e.fields.subtitle || 'Untitled'}{!e.own && isEdited(e.id, r) && <small> · edited</small>}</span>
+                          {s.id !== 'skills' && <button type="button" className="rs-link" onClick={() => addBullet(e, s.id)}>+ Add info</button>}
+                          <span className="rs-e-end">
+                            {!e.own && isEdited(e.id, r) && <button type="button" className="rs-link" onClick={() => save((x) => resetEntry(x, e.id))}>Reset to Moderated data</button>}
+                            {e.own && <IconButton kind="remove" quiet label={`Delete ${e.fields.title || 'entry'}`} onClick={() => save((x) => ({ ...x, own: { ...x.own, [s.id]: x.own[s.id].filter((o) => o.id !== e.id) } }))} />}
+                          </span>
+                        </div>
+                        {e.bullets.length > 0 && (
+                          <ul className="rs-points">
+                            {e.bullets.map((b) => (
+                              <DragRow key={b.id} id={`pt:${s.id}|${e.id}|${b.id}`}>
+                                {(ph) => <>
+                                  {ph}
+                                  <input className="ui-field" aria-label={`${e.fields.title || e.fields.subtitle || s.title}: point`} placeholder="What you did" value={b.text}
+                                    onChange={(ev) => setBullet(e, s.id, b, ev.target.value)} />
+                                  <IconButton kind="remove" quiet label={`Remove point ${b.text || ''}`.trim()} onClick={() => setBullet(e, s.id, b, null)} />
+                                </>}
+                              </DragRow>
+                            ))}
+                          </ul>
+                        )}
                       </>}
                     </DragRow>
                   ))}
                 </ul>
                 {s.id !== 'skills' && <button type="button" className="rs-link rs-add" onClick={() => save((x) => ({ ...x, own: { ...x.own, [s.id]: [...x.own[s.id], { id: newId(), title: '', subtitle: '', dates: '', location: SECTION_PLACE[s.id] ?? '', bullets: [{ id: newId(), text: '' }] }] } }))}>
                   + Add {s.title}</button>}
+                {s.id === 'education' && <IncludeBox r={r} src={src} save={save} />}
+                {s.id === 'skills' && <SkillsBox r={r} src={src} save={save} />}
               </>}
             </DragRow>
           ))}
         </ol>
       </DndContext>
     </aside>
+  );
+};
+
+type Save = (fn: (r: ResumeState) => ResumeState) => void;
+
+/** Email and Mobile no., then the fields the student added (LinkedIn, Website, GitHub or their own). */
+const ContactBox = ({ r, save }: { r: ResumeState; save: Save }) => {
+  const [adding, setAdding] = useState(false);
+  const add = (kind: ContactKind) => { save((x) => ({ ...x, contact: { ...x.contact, extra: [...x.contact.extra, { id: newId(), kind, label: '', value: '' }] } })); setAdding(false); };
+  const taken = new Set(r.contact.extra.map((f) => f.kind));
+  return (
+    <div className="rs-box">
+      <div className="rs-sec-h"><b>Contact</b></div>
+      {(['email', 'phone'] as const).map((k) => (
+        <label key={k} className="rs-field">{FIXED_LABEL[k]}
+          <input className="ui-field" type={k === 'email' ? 'email' : 'tel'} value={r.contact[k]} onChange={(e) => { const v = e.target.value; save((x) => ({ ...x, contact: { ...x.contact, [k]: v } })); }} /></label>
+      ))}
+      {r.contact.extra.map((f) => (
+        <div key={f.id} className="rs-field">
+          {f.kind === 'other'
+            ? <input className="rs-field-name" aria-label="Field name" placeholder="Field name" value={f.label} onChange={(e) => { const v = e.target.value; save((x) => setField(x, f.id, { label: v })); }} />
+            : <span>{CONTACT_LABELS[f.kind]}</span>}
+          <span className="rs-field-row">
+            <input className="ui-field" aria-label={fieldName(f)} value={f.value} onChange={(e) => { const v = e.target.value; save((x) => setField(x, f.id, { value: v })); }} />
+            <IconButton kind="remove" quiet label={`Remove ${fieldName(f)}`} onClick={() => save((x) => ({ ...x, contact: { ...x.contact, extra: x.contact.extra.filter((y) => y.id !== f.id) } }))} />
+          </span>
+        </div>
+      ))}
+      {adding
+        ? <div className="rs-chips" role="group" aria-label="Add field">
+          {CONTACT_KINDS.filter((k) => k === 'other' || !taken.has(k)).map((k) => <PickChip key={k} on={false} onClick={() => add(k)}>{CONTACT_LABELS[k]}</PickChip>)}
+        </div>
+        : <Button look="line" icon="plus" className="rs-add-field" onClick={() => setAdding(true)}>Add field</Button>}
+    </div>
+  );
+};
+
+/** Under Education: what its points include (GPA, relevant modules: any module in the plan). */
+const IncludeBox = ({ r, src, save }: { r: ResumeState; src: Sources; save: Save }) => {
+  const mods = modulesSoFar(src, true);
+  return (
+    <div className="rs-sub-box">
+      <h4>Include</h4>
+      <Toggle tone="dark" checked={r.options.gpa} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, gpa: on } }))}>
+        GPA{src.gpa === null ? '' : ` (${src.gpa.toFixed(2)})`}</Toggle>
+      <Toggle tone="dark" checked={r.options.relevant} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, relevant: on } }))}>Relevant modules</Toggle>
+      {r.options.relevant && mods.length > 0 && (
+        <div className="rs-chips" role="group" aria-label="Relevant modules">
+          {mods.map((m) => <PickChip key={m.code} on={r.relevant.includes(m.code)} title={m.title}
+            onClick={() => save((x) => ({ ...x, relevant: x.relevant.includes(m.code) ? x.relevant.filter((c) => c !== m.code) : [...x.relevant, m.code] }))}>{m.code}</PickChip>)}
+        </div>
+      )}
+      <Toggle tone="dark" checked={r.options.planned} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, planned: on } }))}>Planned modules and commitments</Toggle>
+    </div>
+  );
+};
+
+/** Under Skills: skills suggested by the modules so far, and the student's own. */
+const SkillsBox = ({ r, src, save }: { r: ResumeState; src: Sources; save: Save }) => {
+  const suggested = suggestSkills(modulesSoFar(src, r.options.planned));
+  const [skill, setSkill] = useState('');
+  const addSkill = (t: string) => { const v = t.trim(); if (v) save((x) => ({ ...x, skills: x.skills.includes(v) ? x.skills : [...x.skills, v] })); };
+  const own = r.skills.filter((s) => !suggested.includes(s));
+  return (
+    <div className="rs-sub-box">
+      {suggested.length > 0 && (
+        <div className="rs-chips" role="group" aria-label="Suggested skills">
+          {suggested.map((s) => <PickChip key={s} on={r.skills.includes(s)} onClick={() => save((x) => ({ ...x, skills: x.skills.includes(s) ? x.skills.filter((y) => y !== s) : [...x.skills, s] }))}>{s}</PickChip>)}
+        </div>
+      )}
+      <form className="rs-add-skill" onSubmit={(e) => { e.preventDefault(); addSkill(skill); setSkill(''); }}>
+        <input className="ui-field" aria-label="Add skill" placeholder="Add skill" value={skill} onChange={(e) => setSkill(e.target.value)} />
+        <Button look="line" icon="plus" type="submit">Add</Button>
+      </form>
+      {own.length > 0 && (
+        <div className="rs-chips">{own.map((s) => (
+          <span key={s} className="rs-own-skill">{s}<IconButton kind="remove" quiet label={`Remove ${s}`} onClick={() => save((x) => ({ ...x, skills: x.skills.filter((y) => y !== s) }))} /></span>
+        ))}</div>
+      )}
+    </div>
   );
 };

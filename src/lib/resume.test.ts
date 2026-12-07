@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Commitment } from './commitments';
 import {
-  blankResume, build, isEdited, isOn, moveEntry, moveSection, normalizeResume, ordered, resetEntry, setOn, suggestSkills, termDates, termRange, texEscape, toTex, type ResumeState, type Sources,
+  blankResume, build, isEdited, isOn, moveEntry, movePoint, moveSection, normalizeResume, ordered, resetEntry, setOn, suggestSkills, termDates, termRange, texEscape, toTex, type ResumeState, type Sources,
 } from './resume';
 
 const cm = (id: string, type: Commitment['type'], o: Partial<Commitment> = {}): Commitment => ({ id, name: id, type, terms: ['2025-2026:1'], entries: [], ...o });
@@ -38,7 +38,7 @@ describe('resume', () => {
     expect(edu.fields.dates).toMatch(/^Aug 2025 – May 2029 \(expected\)$/); // the plan ends in Y3, but a degree takes 4 years
     const longer = build({ ...SRC, modules: [...SRC.modules, { code: 'CS4248', title: 'NLP', units: 4, year: 5, sem: 1 }] }, blankResume());
     expect(section(longer, 'education').entries[0].fields.dates).toMatch(/– Dec 2029 \(expected\)$/);
-    expect(edu.bullets).toEqual([]); // GPA is off by default
+    expect(edu.bullets.map((b) => b.text)).toEqual(['GPA: 4.24 / 5.00']); // GPA is on by default; no relevant modules picked yet
     const lead = section(r, 'leadership').entries;
     expect(lead.map((e) => e.id)).toEqual(['c:band']);
     expect(lead[0].fields).toMatchObject({ title: 'President', subtitle: 'NUS Jazz Band', dates: 'Aug 2025 – Present', location: 'National University of Singapore' });
@@ -94,12 +94,26 @@ describe('resume', () => {
     expect(section(r, 'leadership').entries.map((e) => [e.id, e.on])).toEqual([['c:band', true], ['c:future', false]]);
     expect(s.edits).toEqual({});
   });
+  it('reorders an entry\'s points, generated or the student\'s own', () => {
+    const lead = () => section(build(SRC, s), 'leadership').entries[0];
+    let s = blankResume();
+    s = movePoint(s, 'leadership', lead(), lead().bullets[1].id, 0);
+    expect(lead().bullets.map((b) => b.text)).toEqual(['Ran two concerts', 'Led 40 members']);
+    expect(isEdited('c:band', s)).toBe(true);
+    expect(lead().bullets.map((b) => b.text)).toEqual(section(build(SRC, resetEntry(s, 'c:band')), 'leadership').entries[0].bullets.map((b) => b.text).reverse());
+    s = { ...s, own: { ...s.own, projects: [{ id: 'p', title: 'App', subtitle: '', dates: '', location: '', bullets: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }] }] } };
+    const own = section(build(SRC, s), 'projects').entries[0];
+    expect(movePoint(s, 'projects', own, 'b', 0).own.projects[0].bullets.map((b) => b.text)).toEqual(['B', 'A']);
+  });
   it('suggests skills from module titles', () => {
     expect(suggestSkills(SRC.modules)).toEqual(['Data Structures & Algorithms', 'Machine Learning']);
   });
   it('reads saved data, leaving out anything malformed', () => {
     const s = normalizeResume({ contact: { email: 'a@b.c', phone: 3 }, layout: { sections: ['skills', 'nope'], order: { education: ['x', 1] } }, own: { projects: [{ id: 'p', title: 'App', bullets: [{ id: 'b', text: 'Built' }, 2] }] } });
-    expect(s.contact).toEqual({ email: 'a@b.c', phone: '', links: '' });
+    expect(s.contact).toEqual({ email: 'a@b.c', phone: '', extra: [] });
+    // an older save's links text becomes one field per link, each of its kind
+    expect(normalizeResume({ contact: { links: 'linkedin.com/in/tan, github.com/tan\ntan.dev' } }).contact.extra.map((f) => [f.kind, f.value]))
+      .toEqual([['linkedin', 'linkedin.com/in/tan'], ['github', 'github.com/tan'], ['website', 'tan.dev']]);
     expect(s.layout.sections[0]).toBe('skills');
     expect(s.layout.sections).toHaveLength(6);
     expect(s.layout.order.education).toEqual(['x']);
@@ -107,9 +121,11 @@ describe('resume', () => {
   });
   it('escapes text for LaTeX and writes the Jake\'s Resume structure', () => {
     expect(texEscape('R&D 50% $5 #1 a_b {x} ~ ^ \\ Aug – May')).toBe('R\\&D 50\\% \\$5 \\#1 a\\_b \\{x\\} \\textasciitilde{} \\textasciicircum{} \\textbackslash{} Aug -- May');
-    const tex = toTex('Tan & Co', { email: 'a@b.c', phone: '9123 4567', links: 'linkedin.com/in/tan' }, build(SRC, { ...blankResume(), skills: ['C++', 'R&D'] }));
+    const tex = toTex('Tan & Co', { email: 'a@b.c', phone: '9123 4567', extra: [{ id: 'l', kind: 'linkedin', label: '', value: 'linkedin.com/in/tan' }, { id: 'e', kind: 'github', label: '', value: '' }] }, build(SRC, { ...blankResume(), skills: ['C++', 'R&D'] }));
     expect(tex).toContain('\\textbf{\\Huge \\scshape Tan \\& Co}');
-    expect(tex).toContain('9123 4567 $|$ a@b.c $|$ linkedin.com/in/tan');
+    expect(tex).toContain('\\faPhone~9123 4567 $|$ \\faEnvelope~a@b.c $|$ \\faLinkedin~linkedin.com/in/tan');
+    expect(tex).not.toContain('faGithub'); // an empty field is left out
+    expect(tex).toContain('\\usepackage{fontawesome5}');
     expect(tex).toContain('\\resumeSubheading\n    {President}{Aug 2025 -- Present}\n    {NUS Jazz Band}{National University of Singapore}');
     expect(tex).toContain('\\resumeItem{Led 40 members}');
     expect(tex).toContain('\\section{Skills}');

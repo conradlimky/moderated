@@ -17,6 +17,8 @@
 .rs-head h1 { font-size:24pt;font-variant:small-caps;font-weight:700;margin:0;line-height:1.1 }
 .rs-contact { margin:3px 0 0;font-size:9.5pt }
 .rs-contact > span + span::before { content:' | ' }
+.rs-contact > span { white-space:nowrap }
+.rs-icon { display:inline-block;width:1em;height:1em;vertical-align:-.13em;margin-right:.3em;color:#000 }
 .rs-sec h2 { font-variant:small-caps;font-size:13pt;font-weight:400;border-bottom:1px solid #000;margin:10px 0 4px;padding-bottom:1px }
 .rs-entry { margin:0 0 5px 10px;position:relative }
 .rs-row { display:flex;justify-content:space-between;gap:12px }
@@ -34,7 +36,6 @@
 
 .rs-panel { display:grid;gap:12px;font-size:13px;margin-top:30px } /* level with the page, below its hanging tab */
 .rs-box, .rs-sections > li { background:#fff;border-radius:3px;padding:12px 14px;box-shadow:0 2px 0 rgba(0,0,0,.18);display:grid;gap:8px }
-.rs-panel h3 { font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:0 }
 .rs-field { display:grid;gap:3px;font-size:12px;color:rgb(var(--muted)) }
 .rs-hint { margin:0;font-size:11.5px;color:rgb(var(--muted)) }
 .rs-chips { display:flex;flex-wrap:wrap;gap:5px }
@@ -45,13 +46,24 @@
 .rs-sec-h { display:flex;align-items:center;gap:6px }
 .rs-sec-h b { flex:1 }
 .rs-entries { list-style:none;margin:0;padding:0;display:grid;gap:4px }
-.rs-entries > li { display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:3px 0;border-top:1px dashed rgb(var(--line));background:#fff }
+.rs-entries > li { display:grid;gap:4px;padding:3px 0;border-top:1px dashed rgb(var(--line));background:#fff }
+.rs-e-row { display:flex;flex-wrap:wrap;align-items:center;gap:6px }
+.rs-e-end { display:flex;align-items:center;gap:6px;margin-left:auto }
+.rs-points { list-style:none;margin:0 0 2px 22px;padding:0;display:grid;gap:3px }
+.rs-points > li { display:flex;align-items:center;gap:5px;background:#fff }
+.rs-points > li.over { outline:2px dashed rgb(var(--pin)) }
+.rs-points .ui-field { flex:1;min-width:0;padding:3px 6px;font-size:12px }
+.rs-sub-box { display:grid;gap:6px;border-top:1px solid rgb(var(--line));padding-top:8px }
+.rs-sub-box h4 { margin:0;font-size:12px;font-weight:600 }
+.rs-field-row { display:flex;align-items:center;gap:4px }
+.rs-field-row .ui-field { flex:1;min-width:0 }
+.rs-field-name { border:0;border-bottom:1px dashed rgb(var(--line));background:none;font:inherit;color:inherit;padding:0;width:100% }
+.rs-add-field { justify-self:start }
 .rs-entries > li.off .rs-e-name { opacity:.45;text-decoration:line-through }
-.rs-e-name { flex:1;min-width:120px }
+.rs-e-name { flex:1 1 140px;min-width:0 }
+.rs-e-row .rs-link { white-space:nowrap }
 .rs-e-name small { color:rgb(var(--pin-d)) }
 .rs-handle { cursor:grab;color:rgb(var(--muted));letter-spacing:-2px;touch-action:none;user-select:none }
-.rs-mv { width:22px;height:22px;border:1px solid rgb(var(--line));border-radius:3px;background:#fff;font-size:12px;line-height:1 }
-.rs-mv:disabled { opacity:.3 }
 .rs-link { color:rgb(var(--pin-d));font-size:12px;text-decoration:underline }
 .rs-add { justify-self:start }
 .rs-credit { font-size:11px;color:#dfe6ff;margin:0 }

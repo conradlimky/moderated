@@ -35,12 +35,24 @@ export interface Bullet { id: string; text: string }
 /** An entry as the student made it (Projects, or anything added by hand). */
 export interface OwnEntry { id: string; title: string; subtitle: string; dates: string; location: string; bullets: Bullet[] }
 
+/** A contact field the student added under Email and Mobile no.: a kind the page draws an icon for
+ * (LinkedIn, Website, GitHub), or one of their own with its own name. */
+export const CONTACT_KINDS = ['linkedin', 'website', 'github', 'other'] as const;
+export type ContactKind = (typeof CONTACT_KINDS)[number];
+export const CONTACT_LABELS: Record<ContactKind, string> = { linkedin: 'LinkedIn', website: 'Website', github: 'GitHub', other: 'Own field' };
+export interface ContactField { id: string; kind: ContactKind; label: string; value: string }
+export interface Contact { email: string; phone: string; extra: ContactField[] }
+/** What a link is, from its address (an older save kept them all in one text). */
+export const kindOfLink = (v: string): ContactKind => (/linkedin\.com/i.test(v) ? 'linkedin' : /github\.com/i.test(v) ? 'github' : 'website');
+
 export interface ResumeState {
-  contact: { email: string; phone: string; links: string };
+  contact: Contact;
   /** text the student edited in a generated entry: `<entry>.<field>` or `<entry>.b.<bullet>` ('' removes a bullet) */
   edits: Record<string, string>;
   /** bullets the student added to a generated entry */
   added: Record<string, Bullet[]>;
+  /** the order of a generated entry's points, as the student dragged them (bullet ids) */
+  points: Record<string, string[]>;
   /** entries the student added, by section */
   own: Record<SectionId, OwnEntry[]>;
   layout: {
@@ -59,9 +71,9 @@ export interface ResumeState {
 
 const bySection = <T>(f: () => T) => Object.fromEntries(SECTIONS.map((s) => [s, f()])) as Record<SectionId, T>;
 export const blankResume = (): ResumeState => ({
-  contact: { email: '', phone: '', links: '' }, edits: {}, added: {}, own: bySection(() => []),
+  contact: { email: '', phone: '', extra: [] }, edits: {}, added: {}, points: {}, own: bySection(() => []),
   layout: { sections: [...SECTIONS], order: bySection(() => []), enabled: bySection(() => []), seen: bySection(() => []) },
-  options: { gpa: false, relevant: false, planned: false }, relevant: [], skills: [],
+  options: { gpa: true, relevant: true, planned: false }, relevant: [], skills: [],
 });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -73,16 +85,26 @@ const ids = (v: unknown) => Object.fromEntries(SECTIONS.map((s) => [s, isObj(v) 
 export const normalizeResume = (v: unknown): ResumeState => {
   const out = blankResume();
   if (!isObj(v)) return out;
-  if (isObj(v.contact)) out.contact = { email: str(v.contact.email), phone: str(v.contact.phone), links: str(v.contact.links) };
+  if (isObj(v.contact)) {
+    const c = v.contact;
+    const extra = Array.isArray(c.extra)
+      ? c.extra.filter(isObj).filter((f) => typeof f.id === 'string').map((f): ContactField => ({
+        id: f.id as string, kind: (CONTACT_KINDS as readonly unknown[]).includes(f.kind) ? f.kind as ContactKind : 'other', label: str(f.label), value: str(f.value),
+      }))
+      // an older save: one text of links, each a field of its own
+      : str(c.links).split(/[,\n]/).map((x) => x.trim()).filter(Boolean).map((value, i): ContactField => ({ id: `link${i}`, kind: kindOfLink(value), label: '', value }));
+    out.contact = { email: str(c.email), phone: str(c.phone), extra };
+  }
   if (isObj(v.edits)) out.edits = Object.fromEntries(Object.entries(v.edits).filter((e): e is [string, string] => typeof e[1] === 'string'));
   if (isObj(v.added)) out.added = Object.fromEntries(Object.entries(v.added).map(([k, b]) => [k, bullets(b)]));
+  if (isObj(v.points)) out.points = Object.fromEntries(Object.entries(v.points).map(([k, b]) => [k, strs(b)]));
   if (isObj(v.own)) for (const s of SECTIONS) out.own[s] = (Array.isArray(v.own[s]) ? v.own[s] as unknown[] : []).filter(isObj).filter((e) => typeof e.id === 'string')
     .map((e) => ({ id: e.id as string, title: str(e.title), subtitle: str(e.subtitle), dates: str(e.dates), location: str(e.location), bullets: bullets(e.bullets) }));
   if (isObj(v.layout)) {
     const secs = strs(v.layout.sections).filter((s): s is SectionId => (SECTIONS as readonly string[]).includes(s));
     out.layout = { sections: [...new Set([...secs, ...SECTIONS])], order: ids(v.layout.order), enabled: ids(v.layout.enabled), seen: ids(v.layout.seen) };
   }
-  if (isObj(v.options)) out.options = { gpa: v.options.gpa === true, relevant: v.options.relevant === true, planned: v.options.planned === true };
+  if (isObj(v.options)) out.options = { gpa: v.options.gpa !== false, relevant: v.options.relevant !== false, planned: v.options.planned === true };
   out.relevant = strs(v.relevant);
   out.skills = strs(v.skills);
   return out;
@@ -199,7 +221,7 @@ const education = (src: Sources, r: ResumeState): Generated[] => {
     const end = termDates(endTerm).to;
     dates = `${monthYear(start)} – ${monthYear(end)}${end >= src.today ? ' (expected)' : ''}`;
   }
-  const mods = r.options.relevant ? modulesSoFar(src, r.options.planned).filter((m) => r.relevant.includes(m.code)) : [];
+  const mods = r.options.relevant ? modulesSoFar(src, true).filter((m) => r.relevant.includes(m.code)) : [];
   const degreeOf = (code: string) => Math.max(0, others.findIndex((d) => names(d.codes, code) && !names(home?.codes, code)) + 1);
   const relevant = (i: number): Bullet[] => {
     const mine = mods.filter((m) => degreeOf(m.code) === i);
@@ -264,15 +286,25 @@ export const applyEdits = (g: Generated, r: ResumeState): Shown => {
     const e = r.edits[`${g.id}.b.${b.id}`];
     return e === '' ? [] : [{ id: b.id, text: e ?? b.text, edited: e !== undefined, added: false }];
   });
-  return { id: g.id, own: false, fields, bullets: [...gen, ...(r.added[g.id] ?? []).map((b) => ({ ...b, edited: false, added: true }))], edited, on: true, ...(g.under ? { under: true } : {}) };
+  const all = [...gen, ...(r.added[g.id] ?? []).map((b) => ({ ...b, edited: false, added: true }))];
+  const order = ordered(all.map((b) => b.id), r.points[g.id] ?? []);
+  return { id: g.id, own: false, fields, bullets: order.map((id) => all.find((b) => b.id === id)!), edited, on: true, ...(g.under ? { under: true } : {}) };
 };
 
 /** Whether the student changed anything in a generated entry (what "Reset to Moderated data" undoes). */
-export const isEdited = (id: string, r: ResumeState) => Object.keys(r.edits).some((k) => k.startsWith(`${id}.`)) || !!r.added[id]?.length;
+export const isEdited = (id: string, r: ResumeState) => Object.keys(r.edits).some((k) => k.startsWith(`${id}.`)) || !!r.added[id]?.length || !!r.points[id]?.length;
 /** "Reset to Moderated data": the generated text comes back, for this entry only. */
 export const resetEntry = (r: ResumeState, id: string): ResumeState => ({
   ...r, edits: Object.fromEntries(Object.entries(r.edits).filter(([k]) => !k.startsWith(`${id}.`))), added: Object.fromEntries(Object.entries(r.added).filter(([k]) => k !== id)),
+  points: Object.fromEntries(Object.entries(r.points).filter(([k]) => k !== id)),
 });
+/** Moves a point of an entry to another place among its points (`to` is its new index). */
+export const movePoint = (r: ResumeState, s: SectionId, e: Shown, id: string, to: number): ResumeState => {
+  const list = e.bullets.map((b) => b.id).filter((x) => x !== id);
+  list.splice(Math.max(0, Math.min(to, list.length)), 0, id);
+  if (e.own) return { ...r, own: { ...r.own, [s]: r.own[s].map((o) => (o.id === e.id ? { ...o, bullets: list.map((x) => o.bullets.find((b) => b.id === x)!).filter(Boolean) } : o)) } };
+  return { ...r, points: { ...r.points, [e.id]: list } };
+};
 
 /** Ids in the order the student set; entries they never placed follow in their natural order. */
 export const ordered = (ids: string[], order: string[]) => [...order.filter((x) => ids.includes(x)), ...ids.filter((x) => !order.includes(x))];
@@ -327,9 +359,16 @@ export const texEscape = (t: string) => t
   .replace(/–/g, '--').replace(/—/g, '---');
 
 /** The resume as a LaTeX file in the style of Jake's Resume (MIT licence, github.com/jakegut/resume). */
-export const toTex = (name: string, contact: ResumeState['contact'], sections: ReturnType<typeof build>) => {
+/** The contact line's icon in LaTeX (fontawesome5), as on the page. */
+const TEX_ICON: Record<ContactKind | 'phone' | 'email', string> = { phone: '\\faPhone', email: '\\faEnvelope', linkedin: '\\faLinkedin', website: '\\faGlobe', github: '\\faGithub', other: '\\faLink' };
+/** The contact line, in order: mobile number, email, then the added fields; each with its kind. */
+export const contactItems = (c: Contact) => [
+  { kind: 'phone' as const, value: c.phone }, { kind: 'email' as const, value: c.email }, ...c.extra.map((f) => ({ kind: f.kind, value: f.value })),
+].filter((x) => x.value.trim());
+
+export const toTex = (name: string, contact: Contact, sections: ReturnType<typeof build>) => {
   const e = texEscape;
-  const head = [contact.phone, contact.email, ...contact.links.split(/[,\n]/).map((x) => x.trim())].filter(Boolean).map(e).join(' $|$ ');
+  const head = contactItems(contact).map((x) => `${TEX_ICON[x.kind]}~${e(x.value)}`).join(' $|$ ');
   const body = sections.map((s) => {
     const entries = s.entries.filter((x) => x.on);
     if (!entries.length) return '';
@@ -358,6 +397,7 @@ export const toTex = (name: string, contact: ResumeState['contact'], sections: R
 \\usepackage{fancyhdr}
 \\usepackage[english]{babel}
 \\usepackage{tabularx}
+\\usepackage{fontawesome5}
 \\pagestyle{fancy}
 \\fancyhf{}
 \\renewcommand{\\headrulewidth}{0pt}
