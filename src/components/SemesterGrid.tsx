@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Segmented } from '../ui';
 import type { AddOrMoveModule, UpdateModule } from './CourseDialogs';
 import { DndContext, DragEndEvent, DragOverlay, DragStartEvent, MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
@@ -289,9 +289,8 @@ const SemesterBox = ({
 
   return (
     <div ref={setNodeRef}
-      className={`sem-col svy-sheet relative flex flex-col p-2.5 pl-4 transition-colors w-full ${rows ? '' : 'flex-1 min-w-[160px] hover:z-30 focus-within:z-30'}`}
-      style={{ backgroundColor: isOver ? 'rgb(255 91 26 / .14)' : 'rgb(255,255,255)', '--load': Math.min(1, totalMcs / OVERLOAD_MCS) } as CSSProperties}>
-      <span className="sem-gauge" aria-hidden="true" />
+      className={`relative flex flex-col rounded-2xl p-2.5 transition-colors w-full ${rows ? '' : 'flex-1 min-w-[160px] hover:z-30 focus-within:z-30'}`}
+      style={{ backgroundColor: isOver ? 'rgb(255,231,219)' : 'rgb(255,255,255)' }}>
       <div className={rows ? 'flex items-center justify-between mb-3 px-1' : 'sem-head mb-3 px-1'}>
         <div className={rows ? 'flex items-center gap-2.5' : 'contents'}>
           <span className="dymo-col">{label}</span>

@@ -1,4 +1,3 @@
-import { swatch } from '../lib/swatch';
 import type { AllocationReport } from '../lib/requirementAllocation';
 import { DoubleDegreePanel } from './DoubleDegreePanel';
 import type {
@@ -142,9 +141,9 @@ export const PrintView = ({
             return (
               <li key={cat.id} className="flex items-center gap-1.5">
                 <span
-                  className="h-2.5 w-4 flex-shrink-0 border border-ink"
+                  className="h-2 w-2 flex-shrink-0 rounded-full"
                   style={{
-                    ...swatch(cat.color),
+                    backgroundColor: cat.color,
                     WebkitPrintColorAdjust: 'exact',
                     printColorAdjust: 'exact',
                   }}

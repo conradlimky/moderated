@@ -20,47 +20,35 @@
   --tag: 13 15 22;        /* #0d0f16: the label-maker tape (wordmark, Waived, semester tags) */
 
   /* states */
-  --ok: 16 19 29;         /* ink: a figure that is in order needs no colour */
-  --bad: 201 61 6;        /* the dark orange: a short warning */
+  --ok: 12 122 71;        /* #0c7a47 */
+  --bad: 192 38 26;       /* #c0261a */
 
-  /* fills that tell things apart in black, white and orange only: solid, tints and patterns (the
-     survey chart's hatching). Ink text reads on every one. */
-  --hatch-o: repeating-linear-gradient(135deg, transparent 0 5px, rgb(255 91 26 / .55) 5px 7px);
-  --hatch-k: repeating-linear-gradient(135deg, transparent 0 5px, rgb(16 19 29 / .22) 5px 7px);
-  --lines-k: repeating-linear-gradient(0deg, transparent 0 5px, rgb(16 19 29 / .18) 5px 6px);
-  --dots-o: radial-gradient(rgb(255 91 26 / .9) 1.1px, transparent 1.3px);
-  --dots-k: radial-gradient(rgb(16 19 29 / .5) 1.1px, transparent 1.3px);
-  --cross-o: repeating-linear-gradient(45deg, transparent 0 6px, rgb(255 91 26 / .45) 6px 7px), repeating-linear-gradient(-45deg, transparent 0 6px, rgb(255 91 26 / .45) 6px 7px);
-  /* the mod palette: one fill per mod wherever mods are told apart (the Timetable) */
-  --mod-0: #fff;
-  --mod-1: rgb(255 91 26);
-  --mod-2: rgb(255 91 26 / .28);
-  --mod-3: var(--hatch-o) #fff;
-  --mod-4: var(--dots-k) 0 0 / 7px 7px #fff;
-  --mod-5: var(--lines-k) #fff;
-  --mod-6: var(--dots-o) 0 0 / 7px 7px rgb(255 91 26 / .14);
-  --mod-7: var(--hatch-k) rgb(255 91 26 / .3);
+  /* the mod palette: one paper colour per mod wherever mods are told apart by colour (the
+     Timetable); ink text reads on every one */
+  --mod-0: 255 176 138;   /* peach */
+  --mod-1: 170 189 255;   /* periwinkle */
+  --mod-2: 255 214 102;   /* marigold */
+  --mod-3: 141 214 178;   /* mint */
+  --mod-4: 244 164 196;   /* rose */
+  --mod-5: 158 214 232;   /* sky */
+  --mod-6: 205 180 240;   /* lavender */
+  --mod-7: 214 200 160;   /* kraft */
 
   /* fonts (loaded once, in index.html) */
   --sans: 'IBM Plex Sans Condensed', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --display: 'Archivo Black', var(--sans);
-  --wide: 'Archivo', 'Archivo Black', var(--sans);   /* the survey title block: very wide capitals */
 
-  /* radii: a plotted sheet has square corners */
-  --r-sm: 0px;
-  --r: 0px;
-  --r-lg: 0px;
-  --r-xl: 0px;
+  /* radii: paper-thin corners */
+  --r-sm: 2px;
+  --r: 3px;
+  --r-lg: 4px;
+  --r-xl: 6px;
 
-  /* no shadows on a chart: a one-pixel ink rule marks every sheet */
-  --shadow-soft: 0 0 0 1px rgb(16 19 29);
-  --shadow-tape: 0 0 0 1px rgb(16 19 29);
-  --shadow-cut: 0 0 0 1px rgb(16 19 29);
-  /* the ground's survey grid */
-  --grid: 24px;
-  --grid-line: rgb(255 255 255 / .05);
-  --grid-major: rgb(255 255 255 / .11);
+  /* shadows */
+  --shadow-soft: 0 2px 0 rgba(0,0,0,.12), 0 16px 30px -18px rgba(16,19,29,.45);
+  --shadow-tape: 0 2px 0 rgba(0,0,0,.35);
+  --shadow-cut: 0 3px 0 rgba(0,0,0,.28);
 
   /* spacing */
   --bar: 58px;            /* the tab bar's height */

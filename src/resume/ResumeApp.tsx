@@ -17,7 +17,8 @@ import {
   build, isEdited, modulesSoFar, moveEntry, moveSection, readResume, resetEntry, RESUME_KEY, setOn, suggestSkills, toTex, writeResume,
   type Field, type ResumeState, type SectionId, type Shown, type Sources,
 } from '../lib/resume';
-import { Button, IconButton, PickChip, Title, Toggle } from '../ui';
+import { Button, IconButton, PickChip, Toggle } from '../ui';
+import { Found } from '../lib/found';
 import './resume.css';
 
 const todayIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Singapore' });
@@ -113,9 +114,9 @@ export const ResumeApp = () => {
 
   return (
     <div className="resume">
-      <Title word="Resume" className="rs-title" />
       <div className="rs-main">
         <div className="rs-sheet">
+          <div className="rs-tab" aria-hidden="true"><span className="staple" /><Found text="Resume" salt="resume" scr={['w', 'k', 'w']} /><span className="staple" /></div>
           {page}
         </div>
         <div className="rs-actions">

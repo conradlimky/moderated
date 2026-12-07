@@ -1,4 +1,3 @@
-import { fillFor } from '../lib/swatch';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
@@ -106,9 +105,9 @@ export const ModuleCard = ({
 
   let outlineStyle = 'none';
   if (highlightMode === 'self' || highlightMode === 'upstream' || isSelected) {
-    outlineStyle = '2px solid rgb(var(--ink))';
+    outlineStyle = '2px solid rgb(20,20,19)';
   } else if (highlightMode === 'downstream') {
-    outlineStyle = '2px dashed rgb(var(--muted))';
+    outlineStyle = '2px dashed rgb(90,89,86)';
   } else if (prereqWarning) {
     outlineStyle = '2px dashed rgb(var(--pin))';
   }
@@ -118,10 +117,10 @@ export const ModuleCard = ({
   const style: React.CSSProperties = {
     transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
     opacity: opacityStyle,
-    background: fillFor(category?.color),
+    backgroundColor: category?.color ?? '#c8d2f6',
     outline: outlineStyle,
     outlineOffset: '-2px',
-    boxShadow: isSelected ? '0 0 0 1px rgb(var(--ink))' : undefined,
+    boxShadow: isSelected ? '0 0 0 1px rgb(20,20,19), 0 4px 12px rgb(var(--ink) / 0.14)' : undefined,
     // Allow vertical scrolling over the card on touch; press-hold still triggers drag.
     touchAction: 'pan-y',
     transition: 'opacity 150ms ease, outline 150ms ease, box-shadow 150ms ease',

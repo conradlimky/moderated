@@ -8,7 +8,7 @@ import { HOME_DATA } from '../lib/home/data';
 import { appliesTo, score, type EntriesPart, type Scheme } from '../lib/points/engine';
 import { changeChoices, entriesFor, inputsFor, POINTS_KEY, readPicks, readPoints, SCHEMES, semestersDone, writePick, type SchemeChoices } from '../lib/points/inputs';
 import { newId } from '../lib/commitments';
-import { Button, Icon, IconButton, fieldClass, Segmented, SheetHead } from '../ui';
+import { Button, Icon, IconButton, fieldClass, Segmented } from '../ui';
 import { Found } from '../lib/found';
 
 const ayLabel = (ay: string) => `AY${ay.slice(2, 4)}/${ay.slice(7, 9)}`;
@@ -41,14 +41,22 @@ const useSchemes = () => {
   return state;
 };
 
+/** A highlighter (Hall) and a binder clip holding a tag (SEP), hanging over each card's top left like
+ * the pencil and eraser, in the site's black, white and orange. */
+const Highlighter = () => (
+  <div className="hilite" aria-hidden="true"><span className="cap" /><span className="barrel"><Found text="Hall" salt="hilite" scr={['w', 'k', 'w']} /></span><span className="nib" /></div>
+);
+const Clip = () => (
+  <div className="clip" aria-hidden="true"><span className="wires" /><span className="jaw" /><span className="tag"><Found text="SEP" salt="clip" scr={['w', 'k', 'w']} /></span></div>
+);
 
 /** Hall points first, then exchange (SEP) points: each a card of its own. A student with two
  * schemes in one card (a double degree in two schools) switches between them. */
 export const PointsPanel = ({ gpa }: { gpa: number | null }) => {
   const { hall, sep, commitments, choices, matric } = useSchemes();
   const groups = [
-    { id: 'hall', label: 'Hall points', head: <SheetHead>Hall</SheetHead>, list: hall },
-    { id: 'sep', label: 'SEP points', head: <SheetHead>SEP</SheetHead>, list: sep },
+    { id: 'hall', label: 'Hall points', head: <Highlighter />, list: hall },
+    { id: 'sep', label: 'SEP points', head: <Clip />, list: sep },
   ];
   return (<>{groups.filter((g) => g.list.length).map((g) => (
     <PointsCard key={g.id} {...g} gpa={gpa} commitments={commitments} choices={choices} matric={matric} />

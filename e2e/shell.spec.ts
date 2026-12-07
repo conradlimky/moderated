@@ -7,7 +7,7 @@ test('tabs in order; older addresses open the tabs that have their pages now', a
   await expect(page.locator('nav.tabs button .lg, nav.tabs button:not(:has(.lg))')).toHaveText(['Calculator', 'Planner', 'Timetable', 'Resume', 'Progress', 'Explore']);
   await page.goto('/#visualise');
   await expect(page).toHaveURL(/#progress$/);
-  await expect(page.locator('#p-progress .svy-title')).toBeVisible();
+  await expect(page.locator('#p-progress .sticky-note')).toBeVisible();
 });
 
 test('Residence: colleges, halls and houses in three groups; a hall or house is saved apart from the college', async ({ page }) => {

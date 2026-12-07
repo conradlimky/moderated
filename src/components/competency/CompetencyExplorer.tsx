@@ -39,7 +39,7 @@ export const CompetencyExplorer = ({ major, semesters, waivedModules, studentYea
       <h1 className="sr-only">Progress</h1>
       <SpiderChart totals={river.cumulativeTotals} />
       {graph.nodes.length === 0 ? (
-        <div className="flex h-[320px] flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-ink/20 bg-[#ffffff]/55 px-6 text-center">
+        <div className="flex h-[320px] flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-ink/20 bg-[#f6f8fc]/55 px-6 text-center">
           <div>
             <h2 className="text-sm font-semibold text-ink">No modules in your plan yet</h2>
           </div>

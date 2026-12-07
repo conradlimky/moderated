@@ -12,18 +12,9 @@ the browser's storage.
   controls only. The one exception is a **warning** about something the student entered
   (a clash, a CCA under the minimum length, an entry that isn't counted). Show it next to
   that thing, in a few words.
-- **Black, white and orange.** Every design element (titles, sheet headings, icons, buttons,
-  accents, the fills that tell categories and modules apart) uses the site's colours: ink
-  black, paper white and the orange `--pin`, on the blue page. No new hues: things are told
-  apart by solid, tinted, hatched and stippled fills (`--hatch-o`, `--dots-k`… in
-  `src/styles/tokens.css`; `fillFor` in `src/lib/swatch.ts` picks one per category).
-- **The plotted sheet.** The page is a survey grid; every tab opens with its name as one very
-  wide word on an orange datum line (`Title` in `src/ui/Title.tsx`), with the tab's main
-  controls at the line's right end. Content sits on white sheets with a one-pixel ink rule and
-  square corners (`.svy-sheet`); a sheet's heading is a black title box at its top-left corner
-  (`SheetHead`), whose orange rule can carry a share (the S/U sheet's is as long as the allowance
-  used). No drop shadows, no rounded corners, no stationery props. The version before this look
-  is the git tag `pre-redesign` (and `backup/moderated-pre-redesign-2026-12-07.zip`).
+- **Black, white and orange.** Every design element (the stationery headers, icons, buttons,
+  accents) uses the site's colours: ink black, paper white and the orange `--pin`, on the
+  blue page. No new hues. A highlighter is orange, a clip is black, a tag is orange.
 
 ## Setup
 

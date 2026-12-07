@@ -16,7 +16,7 @@ test('an old Home profile (an NUS College-bound degree, a pairing id) is brought
   expect(disabled.length).toBeGreaterThan(0);
   expect(disabled.every((t) => /\(|·|—|–/.test(t))).toBe(true);
   await tab(page, 'Calculator');
-  await expect(page.locator('#p-calculator .svy-head', { hasText: 'Grades' })).toBeVisible();
+  await expect(page.locator('#p-calculator .pencil')).toBeVisible();
 });
 
 for (const hash of ['#planner', '#grades', '#home']) {

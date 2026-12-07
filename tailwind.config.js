@@ -24,7 +24,6 @@ export default {
         '2xl': 'var(--r-lg)',
         '3xl': 'var(--r-xl)',
         '4xl': 'var(--r-xl)',
-        full: 'var(--r-xl)',
       },
       fontFamily: { sans: ['var(--sans)'], mono: ['var(--mono)'], display: ['var(--display)'] },
       keyframes: {

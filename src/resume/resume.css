@@ -1,14 +1,17 @@
 /* The Resume tab: the A4 page (Jake's Resume style) and its side panel */
-.resume > .rs-title { grid-column:1 / -1 }
 .resume { display:grid;grid-template-columns:auto minmax(330px,1fr);gap:22px;max-width:2560px;margin:0 auto;padding:40px 24px 60px;align-items:start }
 @media (max-width: 980px) { .resume { grid-template-columns:1fr } }
 @media (max-width: 639px) { .resume { padding-left:16px;padding-right:16px } }
 .rs-main { min-width:0;overflow-x:auto }
 .rs-actions { display:flex;gap:8px;justify-content:flex-start;margin-top:14px }
-.rs-sheet { position:relative;width:210mm;margin:0 }
+/* the header: an orange folder tab, stapled on, hanging over the page's top left */
+.rs-sheet { position:relative;width:210mm;margin:0;padding-top:30px }
 @media (max-width: 980px) { .rs-sheet { margin:0 auto } .rs-actions { justify-content:center } }
+.rs-tab { position:absolute;top:0;left:22px;z-index:2;display:flex;align-items:center;gap:14px;height:56px;padding:0 20px;font-size:32px;
+  background:rgb(var(--pin));border-radius:6px 6px 2px 2px;transform:rotate(-2deg);box-shadow:0 3px 0 rgba(0,0,0,.25) }
+.rs-tab .staple { width:4px;height:22px;background:#1a1c23;border-radius:2px;box-shadow:1px 1px 0 rgba(255,255,255,.35) }
 
-.rs-page { width:210mm;min-height:297mm;margin:0 auto;background:#fff;color:#000;padding:13mm 14mm;box-shadow:0 0 0 1px rgb(var(--ink));
+.rs-page { width:210mm;min-height:297mm;margin:0 auto;background:#fff;color:#000;padding:13mm 14mm;box-shadow:0 2px 0 rgba(0,0,0,.18),0 20px 40px -20px rgba(0,0,0,.6);
   font-family:'Latin Modern Roman','CMU Serif','Computer Modern',Georgia,'Times New Roman',serif;font-size:10.5pt;line-height:1.28 }
 .rs-head { text-align:center;margin-bottom:6px }
 .rs-head h1 { font-size:24pt;font-variant:small-caps;font-weight:700;margin:0;line-height:1.1 }
@@ -21,22 +24,22 @@
 .rs-sub { font-size:9.5pt }
 .rs-entry ul { margin:2px 0 0;padding-left:20px;list-style:disc;font-size:9.5pt }
 .rs-skills { margin:0 0 0 10px;font-size:9.5pt }
-.rs-edit { outline:none;border-radius: 0;min-width:1ch;display:inline-block }
-.rs-edit:hover { background:rgb(var(--canvas)) }
-.rs-edit:focus { background:rgb(var(--pin) / .14);box-shadow:0 0 0 1px rgb(var(--pin)) }
-.rs-edit:empty::before { content:attr(data-placeholder);color:rgb(var(--muted)) }
+.rs-edit { outline:none;border-radius:2px;min-width:1ch;display:inline-block }
+.rs-edit:hover { background:#f2f4fa }
+.rs-edit:focus { background:#fff6d8;box-shadow:0 0 0 1px #e0b84a }
+.rs-edit:empty::before { content:attr(data-placeholder);color:#aab }
 .rs-edited { font-family:var(--mono);font-size:9px;color:rgb(var(--pin-d));margin-left:6px }
 .rs-edited button { text-decoration:underline;color:inherit }
 .rs-entry > .rs-edited { display:block;text-align:right;margin:1px 0 0 }
 
-.rs-panel { display:grid;gap:12px;font-size:13px }
-.rs-box, .rs-sections > li { background:#fff;border-radius: 0;padding:12px 14px;box-shadow:0 0 0 1px rgb(var(--ink));display:grid;gap:8px }
+.rs-panel { display:grid;gap:12px;font-size:13px;margin-top:30px } /* level with the page, below its hanging tab */
+.rs-box, .rs-sections > li { background:#fff;border-radius:3px;padding:12px 14px;box-shadow:0 2px 0 rgba(0,0,0,.18);display:grid;gap:8px }
 .rs-panel h3 { font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:0 }
 .rs-field { display:grid;gap:3px;font-size:12px;color:rgb(var(--muted)) }
 .rs-hint { margin:0;font-size:11.5px;color:rgb(var(--muted)) }
 .rs-chips { display:flex;flex-wrap:wrap;gap:5px }
 .rs-add-skill { display:flex;gap:6px }
-.rs-own-skill { display:inline-flex;align-items:center;gap:2px;border:1px solid rgb(var(--line));border-radius: 0;padding:1px 2px 1px 9px;font-size:12px }
+.rs-own-skill { display:inline-flex;align-items:center;gap:2px;border:1px solid rgb(var(--line));border-radius:999px;padding:1px 2px 1px 9px;font-size:12px }
 .rs-sections { list-style:none;margin:0;padding:0;display:grid;gap:12px }
 .rs-sections > li.over, .rs-entries > li.over { outline:2px dashed rgb(var(--pin)) }
 .rs-sec-h { display:flex;align-items:center;gap:6px }
@@ -47,11 +50,11 @@
 .rs-e-name { flex:1;min-width:120px }
 .rs-e-name small { color:rgb(var(--pin-d)) }
 .rs-handle { cursor:grab;color:rgb(var(--muted));letter-spacing:-2px;touch-action:none;user-select:none }
-.rs-mv { width:22px;height:22px;border:1px solid rgb(var(--line));border-radius: 0;background:#fff;font-size:12px;line-height:1 }
+.rs-mv { width:22px;height:22px;border:1px solid rgb(var(--line));border-radius:3px;background:#fff;font-size:12px;line-height:1 }
 .rs-mv:disabled { opacity:.3 }
 .rs-link { color:rgb(var(--pin-d));font-size:12px;text-decoration:underline }
 .rs-add { justify-self:start }
-.rs-credit { font-size:11px;color:rgb(255 255 255 / .85);margin:0 }
+.rs-credit { font-size:11px;color:#dfe6ff;margin:0 }
 .rs-credit a { text-decoration:underline }
 
 /* Download PDF: only the page, on A4, as it looks on screen */
@@ -62,7 +65,8 @@
   .resume { display:block;padding:0;margin:0;max-width:none }
   .rs-main { overflow:visible }
   .rs-page { margin:0;box-shadow:none;min-height:0 }
-    .rs-sheet { padding:0;width:auto }
+  .rs-tab { display:none !important }
+  .rs-sheet { padding:0;width:auto }
   .rs-entry li:has(> .rs-edit:empty) { display:none }
   .rs-edited, .rs-edit:empty, .rs-contact > span.empty { display:none }
   .rs-contact > span + span::before { content:none }

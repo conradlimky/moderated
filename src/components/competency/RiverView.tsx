@@ -265,7 +265,7 @@ export const RiverView = ({ data }: Props) => {
                 x2={x}
                 y1={MARGIN.top}
                 y2={VIEW_HEIGHT - MARGIN.bottom + 4}
-                stroke="#10131d"
+                stroke="#c7bfb0"
                 strokeOpacity="0.48"
                 strokeDasharray="3 6"
               />
@@ -292,7 +292,7 @@ export const RiverView = ({ data }: Props) => {
                     x2={MARGIN.left}
                     y1={y}
                     y2={y}
-                    stroke="#10131d"
+                    stroke="#c7bfb0"
                     strokeOpacity="0.7"
                   />
                   <text
@@ -425,7 +425,7 @@ export const RiverView = ({ data }: Props) => {
                         width={width}
                         height={height}
                         rx={height / 2}
-                        fill="#ffffff"
+                        fill="#f6f8fc"
                         fillOpacity="0.94"
                         stroke={info.color}
                         strokeOpacity="0.78"
@@ -463,7 +463,7 @@ export const RiverView = ({ data }: Props) => {
         </svg>
       </div>
       <div className="flex justify-end px-3 pb-2.5">
-        <Segmented look="pills" label="River view" className="bg-[#ffffff]/80 text-[11px]" value={mode} onChange={setMode}
+        <Segmented look="pills" label="River view" className="bg-[#f6f8fc]/80 text-[11px]" value={mode} onChange={setMode}
           options={[{ id: 'workload', label: 'Semester' }, { id: 'cumulative', label: 'Discipline' }]} />
       </div>
 
@@ -471,7 +471,7 @@ export const RiverView = ({ data }: Props) => {
           <div
             ref={tooltipRef}
             role="tooltip"
-            className="pointer-events-none absolute left-0 top-0 z-30 w-[272px] rounded-2xl border border-ink/15 bg-[#ffffff]/96 p-3 text-ink shadow-soft backdrop-blur-sm"
+            className="pointer-events-none absolute left-0 top-0 z-30 w-[272px] rounded-2xl border border-ink/15 bg-[#f6f8fc]/96 p-3 text-ink shadow-soft backdrop-blur-sm"
           >
             {hoveredPebbleInfo && (
               <>

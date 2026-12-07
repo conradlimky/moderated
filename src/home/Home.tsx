@@ -14,7 +14,7 @@ import { applyAcademic, applySnapshot, copyText, isSavedKey, isSnapshot, kindOf,
 import { addOverlay, changeOverlay, OVERLAYS_KEY, readOverlays, writeOverlays } from '../lib/overlays';
 import { newId } from '../lib/commitments';
 import { navigate } from '../shell/route';
-import { Button, Chip, Icon, IconButton, PickChip, Toggle, Title } from '../ui';
+import { Button, Chip, Icon, IconButton, PickChip, Toggle } from '../ui';
 import { reloadApps } from '../shell/session';
 import './home.css';
 
@@ -156,7 +156,6 @@ export const Home = () => {
     <div className="home">
       {preset && <PresetPrompt preset={preset} onClose={() => setPreset(null)} onEntire={load} onAcademic={loadAcademic} onOverlay={overlay} />}
       {overlayNote && <div className="preset done" role="status">{overlayNote}</div>}
-      <Title word="Home" className="home-title" />
       <div className="strap" aria-hidden="true"><span><b>MODERATED · NUS · MODERATED · NUS · MODERATED</b></span></div>
       <div className="clip" aria-hidden="true" />
       <div className="sleeve"><div className="idcard">
