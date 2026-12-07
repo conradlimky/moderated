@@ -307,8 +307,14 @@ export interface ArrangeGoals {
   maxPerDay?: number;
   /** as few days with lessons as can be */
   fewerDays?: boolean;
-  /** each day's lessons close together (short gaps) */
+  /** each day's lessons close together: no gap over two hours */
   compact?: boolean;
+  /** every day with lessons keeps `minutes` free in one stretch between `start` and `end` */
+  freeTime?: { start: number; end: number; minutes: number };
+  /** at most this many hours of class in a row */
+  maxRun?: number;
+  /** lesson types watched recorded (`CS2040S|Lecture`): like an online lesson, held to no time */
+  recorded?: string[];
 }
 export interface ArrangeResult {
   /** mod → lesson type → class number, for every mod given */
@@ -344,31 +350,49 @@ export interface ArrangeOptions {
 // an hour over the day's most, a day on campus, an hour of gaps, and last a class changed.
 const COST = { dayOff: 1e5, outside: 1e3, overHour: 1e3, day: 30, gapHour: 10, move: 1, clash: 1e9 };
 
-const freeTimeHit = (l: Lesson, f: FreeTime) => (f.day < 0 || f.day === l.day) && l.start < f.end && f.start < l.end;
-const isOutside = (l: Lesson, g: ArrangeGoals) => (g.earliest !== undefined && l.start < g.earliest) || (g.latest !== undefined && l.end > g.latest)
-  || !!g.keepFree?.some((f) => freeTimeHit(l, f));
-
-/** Minutes of gaps between lessons, day by day. */
-const gapMinutes = (lessons: Lesson[]) => {
-  let gaps = 0;
-  for (let d = 0; d < 7; d++) {
-    const day = lessons.filter((l) => l.day === d).sort((a, b) => a.start - b.start);
-    let end = day[0]?.end ?? 0;
-    for (const l of day.slice(1)) { if (l.start > end) gaps += l.start - end; end = Math.max(end, l.end); }
-  }
-  return gaps;
+/** A lesson held to no time on campus: online (an E-Learn or E-Hybrid venue) or watched recorded.
+ * It still can't clash, but no criterion about days or times counts it. */
+const isOnline = (l: Lesson, g: ArrangeGoals) => /^E-(Learn|Hybrid)/i.test(l.venue) || !!g.recorded?.includes(`${l.code}|${l.lessonType}`);
+/** The lessons that tie the student to a time, day by day. */
+const byDay = (ls: Lesson[], g: ArrangeGoals) => {
+  const days: Lesson[][] = Array.from({ length: 7 }, () => []);
+  for (const l of ls) if (!isOnline(l, g)) days[l.day].push(l);
+  return days.map((d) => d.sort((a, b) => a.start - b.start));
 };
-const firstFreeWeekday = (lessons: Lesson[]) => [0, 1, 2, 3, 4].find((d) => !lessons.some((l) => l.day === d)) ?? null;
+/** A day's lessons as runs of back-to-back time: [start, end] each. */
+const runsOf = (day: Lesson[]) => {
+  const runs: [number, number][] = [];
+  for (const l of day) { const last = runs[runs.length - 1]; if (last && l.start <= last[1]) last[1] = Math.max(last[1], l.end); else runs.push([l.start, l.end]); }
+  return runs;
+};
+/** The longest free stretch between `start` and `end` on a day with these runs. */
+const longestFree = (runs: [number, number][], start: number, end: number) => {
+  let best = 0, from = start;
+  for (const [a, b] of runs) { if (b <= start) continue; if (a >= end) break; best = Math.max(best, a - from); from = Math.max(from, b); }
+  return Math.max(best, end - from);
+};
+const freeTimeHit = (l: Lesson, f: FreeTime) => (f.day < 0 || f.day === l.day) && l.start < f.end && f.start < l.end;
+const isOutside = (l: Lesson, g: ArrangeGoals) => !isOnline(l, g) && ((g.earliest !== undefined && l.start < g.earliest) || (g.latest !== undefined && l.end > g.latest)
+  || !!g.keepFree?.some((f) => freeTimeHit(l, f)));
+
+/** Gaps of up to two hours are fine: only the time past that counts. */
+const GAP_OK = 120;
+const firstFreeWeekday = (lessons: Lesson[], g: ArrangeGoals) => { const days = byDay(lessons, g); return [0, 1, 2, 3, 4].find((d) => !days[d].length) ?? null; };
 const sameTimes = (ls: Lesson[]) => ls.map((l) => `${l.day}.${l.start}.${l.end}.${JSON.stringify(l.weeks)}`).sort().join('|');
-/** Costs that need the whole week: hours over the day's most, days used, gaps. */
-const weekCost = (ls: Lesson[], g: ArrangeGoals) => {
+/** Costs that need the whole week, from the lessons tied to a time: hours over the day's most or
+ * over the most in a row, a day without its free time, and (`all`) days used and long gaps. */
+const weekCost = (ls: Lesson[], g: ArrangeGoals, all = true) => {
   let c = 0;
-  if (g.maxPerDay) for (let d = 0; d < 7; d++) {
-    const h = ls.filter((l) => l.day === d).reduce((n, l) => n + (l.end - l.start), 0) / 60;
-    if (h > g.maxPerDay) c += Math.ceil(h - g.maxPerDay) * COST.overHour;
+  for (const day of byDay(ls, g)) {
+    if (!day.length) continue;
+    const runs = runsOf(day);
+    const h = day.reduce((n, l) => n + (l.end - l.start), 0) / 60;
+    if (g.maxPerDay && h > g.maxPerDay) c += Math.ceil(h - g.maxPerDay) * COST.overHour;
+    if (g.maxRun) for (const [a, b] of runs) if ((b - a) / 60 > g.maxRun) c += Math.ceil((b - a) / 60 - g.maxRun) * COST.overHour;
+    if (g.freeTime && longestFree(runs, g.freeTime.start, g.freeTime.end) < g.freeTime.minutes) c += COST.overHour;
+    if (all && g.fewerDays) c += COST.day;
+    if (all && g.compact) for (let i = 1; i < runs.length; i++) c += Math.round((Math.max(0, runs[i][0] - runs[i - 1][1] - GAP_OK) / 60) * COST.gapHour);
   }
-  if (g.fewerDays) c += new Set(ls.map((l) => l.day)).size * COST.day;
-  if (g.compact) c += Math.round((gapMinutes(ls) / 60) * COST.gapHour);
   return c;
 };
 
@@ -410,7 +434,7 @@ export const arrange = (
   for (const hard of [true, false]) {
     for (const combo of combos) for (const free of frees) {
       const daysOff = new Set([...(goals.daysOff ?? []), ...(free >= 0 ? [free] : [])]);
-      const lessonCost = (ls: Lesson[]) => ls.reduce((c, l) => c + (daysOff.has(l.day) ? COST.dayOff : 0) + (isOutside(l, goals) ? COST.outside : 0), 0);
+      const lessonCost = (ls: Lesson[]) => ls.reduce((c, l) => c + (daysOff.has(l.day) && !isOnline(l, goals) ? COST.dayOff : 0) + (isOutside(l, goals) ? COST.outside : 0), 0);
       const fixed: Lesson[] = [];
       const slots: Slot[] = [];
       const opts: Opt[] = [];
@@ -456,7 +480,7 @@ export const arrange = (
         if (!open.length) {
           const chosen = [...fixed, ...[...picks.values()].flatMap((o) => opts[o].lessons)];
           const total = spent + weekCost(chosen, goals);
-          const t = tier + (goals.maxPerDay ? weekCost(chosen, { maxPerDay: goals.maxPerDay }) : 0);
+          const t = tier + weekCost(chosen, goals, false);
           if (t > maxTier || total >= (best?.total ?? Infinity)) return;
           const key = keyOf(picks);
           if (!exclude.has(key)) best = { total, tier: t, key, combo, picks: new Map(picks), slots, opts, hard };
@@ -505,7 +529,7 @@ export const arrange = (
   const result = codes.flatMap((code, mi) => chosenLessons(variants[mi][found.combo[mi]].lessons, choice[code]));
   return {
     choice, section, moves, clashes: clashes(result).length,
-    outside: result.filter((l) => isOutside(l, goals)).length, freeDay: firstFreeWeekday(result),
+    outside: result.filter((l) => isOutside(l, goals)).length, freeDay: firstFreeWeekday(result, goals),
     key: found.key, tier: found.tier,
   };
 };

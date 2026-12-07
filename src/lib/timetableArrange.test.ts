@@ -120,4 +120,32 @@ describe('Generate Timetable', () => {
     const r = arrange(mods, {}, {}, { earliest: 600, daysOff: [0], freeDay: true, compact: true, fewerDays: true })!;
     expect(r.clashes).toBe(0);
   });
+
+  it('leaves free time, keeps to the hours in a row, and lets gaps up to two hours be', () => {
+    const lec = (c: string, d: string, a: string, b: string) => L('Lecture', c, d, a, b);
+    const X = mod('X', [L('Lecture', '1', 'Monday', '1000', '1200')]);
+    const Y = mod('Y', [lec('1', 'Monday', '1200', '1400'), lec('2', 'Monday', '1300', '1500')]);
+    // back to back 10–2 takes all of 12–2; the free hour asks for the later class
+    expect(arrange({ X, Y }, {}, {})!.choice.Y.Lecture).toBe('1');
+    expect(arrange({ X, Y }, {}, {}, { freeTime: { start: 720, end: 840, minutes: 60 } })!.choice.Y.Lecture).toBe('2');
+    // four hours in a row is over three
+    expect(arrange({ X, Y }, {}, {}, { maxRun: 3 })!.choice.Y.Lecture).toBe('2');
+    // a gap of an hour is fine with lessons kept close together: no change for it
+    expect(arrange({ X, Y }, { Y: { Lecture: '2' } }, {}, { compact: true })!.choice.Y.Lecture).toBe('2');
+    const Z = mod('Z', [lec('1', 'Monday', '1200', '1400'), lec('2', 'Monday', '1700', '1900')]);
+    expect(arrange({ X, Z }, { Z: { Lecture: '2' } }, {}, { compact: true })!.choice.Z.Lecture).toBe('1'); // three hours apart
+  });
+
+  it('holds an online or recorded lesson to no day or time, but never lets it clash', () => {
+    const on = mod('O', [{ ...L('Lecture', '1', 'Friday', '0800', '1000'), venue: 'E-Learn_A' }, L('Tutorial', '1', 'Monday', '1000', '1100'), L('Tutorial', '2', 'Friday', '1000', '1100')]);
+    const r = arrange({ O: on }, { O: { Tutorial: '2' } }, {}, { daysOff: [4], earliest: 9 * 60 })!;
+    expect(r.outside).toBe(0); // the 8am lecture is online
+    expect(r.choice.O.Tutorial).toBe('1'); // off Friday, which keeps only its online lecture
+    expect(r.tier).toBe(0);
+    const rec = mod('R', [L('Lecture', '1', 'Monday', '0800', '1000'), L('Tutorial', '1', 'Monday', '0900', '1000'), L('Tutorial', '2', 'Tuesday', '0900', '1000')]);
+    const g = { daysOff: [0], recorded: ['R|Lecture'] };
+    const x = arrange({ R: rec }, {}, {}, g)!;
+    expect(x.choice.R.Tutorial).toBe('2'); // the recorded lecture still can't clash with a tutorial
+    expect(x.outside).toBe(0);
+  });
 });

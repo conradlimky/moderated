@@ -387,7 +387,7 @@ export const TimetableApp = () => {
       <div className="wrap">
         <div className="tt-head">
           <div className="timecard" aria-label="Timetable"><span className="tc-slot" /><Found text="Timetable" salt="time" scr={['w', 'k', 'w']} /></div>
-          <Arrange prefs={prefs} onPrefs={setPrefs} onArrange={() => void autoArrange()} disabled={!arrangeable.length || busy} onUndo={applied.length ? undoArrange : undefined}
+          <Arrange prefs={prefs} types={[...new Set(arrangeable.flatMap((m) => lessons[m.code].map((l) => `${m.code}|${l.lessonType}`)))]} onPrefs={setPrefs} onArrange={() => void autoArrange()} disabled={!arrangeable.length || busy} onUndo={applied.length ? undoArrange : undefined}
             exams={mode === 'exams'} onExams={(on) => save({ ...state, mode: on ? 'exams' : 'week' })} />
         </div>
 
@@ -911,8 +911,8 @@ const AddMod = ({ onAdd, here }: { onAdd: (code: string, title: string) => { mes
 
 /** Generate Timetable, at the top right: each press applies a new arrangement; Add criteria, inside it,
  * opens the preferences; Exam View under it. */
-const Arrange = ({ prefs, onPrefs, onArrange, disabled, onUndo, exams, onExams }: {
-  prefs: ArrangePrefs; onPrefs: (p: ArrangePrefs) => void; onArrange: () => void; disabled: boolean; onUndo?: () => void;
+const Arrange = ({ prefs, onPrefs, onArrange, disabled, onUndo, exams, onExams, types }: {
+  prefs: ArrangePrefs; types: string[]; onPrefs: (p: ArrangePrefs) => void; onArrange: () => void; disabled: boolean; onUndo?: () => void;
   exams: boolean; onExams: (on: boolean) => void;
 }) => {
   const [open, setOpen] = useState(false);
@@ -920,7 +920,7 @@ const Arrange = ({ prefs, onPrefs, onArrange, disabled, onUndo, exams, onExams }
     <div className="tt-arrange">
       <GenerateBlock label="Generate Timetable" onGenerate={onArrange} disabled={disabled} onUndo={onUndo} criteria={Object.keys(prefs).length} onCriteria={() => setOpen(true)} />
       <ViewButton on={exams} onChange={onExams}>Exam View</ViewButton>
-      {open && <Criteria prefs={prefs} onChange={onPrefs} onClose={() => setOpen(false)} />}
+      {open && <Criteria prefs={prefs} onChange={onPrefs} onClose={() => setOpen(false)} types={types} />}
     </div>
   );
 };

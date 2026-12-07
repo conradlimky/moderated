@@ -16,12 +16,15 @@ const Time = ({ label, value, onChange, disabled }: { label: string; value: numb
 );
 const Row = ({ children }: { children: ReactNode }) => <div className="ui-crit-row">{children}</div>;
 
-export const Criteria = ({ prefs, onChange, onClose }: { prefs: ArrangePrefs; onChange: (p: ArrangePrefs) => void; onClose: () => void }) => {
+/** `types`: the term's lesson types that can be watched recorded (`CS2040S|Lecture`). */
+export const Criteria = ({ prefs, onChange, onClose, types }: { prefs: ArrangePrefs; onChange: (p: ArrangePrefs) => void; onClose: () => void; types: string[] }) => {
   // a criterion set to undefined is left out
   const set = (patch: Partial<ArrangePrefs>) => onChange(Object.fromEntries(Object.entries({ ...prefs, ...patch }).filter(([, v]) => v !== undefined)) as ArrangePrefs);
   const free = prefs.keepFree ?? [];
   const setFree = (i: number, f: Partial<FreeTime>) => set({ keepFree: free.map((x, j) => (j === i ? { ...x, ...f } : x)) });
   const days = prefs.daysOff ?? [];
+  const ft = prefs.freeTime ?? { start: 12 * 60, end: 14 * 60, minutes: 60 };
+  const rec = prefs.recorded ?? [];
   return (
     <Dialog title="Criteria" onClose={onClose} actions={[{ label: 'Done', onClick: onClose, variant: 'primary' }]}>
       <div className="ui-crit">
@@ -47,14 +50,14 @@ export const Criteria = ({ prefs, onChange, onClose }: { prefs: ArrangePrefs; on
         <fieldset className="ui-crit-free">
           <legend className="ui-label">Keep free</legend>
           {free.map((f, i) => (
-            <div key={i} className="ui-crit-row" role="group" aria-label={`Free time ${i + 1}`}>
+            <div key={i} className="ui-crit-row" role="group" aria-label={`Kept free ${i + 1}`}>
               <select className={fieldClass()} aria-label="Day" value={f.day} onChange={(e) => setFree(i, { day: +e.target.value })}>
                 <option value={-1}>Every day</option>
                 {DAYS.slice(0, 6).map((d, n) => <option key={d} value={n}>{d}</option>)}
               </select>
               <Time label="From" value={f.start} onChange={(m) => setFree(i, { start: m })} />
               <Time label="To" value={f.end} onChange={(m) => setFree(i, { end: m })} />
-              <IconButton kind="remove" label={`Remove free time ${i + 1}`} onClick={() => { const next = free.filter((_, j) => j !== i); set({ keepFree: next.length ? next : undefined }); }} />
+              <IconButton kind="remove" label={`Remove kept free ${i + 1}`} onClick={() => { const next = free.filter((_, j) => j !== i); set({ keepFree: next.length ? next : undefined }); }} />
             </div>
           ))}
           <Button look="line" icon="plus" onClick={() => set({ keepFree: [...free, { day: -1, start: 12 * 60, end: 13 * 60 }] })}>Add time</Button>
@@ -66,11 +69,36 @@ export const Criteria = ({ prefs, onChange, onClose }: { prefs: ArrangePrefs; on
           <span>hours of class a day</span>
         </Row>
         <Row>
+          <Toggle tone="dark" checked={prefs.maxRun !== undefined} onChange={(on) => set({ maxRun: on ? 3 : undefined })}>At most</Toggle>
+          <input type="number" min={1} max={14} step={1} className={fieldClass('num')} aria-label="Hours of class in a row" value={prefs.maxRun ?? 3}
+            disabled={prefs.maxRun === undefined} onChange={(e) => { const v = +e.target.value; if (v >= 1 && v <= 14) set({ maxRun: v }); }} />
+          <span>hours of class in a row</span>
+        </Row>
+        <Row>
+          <Toggle tone="dark" checked={!!prefs.freeTime} onChange={(on) => set({ freeTime: on ? ft : undefined })}>Free time</Toggle>
+          <input type="number" min={0.5} max={12} step={0.5} className={fieldClass('num')} aria-label="Hours of free time" value={ft.minutes / 60}
+            disabled={!prefs.freeTime} onChange={(e) => { const v = +e.target.value; if (v >= 0.5 && v <= 12) set({ freeTime: { ...ft, minutes: Math.round(v * 60) } }); }} />
+          <span>hours between</span>
+          <Time label="Free time from" value={ft.start} disabled={!prefs.freeTime} onChange={(m) => set({ freeTime: { ...ft, start: m } })} />
+          <span>and</span>
+          <Time label="Free time to" value={ft.end} disabled={!prefs.freeTime} onChange={(m) => set({ freeTime: { ...ft, end: m } })} />
+        </Row>
+        <Row>
           <Toggle tone="dark" checked={!!prefs.fewerDays} onChange={(on) => set({ fewerDays: on || undefined })}>Fewer days on campus</Toggle>
         </Row>
         <Row>
           <Toggle tone="dark" checked={!!prefs.compact} onChange={(on) => set({ compact: on || undefined })}>Keep lessons close together</Toggle>
         </Row>
+        {types.length > 0 && (
+          <Row>
+            <span className="ui-label">Watch recorded</span>
+            <div className="ui-crit-days" role="group" aria-label="Watch recorded">
+              {types.map((t) => (
+                <PickChip key={t} on={rec.includes(t)} onClick={() => { const next = rec.includes(t) ? rec.filter((x) => x !== t) : [...rec, t]; set({ recorded: next.length ? next : undefined }); }}>{t.replace('|', ' ')}</PickChip>
+              ))}
+            </div>
+          </Row>
+        )}
       </div>
     </Dialog>
   );

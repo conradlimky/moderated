@@ -128,5 +128,11 @@ const prefsOf = (p: Record<string, unknown>): ArrangePrefs => {
   if (typeof p.maxPerDay === 'number' && p.maxPerDay > 0 && p.maxPerDay <= 24) out.maxPerDay = p.maxPerDay;
   if (p.fewerDays === true) out.fewerDays = true;
   if (p.compact === true) out.compact = true;
+  const f = isObj(p.freeTime) ? p.freeTime : null;
+  if (f && minute(f.start) !== undefined && minute(f.end) !== undefined && typeof f.minutes === 'number' && f.minutes > 0 && f.minutes <= 24 * 60)
+    out.freeTime = { start: f.start as number, end: f.end as number, minutes: f.minutes };
+  if (typeof p.maxRun === 'number' && p.maxRun > 0 && p.maxRun <= 24) out.maxRun = p.maxRun;
+  const rec = strings(p.recorded)?.filter((x) => /^[^|]+\|.+$/.test(x));
+  if (rec?.length) out.recorded = [...new Set(rec)];
   return out;
 };

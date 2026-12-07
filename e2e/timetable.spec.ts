@@ -80,8 +80,17 @@ test('Generate Timetable uses a new arrangement each press, keeps locked lessons
   const criteria = page.getByRole('dialog', { name: 'Criteria' });
   await criteria.getByRole('switch', { name: 'Any one weekday free' }).check();
   await criteria.getByRole('button', { name: 'Add time' }).click();
-  await expect(criteria.getByRole('group', { name: 'Free time 1' })).toBeVisible();
-  await criteria.getByRole('button', { name: 'Remove free time 1' }).click();
+  await expect(criteria.getByRole('group', { name: 'Kept free 1' })).toBeVisible();
+  await criteria.getByRole('button', { name: 'Remove kept free 1' }).click();
+  // free time, hours in a row and recorded lessons are saved with the rest, then switched off again
+  await criteria.getByRole('switch', { name: 'Free time' }).check();
+  await criteria.getByRole('spinbutton', { name: 'Hours of free time' }).fill('1.5');
+  await criteria.getByRole('switch', { name: 'At most' }).nth(1).check();
+  await criteria.getByRole('group', { name: 'Watch recorded' }).getByRole('button', { name: 'MA1521 Lecture' }).click();
+  await expect.poll(async () => JSON.parse((await saved(page))['moderated.timetable']).prefs).toMatchObject({ freeTime: { start: 720, end: 840, minutes: 90 }, maxRun: 3, recorded: ['MA1521|Lecture'] });
+  await criteria.getByRole('switch', { name: 'Free time' }).uncheck();
+  await criteria.getByRole('switch', { name: 'At most' }).nth(1).uncheck();
+  await criteria.getByRole('group', { name: 'Watch recorded' }).getByRole('button', { name: 'MA1521 Lecture' }).click();
   await criteria.getByRole('button', { name: 'Done' }).click();
 
   // one press: the arrangement is used and saved; the button keeps its name
