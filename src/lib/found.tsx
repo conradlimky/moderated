@@ -3,6 +3,8 @@ import type { CSSProperties } from 'react';
 import { FONTS, hash } from '@shared/common';
 
 // Cut-paper letters, the display type used across the Moderated site (legacy common.js found()).
+/** The letter styles for a light ground: every letter on a tile, never bare white (`n`), which a white card would hide. */
+export const ON_PAPER = ['w', 'o', 'k', 'o', 'w', 'k'];
 export const Found = ({ text, salt = '', scr = ['w', 'o', 'k', 'n', 'w', 'k'] }: { text: string; salt?: string; scr?: string[] }) => (
   <>
     {[...text].map((ch, i) => {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Found } from '../lib/found';
+import { Found, ON_PAPER } from '../lib/found';
 import { GRADES, LAST, PASS, S_OK } from '../lib/grades/curve';
 import { curveSvg } from '../lib/grades/draw';
 import { fetchModule } from '../lib/grades/nusmods';
@@ -83,7 +83,7 @@ const Prediction = ({ m, st, g }: { m: GradeMod; st: Stats | null; g: Grades }) 
     const pPass = 1 - st.probs[LAST];
     return (
       <div className="card" id="pred"><h2>Prediction</h2>
-        <div className="bigg"><span className="g"><Found text={st.anyDone ? (st.gi <= PASS ? 'CS' : 'CU') : '?'} salt={'p' + m.code} /></span><span>{st.anyDone && <>P(pass) <b>{fmt(pPass * 100, 0)}%</b></>}</span></div>
+        <div className="bigg"><span className="g"><Found text={st.anyDone ? (st.gi <= PASS ? 'CS' : 'CU') : '?'} salt={'p' + m.code} scr={ON_PAPER} /></span><span>{st.anyDone && <>P(pass) <b>{fmt(pPass * 100, 0)}%</b></>}</span></div>
         <div className="facts"><div><span className="k">Pass line</span><span>{fmt(st.cut[PASS])}%</span></div></div>
       </div>
     );
@@ -91,7 +91,7 @@ const Prediction = ({ m, st, g }: { m: GradeMod; st: Stats | null; g: Grades }) 
   const mx = Math.max(...st.probs), best = st.anyDone ? st.probs.indexOf(mx) : st.gi;
   return (
     <div className="card" id="pred"><h2>Prediction</h2>
-      <div className="bigg"><span className="g"><Found text={st.g} salt={'p' + m.code} /></span>
+      <div className="bigg"><span className="g"><Found text={st.g} salt={'p' + m.code} scr={ON_PAPER} /></span>
         <span>{st.anyDone && <>total <b>{fmt(st.mu)}%</b>{st.sd > 0.01 ? ` ± ${fmt(st.sd)}` : ''}<br /></>}</span></div>
       <div className="probs">{st.probs.map((p, i) => <div key={i} className={`pb ${i === best ? 'top' : ''}`} style={{ height: `${Math.max(1.5, p / mx * 100)}%` }}>{p >= 0.005 && <span>{fmt(p * 100, 0)}%</span>}</div>)}</div>
       <div className="plab">{GRADES.map((x) => <span key={x.g}>{x.g}</span>)}</div>
