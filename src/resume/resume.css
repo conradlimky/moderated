@@ -97,7 +97,6 @@
 .rs-contact-rows .ui-field { flex:1 1 0;min-width:0;padding-top:3px;padding-bottom:3px;font-size:12.5px }
 .rs-contact-rows .rs-kind { flex:0 0 92px;color:rgb(var(--muted)) }
 .rs-contact-rows span.rs-kind { border-color:transparent;background:none }
-.rs-contact-rows .rs-own-name { flex:0 0 80px }
 .rs-x-space { width:20px;flex:none }
 .rs-section.off .rs-sec-name, .rs-section.off .rs-count { opacity:.45 }
 .rs-add-section { justify-self:stretch }

@@ -221,6 +221,19 @@ const select = (el: HTMLElement, a: number, b: number) => {
   }
 };
 
+/** An added contact line's kind: Website, LinkedIn, GitHub or Other. Other turns the box itself
+ * into one the student types the line's name in; emptied, it is the list again. */
+const KindBox = ({ field: f, save }: { field: ContactField; save: Save }) => {
+  const [typing, setTyping] = useState(false);
+  const set = (patch: Partial<ContactField>) => save((x) => setField(x, f.id, patch));
+  return f.kind === 'other' && (typing || f.label)
+    ? <input className="ui-field rs-kind" aria-label="Field name" placeholder="Other" autoFocus={typing} value={f.label}
+      onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} onChange={(e) => set({ label: e.target.value })} />
+    : <select className="ui-field rs-kind" aria-label={`${f.kind === 'other' ? 'Other' : CONTACT_LABELS[f.kind]}: kind`} value={f.kind}
+      onChange={(e) => { const kind = e.target.value as ContactKind; set({ kind, label: '' }); setTyping(kind === 'other'); }}>
+      {CONTACT_KINDS.map((k) => <option key={k} value={k}>{CONTACT_LABELS[k]}</option>)}
+    </select>;
+};
 /** A contact line's value: Mobile no., Email or an added field. */
 const setContact = (x: ResumeState, id: string, value: string): ResumeState => (id === 'phone' || id === 'email'
   ? { ...x, contact: { ...x.contact, [id]: value } } : setField(x, id, { value }));
@@ -405,12 +418,7 @@ const ContactBox = ({ r, name, save }: { r: ResumeState; name: string; save: Sav
                   {h}
                   <input type="checkbox" checked={c.on} aria-label={`Show ${c.label}`}
                     onChange={(e) => { const on = e.target.checked; save((x) => ({ ...x, contact: { ...x.contact, hidden: on ? x.contact.hidden.filter((y) => y !== c.id) : [...x.contact.hidden, c.id] } })); }} />
-                  {f
-                    ? <select className="ui-field rs-kind" aria-label={`${c.label}: kind`} value={f.kind} onChange={(e) => { const kind = e.target.value as ContactKind; save((x) => setField(x, f.id, { kind })); }}>
-                      {CONTACT_KINDS.map((k) => <option key={k} value={k}>{CONTACT_LABELS[k]}</option>)}
-                    </select>
-                    : <span className="ui-field rs-kind">{c.label}</span>}
-                  {f?.kind === 'other' && <input className="ui-field rs-own-name" aria-label="Field name" placeholder="Field name" value={f.label} onChange={(e) => { const v = e.target.value; save((x) => setField(x, f.id, { label: v })); }} />}
+                  {f ? <KindBox field={f} save={save} /> : <span className="ui-field rs-kind">{c.label}</span>}
                   <input className="ui-field" aria-label={c.label} type={c.kind === 'email' ? 'email' : c.kind === 'phone' ? 'tel' : 'text'} value={c.value}
                     onChange={(e) => { const v = e.target.value; save((x) => setContact(x, c.id, v)); }} />
                   {f ? <IconButton kind="remove" quiet label={`Remove ${c.label}`} onClick={() => save((x) => ({ ...x, contact: { ...x.contact, extra: x.contact.extra.filter((y) => y.id !== f.id) } }))} /> : <span className="rs-x-space" />}

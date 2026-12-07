@@ -187,8 +187,18 @@ test('sections are hidden and renamed, in the panel or on the page; contact line
   await page.mouse.move(from.x + 4, from.y - 4, { steps: 3 });
   await page.mouse.move(to.x + 40, to.y + to.height / 2, { steps: 8 });
   await page.mouse.up();
+  await page.waitForTimeout(100); // dnd-kit swallows clicks for 50 ms after a drop
   const c = (await resume(page)).contact;
   expect(c.order[0]).toBe(c.extra[0].id);
   expect(c.hidden).toEqual(['email']);
   await expect(doc.locator('.rs-contact > span').first()).toContainText('github.com/tan');
+  // Other: the kind box itself takes the line's name
+  await B.getByRole('button', { name: '+ Add field' }).click();
+  await B.getByRole('combobox', { name: 'Website: kind' }).selectOption('other');
+  await expect(B.getByRole('textbox', { name: 'Field name' })).toBeFocused();
+  await page.keyboard.type('Portfolio');
+  await expect(rows.last().getByRole('textbox')).toHaveCount(2); // the name and the value, no third box
+  await rows.last().getByRole('textbox', { name: 'Portfolio', exact: true }).fill('tan.dev');
+  await expect(doc.locator('.rs-contact')).toContainText('tan.dev');
+  expect((await resume(page)).contact.extra[1]).toMatchObject({ kind: 'other', label: 'Portfolio', value: 'tan.dev' });
 });

@@ -42,7 +42,7 @@ export interface OwnEntry { id: string; title: string; subtitle: string; dates: 
  * (LinkedIn, Website, GitHub), or one of their own with its own name. */
 export const CONTACT_KINDS = ['linkedin', 'website', 'github', 'other'] as const;
 export type ContactKind = (typeof CONTACT_KINDS)[number];
-export const CONTACT_LABELS: Record<ContactKind, string> = { linkedin: 'LinkedIn', website: 'Website', github: 'GitHub', other: 'Own field' };
+export const CONTACT_LABELS: Record<ContactKind, string> = { linkedin: 'LinkedIn', website: 'Website', github: 'GitHub', other: 'Other' };
 export interface ContactField { id: string; kind: ContactKind; label: string; value: string }
 /** Email, Mobile no. and the added fields; `order` and `hidden` hold their ids ('phone', 'email' or a field's id). */
 export interface Contact { email: string; phone: string; extra: ContactField[]; order: string[]; hidden: string[] }
@@ -51,7 +51,7 @@ export interface ContactRow { id: string; kind: ContactKind | 'phone' | 'email';
 export const contactRows = (c: Contact): ContactRow[] => {
   const all: ContactRow[] = [
     { id: 'phone', kind: 'phone', label: 'Mobile no.', value: c.phone, on: true }, { id: 'email', kind: 'email', label: 'Email', value: c.email, on: true },
-    ...c.extra.map((f) => ({ id: f.id, kind: f.kind, label: f.kind === 'other' ? f.label || 'Own field' : CONTACT_LABELS[f.kind], value: f.value, on: true })),
+    ...c.extra.map((f) => ({ id: f.id, kind: f.kind, label: f.kind === 'other' ? f.label || 'Other' : CONTACT_LABELS[f.kind], value: f.value, on: true })),
   ];
   return ordered(all.map((x) => x.id), c.order).map((id) => all.find((x) => x.id === id)!).map((x) => ({ ...x, on: !c.hidden.includes(x.id) }));
 };
