@@ -49,6 +49,13 @@ describe('resume', () => {
     expect(section(r, 'experience').entries).toEqual([]);
     expect(section(r, 'education').entries[0].bullets.map((b) => b.text)).toEqual(['GPA: 4.24 / 5.00', 'Relevant modules: Data Structures and Algorithms, Machine Learning']);
   });
+  it('writes a commitment carried on to the next term as one entry over both', () => {
+    const head = (id: string, term: string) => cm(id, 'committee', { name: 'BizConnect', role: 'Events Head', terms: [term] });
+    const r = build({ ...SRC, commitments: [head('s1', '2025-2026:1'), head('s2', '2025-2026:2')] }, blankResume());
+    const lead = section(r, 'leadership').entries;
+    expect(lead).toHaveLength(1);
+    expect(lead[0].fields.dates).toBe('Aug 2025 – May 2026');
+  });
   it('writes a double degree as one university with a line, dates and modules per degree', () => {
     const src: Sources = {
       ...SRC, secondMajor: undefined, minors: [], college: null,

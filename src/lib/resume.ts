@@ -12,7 +12,7 @@
 import * as storage from '@shared/storage';
 import type { SyncEntry } from '@shared/moduleSync';
 import { addDays, weeksFor } from './calendar';
-import type { Commitment } from './commitments';
+import { appointments, type Commitment } from './commitments';
 import { termStart } from './timetable';
 import skillData from '../../shared/data/resume/skills.json';
 import university from '../../shared/data/rules/university.json';
@@ -308,7 +308,7 @@ export const generate = (src: Sources, r: ResumeState): Record<SectionId, Genera
   out.education = education(src, r);
   for (const s of SECTIONS) {
     const types = FROM[s];
-    if (types) out[s] = src.commitments.filter((c) => types.includes(c.type) && begun(c.terms, src.today))
+    if (types) out[s] = appointments(src.commitments).filter((c) => types.includes(c.type) && begun(c.terms, src.today))
       .sort((a, b) => latest(b.terms).localeCompare(latest(a.terms)) || a.name.localeCompare(b.name))
       .map((c) => fromCommitment(c, src.today, SECTION_PLACE[s]));
   }

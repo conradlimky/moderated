@@ -194,6 +194,17 @@ export const meetsInWeek = (l: Lesson, w: Week) => 'dates' in l.weeks && l.weeks
 export const weeklyHours = (c: Commitment) => c.hoursPerWeek
   ?? c.entries.reduce((n, e) => n + (e.kind === 'weekly' ? (e.end - e.start) / 60 : 0), 0);
 
+/** Commitments of the same type, name and role are one appointment (a term carried on to the next
+ * is saved as a new commitment): one commitment over all their terms and times, by the first's id. */
+export const appointments = (commitments: Commitment[]): Commitment[] => {
+  const by = new Map<string, Commitment>();
+  for (const c of commitments) {
+    const k = [c.type, c.name, c.role ?? ''].map((x) => x.trim().toLowerCase()).join('|');
+    const had = by.get(k);
+    by.set(k, had ? { ...had, terms: [...new Set([...had.terms, ...c.terms])].sort(), entries: [...had.entries, ...c.entries] } : c);
+  }
+  return [...by.values()];
+};
 /** A copy for the next term of the same kind ("Continue next term"): the same details and weekly
  * times; one-time events stay with the original. */
 export const continueNext = (c: Commitment, from: string): Commitment => ({

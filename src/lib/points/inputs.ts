@@ -3,7 +3,7 @@
  * made from their commitments (a CCA in each academic year it runs). */
 import * as storage from '@shared/storage';
 import { ayStart } from '@shared/common';
-import type { Commitment } from '../commitments';
+import { appointments, type Commitment } from '../commitments';
 import { termDates } from '../resume';
 import { levelFor, type Entry, type EntriesPart, type Inputs, type Scheme } from './engine';
 
@@ -75,17 +75,6 @@ export const weeksOf = (c: Commitment) => {
 };
 
 const ayOf = (date: string) => { const y = ayStart(new Date(date)); return `${y}-${y + 1}`; };
-/** Commitments of the same type, name and role are one appointment (a term carried on to the next
- * is saved as a new commitment): one commitment over all their terms and times, by the first's id. */
-export const appointments = (commitments: Commitment[]): Commitment[] => {
-  const by = new Map<string, Commitment>();
-  for (const c of commitments) {
-    const k = [c.type, c.name, c.role ?? ''].map((x) => x.trim().toLowerCase()).join('|');
-    const had = by.get(k);
-    by.set(k, had ? { ...had, terms: [...new Set([...had.terms, ...c.terms])].sort(), entries: [...had.entries, ...c.entries] } : c);
-  }
-  return [...by.values()];
-};
 /** Entries made from commitments for a part: one per appointment of its types per academic year it runs. */
 export const fromCommitments = (p: EntriesPart, commitments: Commitment[]): (Entry & { commitment: string })[] =>
   appointments(commitments).filter((c) => p.from?.includes(c.type)).flatMap((c) =>

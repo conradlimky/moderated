@@ -74,7 +74,7 @@ describe('points engine', () => {
     expect(list.map((e) => [e.id, e.level, e.on])).toEqual([['band@2026-2027', 'member', false], ['m1', 'leader', true]]);
   });
   it('counts commitments of the same type, name and role once, over all their terms', async () => {
-    const { appointments } = await import('./inputs');
+    const { appointments } = await import('../commitments');
     const c = (id: string, term: string, role = 'Events Head') => ({ id, name: 'BizConnect', type: 'committee' as const, role, terms: [term], entries: [] });
     const a = appointments([c('s1', '2025-2026:1'), c('s2', '2025-2026:2'), c('x', '2025-2026:2', 'Member')]);
     expect(a.map((x) => [x.id, x.terms])).toEqual([['s1', ['2025-2026:1', '2025-2026:2']], ['x', ['2025-2026:2']]]);
