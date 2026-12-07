@@ -1,6 +1,6 @@
 /** The Planner's Commitments view: the same term-by-term columns as Modules, with a December break
  * after each Semester 1 and a May–July break (with the special terms) after each Semester 2. Cards
- * are grouped by type; Academics shows the term's modules and AU.
+ * are grouped by type; Academics shows the term's modules, AU and study hours.
  * Commitments never count toward the AU load limits: their hours are shown, nothing more. */
 import { Fragment, useEffect, useState } from 'react';
 import type { StudentSemester } from '@shared/types';
@@ -21,8 +21,9 @@ const hours = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} h a week
 
 type Column = { id: string; kind: 'term' | Break; year: number; ay: string; modules: StudentSemester['modules'] };
 
-/** The columns: each year's semesters in the plan, the December break after Semester 1, and the
- * May–July break after Semester 2, which holds that year's special-term modules. */
+/** The columns: each year's semesters in the plan, the December break after Semester 1 (ST1) and the
+ * May–July break after Semester 2 (ST2), each holding the modules of the plan's special term of the
+ * same name. */
 export const commitmentColumns = (semesters: StudentSemester[], matric: string): Column[] => {
   const years = [...new Set(semesters.map((s) => s.year))].sort((a, b) => a - b);
   return years.flatMap((year) => {
@@ -30,9 +31,9 @@ export const commitmentColumns = (semesters: StudentSemester[], matric: string):
     const sem = (n: number) => semesters.find((s) => s.year === year && s.sem === n);
     const out: Column[] = [];
     if (sem(1)) out.push({ id: termId(ay, 1), kind: 'term', year, ay, modules: sem(1)!.modules });
-    out.push({ id: termId(ay, 'dec'), kind: 'dec', year, ay, modules: [] });
+    out.push({ id: termId(ay, 'dec'), kind: 'dec', year, ay, modules: sem(3)?.modules ?? [] });
     if (sem(2)) out.push({ id: termId(ay, 2), kind: 'term', year, ay, modules: sem(2)!.modules });
-    out.push({ id: termId(ay, 'mayjul'), kind: 'mayjul', year, ay, modules: [...(sem(3)?.modules ?? []), ...(sem(4)?.modules ?? [])] });
+    out.push({ id: termId(ay, 'mayjul'), kind: 'mayjul', year, ay, modules: sem(4)?.modules ?? [] });
     return out;
   });
 };
@@ -74,7 +75,7 @@ export const CommitmentPlan = ({ semesters }: { semesters: StudentSemester[] }) 
               {(col.kind === 'term' || col.modules.length > 0) && (
                 <div className="cmp-card cmp-acad">
                   <b>Academics</b>
-                  <small>{col.modules.length} {col.modules.length === 1 ? 'module' : 'modules'} · {au} AU{col.kind === 'mayjul' ? ' in the special terms' : ''}</small>
+                  <small>{col.modules.length} {col.modules.length === 1 ? 'module' : 'modules'} · {au} AU</small>
                   <small>{hours(studyHours(col.id, au, DEFAULT_HOURS_PER_AU, own))}</small>
                   <div className="cmp-btns">
                     <Button look="ghost" onClick={() => setHoursOf(col)} aria-label={`Edit study hours in ${termIdLabel(col.id, matric)}`}>Edit</Button>
