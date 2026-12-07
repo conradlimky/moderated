@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { weeksFor } from './calendar';
 import { datedLesson } from './commitments';
-import { DEFAULT_HOURS_PER_AU, deadlinesOf, dueSoon, semesterLoad, weekLoad } from './load';
+import { DEFAULT_HOURS_PER_AU, deadlinesOf, dueSoon, readStudyHours, semesterLoad, setStudyHours, weekLoad } from './load';
 import { lessonsOf } from './timetable';
 
 const S1 = weeksFor('2026-2027', 1);
@@ -14,6 +14,13 @@ describe('load', () => {
     const band = { id: 'b', name: 'Band', type: 'cca' as const, terms: ['2026-2027:1'], hoursPerWeek: 4, entries: [] };
     expect(semesterLoad([{ id: '2026-2027:1', au: 20 }, { id: '2026-2027:2', au: 22 }], [band], 2.5))
       .toEqual([{ id: '2026-2027:1', au: 20, modules: 50, commitments: 4 }, { id: '2026-2027:2', au: 22, modules: 55, commitments: 0 }]);
+  });
+  it('uses the study hours the student set for a term over the AU estimate, saved until cleared', () => {
+    setStudyHours('2026-2027:2', 30);
+    expect(readStudyHours()).toEqual({ '2026-2027:2': 30 });
+    expect(semesterLoad([{ id: '2026-2027:1', au: 20 }, { id: '2026-2027:2', au: 22 }], [], 2.5, readStudyHours()).map((t) => t.modules)).toEqual([50, 30]);
+    setStudyHours('2026-2027:2', null);
+    expect(readStudyHours()).toEqual({});
   });
 
   it('lists deadlines in date order and finds those due soon', () => {

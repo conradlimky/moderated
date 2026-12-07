@@ -12,7 +12,7 @@ import * as storage from '@shared/storage';
 import { shortDate } from '../../lib/calendar';
 import { COMMITMENTS_KEY, datedLesson, entryDates, readCommitments, termIdLabel, termSpan } from '../../lib/commitments';
 import { GRADES_KEY, loadState } from '../../lib/grades/state';
-import { deadlinesOf, DEFAULT_HOURS_PER_AU, semesterLoad, weekLoad } from '../../lib/load';
+import { deadlinesOf, DEFAULT_HOURS_PER_AU, readStudyHours, semesterLoad, STUDY_HOURS_KEY, weekLoad } from '../../lib/load';
 import { acadYearOf, chosenLessons, lessonsOf, resolveChoice, termWeeksOf, type Lesson } from '../../lib/timetable';
 import { readTimetable, TIMETABLE_KEY } from '../../timetable/state';
 import { fieldClass, Segmented } from '../../ui';
@@ -24,13 +24,14 @@ const h = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)} h`;
 export const LoadSection = ({ semesters }: { semesters: StudentSemester[] }) => {
   const [tick, setTick] = useState(0);
   useEffect(() => storage.subscribe((k) => {
-    if (k === null || [HOME_KEY, COMMITMENTS_KEY, GRADES_KEY, TIMETABLE_KEY].includes(k)) setTick((t) => t + 1);
+    if (k === null || [HOME_KEY, COMMITMENTS_KEY, GRADES_KEY, TIMETABLE_KEY, STUDY_HOURS_KEY].includes(k)) setTick((t) => t + 1);
   }), []);
   const now = academicTerm();
   const matric = readHomeProfile()?.matric ?? `${now.year}-${now.year + 1}`;
   const commitments = useMemo(readCommitments, [tick]);
+  const ownHours = useMemo(readStudyHours, [tick]);
   const columns = commitmentColumns(semesters, matric);
-  const load = semesterLoad(columns.map((c) => ({ id: c.id, au: c.modules.reduce((n, m) => n + (m.mcs ?? 0), 0) })), commitments, DEFAULT_HOURS_PER_AU);
+  const load = semesterLoad(columns.map((c) => ({ id: c.id, au: c.modules.reduce((n, m) => n + (m.mcs ?? 0), 0) })), commitments, DEFAULT_HOURS_PER_AU, ownHours);
   const top = Math.max(1, ...load.map((l) => l.modules + l.commitments));
   const terms = columns.filter((c) => c.kind === 'term');
   const current = `${now.year}-${now.year + 1}:${now.sem}`;

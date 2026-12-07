@@ -16,7 +16,7 @@ import { getDegree } from '../lib/compose';
 import { HOME_DATA, type HomeDegree } from '../lib/home/data';
 import { fromBusinessMajors } from '../lib/specialisations';
 import {
-  build, datesBeside, isEdited, modulesSoFar, moveEntry, moveSection, readResume, resetEntry, RESUME_KEY, setOn, suggestSkills, toTex, writeResume,
+  build, datesBeside, isEdited, modulesSoFar, moveEntry, moveSection, readResume, resetEntry, RESUME_KEY, SECTION_PLACE, setOn, suggestSkills, toTex, writeResume,
   type DegreeSource, type Field, type ResumeState, type SectionId, type Shown, type Sources,
 } from '../lib/resume';
 import { Button, IconButton, PickChip, Toggle } from '../ui';
@@ -259,7 +259,7 @@ const Panel = ({ r, src, sections, save, addBullet }: {
                     </DragRow>
                   ))}
                 </ul>
-                {s.id !== 'skills' && <button type="button" className="rs-link rs-add" onClick={() => save((x) => ({ ...x, own: { ...x.own, [s.id]: [...x.own[s.id], { id: newId(), title: '', subtitle: '', dates: '', location: '', bullets: [{ id: newId(), text: '' }] }] } }))}>
+                {s.id !== 'skills' && <button type="button" className="rs-link rs-add" onClick={() => save((x) => ({ ...x, own: { ...x.own, [s.id]: [...x.own[s.id], { id: newId(), title: '', subtitle: '', dates: '', location: SECTION_PLACE[s.id] ?? '', bullets: [{ id: newId(), text: '' }] }] } }))}>
                   + Add {s.title}</button>}
               </>}
             </DragRow>

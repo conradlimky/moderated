@@ -44,6 +44,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - `moderated.generate`: a one-time, expiring request for a generated plan
 - `moderated.commitments`: commitments (CCAs, committees, work, personal plans) and their one-time and recurring times (`src/lib/commitments.ts`), shared by the Timetable and the Planner
 - `moderated.journal`: the semester journal (goals and dated entries per term; no longer shown); private, never in a share link
+- `moderated.studyHours`: study hours a week the student set per term (term id → hours) on the Commitment View's Academics card; Workload uses them over the AU estimate (`src/lib/load.ts`); private
 - `moderated.load`: the hours-per-AU rate Progress once let the student set (no longer read)
 - `moderated.resume`: the Resume's contact details, edited text (`edits`, `added`), own entries, layout (`sections`, and per section `order`, `enabled`, `seen`), options, relevant modules and skills (`src/lib/resume.ts`); private
 - `moderated.points`: the points calculators' choices per scheme (own GPA figure, entries added by hand, levels, entries switched off, counts, filled-in values) and which scheme each card shows (`picks`; `src/lib/points/inputs.ts`); private
@@ -108,7 +109,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Requirement buckets and allocation, double counting, double-degree panel
 - Specialisation panel; suggestions; plan generator; import of shared plans; print view
 - Semester load limits (no semester above 26 AU: a generated plan that can't keep to that in four years, such as a double degree or a heavy second major, takes a fifth or sixth year, `generatePlan` in `lib/generate.ts`); programme restrictions; migration of legacy ids; mobile layout
-- A Commitment View button (eye icon, as wide as Generate Plan, under it): commitments by term, with the December (`Y1ST1`) and May–July (`Y1ST2`) break columns, cards by type, Academics linking back, Continue next term; in that view the big number is the count of non-academic commitments, with a card per type; commitments never count toward the AU limits
+- A Commitment View button (eye icon, as wide as Generate Plan, under it): commitments by term, with the December (`Y1ST1`) and May–July (`Y1ST2`) break columns, cards by type, Academics as an orange card with an Edit button that sets only the term's study hours a week (for Workload; empty goes back to AU × 2.5), Continue next term; in that view the big number is the count of non-academic commitments, with a card per type; commitments never count toward the AU limits
 
 **Explore** (its own tab, drawn by the Planner)
 - One list of everything: primary majors (each with an orange Generate plan), second majors, minors, global pathways (NOC, GEx, SEP, SIIP, regional IEx) and CCAs, each with a detail dialog. SEP and SIIP have no faculty; the NOC card has no waiver line.
@@ -117,7 +118,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 
 **Progress** (its own tab, drawn by the Planner)
 - Spider, river and network graph. The network has zoom, node spread and cluster gravity sliders, search, a semester timeline scrubber, and "Unlocked in your plan".
-- Workload (orange note header), Semester | Weekly, centred, no legend: each term's hours a week (AU × NUS's 2.5 hours per AU, not adjustable, plus commitments), or one chosen term's weeks W0 to the exams (lessons, commitments, deadlines), drawn as Jenga towers; busy ones lean
+- Workload (orange note header), Semester | Weekly, centred, no legend: each term's hours a week (the study hours set on the Commitment View's Academics card, else AU × NUS's 2.5 hours per AU, plus commitments), or one chosen term's weeks W0 to the exams (lessons, commitments, deadlines), drawn as Jenga towers; busy ones lean
 - The journal was removed at the user's request; its saved key stays so old saves load
 
 **Timetable**
@@ -131,7 +132,7 @@ Until the final cleanup, `backup/` and `legacy/` must be excluded from the app's
 - Dates entered as DD/MM/YY or as a week and day (`W2 Thu`), from NUS's calendar files in `shared/data/calendar/` (`src/lib/calendar.ts`); Home warns when this or next academic year has no file
 
 **Resume**
-- Built from Home, the plan, released grades and commitments (work → Experience; CCAs and committees → Leadership & Activities; competitions → Awards); Projects and skills added by the student; the matric number never appears
+- Built from Home, the plan, released grades and commitments (work → Experience; CCAs and committees → Leadership & Activities, whose place is always National University of Singapore, added entries too; competitions → Awards); Projects and skills added by the student; the matric number never appears
 - Education: NUS once with its place, then each degree in full on its own line ("Bachelor of Business Administration in Applied Business Analytics") with its dates and the relevant modules its own requirements name; the home degree carries the GPA, second major, minors and college
 - An A4 page in the Jake's Resume style (MIT, credited), edited in place; edited text is kept over the app's data and marked, with "Reset to Moderated data" per entry
 - Download PDF and .tex under the page; the side panel (below on phones) starts level with the page: contact, GPA (off by default), relevant modules, planned items (off by default), suggested and own skills, sections and entries dragged or moved, switched on and off, added and deleted

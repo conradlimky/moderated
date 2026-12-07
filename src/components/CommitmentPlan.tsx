@@ -10,9 +10,11 @@ import {
   COMMITMENT_TYPES, COMMITMENTS_KEY, continueNext, deleteCommitment, newId, readCommitments, saveCommitment, termId, termIdLabel, typeLabel,
   weeklyHours, type Break, type Commitment, type CommitmentType,
 } from '../lib/commitments';
+import { DEFAULT_HOURS_PER_AU, readStudyHours, setStudyHours, STUDY_HOURS_KEY, studyHours } from '../lib/load';
 import { acadYearOf, termWeeksOf } from '../lib/timetable';
 import { readTimetable } from '../timetable/state';
-import { Button } from '../ui';
+import { Button, fieldClass } from '../ui';
+import { Dialog } from './Dialog';
 import { CommitmentForm } from './CommitmentForm';
 
 const hours = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} h a week`;
@@ -41,7 +43,10 @@ export const CommitmentPlan = ({ semesters }: { semesters: StudentSemester[] }) 
   useEffect(() => storage.subscribe((k) => {
     if (k === null || k === COMMITMENTS_KEY) setItems(readCommitments());
     if (k === null || k === HOME_KEY) setHome(readHomeProfile());
+    if (k === null || k === STUDY_HOURS_KEY) setOwn(readStudyHours());
   }), []);
+  const [own, setOwn] = useState(readStudyHours);
+  const [hoursOf, setHoursOf] = useState<Column | null>(null);
   const now = academicTerm();
   const matric = home?.matric ?? `${now.year}-${now.year + 1}`;
   const columns = commitmentColumns(semesters, matric);
@@ -70,6 +75,10 @@ export const CommitmentPlan = ({ semesters }: { semesters: StudentSemester[] }) 
                 <div className="cmp-card cmp-acad">
                   <b>Academics</b>
                   <small>{col.modules.length} {col.modules.length === 1 ? 'module' : 'modules'} · {au} AU{col.kind === 'mayjul' ? ' in the special terms' : ''}</small>
+                  <small>{hours(studyHours(col.id, au, DEFAULT_HOURS_PER_AU, own))}</small>
+                  <div className="cmp-btns">
+                    <Button look="ghost" onClick={() => setHoursOf(col)} aria-label={`Edit study hours in ${termIdLabel(col.id, matric)}`}>Edit</Button>
+                  </div>
                 </div>
               )}
               {types.map(([t, label]) => (
@@ -93,11 +102,32 @@ export const CommitmentPlan = ({ semesters }: { semesters: StudentSemester[] }) 
           );
         })}
       </div>
+      {hoursOf && <StudyHours term={termIdLabel(hoursOf.id, matric)} id={hoursOf.id} own={own[hoursOf.id]}
+        estimate={hoursOf.modules.reduce((n, m) => n + (m.mcs ?? 0), 0) * DEFAULT_HOURS_PER_AU} onClose={() => setHoursOf(null)} />}
       {editing && (
         <CommitmentForm key={editing.c.id} initial={editing.c} isNew={editing.isNew} weeksOf={weeksOf}
           here={{ ay: editing.here.ay, sem: editing.here.kind === 'dec' ? 2 : editing.here.kind === 'mayjul' ? 3 : +editing.here.id.slice(10) }}
           onSave={saveCommitment} onDelete={() => { deleteCommitment(editing.c.id); setEditing(null); }} onClose={() => setEditing(null)} />
       )}
     </div>
+  );
+};
+
+/** A term's study hours a week, for Progress's Workload: saved as typed; left empty, the AU estimate. */
+const StudyHours = ({ term, id, own, estimate, onClose }: { term: string; id: string; own?: number; estimate: number; onClose: () => void }) => {
+  const [text, setText] = useState(own === undefined ? '' : String(own));
+  const change = (t: string) => {
+    setText(t);
+    const n = Number(t);
+    if (!t.trim()) setStudyHours(id, null);
+    else if (Number.isFinite(n) && n >= 0) setStudyHours(id, Math.min(168, n));
+  };
+  return (
+    <Dialog size="sm" title={`Academics · ${term}`} onClose={onClose} actions={[{ label: 'Done', onClick: onClose, variant: 'primary' }]}>
+      <label className="flex flex-col gap-1 text-sm">Hours a week
+        <input className={fieldClass()} type="number" min={0} max={168} step={0.5} inputMode="decimal" value={text}
+          placeholder={String(+estimate.toFixed(1))} onChange={(e) => change(e.target.value)} autoFocus />
+      </label>
+    </Dialog>
   );
 };

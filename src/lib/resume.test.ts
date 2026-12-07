@@ -41,7 +41,7 @@ describe('resume', () => {
     expect(edu.bullets).toEqual([]); // GPA is off by default
     const lead = section(r, 'leadership').entries;
     expect(lead.map((e) => e.id)).toEqual(['c:band']);
-    expect(lead[0].fields).toMatchObject({ title: 'President', subtitle: 'NUS Jazz Band', dates: 'Aug 2025 – Present' });
+    expect(lead[0].fields).toMatchObject({ title: 'President', subtitle: 'NUS Jazz Band', dates: 'Aug 2025 – Present', location: 'National University of Singapore' });
     expect(lead[0].bullets.map((b) => b.text)).toEqual(['Led 40 members', 'Ran two concerts']);
     expect(section(r, 'experience').entries).toEqual([]); // the internship hasn't begun
     expect(section(r, 'awards').entries[0].fields.title).toBe('Winner');
@@ -110,7 +110,7 @@ describe('resume', () => {
     const tex = toTex('Tan & Co', { email: 'a@b.c', phone: '9123 4567', links: 'linkedin.com/in/tan' }, build(SRC, { ...blankResume(), skills: ['C++', 'R&D'] }));
     expect(tex).toContain('\\textbf{\\Huge \\scshape Tan \\& Co}');
     expect(tex).toContain('9123 4567 $|$ a@b.c $|$ linkedin.com/in/tan');
-    expect(tex).toContain('\\resumeSubheading\n    {President}{Aug 2025 -- Present}\n    {NUS Jazz Band}{}');
+    expect(tex).toContain('\\resumeSubheading\n    {President}{Aug 2025 -- Present}\n    {NUS Jazz Band}{National University of Singapore}');
     expect(tex).toContain('\\resumeItem{Led 40 members}');
     expect(tex).toContain('\\section{Skills}');
     expect(tex).toContain('C++, R\\&D');

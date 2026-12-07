@@ -212,14 +212,17 @@ const education = (src: Sources, r: ResumeState): Generated[] => {
   ];
 };
 
+/** The place every entry of a section has, generated or added: CCAs and committees are at NUS. */
+export const SECTION_PLACE: Partial<Record<SectionId, string>> = { leadership: 'National University of Singapore' };
+
 /** A commitment's entry: its role and organisation, its terms as dates, its notes as bullets. */
-const fromCommitment = (c: Commitment, today: string): Generated => ({
+const fromCommitment = (c: Commitment, today: string, place = ''): Generated => ({
   id: `c:${c.id}`,
   fields: {
     title: c.role || c.name,
     dates: termRange(c.terms, today),
     subtitle: c.role ? [c.org, c.name].find((x) => x && x !== c.role) ?? '' : c.org ?? '',
-    location: '',
+    location: place,
   },
   bullets: (c.notes ?? '').split('\n').map((t) => t.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean).map((text, i) => ({ id: `n${i}`, text })),
 });
@@ -235,7 +238,7 @@ export const generate = (src: Sources, r: ResumeState): Record<SectionId, Genera
     const types = FROM[s];
     if (types) out[s] = src.commitments.filter((c) => types.includes(c.type) && (r.options.planned || begun(c.terms, src.today)))
       .sort((a, b) => latest(b.terms).localeCompare(latest(a.terms)) || a.name.localeCompare(b.name))
-      .map((c) => fromCommitment(c, src.today));
+      .map((c) => fromCommitment(c, src.today, SECTION_PLACE[s]));
   }
   if (r.skills.length) out.skills = [{ id: 'skills', fields: { title: 'Skills', dates: '', subtitle: r.skills.join(', '), location: '' }, bullets: [] }];
   return out;

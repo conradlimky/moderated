@@ -6,6 +6,7 @@
  *   the deadlines that fall in it.
  */
 import workload from '@shared/data/rules/workload.json';
+import * as storage from '@shared/storage';
 import { addDays, type Week } from './calendar';
 import { weeklyHours, type Commitment } from './commitments';
 import type { GradesState } from './grades/types';
@@ -13,11 +14,27 @@ import type { Lesson } from './timetable';
 
 export const DEFAULT_HOURS_PER_AU = workload.hoursPerAu;
 
-/** One term's estimated hours a week: modules by AU, commitments by their hours. */
-export const semesterLoad = (terms: { id: string; au: number }[], commitments: Commitment[], hoursPerAu: number) =>
+/** The study hours a week the student set for a term (the Planner's Commitment View), by term id;
+ * a term without one is estimated from its AU. Private: in backups, never in a share link. */
+export const STUDY_HOURS_KEY = 'moderated.studyHours';
+export const readStudyHours = (): Record<string, number> => {
+  const v = storage.readJSON<unknown>(STUDY_HOURS_KEY, {});
+  return v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.entries(v).filter(([, h]) => typeof h === 'number' && h >= 0 && Number.isFinite(h))) as Record<string, number> : {};
+};
+/** Sets a term's study hours; null goes back to the AU estimate. */
+export const setStudyHours = (term: string, hours: number | null) => {
+  const { [term]: _, ...rest } = readStudyHours();
+  storage.writeJSON(STUDY_HOURS_KEY, hours === null ? rest : { ...rest, [term]: hours });
+};
+/** A term's study hours a week: the student's own figure, else its AU at the hours-per-AU rate. */
+export const studyHours = (term: string, au: number, hoursPerAu: number, own: Record<string, number>) => own[term] ?? au * hoursPerAu;
+
+/** One term's hours a week: modules by the student's own figure or by AU, commitments by their hours. */
+export const semesterLoad = (terms: { id: string; au: number }[], commitments: Commitment[], hoursPerAu: number, own: Record<string, number> = {}) =>
   terms.map((t) => ({
     id: t.id, au: t.au,
-    modules: t.au * hoursPerAu,
+    modules: studyHours(t.id, t.au, hoursPerAu, own),
     commitments: commitments.filter((c) => c.terms.includes(t.id)).reduce((n, c) => n + weeklyHours(c), 0),
   }));
 
