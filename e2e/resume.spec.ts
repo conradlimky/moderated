@@ -50,7 +50,7 @@ test('the resume is built from the app, edited in place, reordered, switched and
   // the panel: reorder sections, switch an entry off, pick a skill, add a section of one's own
   const P = R.getByRole('complementary', { name: 'Resume sections' });
   await expect(P.getByText('Planned modules and commitments')).toHaveCount(0);
-  const handleOf = (title: string) => P.locator('.rs-sections > li').filter({ has: page.locator('.rs-sec-h b', { hasText: title }) }).locator('.rs-sec-h .rs-handle');
+  const handleOf = (title: string) => P.locator('.rs-sections > li').filter({ has: page.getByRole('checkbox', { name: `Show section ${title}`, exact: true }) }).locator('.rs-sec-h .rs-handle');
   const from = (await handleOf('Leadership & Activities').boundingBox())!, to = (await handleOf('Education').boundingBox())!;
   await page.mouse.move(from.x + 4, from.y + 4);
   await page.mouse.down();
@@ -80,7 +80,7 @@ test('the resume is built from the app, edited in place, reordered, switched and
   await expect(projectPoint.locator('b')).toHaveText('50%');
   await expect.poll(async () => (await resume(page)).own.projects[0].bullets[0].text).toBe('Grew users **50%**');
   await P.getByRole('button', { name: 'Add section' }).click();
-  await P.getByRole('textbox', { name: 'Section title' }).fill('Volunteering');
+  await P.getByRole('textbox', { name: 'Section title' }).last().fill('Volunteering');
   await P.getByRole('button', { name: '+ Add Volunteering' }).click();
   await doc.getByRole('region', { name: 'Volunteering' }).getByRole('textbox', { name: 'Volunteering: title' }).fill('Tutor');
   const s = await resume(page);
@@ -150,4 +150,45 @@ test('an entry opens in the panel to every field and its points; sections fold; 
   for (const box of await doc.locator('.rs-entry').evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return [b.top, b.bottom]; }))) {
     expect(Math.floor((box[0] - top) / sheet)).toBe(Math.floor((box[1] - top - 1) / sheet)); // no entry crosses a sheet's foot
   }
+});
+
+test('sections are hidden and renamed, in the panel or on the page; contact lines are added, picked, hidden and ordered', async ({ page }) => {
+  await start(page);
+  const R = page.locator('#p-resume'), P = R.getByRole('complementary', { name: 'Resume sections' }), doc = R.getByRole('article', { name: 'Resume page' });
+  await P.getByRole('checkbox', { name: 'Show section Education', exact: true }).uncheck();
+  await expect(doc.getByRole('region', { name: 'Education' })).toHaveCount(0);
+  expect((await resume(page)).layout.hidden).toEqual(['education']);
+  await P.getByRole('checkbox', { name: 'Show section Education', exact: true }).check();
+  // a built-in section renamed on the page shows its new title in the panel, and back
+  const title = doc.getByRole('textbox', { name: 'Section title: Leadership & Activities' });
+  await title.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('Activities');
+  await page.keyboard.press('Enter');
+  await expect(doc.getByRole('region', { name: 'Activities', exact: true })).toBeVisible();
+  await expect(P.getByRole('checkbox', { name: 'Show section Activities', exact: true })).toBeVisible();
+  expect((await resume(page)).titles).toEqual({ leadership: 'Activities' });
+  await P.getByRole('textbox', { name: 'Section title' }).nth(2).fill('');
+  await expect(doc.getByRole('region', { name: 'Leadership & Activities' })).toBeVisible();
+
+  // contact: Mobile no. and Email, then an added line whose kind is picked
+  const B = P.locator('.rs-contact-box');
+  await B.getByRole('textbox', { name: 'Email', exact: true }).fill('tan@u.nus.edu');
+  await B.getByRole('button', { name: '+ Add field' }).click();
+  await B.getByRole('combobox', { name: 'Website: kind' }).selectOption('github');
+  await B.getByRole('textbox', { name: 'GitHub', exact: true }).fill('github.com/tan');
+  await expect(doc.locator('.rs-contact')).toContainText('github.com/tan');
+  await B.getByRole('checkbox', { name: 'Show Email' }).uncheck();
+  await expect(doc.locator('.rs-contact')).not.toContainText('tan@u.nus.edu');
+  const rows = B.locator('.rs-contact-rows > li');
+  const from = (await rows.nth(2).locator('.rs-handle').boundingBox())!, to = (await rows.nth(0).boundingBox())!;
+  await page.mouse.move(from.x + 4, from.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 4, from.y - 4, { steps: 3 });
+  await page.mouse.move(to.x + 40, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  const c = (await resume(page)).contact;
+  expect(c.order[0]).toBe(c.extra[0].id);
+  expect(c.hidden).toEqual(['email']);
+  await expect(doc.locator('.rs-contact > span').first()).toContainText('github.com/tan');
 });

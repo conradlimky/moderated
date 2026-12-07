@@ -2,7 +2,7 @@
  * page they can edit in place, with a side panel (below the page on phones) to reorder, switch and
  * add entries. Every change is saved at once; text the student edited is never overwritten by the
  * app's data. */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { DndContext, MouseSensor, pointerWithin, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent } from '@dnd-kit/core';
 import { HOME_KEY, readHomeProfile } from '@shared/host';
 import { LEDGER_KEY, readLedger } from '@shared/moduleSync';
@@ -16,8 +16,8 @@ import { getDegree } from '../lib/compose';
 import { HOME_DATA, type HomeDegree } from '../lib/home/data';
 import { fromBusinessMajors } from '../lib/specialisations';
 import {
-  addSection, build, CONTACT_KINDS, CONTACT_LABELS, boldParts, datesBeside, freshPoint, planModules, plainOffset, skillGroupNames, toggleBold, moveEntry, movePoint, moveSection, readResume, removeSection, renameSection, RESUME_KEY, SECTION_PLACE, setOn, suggestSkills, toTex, writeResume,
-  type ContactField, type ContactKind, type DegreeSource, type Field, type ResumeState, type SectionId, type Shown, type Sources,
+  addSection, build, CONTACT_KINDS, CONTACT_LABELS, boldParts, contactRows, datesBeside, freshPoint, planModules, SECTION_TITLES, skillGroupNames, toggleBold, moveEntry, movePoint, moveSection, readResume, removeSection, renameSection, RESUME_KEY, SECTION_PLACE, setOn, suggestSkills, toTex, writeResume,
+  type BuiltIn, type ContactField, type ContactKind, type DegreeSource, type Field, type ResumeState, type SectionId, type Shown, type Sources,
 } from '../lib/resume';
 import { Button, IconButton, PickChip, Toggle } from '../ui';
 import { Found } from '../lib/found';
@@ -99,23 +99,18 @@ export const ResumeApp = () => {
       <header className="rs-head">
         <h1><Editable label="Name" value={name} onChange={(t) => save((x) => ({ ...x, edits: { ...x.edits, 'header.name': t } }))} placeholder="Your name" /></h1>
         <p className="rs-contact">
-          {(['phone', 'email'] as const).map((k) => (
-            <span key={k} className={r.contact[k].trim() ? undefined : 'empty'}><ContactIcon kind={k} />
-              <Editable label={FIXED_LABEL[k]} value={r.contact[k]} placeholder={FIXED_LABEL[k]}
-                onChange={(t) => save((x) => ({ ...x, contact: { ...x.contact, [k]: t } }))} /></span>
-          ))}
-          {r.contact.extra.map((f) => (
-            <span key={f.id} className={f.value.trim() ? undefined : 'empty'}><ContactIcon kind={f.kind} />
-              <Editable label={fieldName(f)} value={f.value} placeholder={fieldName(f)} onChange={(t) => save((x) => setField(x, f.id, { value: t }))} /></span>
+          {contactRows(r.contact).filter((c) => c.on).map((c) => (
+            <span key={c.id} className={c.value.trim() ? undefined : 'empty'}><ContactIcon kind={c.kind} />
+              <Editable label={c.label} value={c.value} placeholder={c.label} onChange={(t) => save((x) => setContact(x, c.id, t))} /></span>
           ))}
         </p>
       </header>
       {sections.map((s) => {
         const on = s.entries.filter((e) => e.on);
-        if (!on.length) return null;
+        if (!s.on || !on.length) return null;
         return (
           <section key={s.id} className="rs-sec" aria-label={s.title}>
-            <h2>{s.title}</h2>
+            <h2><Editable label={`Section title: ${s.title}`} value={s.title} onChange={(t) => save((x) => renameSection(x, s.id, t))} /></h2>
             {s.id === 'skills' ? on.map((e) => (
               <p key={e.id} className="rs-skills"><b>{e.fields.title}: </b><Editable label={`Skills: ${e.fields.title}`} value={e.fields.subtitle} onChange={(t) => setText(e, s.id, 'subtitle', t)} /></p>
             )) : on.map((e) => (
@@ -174,24 +169,20 @@ const paginate = (page: HTMLElement) => {
 /** Text on the page, edited in place; saved on every keystroke. While it has focus the page never
  * rewrites it (so the cursor stays put). Enter finishes the line. A `rich` text (a point) shows its
  * bold, and ⌘B / Ctrl+B makes the selected words bold or not. */
-const Editable = ({ value, onChange, label, placeholder, rich }: { value: string; onChange: (t: string) => void; label: string; placeholder?: string; rich?: boolean }) => {
-  const ref = useRef<HTMLSpanElement>(null);
+const Editable = ({ value, onChange, label, placeholder, rich, className, elRef }: { value: string; onChange: (t: string) => void; label: string; placeholder?: string; rich?: boolean; className?: string; elRef?: RefObject<HTMLSpanElement | null> }) => {
+  const own = useRef<HTMLSpanElement>(null), ref = elRef ?? own;
   useLayoutEffect(() => {
     const el = ref.current;
     if (el && document.activeElement !== el && read(el, rich) !== value) draw(el, value, rich);
   }, [value, rich]);
   return (
-    <span ref={ref} className="rs-edit" role="textbox" aria-label={label} contentEditable="plaintext-only" suppressContentEditableWarning tabIndex={0}
+    <span ref={ref} className={`rs-edit${className ? ` ${className}` : ''}`} role="textbox" aria-label={label} contentEditable="plaintext-only" suppressContentEditableWarning tabIndex={0}
       data-placeholder={placeholder} onInput={(e) => onChange(read(e.currentTarget, rich))}
       onKeyDown={(e) => {
         if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); }
         if (rich && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
           e.preventDefault();
-          const el = e.currentTarget, [a, b] = selectionIn(el);
-          const next = toggleBold(read(el, true), a, b);
-          draw(el, next, true);
-          select(el, a, b);
-          onChange(next);
+          onChange(boldIn(e.currentTarget));
         }
       }} />
   );
@@ -203,10 +194,19 @@ const draw = (el: HTMLElement, value: string, rich?: boolean) => {
   if (!rich) { el.textContent = value; return; }
   el.replaceChildren(...boldParts(value).map((p) => { if (!p.bold) return document.createTextNode(p.text); const b = document.createElement('b'); b.textContent = p.text; return b; }));
 };
+/** Makes the selected words of a rich editable bold or not (the word at the cursor when none is
+ * selected), keeps them selected, and gives its new text. */
+const boldIn = (el: HTMLElement) => {
+  const [a, b] = selectionIn(el), next = toggleBold(read(el, true), a, b);
+  draw(el, next, true);
+  el.focus();
+  select(el, a, b);
+  return next;
+};
 /** The selection in an editable, as offsets in its plain text. */
 const selectionIn = (el: HTMLElement): [number, number] => {
   const sel = window.getSelection();
-  if (!sel?.rangeCount) return [0, 0];
+  if (!sel?.rangeCount || !el.contains(sel.getRangeAt(0).startContainer)) return [0, 0];
   const r = sel.getRangeAt(0), at = (node: Node, offset: number) => { const x = document.createRange(); x.setStart(el, 0); x.setEnd(node, offset); return x.toString().length; };
   return [at(r.startContainer, r.startOffset), at(r.endContainer, r.endOffset)];
 };
@@ -221,9 +221,9 @@ const select = (el: HTMLElement, a: number, b: number) => {
   }
 };
 
-const FIXED_LABEL = { phone: 'Mobile no.', email: 'Email' } as const;
-/** A contact field's name: its kind's, or the one the student gave their own. */
-const fieldName = (f: ContactField) => (f.kind === 'other' ? f.label || 'Own field' : CONTACT_LABELS[f.kind]);
+/** A contact line's value: Mobile no., Email or an added field. */
+const setContact = (x: ResumeState, id: string, value: string): ResumeState => (id === 'phone' || id === 'email'
+  ? { ...x, contact: { ...x.contact, [id]: value } } : setField(x, id, { value }));
 const setField = (x: ResumeState, id: string, patch: Partial<ContactField>): ResumeState =>
   ({ ...x, contact: { ...x.contact, extra: x.contact.extra.map((f) => (f.id === id ? { ...f, ...patch } : f)) } });
 
@@ -283,19 +283,19 @@ const Panel = ({ r, src, name, sections, save, setText, addBullet, setBullet }: 
           {sections.map((s) => {
             const shut = r.layout.collapsed.includes(s.id), hasEntries = s.id !== 'skills';
             return (
-              <DragRow key={s.id} id={`sec:${s.id}`} className="rs-section">
+              <DragRow key={s.id} id={`sec:${s.id}`} className={`rs-section${s.on ? '' : ' off'}`}>
                 {(handle) => <>
                   <div className="rs-sec-h">{handle}
                     <button type="button" className="rs-fold" aria-expanded={!shut} aria-label={`${s.title}: ${shut ? 'open' : 'fold'}`}
                       onClick={() => save((x) => ({ ...x, layout: { ...x.layout, collapsed: shut ? x.layout.collapsed.filter((y) => y !== s.id) : [...x.layout.collapsed, s.id] } }))}>
                       <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3" /></svg></button>
-                    {s.custom
-                      ? <>
-                        <input className="rs-sec-name" aria-label="Section title" placeholder="Section title" autoFocus={!r.custom.find((c) => c.id === s.id)?.title}
-                          value={r.custom.find((c) => c.id === s.id)?.title ?? ''} onChange={(e) => { const t = e.target.value; save((x) => renameSection(x, s.id, t)); }} />
-                        <IconButton kind="remove" quiet label={`Delete section ${s.title}`} onClick={() => save((x) => removeSection(x, s.id))} />
-                      </>
-                      : <b className="rs-sec-title">{s.title}</b>}
+                    <input type="checkbox" className="rs-sec-on" checked={s.on} aria-label={`Show section ${s.title}`}
+                      onChange={(e) => { const on = e.target.checked; save((x) => ({ ...x, layout: { ...x.layout, hidden: on ? x.layout.hidden.filter((y) => y !== s.id) : [...x.layout.hidden, s.id] } })); }} />
+                    <input className="rs-sec-name" aria-label="Section title" placeholder={s.custom ? 'Section title' : SECTION_TITLES[s.id as BuiltIn]}
+                      autoFocus={s.custom && !r.custom.find((c) => c.id === s.id)?.title}
+                      value={s.custom ? r.custom.find((c) => c.id === s.id)?.title ?? '' : r.titles[s.id as BuiltIn] ?? s.title}
+                      onChange={(e) => { const t = e.target.value; save((x) => renameSection(x, s.id, t)); }} />
+                    {s.custom && <IconButton kind="remove" quiet label={`Delete section ${s.title}`} onClick={() => save((x) => removeSection(x, s.id))} />}
                     {hasEntries && s.entries.length > 0 && <span className="rs-count">{s.entries.filter((e) => e.on).length}/{s.entries.length}</span>}
                   </div>
                   {!shut && <>
@@ -367,17 +367,11 @@ const EntryCard = ({ s, e, open, onFlip, save, setText, addBullet, setBullet }: 
 
 /** A point in the panel: its text (one line; ⌘B / Ctrl+B or B makes the selected words bold), B and remove. */
 const PointBox = ({ label, text, onChange }: { label: string; text: string; onChange: (t: string | null) => void }) => {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const bold = () => { const t = ref.current; if (t) onChange(toggleBold(t.value, plainOffset(t.value, t.selectionStart), plainOffset(t.value, t.selectionEnd))); };
+  const ref = useRef<HTMLSpanElement>(null);
   return <>
-    <textarea ref={ref} className="ui-field" rows={2} aria-label={label} placeholder="What you did" value={text}
-      onChange={(ev) => onChange(ev.target.value.replace(/\n/g, ' '))}
-      onKeyDown={(ev) => {
-        if (ev.key === 'Enter') ev.preventDefault();
-        if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'b') { ev.preventDefault(); bold(); }
-      }} />
+    <Editable elRef={ref} className="ui-field rs-point-field" rich label={label} placeholder="What you did" value={text} onChange={onChange} />
     <span className="rs-point-tools">
-      <button type="button" className="rs-bold" aria-label={`${label}: bold`} onMouseDown={(ev) => ev.preventDefault()} onClick={bold}>B</button>
+      <button type="button" className="rs-bold" aria-label={`${label}: bold`} onMouseDown={(ev) => ev.preventDefault()} onClick={() => { if (ref.current) onChange(boldIn(ref.current)); }}>B</button>
       <IconButton kind="remove" quiet label={`Remove point ${text || ''}`.trim()} onClick={() => onChange(null)} />
     </span>
   </>;
@@ -385,36 +379,48 @@ const PointBox = ({ label, text, onChange }: { label: string; text: string; onCh
 
 type Save = (fn: (r: ResumeState) => ResumeState) => void;
 
-/** Email and Mobile no., then the fields the student added (LinkedIn, Website, GitHub or their own). */
+/** The name, then the contact lines (Mobile no., Email and the fields added: Website, LinkedIn,
+ * GitHub or the student's own), each dragged into order and shown or not. */
 const ContactBox = ({ r, name, save }: { r: ResumeState; name: string; save: Save }) => {
-  const [adding, setAdding] = useState(false);
-  const add = (kind: ContactKind) => { save((x) => ({ ...x, contact: { ...x.contact, extra: [...x.contact.extra, { id: newId(), kind, label: '', value: '' }] } })); setAdding(false); };
-  const taken = new Set(r.contact.extra.map((f) => f.kind));
+  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 4 } }), useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }));
+  const rows = contactRows(r.contact);
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const ids = rows.map((x) => x.id), a = String(active.id).slice(3), b = String(over.id).slice(3);
+    const list = ids.filter((x) => x !== a);
+    list.splice(ids.indexOf(b), 0, a);
+    save((x) => ({ ...x, contact: { ...x.contact, order: list } }));
+  };
   return (
-    <div className="rs-box">
-      <div className="rs-sec-h"><b>Contact</b></div>
-      <label className="rs-field">Name
-        <input className="ui-field" value={name} onChange={(e) => { const v = e.target.value; save((x) => ({ ...x, edits: { ...x.edits, 'header.name': v } })); }} /></label>
-      {(['email', 'phone'] as const).map((k) => (
-        <label key={k} className="rs-field">{FIXED_LABEL[k]}
-          <input className="ui-field" type={k === 'email' ? 'email' : 'tel'} value={r.contact[k]} onChange={(e) => { const v = e.target.value; save((x) => ({ ...x, contact: { ...x.contact, [k]: v } })); }} /></label>
-      ))}
-      {r.contact.extra.map((f) => (
-        <div key={f.id} className="rs-field">
-          {f.kind === 'other'
-            ? <input className="rs-field-name" aria-label="Field name" placeholder="Field name" value={f.label} onChange={(e) => { const v = e.target.value; save((x) => setField(x, f.id, { label: v })); }} />
-            : <span>{CONTACT_LABELS[f.kind]}</span>}
-          <span className="rs-field-row">
-            <input className="ui-field" aria-label={fieldName(f)} value={f.value} onChange={(e) => { const v = e.target.value; save((x) => setField(x, f.id, { value: v })); }} />
-            <IconButton kind="remove" quiet label={`Remove ${fieldName(f)}`} onClick={() => save((x) => ({ ...x, contact: { ...x.contact, extra: x.contact.extra.filter((y) => y.id !== f.id) } }))} />
-          </span>
-        </div>
-      ))}
-      {adding
-        ? <div className="rs-chips" role="group" aria-label="Add field">
-          {CONTACT_KINDS.filter((k) => k === 'other' || !taken.has(k)).map((k) => <PickChip key={k} on={false} onClick={() => add(k)}>{CONTACT_LABELS[k]}</PickChip>)}
-        </div>
-        : <Button look="line" icon="plus" className="rs-add-field" onClick={() => setAdding(true)}>Add field</Button>}
+    <div className="rs-box rs-contact-box">
+      <input className="ui-field rs-name" aria-label="Name" placeholder="Your name" value={name}
+        onChange={(e) => { const v = e.target.value; save((x) => ({ ...x, edits: { ...x.edits, 'header.name': v } })); }} />
+      <DndContext sensors={sensors} onDragEnd={onDragEnd} collisionDetection={pointerWithin}>
+        <ul className="rs-contact-rows">
+          {rows.map((c) => {
+            const f = r.contact.extra.find((x) => x.id === c.id);
+            return (
+              <DragRow key={c.id} id={`ct:${c.id}`}>
+                {(h) => <>
+                  {h}
+                  <input type="checkbox" checked={c.on} aria-label={`Show ${c.label}`}
+                    onChange={(e) => { const on = e.target.checked; save((x) => ({ ...x, contact: { ...x.contact, hidden: on ? x.contact.hidden.filter((y) => y !== c.id) : [...x.contact.hidden, c.id] } })); }} />
+                  {f
+                    ? <select className="ui-field rs-kind" aria-label={`${c.label}: kind`} value={f.kind} onChange={(e) => { const kind = e.target.value as ContactKind; save((x) => setField(x, f.id, { kind })); }}>
+                      {CONTACT_KINDS.map((k) => <option key={k} value={k}>{CONTACT_LABELS[k]}</option>)}
+                    </select>
+                    : <span className="ui-field rs-kind">{c.label}</span>}
+                  {f?.kind === 'other' && <input className="ui-field rs-own-name" aria-label="Field name" placeholder="Field name" value={f.label} onChange={(e) => { const v = e.target.value; save((x) => setField(x, f.id, { label: v })); }} />}
+                  <input className="ui-field" aria-label={c.label} type={c.kind === 'email' ? 'email' : c.kind === 'phone' ? 'tel' : 'text'} value={c.value}
+                    onChange={(e) => { const v = e.target.value; save((x) => setContact(x, c.id, v)); }} />
+                  {f ? <IconButton kind="remove" quiet label={`Remove ${c.label}`} onClick={() => save((x) => ({ ...x, contact: { ...x.contact, extra: x.contact.extra.filter((y) => y.id !== f.id) } }))} /> : <span className="rs-x-space" />}
+                </>}
+              </DragRow>
+            );
+          })}
+        </ul>
+      </DndContext>
+      <button type="button" className="rs-link rs-add" onClick={() => save((x) => ({ ...x, contact: { ...x.contact, extra: [...x.contact.extra, { id: newId(), kind: 'website', label: '', value: '' }] } }))}>+ Add field</button>
     </div>
   );
 };

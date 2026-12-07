@@ -51,7 +51,7 @@
 .rs-sections > li.over, .rs-entries > li.over { outline:2px dashed rgb(var(--pin)) }
 .rs-sec-h { display:flex;align-items:center;gap:6px }
 .rs-sec-h b { flex:1 }
-.rs-sec-title, .rs-section .rs-sec-name { font-variant:small-caps;font-size:15px;letter-spacing:.02em }
+.rs-section .rs-sec-name { font-variant:small-caps;font-size:15px;letter-spacing:.02em }
 .rs-section > .rs-sec-h { padding-bottom:5px;border-bottom:1px solid rgb(var(--ink)) }
 .rs-fold { display:grid;place-items:center;width:20px;height:20px;border-radius:3px;color:rgb(var(--ink)) }
 .rs-fold:hover { background:rgb(var(--ink) / .06) }
@@ -63,7 +63,7 @@
 .rs-card { display:grid;grid-template-columns:auto 1fr;background:#fff;border:1px solid rgb(var(--line));border-left:3px solid rgb(var(--line));border-radius:3px }
 .rs-card.open { border-left-color:rgb(var(--pin)) }
 .rs-card-side { display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 6px;border-right:1px solid rgb(var(--line)) }
-.rs-card-side input { accent-color:rgb(var(--pin)) }
+.rs-card-side input, .rs-sec-on, .rs-contact-rows input[type=checkbox] { accent-color:rgb(var(--pin)) }
 .rs-card-main { min-width:0 }
 .rs-card-head { display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;text-align:left;font-family:var(--rs-serif) }
 .rs-card-head:hover { background:rgb(var(--ink) / .03) }
@@ -82,16 +82,24 @@
 .rs-points > li { display:flex;align-items:flex-start;gap:5px;background:#fff }
 .rs-points > li > .rs-handle { padding-top:8px }
 .rs-points > li.over { outline:2px dashed rgb(var(--pin)) }
-.rs-points textarea { flex:1;min-width:0;resize:vertical;font-size:12.5px;line-height:1.4;field-sizing:content;min-height:calc(2lh + 12px) }
+.rs-points .rs-point-field { display:block;flex:1;min-width:0;font-size:12.5px;line-height:1.4;min-height:calc(2lh + 12px);white-space:pre-wrap;cursor:text }
 .rs-point-tools { display:flex;flex-direction:column;align-items:center;gap:2px }
 .rs-bold { width:24px;height:24px;border-radius:3px;font-weight:800;font-family:var(--rs-serif) }
 .rs-bold:hover { background:rgb(var(--ink) / .06) }
 .rs-sub-box { display:grid;gap:6px;border-top:1px solid rgb(var(--line));padding-top:8px }
 .rs-sec-h + .rs-sub-box { border-top:0;padding-top:0 }
-.rs-field-row { display:flex;align-items:center;gap:4px }
-.rs-field-row .ui-field { flex:1;min-width:0 }
-.rs-field-name { border:0;border-bottom:1px dashed rgb(var(--line));background:none;font:inherit;color:inherit;padding:0;width:100% }
-.rs-add-field { justify-self:start }
+/* the contact box, as in the generator: the name in the page's type, then a row per line */
+.rs-contact-box { gap:6px }
+.rs-name.ui-field { font-family:var(--rs-serif);font-variant:small-caps;font-size:20px;font-weight:700;border:0;border-bottom:1px solid rgb(var(--ink));border-radius:0;padding:2px 0;background:none }
+.rs-contact-rows { list-style:none;margin:0;padding:0;display:grid;gap:4px }
+.rs-contact-rows > li { display:flex;align-items:center;gap:5px;background:#fff }
+.rs-contact-rows > li.over { outline:2px dashed rgb(var(--pin)) }
+.rs-contact-rows .ui-field { flex:1 1 0;min-width:0;padding-top:3px;padding-bottom:3px;font-size:12.5px }
+.rs-contact-rows .rs-kind { flex:0 0 92px;color:rgb(var(--muted)) }
+.rs-contact-rows span.rs-kind { border-color:transparent;background:none }
+.rs-contact-rows .rs-own-name { flex:0 0 80px }
+.rs-x-space { width:20px;flex:none }
+.rs-section.off .rs-sec-name, .rs-section.off .rs-count { opacity:.45 }
 .rs-add-section { justify-self:stretch }
 .rs-sec-name { flex:1;min-width:0;border:0;border-bottom:1px dashed rgb(var(--line));background:none;font:inherit;font-weight:700;color:inherit;padding:0 }
 .rs-handle { cursor:grab;color:rgb(var(--muted));letter-spacing:-2px;touch-action:none;user-select:none }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Commitment } from './commitments';
 import {
-  addSection, blankResume, boldParts, build, freshPoint, plainOffset, toggleBold, removeSection, renameSection, isOn, moveEntry, movePoint, moveSection, normalizeResume, ordered, setOn, suggestSkills, termDates, termRange, texEscape, toTex, type ResumeState, type Sources,
+  addSection, blankResume, boldParts, build, freshPoint, toggleBold, removeSection, renameSection, isOn, moveEntry, movePoint, moveSection, normalizeResume, ordered, setOn, suggestSkills, termDates, termRange, texEscape, toTex, type ResumeState, type Sources,
 } from './resume';
 
 const cm = (id: string, type: Commitment['type'], o: Partial<Commitment> = {}): Commitment => ({ id, name: id, type, terms: ['2025-2026:1'], entries: [], ...o });
@@ -136,12 +136,12 @@ describe('resume', () => {
     expect(toggleBold('Cut costs by 30%', 13, 16)).toBe('Cut costs by **30%**');
     expect(toggleBold('Cut costs by **30%**', 13, 16)).toBe('Cut costs by 30%');
     expect(toggleBold('Cut **costs** by 30%', 0, 9)).toBe('**Cut costs** by 30%'); // partly bold: all bold
-    expect(toggleBold('abc', 1, 1)).toBe('abc');
-    expect(plainOffset('a **bc** d', 5)).toBe(3); // marks don't count
+    expect(toggleBold('Cut costs by 30%', 6, 6)).toBe('Cut **costs** by 30%'); // nothing selected: the word at the cursor
+    expect(toggleBold('Cut  by', 4, 4)).toBe('Cut  by'); // between spaces: no word
   });
   it('reads saved data, leaving out anything malformed', () => {
     const s = normalizeResume({ contact: { email: 'a@b.c', phone: 3 }, layout: { sections: ['skills', 'nope'], order: { education: ['x', 1] } }, own: { projects: [{ id: 'p', title: 'App', bullets: [{ id: 'b', text: 'Built' }, 2] }] } });
-    expect(s.contact).toEqual({ email: 'a@b.c', phone: '', extra: [] });
+    expect(s.contact).toEqual({ email: 'a@b.c', phone: '', extra: [], order: [], hidden: [] });
     // an older save's links text becomes one field per link, each of its kind
     expect(normalizeResume({ contact: { links: 'linkedin.com/in/tan, github.com/tan\ntan.dev' } }).contact.extra.map((f) => [f.kind, f.value]))
       .toEqual([['linkedin', 'linkedin.com/in/tan'], ['github', 'github.com/tan'], ['website', 'tan.dev']]);
@@ -153,7 +153,7 @@ describe('resume', () => {
   it('escapes text for LaTeX and writes the Jake\'s Resume structure', () => {
     expect(texEscape('R&D 50% $5 #1 a_b {x} ~ ^ \\ Aug – May')).toBe('R\\&D 50\\% \\$5 \\#1 a\\_b \\{x\\} \\textasciitilde{} \\textasciicircum{} \\textbackslash{} Aug -- May');
     expect(texEscape('“Best” team’s demo… a<b>c\u00a0d')).toBe("``Best'' team's demo\\ldots{} a\\textless{}b\\textgreater{}c d");
-    const tex = toTex('Tan & Co', { email: 'a@b.c', phone: '9123 4567', extra: [{ id: 'l', kind: 'linkedin', label: '', value: 'linkedin.com/in/tan' }, { id: 'e', kind: 'github', label: '', value: '' }] }, build(SRC, { ...blankResume(), skills: ['C++', 'R&D', 'Programming'], own: { ...blankResume().own, projects: [{ id: 'p', title: 'App', subtitle: '', dates: '', location: '', bullets: [{ id: 'b', text: 'Grew users **50%**' }] }] } }));
+    const tex = toTex('Tan & Co', { email: 'a@b.c', phone: '9123 4567', extra: [{ id: 'l', kind: 'linkedin', label: '', value: 'linkedin.com/in/tan' }, { id: 'e', kind: 'github', label: '', value: '' }], order: [], hidden: [] }, build(SRC, { ...blankResume(), skills: ['C++', 'R&D', 'Programming'], own: { ...blankResume().own, projects: [{ id: 'p', title: 'App', subtitle: '', dates: '', location: '', bullets: [{ id: 'b', text: 'Grew users **50%**' }] }] } }));
     expect(tex).toContain('\\textbf{\\Huge \\scshape Tan \\& Co}');
     expect(tex).toContain('\\faPhone~9123 4567 $|$ \\faEnvelope~a@b.c $|$ \\faLinkedin~linkedin.com/in/tan');
     expect(tex).not.toContain('faGithub'); // an empty field is left out
