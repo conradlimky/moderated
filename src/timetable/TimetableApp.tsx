@@ -14,7 +14,7 @@ import { familyMembers, isSectionCode } from '../lib/variants';
 import { Found } from '../lib/found';
 import {
   acadYearOf, arrange, assignColours, dropClass, variantClasses, examSchedule, termStart, toIcs, chosenLessons, classesOf, clashes, clock, contactHours, DAY_SHORT, DAYS, examClashes, examLabel,
-  gridShape, lanes, lessonsOf, ownLessons, parseTerm, resolveChoice, termKey, termName, termWeeksOf, typeShort, weeksLabel, type Exam, type Lesson, type Variant,
+  gridShape, lanes, lessonsOf, moduleLessons, EVERY_DAY, parseTerm, resolveChoice, termKey, termName, termWeeksOf, typeShort, weeksLabel, type Exam, type Lesson, type Variant,
 } from '../lib/timetable';
 import { Button, Dialog, EmptyState, GenerateBlock, Icon, IconButton, PickChip, Segmented, Toggle, ViewButton, fieldClass } from '../ui';
 import { Criteria } from './Criteria';
@@ -104,8 +104,8 @@ export const TimetableApp = () => {
   const loadedSection = (code: string) => { const r = loads[code]; return r?.status === 'ok' && r.data.sections?.length ? r.data.code : undefined; };
   const lessons = useMemo(() => Object.fromEntries(mods.map((m) => {
     const r = loads[m.code];
-    return [m.code, r?.status === 'ok' ? lessonsOf(m.code, r.data.semester, r.data.sections?.length ? r.data.code : undefined)
-      : r?.status === 'none' ? ownLessons(m.code, saved[m.code]?.own) : []];
+    return [m.code, moduleLessons(m.code, saved[m.code]?.own,
+      () => (r?.status === 'ok' ? lessonsOf(m.code, r.data.semester, r.data.sections?.length ? r.data.code : undefined) : []))];
   })), [mods, loads, saved]);
   const choice = Object.fromEntries(mods.map((m) => [m.code, resolveChoice(lessons[m.code], saved[m.code]?.classes)]));
   const colours = assignColours(mods.map((m) => m.code), Object.fromEntries(mods.map((m) => [m.code, saved[m.code]?.colour])));
@@ -240,6 +240,7 @@ export const TimetableApp = () => {
   // a lesson dragged on the grid takes the class of its type nearest where it was let go, from any variant
   const moveLesson = async (l: Lesson, day: number, minute: number) => {
     const code = l.code;
+    if (saved[code]?.own?.length) return; // the student's own times are changed in their Edit dialog
     setBusy(true);
     const { by, of } = await loadVariants(code).finally(() => setBusy(false));
     const r = dropClass(by, { section: ownKey(code), classes: choice[code], lessons: chosenLessons(lessons[code], choice[code]) }, l.lessonType, day, minute);
@@ -254,7 +255,7 @@ export const TimetableApp = () => {
   };
   // its other classes, and the same lesson type in every other variant (section or family module)
   const ownKey = (code: string) => loadedSection(code) ?? code;
-  const alternatives = picked && !isLocked(picked.code, picked.type)
+  const alternatives = picked && !isLocked(picked.code, picked.type) && !saved[picked.code]?.own?.length
     ? dated([...(lessons[picked.code]?.filter((l) => l.lessonType === picked.type && l.classNo !== choice[picked.code]?.[picked.type]) ?? []),
       ...Object.entries(variants[picked.code]?.by ?? {}).filter(([k]) => k !== ownKey(picked.code)).flatMap(([, ls]) => ls.filter((l) => l.lessonType === picked.type))])
     : [];
@@ -348,10 +349,19 @@ export const TimetableApp = () => {
   // the commitment form: a new one (from the button or the grid) or one already saved
   const [editing, setEditing] = useState<{ c: Commitment; isNew: boolean } | null>(null);
   const blank = (entries: Commitment['entries'] = []): Commitment => ({ id: newId(), name: '', type: 'cca', terms: [here], entries });
-  /** From the grid: in the typical week a weekly time on that day, in a chosen week a one-time event on that date. */
-  const addFromGrid = (day: number, from: number, to: number) => setEditing({ isNew: true, c: blank([week
-    ? { id: newId(), kind: 'once', date: addDays(week.monday, day), start: from, end: to }
-    : { id: newId(), kind: 'weekly', day, start: from, end: to, repeat: { mode: 'teaching' } }]) });
+  /** From the grid: in the typical week a weekly time on that day, in a chosen week a one-time event on
+   * that date. With commitments saved, the student first picks which one the time is for (or a new one). */
+  const [choosing, setChoosing] = useState<Commitment['entries'][number] | null>(null);
+  const addFromGrid = (day: number, from: number, to: number) => {
+    const entry: Commitment['entries'][number] = week
+      ? { id: newId(), kind: 'once', date: addDays(week.monday, day), start: from, end: to }
+      : { id: newId(), kind: 'weekly', day, start: from, end: to, repeat: { mode: 'teaching' } };
+    if (commitments.length) setChoosing(entry);
+    else setEditing({ isNew: true, c: blank([entry]) });
+  };
+  /** The picked commitment's form, with the new time added and this term among its terms. */
+  const addTimeTo = (c: Commitment, entry: Commitment['entries'][number]) => setEditing({ isNew: false,
+    c: { ...c, terms: c.terms.includes(here) ? c.terms : [...c.terms, here], entries: [...c.entries, entry] } });
   const commitmentHours = recurring.reduce((n, x) => n + (x.end - x.start), 0) / 60;
 
   const offline = mods.filter((m) => loads[m.code]?.status === 'offline');
@@ -427,7 +437,7 @@ export const TimetableApp = () => {
                 hidden={!!saved[m.code]?.hidden} locked={saved[m.code]?.locked ?? []} clashIds={clashIds}
                 onClass={(t, c) => setClass(m.code, t, c)} onLock={(t) => toggleLock(m.code, t)} onHide={() => toggleHidden(m.code)} onRemove={() => removeMod(m.code)}
                 onSection={(code) => save(updateChoice(state, view, m.code, (c) => ({ ...c, section: code, classes: undefined, locked: undefined })))}
-                onOwn={() => setOwnOf(m)} />
+                own={!!saved[m.code]?.own?.length} onOwn={() => setOwnOf(m)} />
             ))}
             {soon.length > 0 && <DueSoon items={soon} />}
           </div>
@@ -440,6 +450,18 @@ export const TimetableApp = () => {
       {editing && (
         <CommitmentForm key={editing.c.id} initial={editing.c} isNew={editing.isNew} here={{ ay, sem }} weeksOf={weeksOf}
           onSave={saveCommitment} onDelete={() => { deleteCommitment(editing.c.id); setEditing(null); }} onClose={() => setEditing(null)} />
+      )}
+      {choosing && (
+        <Dialog size="sm" title="Add time" subtitle={`${DAY_SHORT[choosing.kind === 'weekly' ? choosing.day : (Date.parse(choosing.date) - Date.parse(mondayOf(choosing.date))) / 864e5]} ${clock(choosing.start)}–${clock(choosing.end)}`}
+          onClose={() => setChoosing(null)}>
+          <ul className="tt-pick">
+            {[...commitments].sort((a, b) => +b.terms.includes(here) - +a.terms.includes(here) || a.name.localeCompare(b.name)).map((c) => (
+              <li key={c.id}><Button look="line" className="tt-pick-item" onClick={() => { addTimeTo(c, choosing); setChoosing(null); }}>
+                <b>{c.name || 'Untitled'}</b><small>{[typeLabel(c.type), c.org, c.role].filter(Boolean).join(' · ')}</small></Button></li>
+            ))}
+          </ul>
+          <Button look="ink" icon="plus" onClick={() => { setEditing({ isNew: true, c: blank([choosing]) }); setChoosing(null); }}>Add commitment</Button>
+        </Dialog>
       )}
       {ownOf && (
         <OwnTimes code={ownOf.code} term={termName(year, sem)} times={saved[ownOf.code]?.own ?? []} onClose={() => setOwnOf(null)}
@@ -761,11 +783,11 @@ const CommitmentList = ({ items, today, showPast, clashIds, sessions, onShowPast
 };
 
 /** A mod in the side list: its classes (a choice per lesson type, each lockable), exam, AU. */
-const ModPanel = ({ mod, load, lessons, choice, colour, hidden, locked, clashIds, onClass, onLock, onHide, onRemove, onSection, onOwn }: {
+const ModPanel = ({ mod, load, lessons, choice, colour, hidden, locked, clashIds, onClass, onLock, onHide, onRemove, onSection, own, onOwn }: {
   mod: SyncEntry; load: TimetableLoad | undefined; lessons: Lesson[]; choice: Record<string, string>; colour: number;
   hidden: boolean; locked: string[]; clashIds: Set<string>;
   onClass: (type: string, classNo: string) => void; onLock: (type: string) => void; onHide: () => void; onRemove: () => void;
-  onSection: (code: string) => void; onOwn: () => void;
+  onSection: (code: string) => void; own: boolean; onOwn: () => void;
 }) => {
   const classes = classesOf(lessons);
   const ok = load?.status === 'ok' ? load.data : null;
@@ -775,18 +797,14 @@ const ModPanel = ({ mod, load, lessons, choice, colour, hidden, locked, clashIds
       <div className="tt-mod-head">
         <div className="nm"><b>{ok?.code ?? mod.code}</b>{clash && !hidden && <span className="tag bad">Clash</span>}
           <small>{mod.title || ok?.title || ''} · {mod.units} AU</small></div>
+        <IconButton kind="edit" label={`Edit ${mod.code} lesson times`} onClick={onOwn} />
         <IconButton kind={hidden ? 'show' : 'hide'} label={hidden ? `Show ${mod.code}` : `Hide ${mod.code}`} pressed={hidden} onClick={onHide} />
         <IconButton kind="remove" label={`Remove ${mod.code} from the plan`} onClick={onRemove} />
       </div>
-      {!load ? <p className="tt-mod-note">Loading lessons…</p>
+      {own ? <ul className="tt-cm-times">{lessons.map((l, i) => <li key={i}>{l.lessonType} · {DAY_SHORT[l.day]} {clock(l.start)}–{clock(l.end)}</li>)}</ul>
+        : !load ? <p className="tt-mod-note">Loading lessons…</p>
         : load.status === 'offline' ? <p className="tt-mod-note">Offline: no lessons kept for this module.</p>
-          : load.status === 'none' ? (
-            <div className="tt-own">
-              {lessons.length ? <ul className="tt-cm-times">{lessons.map((l) => <li key={`${l.lessonType}${l.day}${l.start}`}>{l.lessonType} · {DAY_SHORT[l.day]} {clock(l.start)}–{clock(l.end)}</li>)}</ul>
-                : <p className="tt-mod-note">No lessons this semester.</p>}
-              <Button look="ghost" onClick={onOwn} aria-label={`Edit ${mod.code} lesson times`}>Edit</Button>
-            </div>
-          )
+          : load.status === 'none' ? <p className="tt-mod-note">No lessons this semester.</p>
             : (
               <ul className="tt-types">
                 {ok?.sections && ok.sections.length > 1 && (
@@ -839,22 +857,24 @@ const AddMod = ({ onAdd, here }: { onAdd: (code: string, title: string) => { mes
   }, [q]);
   const pick = (m: NusModsModuleSummary) => {
     const err = onAdd(m.moduleCode, m.title);
-    setError(err);
     setQ(''); setItems([]);
+    if (err) setError(err); else close();
   };
   const [open, setOpen] = useState(false);
+  const close = () => { setOpen(false); setQ(''); setItems([]); setError(null); };
   return (
     <div className="tt-add">
-      <Button look="line" icon="plus" aria-expanded={open} onClick={() => setOpen(!open)}>Add module</Button>
-      {open && <input id="tt-q" className={fieldClass()} value={q} placeholder="Module code or title" aria-label="Module code or title" autoComplete="off" spellCheck={false} autoFocus
+      <Button look="line" icon="plus" aria-haspopup="dialog" onClick={() => setOpen(true)}>Add module</Button>
+      {open && (
+      <Dialog size="md" title="Add module" subtitle={here} onClose={close} actions={[{ label: 'Done', onClick: close, variant: 'secondary' }]}>
+      <input id="tt-q" className={fieldClass()} value={q} placeholder="Module code or title" aria-label="Module code or title" autoComplete="off" spellCheck={false} autoFocus
         role="combobox" aria-expanded={items.length > 0} aria-controls="tt-results"
         onChange={(e) => { setQ(e.target.value); setError(null); }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(items.length - 1, a + 1)); }
           if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
           if (e.key === 'Enter' && items[active]) { e.preventDefault(); pick(items[active]); }
-          if (e.key === 'Escape') setOpen(false);
-        }} />}
+        }} />
       {items.length > 0 && (
         <ul id="tt-results" role="listbox" className="tt-results">
           {items.map((m, i) => (
@@ -867,8 +887,10 @@ const AddMod = ({ onAdd, here }: { onAdd: (code: string, title: string) => { mes
       {state === 'offline' && <p className="tt-mod-note">Offline: NUSMods search needs a connection.</p>}
       {error && (
         <p className="tt-err" role="alert">{error.message}
-          {error.move && <Button look="line" className="tt-move" onClick={() => { error.move!(); setError(null); }}>Move it to {here}</Button>}
+          {error.move && <Button look="line" className="tt-move" onClick={() => { error.move!(); close(); }}>Move it to {here}</Button>}
         </p>
+      )}
+      </Dialog>
       )}
     </div>
   );
@@ -933,10 +955,14 @@ const ExportDialog = ({ term, start, onStart, onClose, onDownload }: {
 );
 
 const toMinutes = (t: string) => (/^\d{2}:\d{2}$/.test(t) ? +t.slice(0, 2) * 60 + +t.slice(3, 5) : null);
-/** A module's own lesson times, for one NUSMods has no lessons for this term: each saved as it is
- * changed, every teaching week. */
-const OwnTimes = ({ code, term, times, onChange, onClose }: { code: string; term: string; times: OwnLesson[]; onChange: (own: OwnLesson[]) => void; onClose: () => void }) => {
-  const set = (id: string, patch: Partial<OwnLesson>) => onChange(times.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+/** A module's own lesson times, which replace its NUSMods classes: each saved as it is changed, every
+ * teaching week. */
+const OwnTimes = ({ code, term, times: initial, onChange, onClose }: { code: string; term: string; times: OwnLesson[]; onChange: (own: OwnLesson[]) => void; onClose: () => void }) => {
+  // each change starts from the latest list, so quick changes never undo each other
+  const latest = useRef(initial);
+  const [times, setTimes] = useState(initial);
+  const commit = (next: OwnLesson[]) => { latest.current = next; setTimes(next); onChange(next); };
+  const set = (id: string, patch: Partial<OwnLesson>) => commit(latest.current.map((t) => (t.id === id ? { ...t, ...patch } : t)));
   return (
     <Dialog size="md" title={`${code} lesson times`} subtitle={term} onClose={onClose} actions={[{ label: 'Done', onClick: onClose, variant: 'primary' }]}>
       <ul className="tt-own-rows">
@@ -945,15 +971,16 @@ const OwnTimes = ({ code, term, times, onChange, onClose }: { code: string; term
             <input className={fieldClass()} aria-label="Lesson" placeholder="Lesson" value={t.type} onChange={(e) => set(t.id, { type: e.target.value })} />
             <select className={fieldClass()} aria-label="Day" value={t.day} onChange={(e) => set(t.id, { day: +e.target.value })}>
               {DAY_SHORT.map((d, i) => <option key={d} value={i}>{d}</option>)}
+              <option value={EVERY_DAY}>Every day</option>
             </select>
             <input className={fieldClass()} type="time" step={900} aria-label="Start" value={clock(t.start)} onChange={(e) => { const m = toMinutes(e.target.value); if (m !== null) set(t.id, { start: m }); }} />
             <input className={fieldClass()} type="time" step={900} aria-label="End" value={clock(t.end)} onChange={(e) => { const m = toMinutes(e.target.value); if (m !== null) set(t.id, { end: m }); }} />
-            <IconButton kind="remove" label={`Remove ${t.type || 'lesson'} ${DAY_SHORT[t.day]} ${clock(t.start)}`} onClick={() => onChange(times.filter((x) => x.id !== t.id))} />
+            <IconButton kind="remove" label={`Remove ${t.type || 'lesson'} ${t.day === EVERY_DAY ? 'every day' : DAY_SHORT[t.day]} ${clock(t.start)}`} onClick={() => commit(latest.current.filter((x) => x.id !== t.id))} />
             {t.end <= t.start && <small className="tt-own-bad">Ends before it starts</small>}
           </li>
         ))}
       </ul>
-      <Button look="ghost" icon="plus" onClick={() => onChange([...times, { id: newId(), type: '', day: 0, start: 10 * 60, end: 12 * 60 }])}>Add time</Button>
+      <Button look="ghost" icon="plus" onClick={() => commit([...latest.current, { id: newId(), type: '', day: 0, start: 10 * 60, end: 12 * 60 }])}>Add time</Button>
     </Dialog>
   );
 };

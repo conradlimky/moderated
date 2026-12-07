@@ -37,11 +37,22 @@ export interface Lesson {
   variant?: string;
 }
 
+/** The day of an own lesson time that meets every weekday, Monday to Friday. */
+export const EVERY_DAY = 7;
 /** A module's lessons from the times the student entered: each meets every teaching week (W1–W13),
- * one class per kind of lesson. A time whose end is not after its start is left out. */
-export const ownLessons = (code: string, own: { type: string; day: number; start: number; end: number }[] = []): Lesson[] => own
-  .filter((l) => l.end > l.start)
-  .map((l) => ({ code, lessonType: l.type.trim() || 'Lesson', classNo: '1', day: l.day, start: l.start, end: l.end, weeks: { numbers: Array.from({ length: 13 }, (_, i) => i + 1) }, venue: '' }));
+ * one class per kind of lesson; an every-day time meets Monday to Friday. A time whose end is not
+ * after its start is left out, and the same lesson at the same time counts once. */
+export const ownLessons = (code: string, own: { type: string; day: number; start: number; end: number }[] = []): Lesson[] => {
+  const seen = new Set<string>();
+  return own
+    .filter((l) => l.end > l.start)
+    .flatMap((l) => (l.day === EVERY_DAY ? [0, 1, 2, 3, 4] : [l.day]).map((day) => ({
+      code, lessonType: l.type.trim() || 'Lesson', classNo: '1', day, start: l.start, end: l.end, weeks: { numbers: Array.from({ length: 13 }, (_, i) => i + 1) }, venue: '',
+    })))
+    .filter((l) => { const k = `${l.lessonType}|${l.day}|${l.start}|${l.end}`; return !seen.has(k) && !!seen.add(k); });
+};
+/** A module's lessons in a term: the times the student entered, if any, else NUSMods's. */
+export const moduleLessons = (code: string, own: Parameters<typeof ownLessons>[1], nusmods: () => Lesson[]) => (own?.length ? ownLessons(code, own) : nusmods());
 
 /** "1430" → 870 */
 export const minutes = (hhmm: string) => +hhmm.slice(0, 2) * 60 + +hhmm.slice(2, 4);

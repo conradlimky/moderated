@@ -172,6 +172,13 @@
 .tt-own { display:flex; flex-direction:column; align-items:flex-start; gap:4px }
 .tt-own .ui-btn { padding:2px 8px; font-size:12px }
 .tt-own-rows { list-style:none; margin:0 0 10px; padding:0; display:grid; gap:8px }
-.tt-own-rows li { display:grid; grid-template-columns:minmax(0,1fr) 76px 124px 124px auto; gap:6px; align-items:center }
+.tt-own-rows li { display:grid; grid-template-columns:minmax(0,1fr) 104px 124px 124px auto; gap:6px; align-items:center }
 .tt-own-bad { grid-column:1 / -1; color:rgb(var(--bad)); font-size:12px }
 @media (max-width: 560px) { .tt-own-rows li { grid-template-columns:1fr 1fr } }
+/* Add module, in its popup: the search box, then its results as a list under it */
+#tt-q { width:100% }
+[role="dialog"] .tt-results { position:static; margin-top:8px; box-shadow:none; border:1px solid rgb(var(--line)); max-height:320px; overflow:auto }
+/* a grid time: which commitment it is for */
+.tt-pick { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px; max-height:340px; overflow:auto }
+.tt-pick-item { width:100%; flex-direction:column; align-items:flex-start; text-align:left; gap:1px; height:auto; padding:8px 10px }
+.tt-pick-item small { color:rgb(var(--muted)); font-size:12px; font-weight:400 }

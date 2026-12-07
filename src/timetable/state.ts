@@ -2,7 +2,7 @@
  * files with everything else). The mods themselves are not here: they are the plan's, read from
  * and written to the shared mod list (`moderated.modules`, shared/moduleSync.ts). */
 import * as storage from '@shared/storage';
-import type { ArrangeGoals } from '../lib/timetable';
+import { EVERY_DAY, type ArrangeGoals } from '../lib/timetable';
 
 export const TIMETABLE_KEY = 'moderated.timetable';
 
@@ -21,8 +21,9 @@ export interface ModChoice {
   own?: OwnLesson[];
 }
 
-/** A lesson time the student entered: a weekday (0 = Monday), start and end in minutes after
- * midnight, and what it is ("Lecture"; empty reads as "Lesson"). It meets every teaching week. */
+/** A lesson time the student entered: a day (0 = Monday … 6 = Sunday, or EVERY_DAY), start and end
+ * in minutes after midnight, and what it is ("Lecture"; empty reads as "Lesson"). It meets every
+ * teaching week. */
 export interface OwnLesson { id: string; type: string; day: number; start: number; end: number }
 
 /** Generate Timetable's criteria (`ArrangeGoals`). An older save's "no lessons before 9am" reads as
@@ -70,7 +71,7 @@ export const normalizeTimetable = (v: unknown): TimetableState => {
       if (Array.isArray(c.own)) {
         const own = c.own.filter(isObj).flatMap((l): OwnLesson[] => {
           const ok = typeof l.id === 'string' && [l.day, l.start, l.end].every((n) => typeof n === 'number' && Number.isInteger(n))
-            && (l.day as number) >= 0 && (l.day as number) <= 6 && (l.start as number) >= 0 && (l.end as number) <= 24 * 60;
+            && (l.day as number) >= 0 && (l.day as number) <= EVERY_DAY && (l.start as number) >= 0 && (l.end as number) <= 24 * 60;
           return ok ? [{ id: l.id as string, type: typeof l.type === 'string' ? l.type : '', day: l.day as number, start: l.start as number, end: l.end as number }] : [];
         });
         if (own.length) m.own = own;

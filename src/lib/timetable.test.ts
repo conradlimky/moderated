@@ -121,6 +121,8 @@ describe('own lesson times', () => {
     ]);
     expect(ls.map((l) => `${l.lessonType} ${l.classNo} ${l.day} ${l.start}-${l.end}`)).toEqual(['Seminar 1 0 600-720', 'Lesson 1 2 840-900']);
     expect(ls[0].weeks).toEqual({ numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] });
+    expect(ownLessons('X', [{ type: 'Lab', day: 7, start: 540, end: 600 }]).map((l) => l.day)).toEqual([0, 1, 2, 3, 4]); // every day: Mon to Fri
+    expect(ownLessons('X', [{ type: '', day: 0, start: 600, end: 720 }, { type: 'Lesson', day: 0, start: 600, end: 720 }])).toHaveLength(1); // the same time once
   });
 });
 

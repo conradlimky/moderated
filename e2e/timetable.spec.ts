@@ -130,9 +130,11 @@ test('adding and removing a module here changes the plan, and the other way roun
 
   // already in the plan: offered a move instead
   await tab(page, 'Timetable');
+  await TT(page).getByRole('button', { name: 'Add module' }).click();
   await search.fill('CS2030S');
   await TT(page).getByRole('listbox').getByRole('option').first().click();
   await expect(TT(page).locator('.tt-err')).toContainText(`CS2030S is already in Y1S${SEM}`);
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
 
   await TT(page).getByRole('button', { name: 'Remove GEA1000 from the plan' }).click();
   await expect(TT(page).locator('.tt-mod[data-code="GEA1000"]')).toHaveCount(0);
