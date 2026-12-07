@@ -6,3 +6,4 @@
 .fl.n { color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
 .fl.w, .fl.o, .fl.k { box-shadow: 0 3px 0 rgba(0,0,0,.28); }
 .fl.dot { color: #fff; font-family: var(--display); font-size: .55em; padding: 0 .04em; }
+.fl.dot.ink { color: rgb(var(--ink)); }

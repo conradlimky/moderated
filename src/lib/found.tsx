@@ -10,7 +10,8 @@ export const Found = ({ text, salt = '', scr = ['w', 'o', 'k', 'n', 'w', 'k'] }:
     {[...text].map((ch, i) => {
       if (ch === ' ') return <span key={i} style={{ display: 'inline-block', width: '.28em' }} />;
       const h = hash(`${salt}|${i}|${ch}`);
-      if (ch === '.') return <span key={i} className="fl dot">.</span>;
+      // a light ground (no bare white letters asked for) takes an ink full stop
+      if (ch === '.') return <span key={i} className={`fl dot${scr.includes('n') ? '' : ' ink'}`}>.</span>;
       const f = FONTS[h % FONTS.length], sc = scr[(h >>> 4) % scr.length];
       const rot = (((h >>> 8) % 11) - 5) * 0.4, dy = (((h >>> 12) % 3) - 1) * 0.6;
       const c = [(h >>> 14) % 6, (h >>> 17) % 7, (h >>> 20) % 6, (h >>> 23) % 7];
