@@ -1,8 +1,8 @@
 # Moderated — project guide
 
-Moderated is a planning site for NUS students: **Home** (profile and degree setup, opened from the wordmark) and the tabs **Calculator** (was the Grade Predictor), **Planner** (was the Module Planner), **Timetable**, **Resume**, **Progress** and **Explore**. It is one TypeScript + React app (Vite, React 19, Tailwind 3, vitest, Playwright) that runs on localhost; `README.md` says how to run and check it.
+Moderated is a planning site for NUS students: **Home** (profile and degree setup, opened from the wordmark) and the tabs **Calculator**, **Planner**, **Timetable**, **Resume**, **Progress** and **Explore**. It is one TypeScript + React app (Vite, React 19, Tailwind 3, vitest, Playwright) that runs on localhost; `README.md` says how to run and check it.
 
-It was once one self-contained HTML file. That build and its source were deleted in the final cleanup; they are in the first commit (`8e5e2af`), and the source from before the reverted plotted-sheet redesign is tagged `pre-redesign`.
+It was once one self-contained HTML file. That build and its source were deleted in the final cleanup; they are in the first commit (`8e5e2af`).
 
 ## Folders
 
@@ -62,7 +62,7 @@ It was once one self-contained HTML file. That build and its source were deleted
   - Others: `WaivedCourses`, `BucketPanel`.
 - Progress tab (`components/competency/`): order is spider → river → network.
   - The river's legend sits inside its box. Its toggle reads Semester / Discipline and sits at the bottom right.
-  - Disciplines come from `getDiscipline()` in `competencyData.ts`.
+  - Disciplines come from `getDiscipline()` in `competencyData.ts`. Every ST module is Mathematics & Science.
 - `tsconfig` has `noUnusedLocals: true`.
 
 ## Features that must survive
@@ -124,7 +124,7 @@ It was once one self-contained HTML file. That build and its source were deleted
 - The side list: a small "Modules" heading over the module cards, then a "Commitments" heading over a card per commitment
 - Columns / Rows layout at the left of the tools; calendar file (.ics) with week 1's date; Add module and Add commitment side by side under the grid; the module cards below, all one height, from the left; warnings as their top line
 - Commitments: added from the "Add commitment" button or the grid (hover, drag, tap, keyboard); one-time and recurring times, set by a time's Weeks list (All teaching weeks, Odd, Even, Select weeks…, Select dates…, One date; no separate toggle); a date is picked from the calendar or typed as a week and day; Weekly and a week picker (today's week marked); past one-time events hidden with "Show past"; clashes with lessons; fixed for Auto-arrange; in the calendar file
-- Dates picked from a calendar (Date) or typed as a week and day (`W2 Thu`), from NUS's calendar files in `shared/data/calendar/` (`src/lib/calendar.ts`); Home warns when this or next academic year has no file
+- Dates picked from a calendar (Date) or typed as a week and day (`W2 Thu`), from NUS's calendar files in `shared/data/calendar/` (`src/lib/calendar.ts`); a year with no file is built from the nearest one by NUS's usual pattern (week 1: 2nd Monday of August, 2nd Monday of January, 2nd Monday of May, six weeks later; `buildCalendar`), its week-1 dates labelled estimated in the calendar file dialog
 
 **Resume**
 - Built from Home, the plan, released grades and commitments (work → Experience; CCAs and committees → Leadership & Activities, whose place is always National University of Singapore, added entries too; competitions → Awards); Projects and skills added by the student; the matric number never appears
@@ -135,9 +135,3 @@ It was once one self-contained HTML file. That build and its source were deleted
 
 ## Open items (keep, don't do unless asked)
 - **Disciplines rework.** The plan is to set the Progress tab's disciplines per degree instead of from one CS-based list. For CS: Theory & Algorithms, Systems & Networks, Software & Craft, AI & Data Science, Mathematics & Science. College modules go to Inquiry & Society. UEs are decided later. "General & Electives" is to be removed. Open questions: where theses and projects go, hand-tagging the most common degrees first, how second majors and minors are treated, and the line between faculty core modules and general education.
-- **`EXACT_DISCIPLINE`:** ST2334 and ST2131 are split between disciplines (the other known wrong tags and the retired codes are fixed).
-- **NUSync's CCA directory needs the student's sign-in.** NUSync lists groups only to signed-in students, so `npm run update-ccas` can't fetch it. To add NUSync's groups and categories: sign in at nusync.nus.edu.sg, open the group list (club_signup?view=all, every group shown), save it as HTML only, then run `npm run update-ccas -- <saved file>`. The reader is tested on sample markup only.
-- **Points calculators:** the Business School's GPA-to-points rule is assumed (GPA ÷ 5 × 60), and the FASS seniority rule is Moderated's estimate.
-- **Academic calendars:** `shared/data/calendar/` has AY2026/27 and AY2027/28; add each new year's file when NUS publishes it (Home warns when this or next year has none).
-- **To look at:** whether Auto-arrange's priorities (free day over no early lessons over compact) are the ones wanted.
-- **Colours:** Home, the Calculator and the design tokens still carry the greys and pale blue tints of the old build (`--line`, `#cdd7ff`, `#eef1f6`…); bringing them to black, white and orange is a pass of its own.

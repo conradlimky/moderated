@@ -8,7 +8,7 @@
  * sessions clash only when their times overlap in at least one week they share. No NUSMods code is
  * copied here.
  */
-import { CALENDARS, termWeeks, weeksFor, type Week } from './calendar';
+import { CALENDARS, termWeeks, usualWeekOne, weeksFor, type Week } from './calendar';
 
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 export const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
@@ -512,20 +512,11 @@ export const arrange = (
 
 // ── Calendar export ─────────────────────────────────────────────────────────────────────────
 
-/** The `n`th Monday of a month (month 1–12). */
-const nthMonday = (year: number, month: number, n: number) => {
-  const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
-  return new Date(Date.UTC(year, month - 1, 1 + ((8 - first) % 7) + (n - 1) * 7)).toISOString().slice(0, 10);
-};
-/** The Monday of week 1 of a term: from NUS's calendar when the app has that year's file
- * (shared/data/calendar), else by rule (Semester 1: 2nd Monday of August; Semester 2: 2nd Monday of January; Special Term 1:
- * 2nd Monday of May; Special Term 2: 4th Monday of June), which is then an estimate. */
+/** The Monday of week 1 of a term, from NUS's calendar for that year; an estimate when the app built
+ * that year's calendar by NUS's usual pattern (or has none at all). */
 export const termStart = (ay: string, sem: number): { date: string; estimate: boolean } => {
-  const known = CALENDARS[ay] && termWeeks(CALENDARS[ay], sem).find((w) => w.label === 'W1');
-  if (known) return { date: known.monday, estimate: false };
-  const y = +ay.slice(0, 4);
-  const [year, month, n] = sem === 1 ? [y, 8, 2] : sem === 2 ? [y + 1, 1, 2] : sem === 3 ? [y + 1, 5, 2] : [y + 1, 6, 4];
-  return { date: nthMonday(year, month, n), estimate: true };
+  const cal = CALENDARS[ay], known = cal && termWeeks(cal, sem).find((w) => w.label === 'W1');
+  return known ? { date: known.monday, estimate: !!cal.built } : { date: usualWeekOne(ay, sem), estimate: true };
 };
 /** A term's weeks ("2026-2027:1") as every tab counts them: NUS's calendar, or the Monday of
  * week 1 the student set in the Timetable, or the usual pattern. A break has no weeks. */

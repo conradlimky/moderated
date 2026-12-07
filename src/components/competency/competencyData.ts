@@ -197,7 +197,6 @@ const EXACT_DISCIPLINE: Record<string, DisciplineId> = {
   CS4261: 'theory',
   CS4262: 'ai_data',
   CS4347: 'ai_data',
-  ST2334: 'ai_data',
 
   /* Mathematics and natural sciences */
   MA1301: 'math_sci',
@@ -211,8 +210,6 @@ const EXACT_DISCIPLINE: Record<string, DisciplineId> = {
   MA4261: 'math_sci',
   MA4262: 'math_sci',
   MA4270: 'math_sci',
-  ST2131: 'math_sci',
-  ST2132: 'math_sci',
   PC1201: 'math_sci',
   PC1431: 'math_sci',
   PC1432: 'math_sci',

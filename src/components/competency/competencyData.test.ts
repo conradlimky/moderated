@@ -113,7 +113,8 @@ describe('getDiscipline', () => {
     ['CS2102', 'software'],
     ['CS2109S', 'ai_data'],
     ['CS3244', 'ai_data'],
-    ['ST2334', 'ai_data'],
+    ['ST2334', 'math_sci'], // every ST module is Mathematics & Science
+    ['ST3131', 'math_sci'],
     ['MA1521', 'math_sci'],
     ['PC1201', 'math_sci'],
     ['NTW2035', 'inquiry'],

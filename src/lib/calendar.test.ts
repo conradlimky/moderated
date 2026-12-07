@@ -1,12 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { bothForms, CALENDARS, missingCalendars, parseWeekDay, termOf, termWeeks, weekDayLabel, weekOf } from './calendar';
+import { bothForms, buildCalendar, CALENDARS, parseWeekDay, termOf, termWeeks, weekDayLabel, weekOf } from './calendar';
 
 const AY = '2026-2027';
 describe('NUS calendar files', () => {
   it('has AY2026/27 and AY2027/28 from the Registrar, with sources', () => {
     expect(Object.keys(CALENDARS).sort()).toEqual(expect.arrayContaining(['2026-2027', '2027-2028']));
-    for (const c of Object.values(CALENDARS)) expect(c.sourceUrl).toMatch(/^https:\/\/nus\.edu\.sg\/registrar\//);
-    expect(missingCalendars(['2026-2027', '2027-2028', '2028-2029'])).toEqual(['2028-2029']);
+    for (const c of Object.values(CALENDARS).filter((x) => !x.built)) expect(c.sourceUrl).toMatch(/^https:\/\/nus\.edu\.sg\/registrar\//);
+  });
+
+  it('builds a year with no file from the nearest one, by NUS\'s usual pattern', () => {
+    for (const ay of ['2024-2025', '2025-2026', '2028-2029', '2031-2032']) expect(CALENDARS[ay]?.built).toBe(true);
+    // made from AY2027/28, AY2026/27 comes out as NUS printed it
+    const made = buildCalendar('2026-2027', CALENDARS['2027-2028']);
+    for (const s of [1, 2, 3, 4]) expect(termWeeks(made, s)).toEqual(termWeeks(CALENDARS['2026-2027'], s));
+    const w = termWeeks(CALENDARS['2028-2029'], 1).map((x) => `${x.label} ${x.monday}`);
+    expect(w).toContain('W1 2028-08-14');
+    expect(w).toContain('Recess 2028-09-25');
+    expect(termWeeks(CALENDARS['2028-2029'], 4)[0].monday).toBe('2029-06-25'); // six weeks after Special Term 1 (14 May)
   });
 
   it('lists each term\'s weeks Monday by Monday: W0–W6, Recess, W7–W13, Reading, Exam1, Exam2', () => {
@@ -52,7 +62,8 @@ describe('dates in two forms', () => {
   it('says what is wrong with input that does not work', () => {
     expect(parseWeekDay('W14 Mon', AY, 1)).toMatchObject({ ok: false, error: expect.stringContaining('This term has no W14') });
     expect(parseWeekDay('W0 Mon', AY, 2)).toMatchObject({ ok: false, error: expect.stringContaining('no W0') });
-    expect(parseWeekDay('W2 Thu', '2030-2031', 1)).toMatchObject({ ok: false, error: expect.stringContaining('No calendar for AY30/31') });
+    expect(parseWeekDay('W2 Thu', '2060-2061', 1)).toMatchObject({ ok: false, error: expect.stringContaining('No calendar for AY60/61') });
+    expect(parseWeekDay('W2 Thu', '2030-2031', 1)).toEqual({ ok: true, date: '2030-08-22' }); // a built year
     expect(parseWeekDay('W2', AY, 1).ok).toBe(false);
   });
 });

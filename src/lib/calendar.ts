@@ -8,6 +8,11 @@
  * ("Exam" → Exam1, Exam2; a special term's 6 weeks → W1 … W6). A period that starts on a Saturday
  * (Recess, Reading, Exam) belongs to the week of the Monday after. Dates in no term's weeks are
  * vacation and have no week form.
+ *
+ * A year with no file is built from the nearest year that has one: each term moved by whole weeks so
+ * that its week 1 starts where NUS's usual pattern puts it (Semester 1: 2nd Monday of August;
+ * Semester 2: 2nd Monday of January; Special Term 1: 2nd Monday of May; Special Term 2: six weeks
+ * after that). Such a calendar is `built` and has no holidays.
  */
 
 export interface Period { label: string; start: string; end: string }
@@ -20,6 +25,8 @@ export interface CalendarFile {
   /** "1", "2" (semesters), "3", "4" (special terms 1 and 2) */
   terms: Record<string, CalendarTerm>;
   holidays: { date: string; name: string }[];
+  /** made by the app from another year, by NUS's usual pattern (no file for this year) */
+  built?: true;
 }
 
 /** A week of a term: its label ("W2", "Recess", "Exam1") and its Monday. */
@@ -44,9 +51,46 @@ export const termWeeks = (cal: CalendarFile, sem: number): Week[] => {
   return out;
 };
 
-/** Every calendar the app has, by academic year ("2026-2027"). */
+/** The `n`th Monday of a month (month 1–12). */
+const nthMonday = (year: number, month: number, n: number) => {
+  const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  return new Date(Date.UTC(year, month - 1, 1 + ((8 - first) % 7) + (n - 1) * 7)).toISOString().slice(0, 10);
+};
+/** Where NUS's usual pattern puts the Monday of week 1 of a term. */
+export const usualWeekOne = (ay: string, sem: number) => {
+  const y = +ay.slice(0, 4);
+  return sem === 1 ? nthMonday(y, 8, 2) : sem === 2 ? nthMonday(y + 1, 1, 2) : addDays(nthMonday(y + 1, 5, 2), sem === 4 ? 42 : 0);
+};
+const daysBetween = (a: string, b: string) => Math.round((utc(b) - utc(a)) / DAY_MS);
+/** A calendar for `ay` made from `model` (another year's): each term moved by whole weeks so its week 1 is where the usual pattern puts it. */
+export const buildCalendar = (ay: string, model: CalendarFile): CalendarFile => {
+  const terms: Record<string, CalendarTerm> = {};
+  for (const [t, term] of Object.entries(model.terms)) {
+    const w1 = termWeeks(model, +t).find((w) => w.label === 'W1');
+    if (!w1) continue;
+    const n = daysBetween(w1.monday, usualWeekOne(ay, +t));
+    const move = <T extends { start: string; end: string }>(p: T): T => ({ ...p, start: addDays(p.start, n), end: addDays(p.end, n) });
+    terms[t] = { periods: term.periods.map(move), ...(term.vacation ? { vacation: move(term.vacation) } : {}) };
+  }
+  return { acadYear: ay, sourceUrl: '', reviewedOn: '', terms, holidays: [], built: true };
+};
+
+/** Every calendar the app has, by academic year ("2026-2027"): NUS's files, and for the years around
+ * them and around today without one, a calendar built from the nearest file. */
 const FILES = import.meta.glob<CalendarFile>('../../shared/data/calendar/*.json', { eager: true, import: 'default' });
-export const CALENDARS: Record<string, CalendarFile> = Object.fromEntries(Object.values(FILES).map((c) => [c.acadYear, c]));
+export const withBuiltYears = (files: CalendarFile[], today = new Date().toISOString()): Record<string, CalendarFile> => {
+  const out: Record<string, CalendarFile> = Object.fromEntries(files.map((c) => [c.acadYear, c]));
+  if (!files.length) return out;
+  const starts = [...files.map((c) => +c.acadYear.slice(0, 4)), +today.slice(0, 4)];
+  for (let y = Math.min(...starts) - 8; y <= Math.max(...starts) + 8; y++) {
+    const ay = `${y}-${y + 1}`;
+    if (out[ay]) continue;
+    const model = files.reduce((a, b) => (Math.abs(+b.acadYear.slice(0, 4) - y) < Math.abs(+a.acadYear.slice(0, 4) - y) ? b : a));
+    out[ay] = buildCalendar(ay, model);
+  }
+  return out;
+};
+export const CALENDARS: Record<string, CalendarFile> = withBuiltYears(Object.values(FILES));
 
 /** Where a date falls: its academic year, term and week, or null in a vacation (or a year the app has no calendar for). */
 export const weekOf = (iso: string, calendars: Record<string, CalendarFile> = CALENDARS): { ay: string; sem: number; week: Week; day: number } | null => {
@@ -98,9 +142,6 @@ export const termOf = (iso: string, calendars: Record<string, CalendarFile> = CA
   }
   return best && { ay: best.ay, sem: best.sem };
 };
-
-/** The academic years in `years` the app has no calendar for. */
-export const missingCalendars = (years: string[], calendars: Record<string, CalendarFile> = CALENDARS) => years.filter((y) => !calendars[y]);
 
 /** The Monday of the week a date is in. */
 export const mondayOf = (iso: string) => addDays(iso, -weekday(iso));

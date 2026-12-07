@@ -77,8 +77,9 @@ npm run update-data -- path/to/moduleInfo.json
 NUSMods for the next academic year's data first and falls back to earlier years until it is
 published (`nusmodsYears` in `shared/nusmods.ts`). Home warns when a degree's requirements are
 for other cohorts (`batches`) or weren't checked since the academic year began (`reviewedOn`).
-Week 1 dates for calendar export come from the NUS calendar files in `shared/data/calendar/`; add each
-new academic year from NUS's calendar (a rule estimates years that aren't there).
+Week dates come from the NUS calendar files in `shared/data/calendar/`. A year with no file is built
+from the nearest one by NUS's usual pattern, so a new year needs no file to work; add NUS's own when
+it is published to replace the estimate.
 
 ## Layout
 

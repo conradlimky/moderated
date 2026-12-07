@@ -9,7 +9,6 @@ import {
   ADMISSION, PATHWAYS, barcodeBars, blocked, degreeMatches, degreeOf, initials, loadProfile, nameSize,
   degreeDataNote, saveProfile, secondMatches, secondSub, setDegree, setSecond, yearOf, type Profile,
 } from '../lib/home/profile';
-import { missingCalendars } from '../lib/calendar';
 import { applyAcademic, applySnapshot, copyText, isSavedKey, isSnapshot, kindOf, linkFor, presetIn, replaced, shareSnapshot, snapshot, unpack, whoIn, type LinkKind, type Snapshot } from '../lib/saveLink';
 import { addOverlay, changeOverlay, OVERLAYS_KEY, readOverlays, writeOverlays } from '../lib/overlays';
 import { newId } from '../lib/commitments';
@@ -47,8 +46,6 @@ export const Home = () => {
   const sub2 = secondSub(P);
   const thisAy = `${now}-${now + 1}`;
   const dataNote = degreeDataNote(deg, P.matric, thisAy);
-  // week dates in the Timetable are estimated until NUS's calendar for the year is in Moderated
-  const noCalendar = missingCalendars([thisAy, `${now + 1}-${now + 2}`]);
 
   // ---- the name box grows with its text ----
   const nameRef = useRef<HTMLTextAreaElement>(null);
@@ -276,7 +273,6 @@ export const Home = () => {
         <input ref={linkRef} id="linkout" readOnly aria-label="Save link" value={manualLink?.link ?? ''} />
       </div>
       {fileError && <div className="savefile-err" role="alert">{fileError}</div>}
-      {noCalendar.length > 0 && <div className="calnote" role="status">No NUS calendar for {noCalendar.map(ayShort).join(' and ')} yet: week dates are estimated.</div>}
       {overlays.length > 0 && (
         <section className="overlays" aria-label="Overlays">
           <h2>Overlays</h2>
