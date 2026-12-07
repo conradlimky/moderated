@@ -387,7 +387,6 @@ button, a, [role="button"] { touch-action: manipulation; }
 .cmp-acad .cmp-btns .ui-btn:hover { background:rgb(255 255 255 / .15) }
 .cmp-btns { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px }
 .cmp-btns .ui-btn { padding:2px 6px; font-size:11.5px; align-self:flex-start }
-.cm-pick { align-self:flex-end }
 .explore { display:flex; flex-direction:column; gap:14px; min-width:0 }
 .explore-bar { display:flex; gap:8px; align-items:stretch; max-width:560px }
 .explore-bar input { flex:1; min-width:0 }
@@ -417,7 +416,7 @@ button, a, [role="button"] { touch-action: manipulation; }
 /* the header: an orange sticky note, stuck on at the top left */
 .load-note { position:absolute; top:-30px; left:18px; padding:10px 22px 14px; font-size:30px; background:rgb(var(--pin)); transform:rotate(-2.5deg);
   box-shadow:0 6px 10px -6px rgba(0,0,0,.45); clip-path:polygon(0 0,100% 0,100% 78%,90% 100%,0 100%) }
-.load-note::after { content:''; position:absolute; right:0; bottom:0; width:10%; height:22%; background:linear-gradient(135deg,#c94a10 50%,transparent 50%) }
+.load-note::after { content:''; position:absolute; right:0; bottom:0; width:10%; height:22%; background:linear-gradient(135deg,rgb(var(--pin-d)) 50%,transparent 50%) }
 .load-bar-top { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px }
 .load-bar-top select { width:auto }
 /* Jenga towers: a block an hour, three to a layer */

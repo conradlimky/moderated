@@ -11,7 +11,7 @@
 .tt-terms { flex-wrap:wrap; background:rgb(var(--paper) / .92); font-family:var(--mono); font-size:12px }
 .tt-terms > button { font-weight:600 }
 .tt-terms small { margin-left:4px; font-size:10px; opacity:.6 }
-.tt-sum { margin:0; color:#dfe6ff; font-family:var(--mono); font-size:12.5px }
+.tt-sum { margin:0; color:rgb(255 255 255 / .8); font-family:var(--mono); font-size:12.5px }
 .tt-sum b { color:#fff }
 
 .tt-notes { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px }
@@ -171,10 +171,8 @@
 .tt-cms .tt-cms-head { margin:0; color:#fff }
 .tt-cm-item { background:rgb(var(--paper)) }
 /* a module's own lesson times */
-.tt-own { display:flex; flex-direction:column; align-items:flex-start; gap:4px }
-.tt-own .ui-btn { padding:2px 8px; font-size:12px }
 .tt-own-foot { display:flex; justify-content:space-between; gap:8px; margin-top:12px }
-.tt-own-bad { grid-column:1 / -1; color:rgb(var(--bad)); font-size:12px }
+.tt-own-bad { color:rgb(var(--bad)); font-size:12px }
 /* Add module, in its popup: the search box, then its results as a list under it */
 #tt-q { width:100% }
 [role="dialog"] .tt-results { position:static; margin-top:8px; box-shadow:none; border:1px solid rgb(var(--line)); max-height:320px; overflow:auto }

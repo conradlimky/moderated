@@ -20,7 +20,7 @@ import { Button, Dialog, EmptyState, GenerateBlock, Icon, IconButton, PickChip, 
 import { Criteria } from './Criteria';
 import { addDays, bothForms, mondayOf, weeksFor, type Week } from '../lib/calendar';
 import {
-  COMMITMENTS_KEY, datedLesson, deleteCommitment, entryDates, isPast, isSession, meetsInWeek, newId, readCommitments, saveCommitment, sessionsIn,
+  COMMITMENTS_KEY, REPEAT_LABELS, datedLesson, deleteCommitment, entryDates, isPast, isSession, meetsInWeek, newId, readCommitments, saveCommitment, sessionsIn,
   termId, termSpan, typeLabel, type Commitment, type Session,
 } from '../lib/commitments';
 import { CommitmentForm, entryLabel } from '../components/CommitmentForm';
@@ -368,9 +368,12 @@ export const TimetableApp = () => {
     if (thisTerm.length) setChoosing(entry);
     else setEditing({ isNew: true, c: blank([entry]) });
   };
-  /** The picked commitment's form, with the new time added and this term among its terms. */
-  const addTimeTo = (c: Commitment, entry: Commitment['entries'][number]) => setEditing({ isNew: false,
-    c: { ...c, terms: c.terms.includes(here) ? c.terms : [...c.terms, here], entries: [...c.entries, entry] } });
+  /** Saves the new time on the picked commitment, with this term among its terms, then opens its form. */
+  const addTimeTo = (c: Commitment, entry: Commitment['entries'][number]) => {
+    const next = { ...c, terms: c.terms.includes(here) ? c.terms : [...c.terms, here], entries: [...c.entries, entry] };
+    saveCommitment(next);
+    setEditing({ isNew: false, c: next });
+  };
   const commitmentHours = recurring.reduce((n, x) => n + (x.end - x.start), 0) / 60;
 
   const offline = mods.filter((m) => loads[m.code]?.status === 'offline');
@@ -964,13 +967,11 @@ const ExportDialog = ({ term, start, onStart, onClose, onDownload }: {
 );
 
 const toMinutes = (t: string) => (/^\d{2}:\d{2}$/.test(t) ? +t.slice(0, 2) * 60 + +t.slice(3, 5) : null);
-/** A module's own lesson times, which replace its NUSMods classes: each saved as it is changed, every
- * teaching week. */
 /** The kinds of lesson a time can be, as NUSMods names them. */
 const LESSON_KINDS = ['Lecture', 'Tutorial', 'Laboratory', 'Recitation', 'Sectional Teaching', 'Seminar-Style Module Class', 'Workshop', 'Lesson'];
 const TEACHING_WEEKS = Array.from({ length: 13 }, (_, i) => i + 1);
 type WeeksMode = 'teaching' | 'odd' | 'even' | 'chosen';
-const weeksMode = (w?: number[]): WeeksMode => (!w?.length ? 'teaching'
+const weeksMode = (w?: number[]): WeeksMode => (!w ? 'teaching' : !w.length ? 'chosen'
   : w.every((n) => n % 2) && w.length === 7 ? 'odd' : w.every((n) => !(n % 2)) && w.length === 6 ? 'even' : 'chosen');
 
 const blankTime = (): OwnLesson => ({ id: newId(), type: 'Lesson', day: 0, start: 10 * 60, end: 12 * 60 });
@@ -1018,10 +1019,7 @@ const OwnTimes = ({ code, term, times: initial, onChange, onClose }: { code: str
                   setChosen((c) => ({ ...c, [t.id]: m === 'chosen' }));
                   set(t.id, { weeks: m === 'odd' ? TEACHING_WEEKS.filter((n) => n % 2) : m === 'even' ? TEACHING_WEEKS.filter((n) => !(n % 2)) : m === 'chosen' ? t.weeks : undefined });
                 }}>
-                  <option value="teaching">All teaching weeks (W1–W13)</option>
-                  <option value="odd">Odd teaching weeks</option>
-                  <option value="even">Even teaching weeks</option>
-                  <option value="chosen">Select weeks…</option>
+                  {(['teaching', 'odd', 'even', 'chosen'] as const).map((m) => <option key={m} value={m}>{REPEAT_LABELS[m]}</option>)}
                 </select></label>
               {mode === 'chosen' && (
                 <div className="cm-chips" role="group" aria-label="Weeks picked">
@@ -1030,7 +1028,7 @@ const OwnTimes = ({ code, term, times: initial, onChange, onClose }: { code: str
                     return <PickChip key={n} square on={on} aria-pressed={on} onClick={() => {
                       const w = (latest.current.find((x) => x.id === t.id)?.weeks ?? []);
                       const next = on ? w.filter((x) => x !== n) : [...w, n].sort((a, b) => a - b);
-                      set(t.id, { weeks: next.length ? next : undefined });
+                      set(t.id, { weeks: next });
                     }}>W{n}</PickChip>;
                   })}
                 </div>

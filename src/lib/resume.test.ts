@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Commitment } from './commitments';
 import {
-  addSection, blankResume, build, isEdited, removeSection, renameSection, isOn, moveEntry, movePoint, moveSection, normalizeResume, ordered, resetEntry, setOn, suggestSkills, termDates, termRange, texEscape, toTex, type ResumeState, type Sources,
+  addSection, blankResume, build, freshPoint, removeSection, renameSection, isOn, moveEntry, movePoint, moveSection, normalizeResume, ordered, setOn, suggestSkills, termDates, termRange, texEscape, toTex, type ResumeState, type Sources,
 } from './resume';
 
 const cm = (id: string, type: Commitment['type'], o: Partial<Commitment> = {}): Commitment => ({ id, name: id, type, terms: ['2025-2026:1'], entries: [], ...o });
@@ -31,7 +31,7 @@ describe('resume', () => {
     expect(termRange(['2026-2027:mayjul'], '2026-12-07')).toBe('May 2027 – Jul 2027');
     expect(termRange(['2026-2027:dec'], '2026-12-07')).toBe('Dec 2026 – Present');
   });
-  it('builds each section from the app\'s data; planned items only when asked', () => {
+  it('builds each section from the app\'s data; a commitment once it has begun', () => {
     let r = build(SRC, blankResume());
     const edu = section(r, 'education').entries[0];
     expect(edu.fields.subtitle).toBe('Bachelor of Computing in Computer Science, Second Major in Mathematics, Minors in Statistics and Economics; NUS College');
@@ -45,9 +45,8 @@ describe('resume', () => {
     expect(lead[0].bullets.map((b) => b.text)).toEqual(['Led 40 members', 'Ran two concerts']);
     expect(section(r, 'experience').entries).toEqual([]); // the internship hasn't begun
     expect(section(r, 'awards').entries[0].fields.title).toBe('Winner');
-    r = build(SRC, { ...blankResume(), options: { gpa: true, relevant: true, planned: true }, relevant: ['CS2040S', 'CS3244'] });
-    expect(section(r, 'experience').entries[0].fields).toMatchObject({ title: 'Software Engineering Intern', subtitle: 'Shopee', dates: 'May 2027 – Jul 2027' });
-    expect(section(r, 'leadership').entries.map((e) => e.id)).toEqual(['c:future', 'c:band']);
+    r = build(SRC, { ...blankResume(), relevant: ['CS2040S', 'CS3244'] }); // any module in the plan, taken or not
+    expect(section(r, 'experience').entries).toEqual([]);
     expect(section(r, 'education').entries[0].bullets.map((b) => b.text)).toEqual(['GPA: 4.24 / 5.00', 'Relevant modules: Data Structures and Algorithms, Machine Learning']);
   });
   it('writes a double degree as one university with a line, dates and modules per degree', () => {
@@ -57,7 +56,7 @@ describe('resume', () => {
         { name: 'BBA (Hons)', label: 'Business Administration', majors: ['Applied Business Analytics'], codes: ['MKT1705', 'CS2040'] }],
       modules: [...SRC.modules, { code: 'MKT1705A', title: 'Principles of Marketing', units: 4, year: 1, sem: 1 }],
     };
-    const r = build(src, { ...blankResume(), options: { gpa: true, relevant: true, planned: false }, relevant: ['CS2040S', 'MKT1705A'] });
+    const r = build(src, { ...blankResume(), relevant: ['CS2040S', 'MKT1705A'] });
     const [nus, bba] = section(r, 'education').entries;
     expect(nus.fields).toMatchObject({ title: 'National University of Singapore', location: 'Singapore', subtitle: 'Bachelor of Computing in Computer Science' });
     expect(nus.bullets.map((b) => b.text)).toEqual(['GPA: 4.24 / 5.00', 'Relevant modules: Data Structures and Algorithms']); // named by both: the home degree's
@@ -67,29 +66,31 @@ describe('resume', () => {
     expect(tex).toContain('\\resumeSubheading\n    {National University of Singapore}{Singapore}\n    {Bachelor of Computing in Computer Science}{Aug 2025 --');
     expect(tex).toContain('\\resumeSubSubheading\n    {Bachelor of Business Administration in Applied Business Analytics}{Aug 2025 --');
   });
-  it('keeps the student\'s edits when the source changes, until they reset that entry', () => {
-    let s: ResumeState = { ...blankResume(), edits: { 'c:band.title': 'Band President', 'c:band.b.n1': '' }, added: { 'c:band': [{ id: 'x', text: 'Raised $5k' }] } };
+  it('keeps the student\'s edits and removals when the source changes', () => {
+    const s: ResumeState = normalizeResume({ edits: { 'c:band.title': 'Band President', 'c:band.b.n1': '' }, added: { 'c:band': [{ id: 'x', text: 'Raised $5k' }] } }); // an older save: '' removed a point
+    expect(s.removed).toEqual(['c:band.b.n1']);
     const changed = { ...SRC, commitments: SRC.commitments.map((c) => (c.id === 'band' ? { ...c, role: 'Vice President', notes: 'Led 50 members\nRan three concerts' } : c)) };
-    let e = section(build(changed, s), 'leadership').entries[0];
+    const e = section(build(changed, s), 'leadership').entries[0];
     expect(e.fields.title).toBe('Band President');
-    expect(e.edited).toEqual(['title']);
     expect(e.bullets.map((b) => b.text)).toEqual(['Led 50 members', 'Raised $5k']);
-    expect(isEdited('c:band', s)).toBe(true);
-    s = resetEntry(s, 'c:band');
-    expect(isEdited('c:band', s)).toBe(false);
-    e = section(build(changed, s), 'leadership').entries[0];
-    expect(e.fields.title).toBe('Vice President');
-    expect(e.bullets.map((b) => b.text)).toEqual(['Led 50 members', 'Ran three concerts']);
+    const cleared = { ...s, edits: { ...s.edits, 'c:band.b.n0': '' }, removed: [] }; // text cleared while typing: the point stays, empty
+    expect(section(build(changed, cleared), 'leadership').entries[0].bullets.map((b) => b.text)).toEqual(['', 'Ran three concerts', 'Raised $5k']);
+  });
+  it('makes a GPA or Relevant modules point afresh when its choice changes', () => {
+    const s: ResumeState = { ...blankResume(), edits: { 'edu:nus.b.gpa': 'GPA: 5' }, removed: ['edu:nus.b.relevant'], relevant: ['CS2040S'] };
+    expect(section(build(SRC, s), 'education').entries[0].bullets.map((b) => b.text)).toEqual(['GPA: 5']);
+    const f = freshPoint(freshPoint(s, 'gpa'), 'relevant');
+    expect(section(build(SRC, f), 'education').entries[0].bullets.map((b) => b.text)).toEqual(['GPA: 4.24 / 5.00', 'Relevant modules: Data Structures and Algorithms']);
   });
   it('orders and switches entries without touching the content; new entries are on', () => {
     expect(ordered(['a', 'b', 'c'], ['c', 'x'])).toEqual(['c', 'a', 'b']);
-    let s = { ...blankResume(), options: { gpa: false, relevant: false, planned: true } };
+    let s = { ...blankResume(), options: { gpa: false, relevant: false } };
     s = moveEntry(s, 'leadership', ['c:future', 'c:band'], 'c:band', 0);
     s = setOn(s, 'leadership', 'c:future', false);
     expect(isOn(s, 'leadership', 'c:future')).toBe(false);
     expect(isOn(s, 'leadership', 'c:new')).toBe(true);
     s = moveSection(s, 'skills', 1);
-    const r = build(SRC, s);
+    const r = build({ ...SRC, today: '2030-01-01' }, s); // every commitment has begun
     expect(r.map((x) => x.id)).toEqual(['education', 'skills', 'experience', 'leadership', 'awards', 'projects']);
     expect(section(r, 'leadership').entries.map((e) => [e.id, e.on])).toEqual([['c:band', true], ['c:future', false]]);
     expect(s.edits).toEqual({});
@@ -99,8 +100,7 @@ describe('resume', () => {
     let s = blankResume();
     s = movePoint(s, 'leadership', lead(), lead().bullets[1].id, 0);
     expect(lead().bullets.map((b) => b.text)).toEqual(['Ran two concerts', 'Led 40 members']);
-    expect(isEdited('c:band', s)).toBe(true);
-    expect(lead().bullets.map((b) => b.text)).toEqual(section(build(SRC, resetEntry(s, 'c:band')), 'leadership').entries[0].bullets.map((b) => b.text).reverse());
+    expect(s.points['c:band']).toHaveLength(2);
     s = { ...s, own: { ...s.own, projects: [{ id: 'p', title: 'App', subtitle: '', dates: '', location: '', bullets: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }] }] } };
     const own = section(build(SRC, s), 'projects').entries[0];
     expect(movePoint(s, 'projects', own, 'b', 0).own.projects[0].bullets.map((b) => b.text)).toEqual(['B', 'A']);

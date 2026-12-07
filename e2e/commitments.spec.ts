@@ -65,6 +65,12 @@ test('drag across empty hours to add a weekly commitment; it clashes with a less
   expect(text.match(/SUMMARY:Hall band/g)).toHaveLength(13);
   expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(27);
   expect(text).toContain('DTSTART:20260810T030000Z'); // W1 Monday 11:00 in Singapore
+
+  // a timeslot picked for the saved commitment: the time is saved at once, even closed with Done
+  await cell('Thursday 18:00–19:00').click();
+  await page.getByRole('dialog', { name: 'Add time' }).getByRole('button', { name: /^Hall band/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+  expect((await stored(page))[0].entries).toMatchObject([{ day: 0, start: 660 }, { day: 3, start: 1080, end: 1140 }]);
 });
 
 test('a one-time event typed as a week and day shows only in its week, hidden once past', async ({ page }) => {

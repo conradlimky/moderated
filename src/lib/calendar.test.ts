@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bothForms, CALENDARS, missingCalendars, parseDate, parseWeekDay, termOf, termWeeks, weekDayLabel, weekOf } from './calendar';
+import { bothForms, CALENDARS, missingCalendars, parseWeekDay, termOf, termWeeks, weekDayLabel, weekOf } from './calendar';
 
 const AY = '2026-2027';
 describe('NUS calendar files', () => {
@@ -50,10 +50,6 @@ describe('dates in two forms', () => {
   });
 
   it('says what is wrong with input that does not work', () => {
-    expect(parseDate('31/02/27')).toEqual({ ok: false, error: "31/02/27 isn't a date." });
-    expect(parseDate('21/01/27')).toEqual({ ok: true, date: '2027-01-21' });
-    expect(parseDate('21/1/2027')).toEqual({ ok: true, date: '2027-01-21' });
-    expect(parseDate('tomorrow').ok).toBe(false);
     expect(parseWeekDay('W14 Mon', AY, 1)).toMatchObject({ ok: false, error: expect.stringContaining('This term has no W14') });
     expect(parseWeekDay('W0 Mon', AY, 2)).toMatchObject({ ok: false, error: expect.stringContaining('no W0') });
     expect(parseWeekDay('W2 Thu', '2030-2031', 1)).toMatchObject({ ok: false, error: expect.stringContaining('No calendar for AY30/31') });

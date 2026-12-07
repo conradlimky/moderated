@@ -72,17 +72,6 @@ export const bothForms = (iso: string, calendars?: Record<string, CalendarFile>)
 
 export type Parsed = { ok: true; date: string } | { ok: false; error: string };
 
-/** "DD/MM/YY" (or DD/MM/YYYY, with - or . too) to a date, if it exists. */
-export const parseDate = (text: string): Parsed => {
-  const m = text.trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/);
-  if (!m) return { ok: false, error: 'Use DD/MM/YY' };
-  const [d, mo, y] = [+m[1], +m[2], m[3].length === 2 ? 2000 + +m[3] : +m[3]];
-  const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-  const back = new Date(utc(iso));
-  if (Number.isNaN(back.getTime()) || back.getUTCMonth() + 1 !== mo || back.getUTCDate() !== d) return { ok: false, error: `${text.trim()} isn't a date.` };
-  return { ok: true, date: iso };
-};
-
 const DAY_WORDS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 /** A week and day in a term ("W2 Thu", "week 2 thursday", "Recess Mon", "Exam1 Tue") to a date. */
 export const parseWeekDay = (text: string, ay: string, sem: number, calendars: Record<string, CalendarFile> = CALENDARS): Parsed => {

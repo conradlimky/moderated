@@ -1,8 +1,8 @@
-/** A date, picked from a calendar or typed as a week and day, two forms that always convert into each other: a date
- * ("21/01/27") or a week and day of NUS's calendar ("W2 Thu"). Switching keeps the same day. The
- * date is always shown in both forms; a date in a vacation has no week and day. */
+/** A date, picked from the browser's calendar (Date) or typed as a week and day of NUS's calendar
+ * ("W2 Thu", Week/Day). Switching keeps the same day. The date is always shown in both forms
+ * ("W2 Thu · 21/01/27"); a date in a vacation has no week and day. */
 import { useEffect, useId, useRef, useState } from 'react';
-import { bothForms, CALENDARS, DAY_NAMES, parseDate, parseWeekDay, shortDate, termOf, termWeeks, weekDayLabel, type Parsed } from '../lib/calendar';
+import { bothForms, CALENDARS, DAY_NAMES, parseWeekDay, shortDate, termOf, termWeeks, weekDayLabel, type Parsed } from '../lib/calendar';
 import { fieldClass, Segmented } from './controls';
 
 type Mode = 'date' | 'week';
@@ -20,22 +20,22 @@ export const DateInput = ({ label, value, onChange, term, id }: {
   const auto = useId();
   const field = id ?? auto;
   const [mode, setMode] = useState<Mode>('date');
+  // the typed week and day (Week/Day only)
   const [text, setText] = useState(() => formOf(mode, value));
   const [touched, setTouched] = useState(false);
   const where = (value && termOf(value)) || term;
-  const parse = (t: string): Parsed => (mode === 'date' ? parseDate(t)
-    : where ? parseWeekDay(t, where.ay, where.sem) : { ok: false, error: 'No term: use a date' });
+  const parse = (t: string): Parsed => (where ? parseWeekDay(t, where.ay, where.sem) : { ok: false, error: 'No term: use a date' });
   // the value changed from outside: show it, unless the text already says it
   const textNow = useRef(text);
   textNow.current = text;
   useEffect(() => {
-    const p = parse(textNow.current);
-    if (!(p.ok && p.date === value)) { setText(formOf(mode, value)); setTouched(false); }
+    const p = mode === 'week' ? parse(textNow.current) : null;
+    if (!(p?.ok && p.date === value)) { setText(formOf(mode, value)); setTouched(false); }
   }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
   // switching form keeps the same day
   const switchMode = (m: Mode) => { setMode(m); setText(formOf(m, value)); setTouched(false); };
 
-  const p = text.trim() ? parse(text) : null;
+  const p = mode === 'week' && text.trim() ? parse(text) : null;
   const weeks = where && CALENDARS[where.ay] ? termWeeks(CALENDARS[where.ay], where.sem) : [];
   const vacation = mode === 'week' && value && !weekDayLabel(value);
   const type = (t: string) => {
@@ -53,7 +53,7 @@ export const DateInput = ({ label, value, onChange, term, id }: {
       <div className="ui-date-row">
         {mode === 'date' ? (
           <input id={field} type="date" className={fieldClass()} value={value} aria-describedby={`${field}-both`}
-            onChange={(e) => { if (e.target.value) { onChange(e.target.value); setText(shortDate(e.target.value)); } }} />
+            onChange={(e) => { if (e.target.value) onChange(e.target.value); }} />
         ) : <>
           <input id={field} className={fieldClass()} value={text} autoComplete="off" spellCheck={false}
             placeholder="W2 Thu" list={`${field}-weeks`}

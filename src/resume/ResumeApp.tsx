@@ -1,7 +1,7 @@
 /** The Resume tab: a resume built from what the student entered in Moderated, shown as a finished A4
  * page they can edit in place, with a side panel (below the page on phones) to reorder, switch and
  * add entries. Every change is saved at once; text the student edited is never overwritten by the
- * app's data, only brought back when they choose "Reset to Moderated data". */
+ * app's data. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DndContext, MouseSensor, pointerWithin, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent } from '@dnd-kit/core';
 import { HOME_KEY, readHomeProfile } from '@shared/host';
@@ -16,7 +16,7 @@ import { getDegree } from '../lib/compose';
 import { HOME_DATA, type HomeDegree } from '../lib/home/data';
 import { fromBusinessMajors } from '../lib/specialisations';
 import {
-  addSection, build, CONTACT_KINDS, CONTACT_LABELS, datesBeside, modulesSoFar, moveEntry, movePoint, moveSection, readResume, removeSection, renameSection, RESUME_KEY, SECTION_PLACE, setOn, suggestSkills, toTex, writeResume,
+  addSection, build, CONTACT_KINDS, CONTACT_LABELS, datesBeside, freshPoint, planModules, moveEntry, movePoint, moveSection, readResume, removeSection, renameSection, RESUME_KEY, SECTION_PLACE, setOn, suggestSkills, toTex, writeResume,
   type ContactField, type ContactKind, type DegreeSource, type Field, type ResumeState, type SectionId, type Shown, type Sources,
 } from '../lib/resume';
 import { Button, IconButton, PickChip, Toggle } from '../ui';
@@ -80,7 +80,8 @@ export const ResumeApp = () => {
   const setBullet = (e: Shown, s: SectionId, b: Shown['bullets'][number], text: string | null) => save((x) => {
     if (e.own) return { ...x, own: { ...x.own, [s]: x.own[s].map((o) => (o.id === e.id ? { ...o, bullets: text === null ? o.bullets.filter((y) => y.id !== b.id) : o.bullets.map((y) => (y.id === b.id ? { ...y, text } : y)) } : o)) } };
     if (b.added) return { ...x, added: { ...x.added, [e.id]: text === null ? (x.added[e.id] ?? []).filter((y) => y.id !== b.id) : (x.added[e.id] ?? []).map((y) => (y.id === b.id ? { ...y, text } : y)) } };
-    return { ...x, edits: { ...x.edits, [`${e.id}.b.${b.id}`]: text ?? '' } };
+    const k = `${e.id}.b.${b.id}`;
+    return text === null ? { ...x, removed: [...x.removed, k] } : { ...x, edits: { ...x.edits, [k]: text } };
   });
   const addBullet = (e: Shown, s: SectionId) => save((x) => (e.own
     ? { ...x, own: { ...x.own, [s]: x.own[s].map((o) => (o.id === e.id ? { ...o, bullets: [...o.bullets, { id: newId(), text: '' }] } : o)) } }
@@ -302,16 +303,16 @@ const ContactBox = ({ r, save }: { r: ResumeState; save: Save }) => {
 
 /** Under Education: what its points include (GPA, relevant modules: any module in the plan). */
 const IncludeBox = ({ r, src, save }: { r: ResumeState; src: Sources; save: Save }) => {
-  const mods = modulesSoFar(src, true);
+  const mods = planModules(src);
   return (
     <div className="rs-sub-box">
-      <Toggle tone="dark" checked={r.options.gpa} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, gpa: on } }))}>
+      <Toggle tone="dark" checked={r.options.gpa} onChange={(on) => save((x) => ({ ...freshPoint(x, 'gpa'), options: { ...x.options, gpa: on } }))}>
         GPA{src.gpa === null ? '' : ` (${src.gpa.toFixed(2)})`}</Toggle>
-      <Toggle tone="dark" checked={r.options.relevant} onChange={(on) => save((x) => ({ ...x, options: { ...x.options, relevant: on } }))}>Relevant modules</Toggle>
+      <Toggle tone="dark" checked={r.options.relevant} onChange={(on) => save((x) => ({ ...freshPoint(x, 'relevant'), options: { ...x.options, relevant: on } }))}>Relevant modules</Toggle>
       {r.options.relevant && mods.length > 0 && (
         <div className="rs-chips" role="group" aria-label="Relevant modules">
           {mods.map((m) => <PickChip key={m.code} on={r.relevant.includes(m.code)} title={m.title}
-            onClick={() => save((x) => ({ ...x, relevant: x.relevant.includes(m.code) ? x.relevant.filter((c) => c !== m.code) : [...x.relevant, m.code] }))}>{m.code}</PickChip>)}
+            onClick={() => save((x) => ({ ...freshPoint(x, 'relevant'), relevant: x.relevant.includes(m.code) ? x.relevant.filter((c) => c !== m.code) : [...x.relevant, m.code] }))}>{m.code}</PickChip>)}
         </div>
       )}
     </div>
@@ -320,7 +321,7 @@ const IncludeBox = ({ r, src, save }: { r: ResumeState; src: Sources; save: Save
 
 /** Under Skills: skills suggested by the modules so far, and the student's own. */
 const SkillsBox = ({ r, src, save }: { r: ResumeState; src: Sources; save: Save }) => {
-  const suggested = suggestSkills(modulesSoFar(src, r.options.planned));
+  const suggested = suggestSkills(planModules(src));
   const [skill, setSkill] = useState('');
   const addSkill = (t: string) => { const v = t.trim(); if (v) save((x) => ({ ...x, skills: x.skills.includes(v) ? x.skills : [...x.skills, v] })); };
   const own = r.skills.filter((s) => !suggested.includes(s));
@@ -333,7 +334,7 @@ const SkillsBox = ({ r, src, save }: { r: ResumeState; src: Sources; save: Save 
       )}
       <form className="rs-add-skill" onSubmit={(e) => { e.preventDefault(); addSkill(skill); setSkill(''); }}>
         <input className="ui-field" aria-label="Add skill" placeholder="Add skill" value={skill} onChange={(e) => setSkill(e.target.value)} />
-        <Button look="line" icon="plus" type="submit">Add</Button>
+        <Button look="line" icon="plus" type="submit">Add skill</Button>
       </form>
       {own.length > 0 && (
         <div className="rs-chips">{own.map((s) => (

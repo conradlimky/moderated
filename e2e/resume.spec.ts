@@ -1,5 +1,5 @@
-// The Resume tab: built from the app's data, edited in place (edits kept when the data changes, until
-// reset), reordered, entries switched off, downloaded as PDF (print) and .tex.
+// The Resume tab: built from the app's data, edited in place (edits and removed points kept when
+// the data changes), reordered, entries switched off, downloaded as PDF (print) and .tex.
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { DEG, expect, saved, seed, test } from './helpers';

@@ -17,14 +17,13 @@ export interface ModChoice {
   colour?: number;
   /** the NUSMods section taken ("ACC1701B") when the module's lessons are listed under sections */
   section?: string;
-  /** lesson times the student entered for a module NUSMods has no lessons for this term */
+  /** the student's own lesson times this term, used in place of NUSMods's */
   own?: OwnLesson[];
 }
 
-/** A lesson time the student entered: a day (0 = Monday … 6 = Sunday, or EVERY_DAY), start and end
- * in minutes after midnight, and what it is ("Lecture"; empty reads as "Lesson"). It meets every
- * teaching week. */
-/** A lesson time the student set: its kind, a day (or every weekday), times, venue and teaching weeks (none saved: W1–W13). */
+/** A lesson time the student set: its kind ("Lecture"; empty reads as "Lesson"), a day (0 = Monday …
+ * 6 = Sunday, or EVERY_DAY), start and end in minutes after midnight, venue, and its teaching weeks
+ * (not saved: W1–W13; an empty list: none). */
 export interface OwnLesson { id: string; type: string; day: number; start: number; end: number; venue?: string; weeks?: number[] }
 
 /** Generate Timetable's criteria (`ArrangeGoals`). An older save's "no lessons before 9am" reads as
@@ -77,7 +76,7 @@ export const normalizeTimetable = (v: unknown): TimetableState => {
           const o: OwnLesson = { id: l.id as string, type: typeof l.type === 'string' ? l.type : '', day: l.day as number, start: l.start as number, end: l.end as number };
           if (typeof l.venue === 'string' && l.venue) o.venue = l.venue;
           const weeks = Array.isArray(l.weeks) ? [...new Set(l.weeks.filter((w): w is number => Number.isInteger(w) && w >= 1 && w <= 13))].sort((a, b) => a - b) : [];
-          if (weeks.length) o.weeks = weeks;
+          if (Array.isArray(l.weeks)) o.weeks = weeks;
           return [o];
         });
         if (own.length) m.own = own;

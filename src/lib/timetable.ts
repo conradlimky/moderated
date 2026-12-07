@@ -45,10 +45,10 @@ export const EVERY_DAY = 7;
 export const ownLessons = (code: string, own: { type: string; day: number; start: number; end: number; venue?: string; weeks?: number[] }[] = []): Lesson[] => {
   const seen = new Set<string>();
   return own
-    .filter((l) => l.end > l.start)
+    .filter((l) => l.end > l.start && l.weeks?.length !== 0)
     .flatMap((l) => (l.day === EVERY_DAY ? [0, 1, 2, 3, 4] : [l.day]).map((day) => ({
       code, lessonType: l.type.trim() || 'Lesson', classNo: '1', day, start: l.start, end: l.end,
-      weeks: { numbers: l.weeks?.length ? l.weeks : Array.from({ length: 13 }, (_, i) => i + 1) }, venue: l.venue ?? '',
+      weeks: { numbers: l.weeks ?? Array.from({ length: 13 }, (_, i) => i + 1) }, venue: l.venue ?? '',
     })))
     .filter((l) => { const k = `${l.lessonType}|${l.day}|${l.start}|${l.end}|${l.weeks.numbers}`; return !seen.has(k) && !!seen.add(k); });
 };

@@ -2,8 +2,9 @@
  * The Resume, as pure functions. It is built from what the student already entered (Home, the plan,
  * the Calculator, commitments) and kept under `moderated.resume` with their edits:
  *  - content: every entry has a stable id, fields and an array of bullets. Generated text is worked
- *    out afresh each time; any text the student edited is kept in `edits` and wins over it, until
- *    they reset that entry;
+ *    out afresh each time; any text the student edited is kept in `edits` and wins over it, and a
+ *    point they removed stays removed (`removed`). Changing what a point is made from (the GPA and
+ *    Relevant modules choices) brings that point back fresh;
  *  - layout: the order of the sections, and for each section an `order` and an `enabled` array of
  *    entry ids. Reordering or switching entries never touches the content.
  * Private: in save files and backup links, never in a share link.
@@ -49,8 +50,10 @@ export const kindOfLink = (v: string): ContactKind => (/linkedin\.com/i.test(v) 
 
 export interface ResumeState {
   contact: Contact;
-  /** text the student edited in a generated entry: `<entry>.<field>` or `<entry>.b.<bullet>` ('' removes a bullet) */
+  /** text the student edited in a generated entry: `<entry>.<field>` or `<entry>.b.<bullet>` */
   edits: Record<string, string>;
+  /** generated points the student removed: `<entry>.b.<bullet>` */
+  removed: string[];
   /** bullets the student added to a generated entry */
   added: Record<string, Bullet[]>;
   /** the order of a generated entry's points, as the student dragged them (bullet ids) */
@@ -66,7 +69,7 @@ export interface ResumeState {
     /** ids the student switched on or off at least once (any other entry is on: a new commitment shows up) */
     seen: Record<SectionId, string[]>;
   };
-  options: { gpa: boolean; relevant: boolean; planned: boolean };
+  options: { gpa: boolean; relevant: boolean };
   /** module codes picked for the Relevant modules line */
   relevant: string[];
   /** skills on the resume: picked suggestions and the student's own */
@@ -75,9 +78,9 @@ export interface ResumeState {
 
 const bySection = <T>(f: () => T) => Object.fromEntries(SECTIONS.map((s) => [s, f()])) as Record<SectionId, T>;
 export const blankResume = (): ResumeState => ({
-  contact: { email: '', phone: '', extra: [] }, edits: {}, added: {}, points: {}, custom: [], own: bySection(() => []),
+  contact: { email: '', phone: '', extra: [] }, edits: {}, removed: [], added: {}, points: {}, custom: [], own: bySection(() => []),
   layout: { sections: [...SECTIONS], order: bySection(() => []), enabled: bySection(() => []), seen: bySection(() => []) },
-  options: { gpa: true, relevant: true, planned: false }, relevant: [], skills: [],
+  options: { gpa: true, relevant: true }, relevant: [], skills: [],
 });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -99,7 +102,14 @@ export const normalizeResume = (v: unknown): ResumeState => {
       : str(c.links).split(/[,\n]/).map((x) => x.trim()).filter(Boolean).map((value, i): ContactField => ({ id: `link${i}`, kind: kindOfLink(value), label: '', value }));
     out.contact = { email: str(c.email), phone: str(c.phone), extra };
   }
-  if (isObj(v.edits)) out.edits = Object.fromEntries(Object.entries(v.edits).filter((e): e is [string, string] => typeof e[1] === 'string'));
+  if (isObj(v.edits)) {
+    const edits = Object.entries(v.edits).filter((e): e is [string, string] => typeof e[1] === 'string');
+    // an older save marked a removed point with empty text
+    const gone = (k: string, t: string) => t === '' && k.includes('.b.') && !Array.isArray(v.removed);
+    out.edits = Object.fromEntries(edits.filter(([k, t]) => !gone(k, t)));
+    out.removed = edits.filter(([k, t]) => gone(k, t)).map(([k]) => k);
+  }
+  out.removed = [...new Set([...out.removed, ...strs(v.removed)])];
   if (isObj(v.added)) out.added = Object.fromEntries(Object.entries(v.added).map(([k, b]) => [k, bullets(b)]));
   if (isObj(v.points)) out.points = Object.fromEntries(Object.entries(v.points).map(([k, b]) => [k, strs(b)]));
   if (Array.isArray(v.custom)) out.custom = v.custom.filter(isObj).filter((c) => typeof c.id === 'string' && c.id.startsWith('x:')).map((c) => ({ id: c.id as `x:${string}`, title: str(c.title) }));
@@ -110,7 +120,7 @@ export const normalizeResume = (v: unknown): ResumeState => {
   const layout = isObj(v.layout) ? v.layout : {};
   const secs = strs(layout.sections).filter((s): s is SectionId => (all as string[]).includes(s));
   out.layout = { sections: [...new Set([...secs, ...all])], order: ids(layout.order, all), enabled: ids(layout.enabled, all), seen: ids(layout.seen, all) };
-  if (isObj(v.options)) out.options = { gpa: v.options.gpa !== false, relevant: v.options.relevant !== false, planned: v.options.planned === true };
+  if (isObj(v.options)) out.options = { gpa: v.options.gpa !== false, relevant: v.options.relevant !== false };
   out.relevant = strs(v.relevant);
   out.skills = strs(v.skills);
   return out;
@@ -177,11 +187,10 @@ export interface DegreeSource { name: string; label: string; majors?: string[]; 
 export interface Generated { id: string; fields: Record<Field, string>; bullets: Bullet[]; under?: boolean }
 
 const ayOf = (matric: string, year: number) => { const a = +matric.slice(0, 4) + year - 1; return `${a}-${a + 1}`; };
-const termOfModule = (m: SyncEntry, matric: string) => `${ayOf(matric, m.year)}:${m.sem}`;
 
-/** Modules done or under way (or every planned one, when the student wants planned items too). */
-export const modulesSoFar = (src: Sources, planned: boolean) =>
-  !src.matric ? [] : src.modules.filter((m) => planned || termDates(termOfModule(m, src.matric!)).from <= src.today).sort((a, b) => a.year - b.year || a.sem - b.sem || a.code.localeCompare(b.code));
+/** Every module in the plan, in the order they are taken. */
+export const planModules = (src: Sources) =>
+  !src.matric ? [] : [...src.modules].sort((a, b) => a.year - b.year || a.sem - b.sem || a.code.localeCompare(b.code));
 
 /** Skills suggested by module titles (one rule: a skill's word appears in a title), A to Z. */
 export const suggestSkills = (mods: SyncEntry[]) => skillData.skills
@@ -227,7 +236,7 @@ const education = (src: Sources, r: ResumeState): Generated[] => {
     const end = termDates(endTerm).to;
     dates = `${monthYear(start)} – ${monthYear(end)}${end >= src.today ? ' (expected)' : ''}`;
   }
-  const mods = r.options.relevant ? modulesSoFar(src, true).filter((m) => r.relevant.includes(m.code)) : [];
+  const mods = r.options.relevant ? planModules(src).filter((m) => r.relevant.includes(m.code)) : [];
   const degreeOf = (code: string) => Math.max(0, others.findIndex((d) => names(d.codes, code) && !names(home?.codes, code)) + 1);
   const relevant = (i: number): Bullet[] => {
     const mine = mods.filter((m) => degreeOf(m.code) === i);
@@ -264,7 +273,7 @@ export const generate = (src: Sources, r: ResumeState): Record<SectionId, Genera
   out.education = education(src, r);
   for (const s of SECTIONS) {
     const types = FROM[s];
-    if (types) out[s] = src.commitments.filter((c) => types.includes(c.type) && (r.options.planned || begun(c.terms, src.today)))
+    if (types) out[s] = src.commitments.filter((c) => types.includes(c.type) && begun(c.terms, src.today))
       .sort((a, b) => latest(b.terms).localeCompare(latest(a.terms)) || a.name.localeCompare(b.name))
       .map((c) => fromCommitment(c, src.today, SECTION_PLACE[s]));
   }
@@ -277,33 +286,28 @@ export interface Shown {
   id: string;
   own: boolean;
   fields: Record<Field, string>;
-  bullets: (Bullet & { edited: boolean; added: boolean })[];
-  /** fields the student edited */
-  edited: Field[];
+  bullets: (Bullet & { added: boolean })[];
   on: boolean;
   /** drawn as another line of the entry above it */
   under?: boolean;
 }
 
 export const applyEdits = (g: Generated, r: ResumeState): Shown => {
-  const fields = { ...g.fields }, edited: Field[] = [];
-  for (const f of FIELDS) { const e = r.edits[`${g.id}.${f}`]; if (e !== undefined) { fields[f] = e; edited.push(f); } }
-  const gen = g.bullets.flatMap((b) => {
-    const e = r.edits[`${g.id}.b.${b.id}`];
-    return e === '' ? [] : [{ id: b.id, text: e ?? b.text, edited: e !== undefined, added: false }];
-  });
-  const all = [...gen, ...(r.added[g.id] ?? []).map((b) => ({ ...b, edited: false, added: true }))];
+  const fields = { ...g.fields };
+  for (const f of FIELDS) fields[f] = r.edits[`${g.id}.${f}`] ?? fields[f];
+  const gen = g.bullets.filter((b) => !r.removed.includes(`${g.id}.b.${b.id}`))
+    .map((b) => ({ id: b.id, text: r.edits[`${g.id}.b.${b.id}`] ?? b.text, added: false }));
+  const all = [...gen, ...(r.added[g.id] ?? []).map((b) => ({ ...b, added: true }))];
   const order = ordered(all.map((b) => b.id), r.points[g.id] ?? []);
-  return { id: g.id, own: false, fields, bullets: order.map((id) => all.find((b) => b.id === id)!), edited, on: true, ...(g.under ? { under: true } : {}) };
+  return { id: g.id, own: false, fields, bullets: order.map((id) => all.find((b) => b.id === id)!), on: true, ...(g.under ? { under: true } : {}) };
 };
 
-/** Whether the student changed anything in a generated entry (what "Reset to Moderated data" undoes). */
-export const isEdited = (id: string, r: ResumeState) => Object.keys(r.edits).some((k) => k.startsWith(`${id}.`)) || !!r.added[id]?.length || !!r.points[id]?.length;
-/** "Reset to Moderated data": the generated text comes back, for this entry only. */
-export const resetEntry = (r: ResumeState, id: string): ResumeState => ({
-  ...r, edits: Object.fromEntries(Object.entries(r.edits).filter(([k]) => !k.startsWith(`${id}.`))), added: Object.fromEntries(Object.entries(r.added).filter(([k]) => k !== id)),
-  points: Object.fromEntries(Object.entries(r.points).filter(([k]) => k !== id)),
-});
+/** A generated point made afresh in every entry (its edits and removal dropped): after the student
+ * changes what it is made from, such as "gpa" or "relevant". */
+export const freshPoint = (r: ResumeState, bullet: string): ResumeState => {
+  const mine = (k: string) => k.endsWith(`.b.${bullet}`);
+  return { ...r, edits: Object.fromEntries(Object.entries(r.edits).filter(([k]) => !mine(k))), removed: r.removed.filter((k) => !mine(k)) };
+};
 /** Moves a point of an entry to another place among its points (`to` is its new index). */
 export const movePoint = (r: ResumeState, s: SectionId, e: Shown, id: string, to: number): ResumeState => {
   const list = e.bullets.map((b) => b.id).filter((x) => x !== id);
@@ -356,7 +360,7 @@ export const build = (src: Sources, r: ResumeState) => {
   return r.layout.sections.map((s) => {
     const all: Shown[] = [
       ...(gen[s] ?? []).map((g) => applyEdits(g, r)),
-      ...(r.own[s] ?? []).map((e): Shown => ({ id: e.id, own: true, fields: { title: e.title, dates: e.dates, subtitle: e.subtitle, location: e.location }, bullets: e.bullets.map((b) => ({ ...b, edited: false, added: true })), edited: [], on: true })),
+      ...(r.own[s] ?? []).map((e): Shown => ({ id: e.id, own: true, fields: { title: e.title, dates: e.dates, subtitle: e.subtitle, location: e.location }, bullets: e.bullets.map((b) => ({ ...b, added: true })), on: true })),
     ];
     const order = ordered(all.map((e) => e.id), r.layout.order[s]);
     return { id: s, title: sectionTitle(r, s), custom: s.startsWith('x:'), entries: order.map((id) => all.find((e) => e.id === id)!).map((e) => ({ ...e, on: isOn(r, s, e.id) })) };

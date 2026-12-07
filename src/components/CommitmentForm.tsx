@@ -1,6 +1,7 @@
 /** The commitment form, the same from the Timetable's button, its grid, and the Planner: name, type,
- * organisation (a CCA's from the directory as you type) and role, hours, and the schedule (each time
- * recurs weekly or happens once). It runs in the term it was added to.
+ * organisation (a CCA's from the directory as you type) and role, hours, and its times. A time's
+ * Weeks list says when it meets: every teaching week, odd or even ones, picked weeks, between two
+ * dates, or one date. It runs in the term it was added to.
  * A new commitment is saved by "Add commitment"; one already saved is saved after every change. */
 import { useState } from 'react';
 import { DAY_NAMES, weekday, type Week } from '../lib/calendar';
@@ -100,18 +101,18 @@ export const CommitmentForm = ({ initial, isNew, here, weeksOf, onSave, onDelete
                   <input aria-label="Venue" className={fieldClass()} value={e.venue ?? ''} onChange={(ev) => setEntry(e.id, (x) => ({ ...x, venue: ev.target.value || undefined }))} /></label>
               </div>
               <div className="cm-repeat">
-                  <label className="cm-f"><span className="ui-label">Weeks</span>
-                    <select aria-label="Weeks" className={fieldClass()} value={e.kind === 'once' ? 'once' : e.repeat.mode} onChange={(ev) => {
-                      const mode = ev.target.value as Repeat['mode'] | 'once';
-                      setEntry(e.id, (x) => (mode === 'once'
-                        ? (x.kind === 'once' ? x : { id: x.id, start: x.start, end: x.end, venue: x.venue, kind: 'once', date: entryDates(x, c, weeksOf)[0] || '' })
-                        : { id: x.id, start: x.start, end: x.end, venue: x.venue, kind: 'weekly', day: x.kind === 'weekly' ? x.day : x.date ? weekday(x.date) : 0,
-                          repeat: mode === 'chosen' ? { mode, weeks: [] } : mode === 'range' ? { mode, from: '', to: '' } : { mode } }));
-                    }}>
-                      {(Object.keys(REPEAT_LABELS) as Repeat['mode'][]).map((m) => <option key={m} value={m}>{REPEAT_LABELS[m]}</option>)}
-                      <option value="once">One date</option>
-                    </select></label>
-              {e.kind === 'weekly' && (<>
+                <label className="cm-f"><span className="ui-label">Weeks</span>
+                  <select aria-label="Weeks" className={fieldClass()} value={e.kind === 'once' ? 'once' : e.repeat.mode} onChange={(ev) => {
+                    const mode = ev.target.value as Repeat['mode'] | 'once';
+                    setEntry(e.id, (x) => (mode === 'once'
+                      ? (x.kind === 'once' ? x : { id: x.id, start: x.start, end: x.end, venue: x.venue, kind: 'once', date: entryDates(x, c, weeksOf)[0] || '' })
+                      : { id: x.id, start: x.start, end: x.end, venue: x.venue, kind: 'weekly', day: x.kind === 'weekly' ? x.day : x.date ? weekday(x.date) : 0,
+                        repeat: mode === 'chosen' ? { mode, weeks: [] } : mode === 'range' ? { mode, from: '', to: '' } : { mode } }));
+                  }}>
+                    {(Object.keys(REPEAT_LABELS) as Repeat['mode'][]).map((m) => <option key={m} value={m}>{REPEAT_LABELS[m]}</option>)}
+                    <option value="once">One date</option>
+                  </select></label>
+                {e.kind === 'weekly' && (<>
                   {e.repeat.mode === 'chosen' && (
                     <div className="cm-chips" role="group" aria-label="Weeks picked">
                       {labels.map((l) => {
@@ -130,7 +131,7 @@ export const CommitmentForm = ({ initial, isNew, here, weeksOf, onSave, onDelete
                       ))}
                     </div>
                   )}
-              </>)}
+                </>)}
               </div>
             </div>
           ))}
