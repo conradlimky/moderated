@@ -1,6 +1,6 @@
 {
   "id": "soc-sep-cca",
-  "label": "Computing exchange (SEP) CCA points",
+  "label": "Computing exchange (SEP) points",
   "status": "partial",
   "appliesTo": {
     "schools": [
@@ -10,8 +10,17 @@
   "total": "sum",
   "sourceUrl": "https://www.comp.nus.edu.sg/programmes/ug/beyond/global-new/",
   "reviewedOn": "2026-12-07",
-  "about": "SoC scores CCA commitment, achievement and leadership for each academic year: at most 2 entries a category a year, from up to 2 academic years, sent with evidence through the SoC SEP CCA system. The point values are not published, so fill them in if you know them. Selection is holistic: GPA (minimum 3.00, no grade below C) and the places' competitiveness count too, and how they are combined is not published.",
+  "about": "SoC ranks SEP applicants by pre-S/U GPA (minimum 3.00, no grade below C) and scores CCA commitment, achievement and leadership for each academic year (at most 2 entries a category a year, from up to 2 academic years, with evidence through the SoC SEP CCA system). SoC publishes neither the point values nor how GPA and CCA points are combined: Moderated's estimate follows the Business School's shape, pre-S/U GPA as 85 points (GPA ÷ 5 × 85) and each CCA category at most 5.",
   "parts": [
+    {
+      "id": "gpa",
+      "label": "Pre-S/U GPA",
+      "kind": "gpa",
+      "outOf": 5,
+      "points": 85,
+      "preSu": true,
+      "note": "Moderated's estimate: GPA before S/U ÷ 5 × 85."
+    },
     {
       "id": "commitment",
       "label": "Commitment",
@@ -27,7 +36,7 @@
         {
           "id": "sem",
           "label": "One semester",
-          "points": 2
+          "points": 1
         },
         {
           "id": "year",
@@ -35,7 +44,8 @@
           "points": 3,
           "default": true
         }
-      ]
+      ],
+      "cap": 5
     },
     {
       "id": "achievement",
@@ -73,7 +83,8 @@
             "asia"
           ]
         }
-      ]
+      ],
+      "cap": 5
     },
     {
       "id": "leadership",
@@ -115,7 +126,8 @@
             "lead"
           ]
         }
-      ]
+      ],
+      "cap": 5
     }
   ]
 }

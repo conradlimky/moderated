@@ -79,6 +79,15 @@ describe('points engine', () => {
     const a = appointments([c('s1', '2025-2026:1'), c('s2', '2025-2026:2'), c('x', '2025-2026:2', 'Member')]);
     expect(a.map((x) => [x.id, x.terms])).toEqual([['s1', ['2025-2026:1', '2025-2026:2']], ['x', ['2025-2026:2']]]);
   });
+  it('Computing SEP: pre-S/U GPA as 85 points, each CCA category at most 5', () => {
+    const soc = SCHEMES.find((x) => x.id === 'soc-sep-cca')!;
+    const band = { id: 'band', name: 'Jazz Band', type: 'cca' as const, role: 'President', terms: ['2025-2026:1', '2025-2026:2', '2026-2027:1'], entries: [] };
+    const hack = { id: 'hack', name: 'Hack&Roll', type: 'competition' as const, role: 'Winner', terms: ['2026-2027:2'], entries: [] };
+    const r = score(soc, inputsFor(soc, [band, hack], {}, 4));
+    // 4 ÷ 5 × 85 = 68; commitment 3 + 3 a year, capped at 5; leadership 5 + 5, capped at 5; an NUS-level win 2
+    expect(r.parts.map((x) => [x.id, x.points, x.max])).toEqual([['gpa', 68, 85], ['commitment', 5, 5], ['achievement', 2, 5], ['leadership', 5, 5]]);
+    expect([r.total, r.max]).toEqual([80, 100]);
+  });
   it('reads saved choices, leaving out anything malformed', () => {
     expect(normalizePoints({ v: 1, schemes: { a: { gpa: 4, counts: { x: 2, y: 'no' }, manual: { cca: [{ id: 'm', label: 'L', ay: '2026-2027' }, 5] } } } }))
       .toEqual({ a: { gpa: 4, counts: { x: 2 }, values: {}, levels: {}, labels: {}, off: [], manual: { cca: [{ id: 'm', label: 'L', ay: '2026-2027', level: null }] } } });

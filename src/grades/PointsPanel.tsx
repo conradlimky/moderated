@@ -52,7 +52,8 @@ const Clip = () => (
 
 /** Hall points first, then exchange (SEP) points: each a card of its own. A student with two
  * schemes in one card (a double degree in two schools) switches between them. */
-export const PointsPanel = ({ gpa }: { gpa: number | null }) => {
+/** `gpa`: the Calculator's GPA, and before S/U (`preSu`) for a scheme that asks for that. */
+export const PointsPanel = ({ gpa }: { gpa: Gpas }) => {
   const { hall, sep, commitments, choices, matric } = useSchemes();
   const groups = [
     { id: 'hall', label: 'Hall points', head: <Highlighter />, list: hall },
@@ -64,7 +65,7 @@ export const PointsPanel = ({ gpa }: { gpa: number | null }) => {
 };
 
 const PointsCard = ({ id, label, head, list, gpa, commitments, choices, matric }: {
-  id: string; label: string; head: ReactNode; list: Option[]; gpa: number | null;
+  id: string; label: string; head: ReactNode; list: Option[]; gpa: Gpas;
   commitments: ReturnType<typeof readCommitments>; choices: ReturnType<typeof readPoints>; matric?: string;
 }) => {
   const [pick, setPick] = useState(() => readPicks()[id] ?? list[0].key);
@@ -79,7 +80,9 @@ const PointsCard = ({ id, label, head, list, gpa, commitments, choices, matric }
   );
 };
 
-const SchemeCard = ({ s, title, pick, c, gpa, commitments, matric }: { s: Scheme; title: string; pick: ReactNode; c: SchemeChoices; gpa: number | null; commitments: ReturnType<typeof readCommitments>; matric?: string }) => {
+type Gpas = { gpa: number | null; preSu: number | null };
+const SchemeCard = ({ s, title, pick, c, gpa: gpas, commitments, matric }: { s: Scheme; title: string; pick: ReactNode; c: SchemeChoices; gpa: Gpas; commitments: ReturnType<typeof readCommitments>; matric?: string }) => {
+  const gpa = s.parts.some((p) => p.kind === 'gpa' && p.preSu) ? gpas.preSu : gpas.gpa;
   const done = semestersDone(matric, new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Singapore' }));
   const r = score(s, inputsFor(s, commitments, c, gpa, done));
   const set = (fn: (c: SchemeChoices) => SchemeChoices) => changeChoices(s.id, fn);
@@ -101,7 +104,7 @@ const SchemeCard = ({ s, title, pick, c, gpa, commitments, matric }: { s: Scheme
         const pts = <span className="pt-pts">{pr.points === null ? '–' : pr.points}{pr.max !== null ? ` / ${pr.max}` : ''}</span>;
         const head = (input?: ReactNode) => <div className="pt-part-h"><b>{p.label}</b>{input}{pts}</div>;
         if (p.kind === 'gpa') return (
-          <div key={p.id} className="pt-part">{head(field(`GPA for ${s.label}`, c.gpa, gpa === null ? '' : gpa.toFixed(2), (v) => set((x) => ({ ...x, gpa: v }))))}</div>
+          <div key={p.id} className="pt-part">{head(field(`${p.label} for ${s.label}`, c.gpa, gpa === null ? '' : gpa.toFixed(2), (v) => set((x) => ({ ...x, gpa: v }))))}</div>
         );
         if (p.kind === 'seniority') return (
           <div key={p.id} className="pt-part">{head(field(`${p.label}: semesters completed`, c.counts?.[p.id], done === null ? '' : String(done),

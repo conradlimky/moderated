@@ -22,8 +22,9 @@ interface Base {
   weight?: number;
   note?: string;
 }
-/** The GPA, scaled against `outOf` (5); with `points`, turned into that many points at most. */
-export interface GpaPart extends Base { kind: 'gpa'; outOf: number; points?: number }
+/** The GPA, scaled against `outOf` (5); with `points`, turned into that many points at most. `preSu`:
+ * the GPA before S/U, every graded module counted. */
+export interface GpaPart extends Base { kind: 'gpa'; outOf: number; points?: number; preSu?: boolean }
 /** Entries (CCAs, roles, achievements), each at a level, counted by rules. */
 export interface EntriesPart extends Base {
   kind: 'entries';

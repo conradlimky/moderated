@@ -19,7 +19,7 @@ export const GradesApp = () => {
   const m = g.S.view === 'home' ? null : g.S.mods.find((x) => x.id === g.S.view) || null;
   return (
     <div className="grades"><div className="wrap"><div id="view">
-      {m ? <ModulePage key={m.id} m={m} g={g} go={go} /> : <><TermBoard g={g} go={go} ui={ui} setUi={setUi} /><PointsPanel gpa={gpaOf(g.S.mods, g.S.preSU, g.ctx).v} /></>}
+      {m ? <ModulePage key={m.id} m={m} g={g} go={go} /> : <><TermBoard g={g} go={go} ui={ui} setUi={setUi} /><PointsPanel gpa={{ gpa: gpaOf(g.S.mods, g.S.preSU, g.ctx).v, preSu: gpaOf(g.S.mods, true, g.ctx).v }} /></>}
     </div></div></div>
   );
 };
