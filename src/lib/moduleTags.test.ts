@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { composeMajor, listDegrees, listProgrammes } from './compose';
-import { BRIDGING, COMMON, SECTIONS, programmeTag, tagIndex, tagsOfModule } from './moduleTags';
+import { BRIDGING, COMMON, programmeTag, tagIndex, tagsOfModule } from './moduleTags';
 
 const majors = listDegrees().map((d) => composeMajor(d.id)!).filter(Boolean);
 const index = tagIndex([...majors, ...listProgrammes('second-major'), ...listProgrammes('minor')]);
@@ -15,9 +15,9 @@ describe('module tags', () => {
     expect(tags).toContain(COMMON);
     expect(tags.length).toBeLessThan(10);
   });
-  it('tags bridging modules and modules in sections, kinds first', () => {
+  it('tags bridging modules first; a module in sections takes what names any section, with no tag of its own', () => {
     expect(tagsOfModule(index, 'MA1301')[0]).toBe(BRIDGING);
-    expect(tagsOfModule(index, 'ACC1701', ['ACC1701A', 'ACC1701B'])).toContain(SECTIONS);
+    expect(tagsOfModule(index, 'ACC1701', ['ACC1701A', 'ACC1701B'])).not.toContain('Sections');
     expect(tagsOfModule(index, 'ACC1701', ['ACC1701A', 'ACC1701B'])).toContain('Accountancy');
   });
   it('a pattern leaves out its excluded codes; a bare * names nothing', () => {

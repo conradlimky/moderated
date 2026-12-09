@@ -4,16 +4,15 @@
  *   pattern (EC3* names every EC3 module), less the rule's excluded codes;
  * - "Common curriculum" when a faculty's common curriculum (a category whose id ends in -common, such as
  *   chs-common) names it that way instead: those rows are the same in dozens of degrees;
- * - "Bridging" when NUSMods marks it a bridging module (courses.json "b");
- * - "Sections" when it is taught in lettered sections (ACC1701A–E).
+ * - "Bridging" when NUSMods marks it a bridging module (courses.json "b").
+ * A module's sections (ACC1701A–E) count as the module: any one named tags it.
  */
 import type { RequirementRule } from '@shared/types';
 import { COURSES } from './courses';
 
 export const BRIDGING = 'Bridging';
-export const SECTIONS = 'Sections';
 export const COMMON = 'Common curriculum';
-export const KIND_TAGS = [BRIDGING, SECTIONS, COMMON];
+export const KIND_TAGS = [BRIDGING, COMMON];
 
 export interface TaggingProgramme { label: string; kind?: 'major' | 'second-major' | 'minor' | 'double-degree'; requirements: RequirementRule[] }
 
@@ -50,7 +49,7 @@ export const tagIndex = (programmes: TaggingProgramme[]): TagIndex => {
 // primary majors, then second majors, minors and double degrees
 const rank = (tag: string) => [' second major', ' minor', ' double degree'].findIndex((k) => tag.endsWith(k)) + 1;
 
-/** A module's tags: its kinds (Bridging, Sections, Common curriculum) first, then its primary majors,
+/** A module's tags: its kinds (Bridging, Common curriculum) first, then its primary majors,
  * second majors and minors, each A to Z. */
 export const tagsOfModule = (index: TagIndex, code: string, sections: string[] = []): string[] => {
   const codes = [code, ...sections];
@@ -59,7 +58,6 @@ export const tagsOfModule = (index: TagIndex, code: string, sections: string[] =
   for (const { prefix, tag, except } of index.patterns) if (!found.has(tag) && codes.some((c) => c.startsWith(prefix) && !except.has(c))) found.add(tag);
   const kinds = [
     ...(codes.some((c) => COURSES[c]?.b) ? [BRIDGING] : []),
-    ...(sections.length ? [SECTIONS] : []),
     ...(found.has(COMMON) ? [COMMON] : []),
   ];
   return [...kinds, ...[...found].filter((t) => t !== COMMON).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))];

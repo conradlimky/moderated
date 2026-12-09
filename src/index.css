@@ -401,6 +401,7 @@ button, a, [role="button"] { touch-action: manipulation; }
 .explore-bar input { flex:1; min-width:0 }
 .explore-filter { position:relative; display:grid; place-items:center; width:44px; border-radius:3px; background:#fff; color:rgb(var(--ink)); box-shadow:0 2px 0 rgba(0,0,0,.16) }
 .explore-filter svg { width:18px; height:18px }
+.explore-filter:disabled { opacity:.45; cursor:default }
 .explore-filter.on, .explore-filter[aria-expanded="true"] { background:rgb(var(--ink)); color:#fff }
 .explore-filter b { position:absolute; top:-7px; right:-7px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:rgb(var(--pin)); color:#000; font:700 11px/18px var(--mono) }
 .explore-filters { display:flex; flex-direction:column; gap:12px; align-items:flex-start; background:#fff; color:rgb(var(--ink)); border-radius:3px; padding:14px 16px; box-shadow:0 2px 0 rgba(0,0,0,.16) }

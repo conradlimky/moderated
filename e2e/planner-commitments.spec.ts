@@ -59,8 +59,8 @@ test('Explore lists CCAs, residence first, and adds one to commitments', async (
   await start(page);
   await page.locator('nav.tabs button', { hasText: 'Explore' }).click();
   const E = page.locator('#p-explore');
-  await E.getByRole('button', { name: 'Filters' }).click();
   await E.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Extracurriculars' }).click();
+  await E.getByRole('button', { name: 'Filters' }).click();
   const faculty = E.getByRole('group', { name: 'Faculty' });
   const cards = E.locator('ul[aria-label="CCAs"] > li');
   await expect(cards).not.toHaveCount(0);

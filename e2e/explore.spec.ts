@@ -5,8 +5,8 @@ import { expect, test } from './helpers';
 
 const filters = async (page: import('@playwright/test').Page, show: string) => {
   const P = page.locator('#p-explore');
-  await P.getByRole('button', { name: 'Filters' }).click();
   await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: show }).click();
+  await P.getByRole('button', { name: 'Filters' }).click();
   return P;
 };
 
@@ -112,9 +112,9 @@ test('Modules lists every module, a module and its sections as one card, with it
   await expect(cards.locator('h2')).toHaveText(['ACC1701 Accounting for Decision Makers', 'ACC1701X Accounting for Decision Makers']);
   await P.getByRole('button', { name: 'Filters' }).click();
   await expect(P.getByRole('group', { name: 'Degree type' })).toHaveCount(0);
-  await P.getByRole('group', { name: 'Level' }).getByRole('button', { name: '2000' }).click();
+  await P.getByRole('group', { name: 'Module type' }).getByRole('button', { name: '2000' }).click();
   await expect(cards).toHaveCount(0);
-  await P.getByRole('group', { name: 'Level' }).getByRole('button', { name: '2000' }).click();
+  await P.getByRole('group', { name: 'Module type' }).getByRole('button', { name: '2000' }).click();
   await cards.first().getByRole('button', { name: /View details/ }).click();
   await expect(page.getByRole('region', { name: 'Reviews' })).toBeVisible();
 });
@@ -137,13 +137,34 @@ test('each kind shows a page of cards at a time; modules carry their tags and fi
   await show('Modules');
   const cards = P.locator('ul[aria-label="Modules"] > li');
   await P.getByLabel('Search Explore').fill('ACC1701');
-  await expect(cards.first().getByRole('list', { name: 'Tags' })).toContainText('Sections');
+  await expect(cards.first().getByRole('list', { name: 'Tags' })).not.toContainText('Sections');
   await P.getByLabel('Search Explore').fill('');
   await P.getByRole('button', { name: 'Filters' }).click();
-  await P.getByRole('group', { name: 'Tag' }).getByRole('button', { name: 'Bridging' }).click();
+  await P.getByRole('group', { name: 'Module type' }).getByRole('button', { name: 'Bridging' }).click();
   await expect(cards).not.toHaveCount(0);
   for (const t of await cards.getByRole('list', { name: 'Tags' }).allInnerTexts()) expect(t).toContain('Bridging');
-  await P.getByRole('group', { name: 'Tag' }).getByRole('button', { name: 'Bridging' }).click();
+  await P.getByRole('group', { name: 'Module type' }).getByRole('button', { name: 'Bridging' }).click();
   await P.getByLabel('Degree').selectOption('Computer Science');
   await expect(cards.locator('h2', { hasText: /^CS2040S / })).toHaveCount(1);
+});
+
+test('the filters open only once a kind shows, with one faculty list for every kind', async ({ page }) => {
+  await page.goto('/#explore');
+  const P = page.locator('#p-explore');
+  await expect(P.getByRole('button', { name: 'Filters' })).toBeDisabled();
+  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Extracurriculars' }).click();
+  await P.getByRole('button', { name: 'Filters' }).click();
+  const faculties = P.getByRole('group', { name: 'Faculty' }).getByRole('button');
+  await expect(faculties.filter({ hasText: 'Duke-NUS Medical School' })).toHaveCount(1); // a module faculty, listed for CCAs too
+  const all = await faculties.allInnerTexts();
+  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Degrees' }).click();
+  expect(await faculties.allInnerTexts()).toEqual(all);
+  // a faculty with no CCAs and no degrees: no cards
+  await faculties.filter({ hasText: 'Duke-NUS Medical School' }).click();
+  await expect(P.locator('.explore-list > li')).toHaveCount(0);
+  await expect(P.getByRole('status').filter({ hasText: 'No matches' })).toBeVisible();
+  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Degrees' }).click();
+  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Extracurriculars' }).click();
+  await expect(P.getByRole('group', { name: 'Filters' })).toHaveCount(0);
+  await expect(P.getByRole('button', { name: 'Filters' })).toBeDisabled();
 });
