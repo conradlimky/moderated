@@ -10,10 +10,16 @@ const filters = async (page: import('@playwright/test').Page, show: string) => {
   return P;
 };
 
-test('everything shows at first; the search and the filters narrow it', async ({ page }) => {
+test('nothing shows until a kind is pressed; the search and the filters narrow it', async ({ page }) => {
   await page.goto('/#explore');
   const P = page.locator('#p-explore');
+  const show = (name: string) => P.getByRole('group', { name: 'Show' }).getByRole('button', { name }).click();
   const programmes = P.locator('ul[aria-label="Programmes"] > li'), ccas = P.locator('ul[aria-label="CCAs"] > li');
+  await expect(P.getByLabel('Search Explore')).toHaveAttribute('placeholder', 'Explore degrees, modules and extracurriculars');
+  await expect(P.locator('.explore-list > li')).toHaveCount(0);
+  await expect(P.getByRole('status')).toHaveCount(0);
+  await show('Degrees');
+  await show('Extracurriculars');
   await expect(programmes).not.toHaveCount(0);
   await expect(ccas).not.toHaveCount(0);
   await P.getByLabel('Search Explore').fill('dragon boat');
@@ -22,11 +28,12 @@ test('everything shows at first; the search and the filters narrow it', async ({
   await P.getByLabel('Search Explore').fill('zzzz');
   await expect(P.getByRole('status').filter({ hasText: 'No matches' })).toBeVisible();
   await P.getByLabel('Search Explore').fill('');
-  await filters(page, 'Degrees');
+  await show('Extracurriculars');
+  await P.getByRole('button', { name: 'Filters' }).click();
   await expect(ccas).toHaveCount(0);
   await expect(P.getByRole('group', { name: 'Category' })).toHaveCount(0);
-  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Extracurriculars' }).click();
-  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Degrees' }).click();
+  await show('Extracurriculars');
+  await show('Degrees');
   await expect(programmes).toHaveCount(0);
   // no halls, houses or colleges; a residence filter shows only that residence's groups
   const types = await P.locator('ul[aria-label="CCAs"] > li span.uppercase').allInnerTexts();
@@ -82,6 +89,7 @@ test('a module code in a programme\'s details opens the module, with its reviews
   await page.route('https://api.nusmods.com/**', (r) => r.abort());
   await page.goto('/#explore');
   const P = page.locator('#p-explore');
+  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Degrees' }).click();
   await P.getByRole('button', { name: 'View details for Accountancy' }).click();
   await page.getByRole('button', { name: 'ACC1701 details' }).first().click();
   const module = page.locator('[role="dialog"]').filter({ hasText: 'Accounting for Decision Makers' }).last();

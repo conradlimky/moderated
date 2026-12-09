@@ -1,5 +1,5 @@
 /** Explore: every degree programme, every module and every extracurricular, a search and a filter panel.
- * Under the search, Degrees, Modules and Extracurriculars pick what to show (any number; none picked: all).
+ * Under the search, Degrees, Modules and Extracurriculars pick what to show (any number; none picked: nothing).
  * The panel picks the faculties (for all three: a module and a CCA belong to one too; BizAd Club, after
  * the Business School, is its own groups) and each shown kind's own filters: degree types; levels and
  * semesters; CCA categories and residences. */
@@ -37,7 +37,7 @@ export const Explore = (props: Omit<ComponentProps<typeof ExploreGallery>, 'quer
   const [residences, setResidences] = useState<string[]>([]);
   const [moduleFaculties, setModuleFaculties] = useState<string[]>([]);
 
-  const shows = (d: Domain) => !domains.length || domains.includes(d);
+  const shows = (d: Domain) => domains.includes(d);
   const showsModules = shows('modules');
   useEffect(() => {
     if (!showsModules || moduleFaculties.length) return;
@@ -59,7 +59,7 @@ export const Explore = (props: Omit<ComponentProps<typeof ExploreGallery>, 'quer
   // a kind's own filters go when it stops showing
   const pickDomain = (d: Domain) => {
     const next = flip(domains, d);
-    const still = (x: Domain) => !next.length || next.includes(x);
+    const still = (x: Domain) => next.includes(x);
     if (!still('degrees')) setKinds([]);
     if (!still('modules')) { setLevels([]); setSems([]); }
     if (!still('extras')) { setCategories([]); setResidences([]); }
@@ -70,7 +70,7 @@ export const Explore = (props: Omit<ComponentProps<typeof ExploreGallery>, 'quer
   return (
     <section className="explore" aria-label="Explore">
       <div className="explore-bar">
-        <input type="search" className={fieldClass()} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" aria-label="Search Explore" />
+        <input type="search" className={fieldClass()} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Explore degrees, modules and extracurriculars" aria-label="Search Explore" />
         <button type="button" className={`explore-filter${active ? ' on' : ''}`} aria-label="Filters" aria-expanded={open} title="Filters" onClick={() => setOpen(!open)}>
           <Icon name="filter" />{active > 0 && <b>{active}</b>}
         </button>
@@ -82,7 +82,7 @@ export const Explore = (props: Omit<ComponentProps<typeof ExploreGallery>, 'quer
       </div>
       {open && (
         <div className="explore-filters" role="group" aria-label="Filters">
-          <Chips label="Faculty" options={faculties.map((f): [string, string] => [f, f])} on={schools} onPick={(f) => setSchools(flip(schools, f))} />
+          {faculties.length > 0 && <Chips label="Faculty" options={faculties.map((f): [string, string] => [f, f])} on={schools} onPick={(f) => setSchools(flip(schools, f))} />}
           {shows('degrees') && (
             <Chips label="Degree type" options={GALLERY_KINDS.map((k): [GalleryKind, string] => [k.id, k.label])} on={kinds} onPick={(k) => setKinds(flip(kinds, k))} />
           )}
@@ -101,7 +101,7 @@ export const Explore = (props: Omit<ComponentProps<typeof ExploreGallery>, 'quer
         {shows('degrees') && <ExploreGallery {...props} query={query} kinds={kinds} schools={facultyNames} />}
         {showsModules && <ModuleGallery semesters={props.semesters} query={query} faculties={facultyNames} levels={levels} sems={sems} />}
         {shows('extras') && <CcaGallery semesters={props.semesters} query={query} categories={categories} residences={residences} faculties={schools} />}
-        <p className="explore-none" role="status">No matches</p>
+        {domains.length > 0 && <p className="explore-none" role="status">No matches</p>}
       </div>
     </section>
   );
