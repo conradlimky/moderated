@@ -31,7 +31,7 @@ test('nothing shows until a kind is pressed; the search and the filters narrow i
   await show('Extracurriculars');
   await P.getByRole('button', { name: 'Filters' }).click();
   await expect(ccas).toHaveCount(0);
-  await expect(P.getByRole('group', { name: 'Category' })).toHaveCount(0);
+  await expect(P.getByRole('group', { name: 'CCA type' })).toHaveCount(0);
   await show('Extracurriculars');
   await show('Degrees');
   await expect(programmes).toHaveCount(0);
@@ -43,7 +43,7 @@ test('nothing shows until a kind is pressed; the search and the filters narrow i
   expect(new Set(await ccas.locator('p.text-muted').first().allInnerTexts())).toEqual(new Set(['Tembusu College']));
   await P.getByRole('group', { name: 'Residence' }).getByRole('button', { name: 'Tembusu College' }).click();
   // a group is in only the categories it has (Kindle once stayed in every one)
-  const cats = P.getByRole('group', { name: 'Category' });
+  const cats = P.getByRole('group', { name: 'CCA type' });
   await cats.getByRole('button', { name: 'Mentorship', exact: true }).click();
   await expect(ccas.locator("h2", { hasText: /^Kindle$/ })).toHaveCount(1);
   await cats.getByRole('button', { name: 'Mentorship', exact: true }).click();
@@ -167,4 +167,45 @@ test('the filters open only once a kind shows, with one faculty list for every k
   await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Extracurriculars' }).click();
   await expect(P.getByRole('group', { name: 'Filters' })).toHaveCount(0);
   await expect(P.getByRole('button', { name: 'Filters' })).toBeDisabled();
+});
+
+test('a search with nothing pressed looks in every kind and presses the ones it finds something in', async ({ page }) => {
+  await page.goto('/#explore');
+  const P = page.locator('#p-explore');
+  const pressed = P.getByRole('group', { name: 'Show' }).locator('button[aria-pressed="true"]');
+  await P.getByLabel('Search Explore').fill('dragon boat');
+  await expect(pressed).toHaveText(['Extracurriculars']);
+  await P.getByLabel('Search Explore').fill('CS2040');
+  await expect(pressed).toHaveText(['Modules']);
+  await P.getByLabel('Search Explore').fill('');
+  await expect(pressed).toHaveCount(0);
+  // once the student presses one, the search leaves the buttons alone
+  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Degrees' }).click();
+  await P.getByLabel('Search Explore').fill('dragon boat');
+  await expect(pressed).toHaveText(['Degrees']);
+});
+
+test('residences are one filter for every kind: a residence\'s own modules, NUS-wide for the rest', async ({ page }) => {
+  await page.goto('/#explore');
+  const P = page.locator('#p-explore');
+  const show = (name: string) => P.getByRole('group', { name: 'Show' }).getByRole('button', { name }).click();
+  await show('Modules');
+  await show('Degrees');
+  await P.getByRole('button', { name: 'Filters' }).click();
+  const faculty = P.getByRole('group', { name: 'Faculty' });
+  for (const f of ['NUS College', 'Residential Colleges', 'Yale-NUS College']) await expect(faculty.getByRole('button', { name: f, exact: true })).toHaveCount(0);
+  const residence = P.getByRole('group', { name: 'Residence' });
+  for (const r of ['Pioneer House', 'Helix House', 'NUS College']) await expect(residence.getByRole('button', { name: r, exact: true })).toHaveCount(1);
+  await residence.getByRole('button', { name: 'Tembusu College', exact: true }).click();
+  const modules = P.locator('ul[aria-label="Modules"] > li');
+  await expect(modules).not.toHaveCount(0);
+  await expect(P.locator('ul[aria-label="Programmes"] > li')).toHaveCount(0);
+  for (const t of await modules.locator('p.text-muted').first().allInnerTexts()) expect(t).toBe('Tembusu College');
+  await residence.getByRole('button', { name: 'Tembusu College', exact: true }).click();
+  await residence.getByRole('button', { name: 'NUS-wide' }).click();
+  await P.getByLabel('Search Explore').fill('NTW2');
+  await expect(modules).toHaveCount(0);
+  await expect(P.locator('ul[aria-label="Programmes"] > li')).toHaveCount(0);
+  await P.getByLabel('Search Explore').fill('');
+  await expect(P.locator('ul[aria-label="Programmes"] > li')).not.toHaveCount(0);
 });

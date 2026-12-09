@@ -20,6 +20,7 @@ import {
 } from '../lib/gallery';
 import { ExploreDetailDialog, type ExploreDetail } from './ExploreDetailDialog';
 import { ShowMore, usePage } from './ShowMore';
+import { NUS_WIDE } from '../lib/ccas';
 
 interface Props {
   majors: Major[];
@@ -38,7 +39,8 @@ interface Props {
 }
 
 /** Explore's programmes: primary majors, second majors, minors and global pathways, filtered by the
- * search, the programme types picked (none picked: all) and a faculty. */
+ * search, the programme types picked (none picked: all), the faculties and the residences: a programme
+ * is NUS-wide, so a residence filter without NUS-wide leaves none. */
 export const ExploreGallery = ({
   majors,
   majorId,
@@ -56,9 +58,11 @@ export const ExploreGallery = ({
   query,
   kinds,
   schools,
-}: Props & { query: string; kinds: GalleryKind[]; schools: string[] }) => {
+  residences = [],
+}: Props & { query: string; kinds: GalleryKind[]; schools: string[]; residences?: string[] }) => {
   const [detail, setDetail] = useState<ExploreDetail | null>(null);
-  const shows = (k: GalleryKind) => !kinds.length || kinds.includes(k);
+  const nusWide = !residences.length || residences.includes(NUS_WIDE);
+  const shows = (k: GalleryKind) => nusWide && (!kinds.length || kinds.includes(k));
 
   const visibleMajors = shows('major') ? filterProgrammes(majors.filter((m) => m.id !== 'your-degree'), query, schools) : [];
   const visibleSecondary = [
@@ -82,7 +86,7 @@ export const ExploreGallery = ({
   ].sort((a, b) => byLabel(a.label, b.label));
 
   // a page of cards at a time, in order: primary majors, second majors and minors, pathways
-  const [count, more] = usePage(JSON.stringify([query, kinds, schools]));
+  const [count, more] = usePage(JSON.stringify([query, kinds, schools, residences]));
   const total = visibleMajors.length + visibleSecondary.length + overseas.length;
   const shownMajors = visibleMajors.slice(0, count);
   const shownSecondary = visibleSecondary.slice(0, Math.max(0, count - visibleMajors.length));

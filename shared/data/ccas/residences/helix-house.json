@@ -1,0 +1,198 @@
+{
+  "residence": "helix-house",
+  "kind": "house",
+  "name": "Helix House",
+  "sourceUrl": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/",
+  "sources": [
+    "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/",
+    "https://helixhouse.nus.edu.sg/experience/interest-groups/arts-craft/",
+    "https://helixhouse.nus.edu.sg/experience/interest-groups/performing-arts-cultural-music/",
+    "https://helixhouse.nus.edu.sg/experience/interest-groups/culinary-arts/",
+    "https://helixhouse.nus.edu.sg/experience/interest-groups/creative-recreational/",
+    "https://helixhouse.nus.edu.sg/experience/interest-groups/sustainability-nature/",
+    "https://helixhouse.nus.edu.sg/about-us/helix-house-student-ambassadors/"
+  ],
+  "reviewedOn": "2026-12-09",
+  "groups": [
+    {
+      "name": "Helix Badminton",
+      "category": "Sports",
+      "about": "Badminton for all levels.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Helix Basketball",
+      "category": "Sports",
+      "about": "Weekly basketball sessions.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Helix Floorball",
+      "category": "Sports",
+      "about": "Beginner-friendly floorball.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Helix Footy",
+      "category": "Sports",
+      "about": "Weekly 5v5 futsal.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Helix Gym",
+      "category": "Wellness",
+      "about": "Group gym workouts.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Helix Heights",
+      "category": "Sports",
+      "about": "Bouldering.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Helix Hucks (Ultimate Frisbee)",
+      "category": "Sports",
+      "about": "Ultimate frisbee.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Helix Peer Circle",
+      "category": "Wellness",
+      "about": "Peer support circle.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Helix Pickleball",
+      "category": "Sports",
+      "about": "Pickleball.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Helix Table Tennis",
+      "category": "Sports",
+      "about": "Table tennis.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Helix Tennis",
+      "category": "Sports",
+      "about": "Tennis practice and matches.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Helix Volleyball",
+      "category": "Sports",
+      "about": "Weekly volleyball sessions.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Helix Yogis",
+      "category": "Wellness",
+      "about": "Yoga classes.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Let's Meditate",
+      "category": "Wellness",
+      "about": "Guided meditation.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "Run Helix Run",
+      "category": "Sports",
+      "about": "Running.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sports-wellness/"
+    },
+    {
+      "name": "HeART (Helix Art)",
+      "category": "Arts",
+      "about": "Arts and crafts.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/arts-craft/"
+    },
+    {
+      "name": "Helix Crochet Club",
+      "category": "Hobby",
+      "about": "Crochet.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/arts-craft/"
+    },
+    {
+      "name": "Helix Band",
+      "category": "Performance",
+      "about": "The house band.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/performing-arts-cultural-music/"
+    },
+    {
+      "name": "Helix Dance Society",
+      "category": "Performance",
+      "about": "Dance styles and performances.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/performing-arts-cultural-music/"
+    },
+    {
+      "name": "Helix Heritage",
+      "category": "Culture",
+      "about": "A new culture each month.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/performing-arts-cultural-music/"
+    },
+    {
+      "name": "Helix Bean & Leaf",
+      "category": "Hobby",
+      "about": "Coffee and tea.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/culinary-arts/"
+    },
+    {
+      "name": "Helix Oven & Stove",
+      "category": "Hobby",
+      "about": "Cooking and baking.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/culinary-arts/"
+    },
+    {
+      "name": "Helix Boardgames Friends Forever (Helix BFF)",
+      "category": "Games",
+      "about": "Board games.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/creative-recreational/"
+    },
+    {
+      "name": "Helix Game",
+      "category": "Games",
+      "about": "Mobile, console and PC gaming.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/creative-recreational/"
+    },
+    {
+      "name": "Helix Knights",
+      "category": "Games",
+      "about": "Chess.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/creative-recreational/"
+    },
+    {
+      "name": "Helix Photography",
+      "category": "Media",
+      "about": "Photography trainings and photowalks.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/creative-recreational/"
+    },
+    {
+      "name": "Helix Readers Book Club",
+      "category": "Hobby",
+      "about": "Book club.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/creative-recreational/"
+    },
+    {
+      "name": "Helix Publicity",
+      "category": "Media",
+      "about": "The house's design, writing and photography team.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/creative-recreational/"
+    },
+    {
+      "name": "Helix Gardening",
+      "category": "Hobby",
+      "about": "Gardening.",
+      "url": "https://helixhouse.nus.edu.sg/experience/interest-groups/sustainability-nature/"
+    },
+    {
+      "name": "Anti-Vape Ambassadors",
+      "category": "Committees",
+      "about": "Anti-vaping awareness.",
+      "url": "https://helixhouse.nus.edu.sg/about-us/helix-house-student-ambassadors/"
+    }
+  ]
+}

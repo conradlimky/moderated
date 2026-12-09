@@ -1,0 +1,200 @@
+{
+  "residence": "pioneer-house",
+  "kind": "house",
+  "name": "Pioneer House",
+  "sourceUrl": "https://pioneerhouse.nus.edu.sg/interest-groups/",
+  "sources": [
+    "https://pioneerhouse.nus.edu.sg/interest-groups/",
+    "https://pioneerhouse.nus.edu.sg/frugality-and-sustainable-living/",
+    "https://pioneerhouse.nus.edu.sg/about-peer-mentorship-programme/"
+  ],
+  "reviewedOn": "2026-12-09",
+  "groups": [
+    {
+      "name": "Badminton",
+      "category": "Sports",
+      "about": "Badminton.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Basketball",
+      "category": "Sports",
+      "about": "Basketball.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Floorball",
+      "category": "Sports",
+      "about": "Floorball.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Football",
+      "category": "Sports",
+      "about": "Football.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Frisbee",
+      "category": "Sports",
+      "about": "Frisbee.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Road Relay",
+      "category": "Sports",
+      "about": "Road relay running.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Rock Climbing",
+      "category": "Sports",
+      "about": "Rock climbing.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Table Tennis",
+      "category": "Sports",
+      "about": "Table tennis.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Tennis",
+      "category": "Sports",
+      "about": "Tennis.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Volleyball",
+      "category": "Sports",
+      "about": "Volleyball.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Band",
+      "category": "Performance",
+      "about": "The house band.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Dance",
+      "category": "Performance",
+      "about": "Dance.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Guitar",
+      "category": "Performance",
+      "about": "Guitar.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Singing",
+      "category": "Performance",
+      "about": "Singing.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Gardening",
+      "category": "Hobby",
+      "about": "Gardening and composting.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Vertical Farming",
+      "category": "Technology",
+      "about": "Hydroponic farming.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Art & Craft",
+      "category": "Arts",
+      "about": "Arts and crafts.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Baking",
+      "category": "Hobby",
+      "about": "Baking.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Board Games",
+      "category": "Games",
+      "about": "Board games.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Coffee",
+      "category": "Hobby",
+      "about": "Coffee.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Cooking",
+      "category": "Hobby",
+      "about": "Cooking.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Crochet",
+      "category": "Hobby",
+      "about": "Crochet.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "E-Gaming",
+      "category": "Games",
+      "about": "Video games.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Mental Wellness",
+      "category": "Wellness",
+      "about": "Mental wellness.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Movie",
+      "category": "Social/Recreational",
+      "about": "Movies.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "PHolunteers",
+      "category": "Social Cause",
+      "about": "Volunteering.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Pool",
+      "category": "Games",
+      "about": "Pool.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Programming",
+      "category": "Technology",
+      "about": "Programming.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Tea",
+      "category": "Hobby",
+      "about": "Tea.",
+      "url": "https://pioneerhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "uPHscycling Interest Group",
+      "category": "Social Cause",
+      "about": "Upcycling waste.",
+      "url": "https://pioneerhouse.nus.edu.sg/frugality-and-sustainable-living/"
+    },
+    {
+      "name": "Peer Mentors",
+      "category": "Wellness",
+      "about": "Seniors who mentor freshmen.",
+      "url": "https://pioneerhouse.nus.edu.sg/about-peer-mentorship-programme/"
+    }
+  ]
+}

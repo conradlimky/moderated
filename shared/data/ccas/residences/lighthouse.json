@@ -1,0 +1,176 @@
+{
+  "residence": "lighthouse",
+  "kind": "house",
+  "name": "LightHouse",
+  "sourceUrl": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/",
+  "sources": [
+    "https://lighthouse.nus.edu.sg/experience/communities-of-practice/",
+    "https://lighthouse.nus.edu.sg/experience/coaching-mentoring/",
+    "https://lighthouse.nus.edu.sg/experience/iced-milo-kopi-teh/"
+  ],
+  "reviewedOn": "2026-12-09",
+  "groups": [
+    {
+      "name": "Arts & Craft",
+      "category": "Arts",
+      "about": "Arts and crafts.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Badminton",
+      "category": "Sports",
+      "about": "Badminton.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Bakery",
+      "category": "Hobby",
+      "about": "Baking.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Basketball",
+      "category": "Sports",
+      "about": "Basketball.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Boardgames",
+      "category": "Games",
+      "about": "Board games.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Cooking Club",
+      "category": "Hobby",
+      "about": "Cooking.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Cycling",
+      "category": "Sports",
+      "about": "Cycling.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "DanceHouse",
+      "category": "Performance",
+      "about": "Dance.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Dodgeball",
+      "category": "Sports",
+      "about": "Dodgeball.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Floorball",
+      "category": "Sports",
+      "about": "Floorball.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Football",
+      "category": "Sports",
+      "about": "Football.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "GreenHouse",
+      "category": "Social Cause",
+      "about": "Sustainability.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Juggling & Tricks",
+      "category": "Hobby",
+      "about": "Juggling and tricks.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "LH Climbs",
+      "category": "Sports",
+      "about": "Climbing.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Magic Club",
+      "category": "Hobby",
+      "about": "Magic tricks.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Media",
+      "category": "Media",
+      "about": "Media.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Minecraft",
+      "category": "Games",
+      "about": "Minecraft.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Movie Night",
+      "category": "Social/Recreational",
+      "about": "Movie nights.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Pickleball",
+      "category": "Sports",
+      "about": "Pickleball.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Running",
+      "category": "Sports",
+      "about": "Running.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "SoundHouse",
+      "category": "Performance",
+      "about": "Music.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Squash",
+      "category": "Sports",
+      "about": "Squash.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Tennis",
+      "category": "Sports",
+      "about": "Tennis.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Volleyball",
+      "category": "Sports",
+      "about": "Volleyball.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "The Coffee Club",
+      "category": "Hobby",
+      "about": "Coffee.",
+      "url": "https://lighthouse.nus.edu.sg/experience/communities-of-practice/"
+    },
+    {
+      "name": "Coaches and Mentors",
+      "category": "Wellness",
+      "about": "Peer coaching and mentoring.",
+      "url": "https://lighthouse.nus.edu.sg/experience/coaching-mentoring/"
+    },
+    {
+      "name": "Voyager's Cafe",
+      "category": "Social Cause",
+      "about": "Community and social cause projects.",
+      "url": "https://lighthouse.nus.edu.sg/experience/iced-milo-kopi-teh/"
+    }
+  ]
+}

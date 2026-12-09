@@ -1,0 +1,247 @@
+{
+  "residence": "valour-house",
+  "kind": "house",
+  "name": "Valour House",
+  "sourceUrl": "https://valourhouse.nus.edu.sg/interest-groups/",
+  "sources": [
+    "https://valourhouse.nus.edu.sg/interest-groups/",
+    "https://valourhouse.nus.edu.sg/cluster-system/"
+  ],
+  "reviewedOn": "2026-12-09",
+  "groups": [
+    {
+      "name": "Aquatics",
+      "category": "Sports",
+      "about": "Swimming.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Badminton",
+      "category": "Sports",
+      "about": "Badminton.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Basketball",
+      "category": "Sports",
+      "about": "Basketball.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Bouldering",
+      "category": "Sports",
+      "about": "Bouldering.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Chess",
+      "category": "Games",
+      "about": "Chess.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Cuesports",
+      "category": "Sports",
+      "about": "Pool and billiards.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Cricket",
+      "category": "Sports",
+      "about": "Cricket.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Dodgeball",
+      "category": "Sports",
+      "about": "Dodgeball.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Flag Football",
+      "category": "Sports",
+      "about": "Flag Football.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "E-Sports",
+      "category": "Games",
+      "about": "Video games.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Football",
+      "category": "Sports",
+      "about": "Football.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Floorball",
+      "category": "Sports",
+      "about": "Floorball.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Frisbee",
+      "category": "Sports",
+      "about": "Frisbee.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Mixed Netball",
+      "category": "Sports",
+      "about": "Mixed Netball.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "MMA",
+      "category": "Sports",
+      "about": "Mixed martial arts.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Running",
+      "category": "Sports",
+      "about": "Running.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Squash",
+      "category": "Sports",
+      "about": "Squash.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Table Tennis",
+      "category": "Sports",
+      "about": "Table Tennis.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Tchoukball",
+      "category": "Sports",
+      "about": "Tchoukball.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Tennis",
+      "category": "Sports",
+      "about": "Tennis.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Touch Rugby",
+      "category": "Sports",
+      "about": "Touch Rugby.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Volleyball",
+      "category": "Sports",
+      "about": "Volleyball.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Band (VHoltage)",
+      "category": "Performance",
+      "about": "The house band.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Board Games",
+      "category": "Games",
+      "about": "Board games.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Community Service",
+      "category": "Social Cause",
+      "about": "Volunteering.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Cooking (Valourlicious)",
+      "category": "Hobby",
+      "about": "Cooking.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Dance",
+      "category": "Performance",
+      "about": "Dance.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Outdoor Adventures",
+      "category": "Adventure",
+      "about": "Outdoor trips.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Pilates/Yoga",
+      "category": "Wellness",
+      "about": "Pilates and yoga.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Singing (VHoices)",
+      "category": "Performance",
+      "about": "Singing.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Visual Arts",
+      "category": "Arts",
+      "about": "Visual arts.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Cluster Committee",
+      "category": "Committees",
+      "about": "Runs cluster events.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Orientation & Flag",
+      "category": "Committees",
+      "about": "Orientation and Flag events.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Outreach",
+      "category": "Committees",
+      "about": "Outreach.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Publicity",
+      "category": "Media",
+      "about": "Publicity.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Social Committee",
+      "category": "Social/Recreational",
+      "about": "House social events.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Sports Management Unit (SMU)",
+      "category": "Governance",
+      "about": "Manages house sports.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Tech Support Unit (TSU)",
+      "category": "Technology",
+      "about": "Technical support for events.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    },
+    {
+      "name": "Welfare",
+      "category": "Wellness",
+      "about": "Resident welfare.",
+      "url": "https://valourhouse.nus.edu.sg/interest-groups/"
+    }
+  ]
+}

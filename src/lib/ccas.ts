@@ -1,6 +1,6 @@
 /**
  * The CCA directory: NUS-wide groups (shared/data/ccas/nus.json, from `npm run update-ccas`) and a
- * hand-kept list per residential college and hall (shared/data/ccas/residences/<id>.json). A saved
+ * hand-kept list per residential college, hall and house (shared/data/ccas/residences/<id>.json). A saved
  * copy: the browser can't read these sites live.
  */
 import type { HomeProfile } from '@shared/host';
@@ -20,7 +20,7 @@ export interface Cca {
   residenceName?: string;
 }
 interface NusFile { reviewedOn: string; nusyncSavedOn?: string | null; sources?: Record<string, string | null>; groups: Omit<Cca, 'id'>[] }
-interface ResidenceFile { residence: string; kind: 'college' | 'hall'; name: string; sourceUrl: string; reviewedOn: string; groups: { name: string; category: string; about?: string; url?: string }[] }
+interface ResidenceFile { residence: string; kind: 'college' | 'hall' | 'house'; name: string; sourceUrl: string; reviewedOn: string; groups: { name: string; category: string; about?: string; url?: string }[] }
 
 const first = <T,>(m: Record<string, T>) => Object.values(m)[0];
 const NUS = first(import.meta.glob<NusFile>('../../shared/data/ccas/nus.json', { eager: true, import: 'default' }));
