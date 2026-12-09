@@ -12,10 +12,12 @@ import { courseBase } from '../lib/studyPlan';
 import type { NusModsModuleDetail } from '@shared/nusmods';
 import { MUTED } from '../lib/colors';
 import { Icon } from '../ui';
+import { ModuleReviews } from './ModuleReviews';
 
 interface Props {
-  module: PlacedModule;
-  major: Major;
+  /** a module in the plan, or one named anywhere else (Explore), with no category */
+  module: Pick<PlacedModule, 'code' | 'name' | 'mcs'> & { categoryId?: string };
+  major?: Major;
   /** courses read before it; omitted for a waived course, which needs nothing */
   completedCodes?: string[];
   onClose: () => void;
@@ -38,7 +40,7 @@ export const CourseDetailModal = ({
 }: Props) => {
   const [detail, setDetail] = useState<NusModsModuleDetail | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const category = major.categories.find((c) => c.id === module.categoryId);
+  const category = major?.categories.find((c) => c.id === module.categoryId);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,7 +82,10 @@ export const CourseDetailModal = ({
       }>
         {status === 'loading' && <p className="text-xs text-muted">Loading module details…</p>}
         {status === 'error' && (
-          <p className="text-xs text-muted">Couldn&rsquo;t load details from NUSMods for this module.</p>
+          <div className="flex flex-col gap-4">
+            <p className="text-xs text-muted">Couldn&rsquo;t load details from NUSMods for this module.</p>
+            <ModuleReviews code={module.code} />
+          </div>
         )}
 
         {status === 'ready' && detail && (
@@ -142,6 +147,8 @@ export const CourseDetailModal = ({
                 <p className="text-xs leading-relaxed text-ink/80">{detail.description}</p>
               </Section>
             )}
+
+            <ModuleReviews code={module.code} />
 
             <Section label="Prerequisites">
               <p className="text-xs leading-relaxed text-ink/80">{formatPrerequisiteSummary(detail)}</p>

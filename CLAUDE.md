@@ -7,7 +7,7 @@ Moderated is a planning site for NUS students: **Home** and the tabs **Calculato
 | Path | What it is |
 |---|---|
 | `src/` | The app: `shell/` (frame and tabs), `home/`, `grades/` (Calculator), `components/` (Planner, Progress, Explore, shared dialogs), `timetable/`, `resume/`, `ui/` (shared controls), `lib/` (the rules, as pure functions with tests), `styles/` |
-| `shared/` | Code the tabs share (`host.ts`, `storage.ts`, `moduleSync.ts`, `share.ts`, `glossary.ts`) and `shared/data/`: every JSON file (degrees, faculties, colleges, halls, minors, second majors, double degrees, BBA majors, `rules/`, `courses.json`, `calendar/`, `ccas/`, `points/`, `resume/`). Has its own README. |
+| `shared/` | Code the tabs share (`host.ts`, `storage.ts`, `moduleSync.ts`, `share.ts`, `glossary.ts`) and `shared/data/`: every JSON file (degrees, faculties, colleges, halls, minors, second majors, double degrees, BBA majors, `rules/`, `courses.json`, `calendar/`, `ccas/`, `points/`, `resume/`, `reviews.json`). Has its own README. |
 | `scripts/` | `update-data`, `update-ccas`, `check-terms`, `check-unused`, with their tests |
 | `e2e/` | Playwright checks; `screens.spec.ts` takes before-and-after pictures of every screen into `shots/` |
 
@@ -104,6 +104,7 @@ Moderated is a planning site for NUS students: **Home** and the tabs **Calculato
 **Explore** (its own tab, drawn by the Planner)
 - One list of everything: primary majors (each with an orange Generate plan), second majors, minors, global pathways (NOC, GEx, SEP, SIIP, regional IEx) and CCAs, each with a detail dialog. SEP and SIIP have no faculty; the NOC card has no waiver line.
 - A search box and a filter button: Show (Modules, Extracurriculars; none picked: both), Faculty chips for both (a CCA has a faculty too; "BizAd Club" right after NUS Business School is the BizAd Club's groups), then each one's own filters (programme type; CCA category and residence, NUS-wide included). A CCA's tags: its faculty, then Varsity / Recreational / BizAd Club (no Business or RAS tags). The student's residence comes first; a CCA's dialog adds it to commitments for a term
+- Every module code in a programme's details opens that module's details (`ModuleText`); a module's details (`CourseDetailModal`, in the Planner too) show its **Reviews** (`ModuleReviews`): About, Assessment, Workload and Difficulty out of 5 (five boxes, each with why), Expected grade (letter-graded only), Tips, the newest term reviewed and how many reviews, and at the bottom a link to each page they were read from (BizAd Club, NUS College's NUSC Course Review site, NUSMods). Summaries of the newest reviews live in `shared/data/reviews.json` (loaded only when a module's details open; a section such as NGN2001A has its module's, `reviewIn` in `src/lib/reviews.ts`)
 - The CCA directory (`shared/data/ccas/`) holds only groups a student joins: no halls, houses, colleges, faculties or offices (`isCca` in `scripts/update-ccas.ts`). Names say NUS, never the full name (`shortName`: "X of NUS" is "NUS X"). Faculties and the BizAd Club's groups are hand-kept in `ccas/faculties.json` (NUS publishes no list of clubs under the BizAd Club). Regenerate with `npm run update-ccas -- <saved NUSync page>`
 
 **Progress** (its own tab, drawn by the Planner)

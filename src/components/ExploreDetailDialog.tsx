@@ -1,4 +1,5 @@
 import { Button } from '../ui';
+import { ModuleText } from './ModuleText';
 import { useMemo, useRef } from 'react';
 import type {
   Major,
@@ -201,7 +202,7 @@ const MajorDetails = ({
 const MajorRequirementRow = ({ requirement }: { requirement: MajorRequirementItem }) => (
   <li className="rounded-xl bg-paper/45 px-3 py-2">
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <span className="min-w-0 flex-1 break-words text-sm text-ink">{requirement.name}</span>
+      <span className="min-w-0 flex-1 break-words text-sm text-ink"><ModuleText text={requirement.name} /></span>
       {requirement.nonCourse ? (
         <span className="shrink-0 text-xs font-medium text-muted">Non-module requirement</span>
       ) : requirement.amount ? (
@@ -210,12 +211,12 @@ const MajorRequirementRow = ({ requirement }: { requirement: MajorRequirementIte
     </div>
     {requirement.courses.length > 0 && (
       <p className="mt-1 break-words text-xs leading-snug text-muted">
-        Eligible modules: {requirement.courses.join(', ')}
+        Eligible modules: <ModuleText text={requirement.courses.join(', ')} />
       </p>
     )}
     {requirement.alternatives.length > 0 && (
       <p className="mt-0.5 break-words text-xs leading-snug text-muted">
-        Alternative: {requirement.alternatives.join(' · ')}
+        Alternative: <ModuleText text={requirement.alternatives.join(' · ')} />
       </p>
     )}
   </li>
@@ -281,7 +282,7 @@ const CoverageRow = ({ row }: { row: ProgrammeCoverageRow }) => (
       row.status === 'covered' ? 'bg-ink' : row.status === 'partial' ? 'bg-amber-500' : 'border border-muted'
     }`} />
     <div className="min-w-0 flex-1">
-      <p className="break-words text-sm leading-relaxed text-ink">{row.name}</p>
+      <p className="break-words text-sm leading-relaxed text-ink"><ModuleText text={row.name} /></p>
       {row.info && row.status !== 'covered' && (
         <p className="mt-0.5 text-xs leading-snug text-amber-800">{row.info}</p>
       )}

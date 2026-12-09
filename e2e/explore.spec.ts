@@ -76,3 +76,18 @@ test('Global pathways: details open and close; the NOC card has no waiver line',
   await page.keyboard.press('Escape');
   await expect(page.locator('[role="dialog"]')).toHaveCount(0);
 });
+
+test('a module code in a programme\'s details opens the module, with its reviews and where they come from', async ({ page }) => {
+  // NUSMods is not reached in tests: the reviews still show
+  await page.route('https://api.nusmods.com/**', (r) => r.abort());
+  await page.goto('/#explore');
+  const P = page.locator('#p-explore');
+  await P.getByRole('button', { name: 'View details for Accountancy' }).click();
+  await page.getByRole('button', { name: 'ACC1701 details' }).first().click();
+  const module = page.locator('[role="dialog"]').filter({ hasText: 'Accounting for Decision Makers' }).last();
+  const reviews = module.getByRole('region', { name: 'Reviews' });
+  for (const part of ['About', 'Assessment', 'Workload', 'Difficulty', 'Expected grade', 'Tips']) await expect(reviews.getByText(part, { exact: true })).toBeVisible();
+  await expect(reviews.getByRole('img', { name: /^Workload \d(\.\d)? out of 5$/ })).toBeVisible();
+  await expect(reviews.getByRole('link', { name: 'BizAd Club' })).toHaveAttribute('href', /nusbizadclub\.com\/bizipedia\/course-reviews\/acc1701/);
+  await page.keyboard.press('Escape');
+});

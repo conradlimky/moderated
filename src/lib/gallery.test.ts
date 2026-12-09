@@ -200,7 +200,9 @@ describe('Explore gallery rendering', () => {
       target: { kind: 'major', major: cs },
     }));
     expect(markup).toContain('Module requirements');
-    expect(markup).toContain('Programming Methodology (CS1101S)');
+    // the text as read (a module code is a button that opens the module)
+    expect(markup.replace(/<[^>]+>/g, '')).toContain('Programming Methodology (CS1101S)');
+    expect(markup).toContain('aria-label="CS1101S details"');
     expect(markup).toContain('Global Pathways');
     expect(markup).toContain('Non-module requirement');
     expect(markup).not.toContain('Sample plan entries');
