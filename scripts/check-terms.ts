@@ -134,8 +134,8 @@ const isTest = (f: string) => /\.test\.|[\\/]testing[\\/]/.test(f);
 export const checkAll = (root: string): Hit[] => {
   const code = [...walk(join(root, 'src')), ...walk(join(root, 'shared')).filter((f) => !f.includes(`${join('shared', 'data')}`))]
     .filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts') && !isTest(f));
-  // courses.json is NUSMods' own list (titles as NUS wrote them)
-  const data = walk(join(root, 'shared', 'data')).filter((f) => f.endsWith('.json') && !f.endsWith('courses.json'));
+  // courses.json and modules.json are NUSMods' own lists (titles as NUS wrote them)
+  const data = walk(join(root, 'shared', 'data')).filter((f) => f.endsWith('.json') && !/(courses|modules)\.json$/.test(f));
   return [
     ...code.flatMap((f) => checkCode(relative(root, f), readFileSync(f, 'utf8'))),
     ...data.flatMap((f) => checkJson(relative(root, f), readFileSync(f, 'utf8'))),

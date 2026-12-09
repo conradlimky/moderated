@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "update-data": "tsx scripts/update-data.ts",
+    "update-modules": "tsx scripts/update-modules.ts",
     "check-unused": "tsx scripts/check-unused.ts",
     "check-terms": "tsx scripts/check-terms.ts",
     "test:e2e": "playwright test",

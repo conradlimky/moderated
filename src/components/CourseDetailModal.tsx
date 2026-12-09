@@ -18,6 +18,10 @@ interface Props {
   /** a module in the plan, or one named anywhere else (Explore), with no category */
   module: Pick<PlacedModule, 'code' | 'name' | 'mcs'> & { categoryId?: string };
   major?: Major;
+  /** the code its reviews are under, when not its own (a section's module: ACC1701 for ACC1701A) */
+  reviewCode?: string;
+  /** the heading, when not the module's code (a module's code over its sections) */
+  title?: string;
   /** courses read before it; omitted for a waived course, which needs nothing */
   completedCodes?: string[];
   onClose: () => void;
@@ -32,6 +36,8 @@ const semesterName = (sem: number): string =>
 export const CourseDetailModal = ({
   module,
   major,
+  reviewCode,
+  title,
   completedCodes,
   onClose,
   currentSem,
@@ -72,7 +78,7 @@ export const CourseDetailModal = ({
   [allPlacedModules, module.code, currentYear, currentSem]);
 
   return (
-    <Dialog size="lg" title={<span className="font-mono">{module.code}</span>} subtitle={detail?.title ?? module.name} onClose={onClose}
+    <Dialog size="lg" title={<span className="font-mono">{title ?? module.code}</span>} subtitle={detail?.title ?? module.name} onClose={onClose}
       header={
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <Pill>{module.mcs} AU</Pill>
@@ -84,7 +90,7 @@ export const CourseDetailModal = ({
         {status === 'error' && (
           <div className="flex flex-col gap-4">
             <p className="text-xs text-muted">Couldn&rsquo;t load details from NUSMods for this module.</p>
-            <ModuleReviews code={module.code} />
+            <ModuleReviews code={reviewCode ?? module.code} />
           </div>
         )}
 
@@ -148,7 +154,7 @@ export const CourseDetailModal = ({
               </Section>
             )}
 
-            <ModuleReviews code={module.code} />
+            <ModuleReviews code={reviewCode ?? module.code} />
 
             <Section label="Prerequisites">
               <p className="text-xs leading-relaxed text-ink/80">{formatPrerequisiteSummary(detail)}</p>

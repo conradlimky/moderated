@@ -1,0 +1,85 @@
+/** Explore's modules: every module NUS offers this year (shared/data/modules.json, from NUSMods), in the
+ * same cards as programmes, narrowed by the search (code or title), faculties, levels and semesters, a
+ * page at a time. A module taught in lettered sections (ACC1701A, B…: one title) is one card. Each opens
+ * its details, with its reviews. */
+import { useEffect, useMemo, useState } from 'react';
+import type { StudentSemester } from '@shared/types';
+import { Button } from '../ui';
+import { CourseDetailModal } from './CourseDetailModal';
+import { GalleryCard } from './ExploreGallery';
+
+type Row = [string, string, number, number, number[]];
+interface ModuleList { year: string; faculties: string[]; modules: Row[] }
+/** A card: a module, or a module's run of sections under its own code. */
+export interface ModuleEntry { code: string; name: string; units: number; faculty: string; sems: number[]; sections: string[] }
+
+let loaded: Promise<ModuleList> | null = null;
+export const loadModules = () => (loaded ??= import('@shared/data/modules.json').then((m) => (m.default ?? m) as unknown as ModuleList));
+
+// the code before the letter may end in a letter itself: ACC1701XA is a section of ACC1701X
+const SECTION = /^(.+\d[A-Z]?)([A-Z])$/;
+/** One entry a module: lettered codes with one title, from A on, are sections of the code before the letter. */
+export const moduleEntries = (list: ModuleList): ModuleEntry[] => {
+  const byCode = new Map(list.modules.map((r) => [r[0], r]));
+  const isSection = (code: string, name: string) => {
+    const m = SECTION.exec(code);
+    return !!m && byCode.get(`${m[1]}A`)?.[1] === name && (m[2] === 'A' || byCode.get(`${m[1]}${String.fromCharCode(m[2].charCodeAt(0) - 1)}`)?.[1] === name);
+  };
+  const out = new Map<string, ModuleEntry>();
+  for (const [code, name, units, f, sems] of list.modules) {
+    const base = isSection(code, name) ? SECTION.exec(code)![1] : code;
+    const e = out.get(base);
+    if (e && base !== code) { e.sections.push(code); e.sems = [...new Set([...e.sems, ...sems])].sort(); continue; }
+    if (!e) out.set(base, { code: base, name, units, faculty: list.faculties[f], sems, sections: base === code ? [] : [code] });
+  }
+  return [...out.values()];
+};
+
+export const MODULE_LEVELS: [string, string][] = [['1', '1000'], ['2', '2000'], ['3', '3000'], ['4', '4000'], ['5', '5000+']];
+export const MODULE_SEMS: [string, string][] = [['1', 'Semester 1'], ['2', 'Semester 2'], ['3', 'Special Term 1'], ['4', 'Special Term 2']];
+const SEM_SHORT: Record<number, string> = { 1: 'Sem 1', 2: 'Sem 2', 3: 'ST1', 4: 'ST2' };
+const levelOf = (code: string) => { const d = /\d/.exec(code)?.[0] ?? '0'; return d >= '5' ? '5' : d; };
+const PAGE = 60;
+
+export const ModuleGallery = ({ semesters, query, faculties, levels, sems }: {
+  semesters: StudentSemester[]; query: string; faculties: string[]; levels: string[]; sems: string[];
+}) => {
+  const [entries, setEntries] = useState<ModuleEntry[]>([]);
+  const [count, setCount] = useState(PAGE);
+  const [open, setOpen] = useState<ModuleEntry | null>(null);
+  useEffect(() => { let live = true; loadModules().then((l) => { if (live) setEntries(moduleEntries(l)); }); return () => { live = false; }; }, []);
+  // a new search or filter starts from the first page
+  useEffect(() => setCount(PAGE), [query, faculties, levels, sems]);
+
+  const planned = useMemo(() => new Set(semesters.flatMap((s) => s.modules.map((m) => m.code))), [semesters]);
+  const q = query.trim().toLowerCase();
+  const shown = useMemo(() => entries.filter((e) => (!q || e.code.toLowerCase().includes(q) || e.name.toLowerCase().includes(q))
+    && (!faculties.length || faculties.includes(e.faculty))
+    && (!levels.length || levels.includes(levelOf(e.code)))
+    && (!sems.length || e.sems.some((s) => sems.includes(String(s))))), [entries, q, faculties, levels, sems]);
+
+  return (
+    <>
+      <ul role="list" aria-label="Modules" className="explore-list">
+        {shown.slice(0, count).map((e) => (
+          <li key={e.code} className="min-w-0">
+            <GalleryCard title={`${e.code} ${e.name}`} typeLabel="Module" faculty={e.faculty}
+              meta={[`${e.units} AU`, e.sems.map((s) => SEM_SHORT[s] ?? `Term ${s}`).join(', '),
+                e.sections.length > 1 ? `Sections ${e.sections[0].slice(-1)}–${e.sections[e.sections.length - 1].slice(-1)}` : ''].filter(Boolean).join(' · ')}
+              selected={planned.has(e.code) || e.sections.some((c) => planned.has(c))} selectedLabel="In your plan"
+              onDetails={() => setOpen(e)} />
+          </li>
+        ))}
+      </ul>
+      {shown.length > count && (
+        <div className="explore-more">
+          <Button look="line" icon="plus" onClick={() => setCount(count + PAGE)}>Show more modules</Button>
+        </div>
+      )}
+      {open && (
+        <CourseDetailModal module={{ code: open.sections[0] ?? open.code, name: open.name, mcs: open.units }} reviewCode={open.code}
+          title={open.code} onClose={() => setOpen(null)} />
+      )}
+    </>
+  );
+};

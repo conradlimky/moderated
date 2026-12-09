@@ -22,11 +22,11 @@ test('everything shows at first; the search and the filters narrow it', async ({
   await P.getByLabel('Search Explore').fill('zzzz');
   await expect(P.getByRole('status').filter({ hasText: 'No matches' })).toBeVisible();
   await P.getByLabel('Search Explore').fill('');
-  await filters(page, 'Modules');
+  await filters(page, 'Degrees');
   await expect(ccas).toHaveCount(0);
   await expect(P.getByRole('group', { name: 'Category' })).toHaveCount(0);
   await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Extracurriculars' }).click();
-  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Modules' }).click();
+  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Degrees' }).click();
   await expect(programmes).toHaveCount(0);
   // no halls, houses or colleges; a residence filter shows only that residence's groups
   const types = await P.locator('ul[aria-label="CCAs"] > li span.uppercase').allInnerTexts();
@@ -46,8 +46,8 @@ test('everything shows at first; the search and the filters narrow it', async ({
 
 test('every programme type is sorted A to Z', async ({ page }) => {
   await page.goto('/#explore');
-  const P = await filters(page, 'Modules');
-  const kinds = P.getByRole('group', { name: 'Programme' }).getByRole('button');
+  const P = await filters(page, 'Degrees');
+  const kinds = P.getByRole('group', { name: 'Degree type' }).getByRole('button');
   const n = await kinds.count();
   expect(n).toBeGreaterThan(1);
   for (let i = 0; i < n; i++) {
@@ -64,8 +64,8 @@ test('every programme type is sorted A to Z', async ({ page }) => {
 
 test('Global pathways: details open and close; the NOC card has no waiver line', async ({ page }) => {
   await page.goto('/#explore');
-  const P = await filters(page, 'Modules');
-  await P.getByRole('group', { name: 'Programme' }).getByRole('button', { name: 'Global pathways' }).click();
+  const P = await filters(page, 'Degrees');
+  await P.getByRole('group', { name: 'Degree type' }).getByRole('button', { name: 'Global pathways' }).click();
   const cards = P.locator('ul[aria-label="Programmes"] > li');
   await expect(cards).not.toHaveCount(0);
   const titles = await cards.allInnerTexts();
@@ -90,4 +90,23 @@ test('a module code in a programme\'s details opens the module, with its reviews
   await expect(reviews.getByRole('img', { name: /^Workload \d(\.\d)? out of 5$/ })).toBeVisible();
   await expect(reviews.getByRole('link', { name: 'BizAd Club' })).toHaveAttribute('href', /nusbizadclub\.com\/bizipedia\/course-reviews\/acc1701/);
   await page.keyboard.press('Escape');
+});
+
+test('Modules lists every module, a module and its sections as one card, with its details', async ({ page }) => {
+  await page.route('https://api.nusmods.com/**', (r) => r.abort());
+  await page.goto('/#explore');
+  const P = page.locator('#p-explore');
+  await P.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Modules' }).click();
+  await expect(P.locator('ul[aria-label="Programmes"]')).toHaveCount(0);
+  const cards = P.locator('ul[aria-label="Modules"] > li');
+  await expect(cards).not.toHaveCount(0);
+  await P.getByLabel('Search Explore').fill('ACC1701');
+  await expect(cards.locator('h2')).toHaveText(['ACC1701 Accounting for Decision Makers', 'ACC1701X Accounting for Decision Makers']);
+  await P.getByRole('button', { name: 'Filters' }).click();
+  await expect(P.getByRole('group', { name: 'Degree type' })).toHaveCount(0);
+  await P.getByRole('group', { name: 'Level' }).getByRole('button', { name: '2000' }).click();
+  await expect(cards).toHaveCount(0);
+  await P.getByRole('group', { name: 'Level' }).getByRole('button', { name: '2000' }).click();
+  await cards.first().getByRole('button', { name: /View details/ }).click();
+  await expect(page.getByRole('region', { name: 'Reviews' })).toBeVisible();
 });
