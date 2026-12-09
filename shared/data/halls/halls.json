@@ -1,5 +1,5 @@
 {
-  "about": "NUS's Halls of Residence and the newer residential Houses, for Home's Residence field (a third group, Houses). Neither has modules: a hall or house never changes plan generation or requirements. Both are saved in the profile's `hall` field; they decide which CCAs are listed first and which points calculator is shown (the houses have no points system).",
+  "about": "NUS's Halls of Residence and the newer residential Houses, for Home's Residence field (a third group, Houses). Neither has modules: a hall or house never changes plan generation or requirements. Both are saved in the profile's `hall` field; they decide which CCAs are listed first and which points calculator is shown (a house's is the halls' scheme: no house publishes one).",
   "sourceUrl": "https://osa.nus.edu.sg/wp-content/uploads/2026/07/Halls-of-Residence-Hostel-Rates-for-Undergraduates-as-at-17-July-2026-2.pdf",
   "reviewedOn": "2026-12-07",
   "halls": [

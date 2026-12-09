@@ -56,7 +56,7 @@ const Clip = () => (
 export const PointsPanel = ({ gpa }: { gpa: Gpas }) => {
   const { hall, sep, commitments, choices, matric } = useSchemes();
   const groups = [
-    { id: 'hall', label: 'Hall points', head: <Highlighter />, list: hall },
+    { id: 'hall', label: hall[0]?.scheme.label ?? 'Hall points', head: <Highlighter />, list: hall },
     { id: 'sep', label: 'SEP points', head: <Clip />, list: sep },
   ];
   return (<>{groups.filter((g) => g.list.length).map((g) => (

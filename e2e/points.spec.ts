@@ -112,3 +112,11 @@ test('a CCA under 2 weeks, and every CCA past the second, gets a warning', async
   await expect(s.getByRole('listitem').filter({ hasText: 'Camp' }).getByRole('alert')).toBeVisible();
   await expect(s.getByRole('listitem').filter({ hasText: 'Choir' }).getByRole('alert')).toHaveCount(0);
 });
+
+test('a house resident gets the halls\' scheme under the house\'s name', async ({ page }) => {
+  await start(page, { degree: DEG['computer-science'], majorId: 'computer-science', hall: 'pioneer-house' });
+  const house = page.getByRole('region', { name: 'House points' }).getByRole('article', { name: 'Pioneer House Points' });
+  await expect(house.getByRole('status')).toHaveText('10'); // Jazz Band in two academic years, 5 each
+  await house.getByLabel('House events attended: how many').fill('4');
+  await expect(house.getByRole('status')).toHaveText('14');
+});
