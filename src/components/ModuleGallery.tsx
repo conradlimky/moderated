@@ -1,12 +1,14 @@
 /** Explore's modules: every module NUS offers this year (shared/data/modules.json, from NUSMods), in the
  * same cards as programmes, narrowed by the search (code or title), faculties, levels and semesters, a
- * page at a time. A module taught in lettered sections (ACC1701A, B…: one title) is one card. Each opens
- * its details, with its reviews. */
+ * page at a time. A module taught in lettered sections (ACC1701A, B…: one title) is one card. Each card
+ * carries its tags (Bridging, Sections, Common curriculum, the degrees that name it; src/lib/moduleTags.ts),
+ * filtered by the tags picked (any of them) and one degree. Each opens its details, with its reviews. */
 import { useEffect, useMemo, useState } from 'react';
 import type { StudentSemester } from '@shared/types';
-import { Button } from '../ui';
+import { tagIndex, tagsOfModule, type TaggingProgramme } from '../lib/moduleTags';
 import { CourseDetailModal } from './CourseDetailModal';
 import { GalleryCard } from './ExploreGallery';
+import { ShowMore, usePage } from './ShowMore';
 
 type Row = [string, string, number, number, number[]];
 interface ModuleList { year: string; faculties: string[]; modules: Row[] }
@@ -39,24 +41,27 @@ export const MODULE_LEVELS: [string, string][] = [['1', '1000'], ['2', '2000'], 
 export const MODULE_SEMS: [string, string][] = [['1', 'Semester 1'], ['2', 'Semester 2'], ['3', 'Special Term 1'], ['4', 'Special Term 2']];
 const SEM_SHORT: Record<number, string> = { 1: 'Sem 1', 2: 'Sem 2', 3: 'ST1', 4: 'ST2' };
 const levelOf = (code: string) => { const d = /\d/.exec(code)?.[0] ?? '0'; return d >= '5' ? '5' : d; };
-const PAGE = 60;
 
-export const ModuleGallery = ({ semesters, query, faculties, levels, sems }: {
-  semesters: StudentSemester[]; query: string; faculties: string[]; levels: string[]; sems: string[];
+export const ModuleGallery = ({ semesters, programmes, query, faculties, levels, sems, tags, degree }: {
+  semesters: StudentSemester[]; programmes: TaggingProgramme[]; query: string; faculties: string[]; levels: string[]; sems: string[];
+  /** kind tags picked (any of them); `degree`: one programme's tag, or none */
+  tags: string[]; degree: string;
 }) => {
   const [entries, setEntries] = useState<ModuleEntry[]>([]);
-  const [count, setCount] = useState(PAGE);
   const [open, setOpen] = useState<ModuleEntry | null>(null);
   useEffect(() => { let live = true; loadModules().then((l) => { if (live) setEntries(moduleEntries(l)); }); return () => { live = false; }; }, []);
-  // a new search or filter starts from the first page
-  useEffect(() => setCount(PAGE), [query, faculties, levels, sems]);
+  const [count, more] = usePage(JSON.stringify([query, faculties, levels, sems, tags, degree]));
+  const index = useMemo(() => tagIndex(programmes), [programmes]);
+  const tagged = useMemo(() => entries.map((e) => ({ ...e, tags: tagsOfModule(index, e.code, e.sections) })), [entries, index]);
 
   const planned = useMemo(() => new Set(semesters.flatMap((s) => s.modules.map((m) => m.code))), [semesters]);
   const q = query.trim().toLowerCase();
-  const shown = useMemo(() => entries.filter((e) => (!q || e.code.toLowerCase().includes(q) || e.name.toLowerCase().includes(q))
+  const shown = useMemo(() => tagged.filter((e) => (!q || e.code.toLowerCase().includes(q) || e.name.toLowerCase().includes(q))
     && (!faculties.length || faculties.includes(e.faculty))
     && (!levels.length || levels.includes(levelOf(e.code)))
-    && (!sems.length || e.sems.some((s) => sems.includes(String(s))))), [entries, q, faculties, levels, sems]);
+    && (!sems.length || e.sems.some((s) => sems.includes(String(s))))
+    && (!tags.length || tags.some((t) => e.tags.includes(t)))
+    && (!degree || e.tags.includes(degree))), [tagged, q, faculties, levels, sems, tags, degree]);
 
   return (
     <>
@@ -67,15 +72,11 @@ export const ModuleGallery = ({ semesters, query, faculties, levels, sems }: {
               meta={[`${e.units} AU`, e.sems.map((s) => SEM_SHORT[s] ?? `Term ${s}`).join(', '),
                 e.sections.length > 1 ? `Sections ${e.sections[0].slice(-1)}–${e.sections[e.sections.length - 1].slice(-1)}` : ''].filter(Boolean).join(' · ')}
               selected={planned.has(e.code) || e.sections.some((c) => planned.has(c))} selectedLabel="In your plan"
-              onDetails={() => setOpen(e)} />
+              tags={e.tags} onDetails={() => setOpen(e)} />
           </li>
         ))}
       </ul>
-      {shown.length > count && (
-        <div className="explore-more">
-          <Button look="line" icon="plus" onClick={() => setCount(count + PAGE)}>Show more modules</Button>
-        </div>
-      )}
+      <ShowMore shown={count} total={shown.length} what="modules" onMore={more} />
       {open && (
         <CourseDetailModal module={{ code: open.sections[0] ?? open.code, name: open.name, mcs: open.units }} reviewCode={open.code}
           title={open.code} onClose={() => setOpen(null)} />

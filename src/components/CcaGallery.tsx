@@ -10,6 +10,7 @@ import { newId, saveCommitment, termIdLabel } from '../lib/commitments';
 import { Button, Dialog, fieldClass } from '../ui';
 import { commitmentColumns } from './CommitmentPlan';
 import { GalleryCard } from './ExploreGallery';
+import { ShowMore, usePage } from './ShowMore';
 
 export const CcaGallery = ({ semesters, query, categories, residences, faculties = [], list = DIRECTORY }: {
   semesters: StudentSemester[]; query: string; categories: string[]; residences: string[]; faculties?: string[]; list?: Cca[];
@@ -21,10 +22,11 @@ export const CcaGallery = ({ semesters, query, categories, residences, faculties
     .filter((c) => !categories.length || categories.some((k) => inCategory(c, k)))
     .filter((c) => !residences.length || residences.includes(c.residence ?? NUS_WIDE))
     .filter((c) => inFaculties(c, faculties));
+  const [count, more] = usePage(JSON.stringify([query, categories, residences, faculties]));
   return (
     <>
       <ul role="list" aria-label="CCAs" className="explore-list">
-        {shown.map((c) => (
+        {shown.slice(0, count).map((c) => (
           <li key={c.id} className="min-w-0">
             <GalleryCard title={c.name} typeLabel={c.categories[0] ?? 'Group'} selected={c.residence === residence && !!residence}
               faculty={c.residenceName} selectedLabel="Your residence"
@@ -32,6 +34,7 @@ export const CcaGallery = ({ semesters, query, categories, residences, faculties
           </li>
         ))}
       </ul>
+      <ShowMore shown={count} total={shown.length} what="extracurriculars" onMore={more} />
       {open && <CcaDetails cca={open} semesters={semesters} matric={home?.matric ?? `${academicTerm().year}-${academicTerm().year + 1}`} onClose={() => setOpen(null)} />}
     </>
   );

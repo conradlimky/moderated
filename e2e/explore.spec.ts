@@ -118,3 +118,32 @@ test('Modules lists every module, a module and its sections as one card, with it
   await cards.first().getByRole('button', { name: /View details/ }).click();
   await expect(page.getByRole('region', { name: 'Reviews' })).toBeVisible();
 });
+
+test('each kind shows a page of cards at a time; modules carry their tags and filter by them', async ({ page }) => {
+  await page.route('https://api.nusmods.com/**', (r) => r.abort());
+  await page.goto('/#explore');
+  const P = page.locator('#p-explore');
+  const show = (name: string) => P.getByRole('group', { name: 'Show' }).getByRole('button', { name }).click();
+  await show('Degrees');
+  const programmes = P.locator('ul[aria-label="Programmes"] > li');
+  await expect(programmes).toHaveCount(60);
+  await P.getByRole('button', { name: 'Show more degrees' }).click();
+  await expect(programmes).not.toHaveCount(60);
+  await show('Degrees');
+  await show('Extracurriculars');
+  await expect(P.locator('ul[aria-label="CCAs"] > li')).toHaveCount(60);
+  await expect(P.getByRole('button', { name: 'Show more extracurriculars' })).toBeVisible();
+  await show('Extracurriculars');
+  await show('Modules');
+  const cards = P.locator('ul[aria-label="Modules"] > li');
+  await P.getByLabel('Search Explore').fill('ACC1701');
+  await expect(cards.first().getByRole('list', { name: 'Tags' })).toContainText('Sections');
+  await P.getByLabel('Search Explore').fill('');
+  await P.getByRole('button', { name: 'Filters' }).click();
+  await P.getByRole('group', { name: 'Tag' }).getByRole('button', { name: 'Bridging' }).click();
+  await expect(cards).not.toHaveCount(0);
+  for (const t of await cards.getByRole('list', { name: 'Tags' }).allInnerTexts()) expect(t).toContain('Bridging');
+  await P.getByRole('group', { name: 'Tag' }).getByRole('button', { name: 'Bridging' }).click();
+  await P.getByLabel('Degree').selectOption('Computer Science');
+  await expect(cards.locator('h2', { hasText: /^CS2040S / })).toHaveCount(1);
+});

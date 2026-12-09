@@ -1,15 +1,16 @@
 /** Explore: every degree programme, every module and every extracurricular, a search and a filter panel.
  * Under the search, Degrees, Modules and Extracurriculars pick what to show (any number; none picked: nothing).
  * The panel picks the faculties (for all three: a module and a CCA belong to one too; BizAd Club, after
- * the Business School, is its own groups) and each shown kind's own filters: degree types; levels and
- * semesters; CCA categories and residences. */
-import { useEffect, useState, type ComponentProps } from 'react';
+ * the Business School, is its own groups) and each shown kind's own filters: degree types; levels,
+ * semesters, tags and the degree that names a module; CCA categories and residences. */
+import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { readHomeProfile } from '@shared/host';
 import { BIZAD, BIZAD_FACULTY, categoriesOf, DIRECTORY, facultiesOf, NUS_WIDE, residenceOf, residencesOf } from '../lib/ccas';
 import { collectFaculties, GALLERY_KINDS, type GalleryKind } from '../lib/gallery';
 import { Button, fieldClass, Icon, PickChip } from '../ui';
 import { CcaGallery } from './CcaGallery';
 import { ExploreGallery } from './ExploreGallery';
+import { KIND_TAGS, programmeTag } from '../lib/moduleTags';
 import { loadModules, ModuleGallery, MODULE_LEVELS, MODULE_SEMS } from './ModuleGallery';
 
 type Domain = 'degrees' | 'modules' | 'extras';
@@ -33,6 +34,8 @@ export const Explore = (props: Omit<ComponentProps<typeof ExploreGallery>, 'quer
   const [schools, setSchools] = useState<string[]>([]);
   const [levels, setLevels] = useState<string[]>([]);
   const [sems, setSems] = useState<string[]>([]);
+  const [tags, setTags] = useState<string[]>([]);
+  const [degree, setDegree] = useState('');
   const [categories, setCategories] = useState<string[]>([]);
   const [residences, setResidences] = useState<string[]>([]);
   const [moduleFaculties, setModuleFaculties] = useState<string[]>([]);
@@ -46,6 +49,12 @@ export const Explore = (props: Omit<ComponentProps<typeof ExploreGallery>, 'quer
     return () => { live = false; };
   }, [showsModules, moduleFaculties.length]);
 
+  // the programmes that tag modules, and the degree picker's groups
+  const programmes = useMemo(() => [...props.majors.filter((m) => m.id !== 'your-degree'), ...props.secondMajors, ...props.minors],
+    [props.majors, props.secondMajors, props.minors]);
+  const degreeGroups: [string, typeof programmes][] = [['Primary majors', props.majors.filter((m) => m.id !== 'your-degree')],
+    ['Second majors', props.secondMajors], ['Minors', props.minors]];
+
   const mine = residenceOf(readHomeProfile());
   // every faculty a shown programme, module or CCA names (a programme of two, "A / B", is in each); BizAd Club after the Business School
   const faculties = [...new Set([
@@ -55,17 +64,17 @@ export const Explore = (props: Omit<ComponentProps<typeof ExploreGallery>, 'quer
   ])].sort().flatMap((f) => (f === BIZAD_FACULTY && shows('extras') ? [f, BIZAD] : [f]));
   // the BizAd Club is the Business School's, for programmes and modules
   const facultyNames = schools.map((f) => (f === BIZAD ? BIZAD_FACULTY : f));
-  const active = kinds.length + schools.length + levels.length + sems.length + categories.length + residences.length;
+  const active = kinds.length + schools.length + levels.length + sems.length + tags.length + (degree ? 1 : 0) + categories.length + residences.length;
   // a kind's own filters go when it stops showing
   const pickDomain = (d: Domain) => {
     const next = flip(domains, d);
     const still = (x: Domain) => next.includes(x);
     if (!still('degrees')) setKinds([]);
-    if (!still('modules')) { setLevels([]); setSems([]); }
+    if (!still('modules')) { setLevels([]); setSems([]); setTags([]); setDegree(''); }
     if (!still('extras')) { setCategories([]); setResidences([]); }
     setDomains(next);
   };
-  const clear = () => { setKinds([]); setSchools([]); setLevels([]); setSems([]); setCategories([]); setResidences([]); };
+  const clear = () => { setKinds([]); setSchools([]); setLevels([]); setSems([]); setTags([]); setDegree(''); setCategories([]); setResidences([]); };
 
   return (
     <section className="explore" aria-label="Explore">
@@ -89,6 +98,17 @@ export const Explore = (props: Omit<ComponentProps<typeof ExploreGallery>, 'quer
           {showsModules && (<>
             <Chips label="Level" options={MODULE_LEVELS} on={levels} onPick={(l) => setLevels(flip(levels, l))} />
             <Chips label="Semester" options={MODULE_SEMS} on={sems} onPick={(s) => setSems(flip(sems, s))} />
+            <Chips label="Tag" options={KIND_TAGS.map((t): [string, string] => [t, t])} on={tags} onPick={(t) => setTags(flip(tags, t))} />
+            <label className="ef-row"><span className="ui-label">Degree</span>
+              <select className={fieldClass()} value={degree} onChange={(e) => setDegree(e.target.value)} aria-label="Degree">
+                <option value="">Any degree</option>
+                {degreeGroups.map(([label, list]) => (
+                  <optgroup key={label} label={label}>
+                    {list.map((p) => <option key={programmeTag(p)} value={programmeTag(p)}>{p.label}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
           </>)}
           {shows('extras') && (<>
             <Chips label="Category" options={categoriesOf(DIRECTORY).map((c): [string, string] => [c, c])} on={categories} onPick={(c) => setCategories(flip(categories, c))} />
@@ -99,7 +119,7 @@ export const Explore = (props: Omit<ComponentProps<typeof ExploreGallery>, 'quer
       )}
       <div className="explore-results">
         {shows('degrees') && <ExploreGallery {...props} query={query} kinds={kinds} schools={facultyNames} />}
-        {showsModules && <ModuleGallery semesters={props.semesters} query={query} faculties={facultyNames} levels={levels} sems={sems} />}
+        {showsModules && <ModuleGallery semesters={props.semesters} programmes={programmes} query={query} faculties={facultyNames} levels={levels} sems={sems} tags={tags} degree={degree} />}
         {shows('extras') && <CcaGallery semesters={props.semesters} query={query} categories={categories} residences={residences} faculties={schools} />}
         {domains.length > 0 && <p className="explore-none" role="status">No matches</p>}
       </div>

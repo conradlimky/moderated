@@ -19,6 +19,7 @@ import {
   type GalleryKind,
 } from '../lib/gallery';
 import { ExploreDetailDialog, type ExploreDetail } from './ExploreDetailDialog';
+import { ShowMore, usePage } from './ShowMore';
 
 interface Props {
   majors: Major[];
@@ -70,20 +71,27 @@ export const ExploreGallery = ({
     () => (pathwaysOn ? PATHWAY_INFO.filter((info) => info.kind !== 'noc' && matchesPathwayQuery(info, query)) : []),
     [pathwaysOn, query],
   );
-  // pathways and NOC share one alphabetical list
-  const overseasOrder = useMemo(() => {
-    const labels = [...visiblePathways.map((info) => getPathwayInfo(info.id)?.label ?? info.label), 'NOC'].sort(byLabel);
-    return (label: string) => 10000 + labels.indexOf(label);
-  }, [visiblePathways]);
   const nocPreviews = useMemo(() => buildNocPreviews(majors, majorId), [majors, majorId]);
 
   const nocVisible = pathwaysOn && matchesPathwayQuery({ ...PATHWAY_INFO.find((i) => i.kind === 'noc')!, label: 'NOC' }, query);
   const currentNoc = specialProgrammes.find((p) => p.startsWith('noc-'));
+  // pathways and NOC share one alphabetical list (NOC has no info of its own)
+  const overseas = [
+    ...visiblePathways.map((info) => ({ label: getPathwayInfo(info.id)?.label ?? info.label, info })),
+    ...(nocVisible ? [{ label: 'NOC', info: null }] : []),
+  ].sort((a, b) => byLabel(a.label, b.label));
+
+  // a page of cards at a time, in order: primary majors, second majors and minors, pathways
+  const [count, more] = usePage(JSON.stringify([query, kinds, schools]));
+  const total = visibleMajors.length + visibleSecondary.length + overseas.length;
+  const shownMajors = visibleMajors.slice(0, count);
+  const shownSecondary = visibleSecondary.slice(0, Math.max(0, count - visibleMajors.length));
+  const shownOverseas = overseas.slice(0, Math.max(0, count - visibleMajors.length - visibleSecondary.length));
 
   return (
     <>
         <ul role="list" aria-label="Programmes" className="explore-list">
-          {visibleMajors.map((major) => (
+          {shownMajors.map((major) => (
               <li key={major.id} className="min-w-0">
                 <GalleryCard
                   title={major.label}
@@ -101,7 +109,7 @@ export const ExploreGallery = ({
               </li>
             ))}
 
-          {visibleSecondary.map((programme) => {
+          {shownSecondary.map((programme) => {
               const selected =
                 programme.kind === 'minor' ? minorIds.includes(programme.id) : secondMajorId === programme.id;
               const blockReason = secondarySelectionBlock(programme, { majorId, secondMajorId, minorIds });
@@ -139,13 +147,13 @@ export const ExploreGallery = ({
               );
             })}
 
-          {visiblePathways.map((info) => {
+          {shownOverseas.map(({ info }) => (info ? (() => {
               const selected = specialProgrammes.includes(info.id);
               const otherNoc = info.id.startsWith('noc-')
                 ? specialProgrammes.find((programme) => programme.startsWith('noc-') && programme !== info.id)
                 : undefined;
               return (
-                <li key={info.id} className="min-w-0" style={{ order: overseasOrder(getPathwayInfo(info.id)?.label ?? info.label) }}>
+                <li key={info.id} className="min-w-0">
                   <GalleryCard
                     title={getPathwayInfo(info.id)?.label ?? info.label}
                     typeLabel="Global pathway"
@@ -170,10 +178,8 @@ export const ExploreGallery = ({
                   />
                 </li>
               );
-            })}
-
-          {nocVisible && (
-            <li className="min-w-0" style={{ order: overseasOrder('NOC') }}>
+            })() : (
+            <li key="noc" className="min-w-0">
               <GalleryCard
                 title="NOC"
                 typeLabel="Global pathway"
@@ -195,8 +201,9 @@ export const ExploreGallery = ({
                 }
               />
             </li>
-          )}
+          )))}
         </ul>
+        <ShowMore shown={count} total={total} what="degrees" onMore={more} />
 
       {detail && (
         <ExploreDetailDialog
@@ -222,6 +229,8 @@ export const ExploreGallery = ({
   );
 };
 
+const TAGS_SHOWN = 4;
+
 export const GalleryCard = ({
   title,
   typeLabel,
@@ -231,6 +240,7 @@ export const GalleryCard = ({
   selectedLabel,
   action,
   blockReason,
+  tags = [],
   onDetails,
 }: {
   title: string;
@@ -241,6 +251,8 @@ export const GalleryCard = ({
   selectedLabel?: string;
   action?: ReactNode;
   blockReason?: string;
+  /** shown as chips, the first few and how many more */
+  tags?: string[];
   onDetails: () => void;
 }) => (
   <article
@@ -256,6 +268,12 @@ export const GalleryCard = ({
     </div>
     {faculty && <p className="break-words text-xs leading-snug text-muted">{faculty}</p>}
     {meta && <p className="text-xs leading-snug text-muted">{meta}</p>}
+    {tags.length > 0 && (
+      <ul className="gallery-tags" aria-label="Tags">
+        {tags.slice(0, TAGS_SHOWN).map((t) => <li key={t}>{t}</li>)}
+        {tags.length > TAGS_SHOWN && <li className="more" title={tags.slice(TAGS_SHOWN).join(', ')}>+{tags.length - TAGS_SHOWN}</li>}
+      </ul>
+    )}
     {selected && selectedLabel && (
       <p className="text-xs font-medium text-ink">{selectedLabel}</p>
     )}
