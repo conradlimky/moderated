@@ -1,6 +1,7 @@
 // The Timetable tab: the plan's mods in a term, classes, clashes, locking and hiding, adding and
 // removing mods (the plan follows), saving, estimates and offline. NUSMods is answered from the
 // timetables below (the same for every year, unless a test says otherwise).
+import { inflateRawSync } from 'node:zlib';
 import type { Page, Route } from '@playwright/test';
 import { DEG, expect, planner, planShown, saved, seed, tab, test } from './helpers';
 
@@ -179,6 +180,47 @@ test('the exams view lists exams in order with clashes, and the calendar file do
   expect(text).toContain('SUMMARY:CS2030S Lecture 1');
   expect(text).toContain('DTSTART:20260817T020000Z');
   expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(6 * 13 + 3); // 6 chosen lessons, 13 weeks each, and 3 exams
+});
+
+test('Send to Dateline opens a link with the whole term', async ({ page }) => {
+  await page.addInitScript(() => { HTMLAnchorElement.prototype.click = function () { (window as unknown as { opened: string }).opened = this.href; }; });
+  await answer(page);
+  await start(page, ['CS2030S', 'GEA1000']);
+  await TT(page).getByRole('button', { name: 'Send to Dateline' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Monday of week 1').fill('2026-08-17');
+  await dialog.getByRole('button', { name: 'Send' }).click();
+  await expect(dialog).toHaveCount(0);
+  const link = await page.waitForFunction(() => (window as unknown as { opened?: string }).opened).then((h) => h.jsonValue());
+  expect(link).toMatch(/^dateline:\/\/import\?data=z[\w-]+$/);
+  const { ics } = JSON.parse(inflateRawSync(Buffer.from(link!.split('data=z')[1], 'base64url')).toString());
+  expect(ics).toContain(`X-MODERATED-TERM:${MATRIC}:${SEM}\r\n`);
+  expect(ics).toContain('DTSTART:20260817T020000Z');
+  expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(4 * 13 + 2);
+});
+
+test('Send to Dateline waits for every module, and the file has no term until then', async ({ page }) => {
+  await answer(page);
+  await start(page, ['CS2030S', 'CS1231S']); // CS1231S can't be reached
+  await expect(TT(page).locator('.tt-notes')).toHaveText('Offline: CS1231S');
+  await expect(TT(page).getByRole('button', { name: 'Send to Dateline' })).toBeDisabled();
+  await TT(page).getByRole('button', { name: 'Calendar file' }).click();
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('dialog').getByRole('button', { name: 'Download' }).click()]);
+  expect(await (await file.createReadStream()).toArray().then((b) => Buffer.concat(b).toString())).not.toContain('X-MODERATED-TERM');
+});
+
+test('Send to Dateline needs this year\'s lessons for every module', async ({ page }) => {
+  const send = TT(page).getByRole('button', { name: 'Send to Dateline' });
+  let down = true;
+  await answer(page);
+  // this year's page fails while older years answer
+  await page.route(new RegExp(`/v2/${MATRIC}/modules/CS2030S`), (r) => (down ? r.fulfill({ status: 503, body: '', headers: { 'access-control-allow-origin': '*' } }) : r.fallback()));
+  await start(page, ['CS2030S']);
+  await expect(lesson(page, 'CS2030S Lecture 1,')).toBeVisible();
+  await expect(send).toBeDisabled();
+  down = false;
+  await page.reload();
+  await expect(send).toBeEnabled();
 });
 
 test("last year's lessons are used when this year's aren't published; offline is a warning", async ({ page }) => {

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Keyboard
 import { ayShort } from '@shared/common';
 import { academicTerm, HOME_KEY, readHomeProfile, yearOfStudy } from '@shared/host';
 import { changeLedger, LEDGER_KEY, readLedger, type SyncEntry } from '@shared/moduleSync';
-import { loadTimetable, pruneTimetableCache, searchNusModsModules, TIMETABLE_CACHE_PREFIX, type NusModsModuleSummary, type TimetableLoad } from '@shared/nusmods';
+import { isWholeLoad, loadTimetable, pruneTimetableCache, searchNusModsModules, TIMETABLE_CACHE_PREFIX, type NusModsModuleSummary, type TimetableLoad } from '@shared/nusmods';
 import * as storage from '@shared/storage';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { COURSES, listedUnits } from '../lib/courses';
@@ -27,7 +27,8 @@ import { CommitmentForm, entryLabel } from '../components/CommitmentForm';
 import { changeOverlay, freeSlots, overlayTerm, OVERLAYS_KEY, readOverlays, type Slot } from '../lib/overlays';
 import { deadlinesOf, dueSoon, type Deadline } from '../lib/load';
 import { GRADES_KEY, loadState } from '../lib/grades/state';
-import { downloadFile } from '../lib/download';
+import { downloadFile, openLink } from '../lib/download';
+import { pack } from '../lib/saveLink';
 import { dropChoice, readTimetable, TIMETABLE_KEY, updateChoice, writeTimetable, type ArrangePrefs, type ModChoice, type OwnLesson, type TimetableState } from './state';
 import './timetable.css';
 
@@ -94,9 +95,13 @@ export const TimetableApp = () => {
 
   // each mod's lessons for this term, from NUSMods (kept in the browser, fetched again daily)
   const [loads, setLoads] = useState<Record<string, TimetableLoad | undefined>>({});
+  const loadedFor = useRef('');
   useEffect(() => {
     let live = true;
-    setLoads((was) => Object.fromEntries(allCodes.map((c) => [c, was[c]])));
+    // (a module over two years has other lessons in each)
+    const sameTerm = loadedFor.current === `${ay}:${sem}`;
+    loadedFor.current = `${ay}:${sem}`;
+    setLoads((was) => Object.fromEntries(allCodes.map((c) => [c, sameTerm ? was[c] : undefined])));
     for (const c of allCodes) void loadTimetable(c, ay, sem, { section: saved[c]?.section, own: isOwnModule }).then((r) => { if (live) setLoads((was) => ({ ...was, [c]: r })); });
     return () => { live = false; };
   }, [codes, sections, ay, sem, cacheTick]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -328,18 +333,24 @@ export const TimetableApp = () => {
   // the exams view and the calendar file
   const mode = state.mode ?? 'week';
   const [ownOf, setOwnOf] = useState<SyncEntry | null>(null);
-  const [exporting, setExporting] = useState(false);
-  const downloadIcs = () => {
+  const [exporting, setExporting] = useState<'file' | 'dateline' | null>(null);
+  // a module whose lessons haven't loaded would look dropped in Dateline, and last year's would replace this year's
+  const allLoaded = shown.every((m) => isWholeLoad(loads[m.code]));
+  const termIcs = () => {
     // every commitment time in the term, past ones included
     const others = span ? termCommitments.flatMap((c) => c.entries.flatMap((e) => entryDates(e, c, weeksOf).filter((d) => d >= span.from && d <= span.to).map((date) => ({
-      uid: `${c.id}-${e.id}-${date}`, date, start: e.start, end: e.end, summary: c.role ? `${c.name} (${c.role})` : c.name, location: e.venue,
+      uid: `${c.id}-${e.id}-${date}`, id: `${c.id}-${e.id}`, date, start: e.start, end: e.end, summary: c.role ? `${c.name} (${c.role})` : c.name, location: e.venue,
       description: [typeLabel(c.type), c.org, c.notes].filter(Boolean).join('\n'),
     })))) : [];
-    const ics = toIcs(shown.map((m) => ({
+    return toIcs(shown.map((m) => ({
       code: m.code, title: m.title, lessons: chosenLessons(lessons[m.code], choice[m.code]).map((l) => datedLesson(l, weeks)), exam: exams.find((e) => e.code === m.code),
-    })), start.date, sem, Date.now(), others);
-    downloadFile(`moderated-${termName(year, sem)}-${ay}.ics`, ics, 'text/calendar');
-    setExporting(false);
+    })), start.date, sem, Date.now(), others, allLoaded ? here : undefined);
+  };
+  const exportTerm = () => {
+    const ics = termIcs();
+    if (exporting === 'dateline') void pack({ ics }).then((data) => openLink(`dateline://import?data=${data}`));
+    else downloadFile(`moderated-${termName(year, sem)}-${ay}.ics`, ics, 'text/calendar');
+    setExporting(null);
   };
 
   /** Adds a mod to this term; a mod the plan has in another term can be moved here instead. */
@@ -412,7 +423,8 @@ export const TimetableApp = () => {
           <div className="tt-tools">
             {mode === 'week' && !mobile && <Segmented label="Layout" value={state.flip ? 'rows' : 'columns'} onChange={(v) => save({ ...state, flip: v === 'rows' || undefined })}
               options={[{ id: 'columns', label: 'Columns' }, { id: 'rows', label: 'Rows' }]} />}
-            <Button look="line" icon="calendar" onClick={() => setExporting(true)} disabled={!mods.length && !termCommitments.length}>Calendar file</Button>
+            <Button look="line" icon="calendar" onClick={() => setExporting('file')} disabled={!mods.length && !termCommitments.length}>Calendar file</Button>
+            <Button look="line" icon="share" onClick={() => setExporting('dateline')} disabled={!allLoaded || (!mods.length && !termCommitments.length)}>Send to Dateline</Button>
           </div>
           {mode === 'week' && (
             <WeekPicker weeks={weeks} value={week?.label ?? null} thisWeek={thisWeek?.label ?? null}
@@ -480,8 +492,8 @@ export const TimetableApp = () => {
           onChange={(own) => save(updateChoice(readTimetable(), view, ownOf.code, (c) => ({ ...c, own: own.length ? own : undefined })))} />
       )}
       {exporting && (
-        <ExportDialog term={termName(year, sem)} start={start} onStart={(d) => save({ ...state, weekOne: { ...state.weekOne, [view]: d } })}
-          onClose={() => setExporting(false)} onDownload={downloadIcs} />
+        <ExportDialog to={exporting} term={termName(year, sem)} start={start} onStart={(d) => save({ ...state, weekOne: { ...state.weekOne, [view]: d } })}
+          onClose={() => setExporting(null)} onExport={exportTerm} />
       )}
     </div>
   );
@@ -955,12 +967,12 @@ const ExamList = ({ exams, mods }: { exams: Exam[]; mods: SyncEntry[] }) => {
   );
 };
 
-/** The calendar file: every meeting of the chosen lessons, and the exams, from week 1's Monday. */
-const ExportDialog = ({ term, start, onStart, onClose, onDownload }: {
-  term: string; start: { date: string; estimate: boolean }; onStart: (d: string) => void; onClose: () => void; onDownload: () => void;
+/** The calendar file, or the same sent to Dateline: every meeting of the chosen lessons, and the exams, from week 1's Monday. */
+const ExportDialog = ({ to, term, start, onStart, onClose, onExport }: {
+  to: 'file' | 'dateline'; term: string; start: { date: string; estimate: boolean }; onStart: (d: string) => void; onClose: () => void; onExport: () => void;
 }) => (
-  <Dialog title={`Calendar file for ${term}`} subtitle=".ics" onClose={onClose} size="sm"
-    actions={[{ label: 'Cancel', onClick: onClose, variant: 'secondary' }, { label: 'Download', onClick: onDownload, variant: 'primary' }]}>
+  <Dialog title={to === 'file' ? `Calendar file for ${term}` : `Send ${term} to Dateline`} subtitle={to === 'file' ? '.ics' : undefined} onClose={onClose} size="sm"
+    actions={[{ label: 'Cancel', onClick: onClose, variant: 'secondary' }, { label: to === 'file' ? 'Download' : 'Send', onClick: onExport, variant: 'primary' }]}>
     <label className="ui-label" htmlFor="tt-week1">Monday of week 1{start.estimate ? ' (estimated)' : ''}</label>
     <input id="tt-week1" type="date" className={fieldClass()} value={start.date} onChange={(e) => { if (e.target.value) onStart(e.target.value); }} />
   </Dialog>

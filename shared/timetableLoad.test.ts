@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as storage from './storage';
-import { loadTimetable, pruneTimetableCache, nusmodsYears, TIMETABLE_CACHE_PREFIX } from './nusmods';
+import { isWholeLoad, loadTimetable, pruneTimetableCache, nusmodsYears, TIMETABLE_CACHE_PREFIX } from './nusmods';
 
 const lesson = { classNo: '1', lessonType: 'Lecture', day: 'Monday', startTime: '1000', endTime: '1200', weeks: [1, 2, 3], venue: 'LT19' };
 const page = (sems: number[]) => ({
@@ -51,6 +51,20 @@ describe('timetables from NUSMods', () => {
     expect(await loadTimetable('CS2030S', '2026-2027', 3)).toEqual({ status: 'none', title: 'Programming Methodology II', units: 4 });
     vi.stubGlobal('fetch', nusmods({ '2026-2027': 'offline', '2025-2026': 'offline', '2024-2025': 'offline' }));
     expect(await loadTimetable('MA1521', '2026-2027', 1)).toEqual({ status: 'offline' });
+  });
+
+  it('knows when lessons are missing or from another year', async () => {
+    const whole = async (years: Record<string, number[] | 'offline'>, sem = 1) => {
+      for (const k of storage.keys()) storage.remove(k);
+      vi.stubGlobal('fetch', nusmods(years));
+      return isWholeLoad(await loadTimetable('CS2030S', '2026-2027', sem));
+    };
+    expect(await whole({ '2026-2027': [1] })).toBe(true);
+    expect(await whole({ '2026-2027': [1] }, 3)).toBe(true); // nothing that semester
+    expect(await whole({ '2026-2027': 'offline' })).toBe(false); // older years answer with nothing
+    expect(await whole({ '2026-2027': 'offline', '2025-2026': [1] })).toBe(false);
+    expect(await whole({ '2025-2026': [1] })).toBe(false);
+    expect(isWholeLoad(undefined)).toBe(false);
   });
 
   it('shows what it kept once a day old, and fetches a fresh copy in the background', async () => {

@@ -51,12 +51,29 @@ describe('calendar export', () => {
     expect(new Set(ics.match(/UID:.*/g)).size).toBe(9);
   });
 
+  it('gives every time an ID that stays when its class or date changes, and the term when it is all there', () => {
+    const run = { uid: 'c-e-2026-08-12', id: 'c-e', date: '2026-08-12', start: 600, end: 660, summary: 'Run' };
+    const ids = (text: string) => [...new Set(text.match(/X-MODERATED-ID:.*/g))];
+    expect(ids(ics)).toEqual(['X-MODERATED-ID:CS2030S Lecture', 'X-MODERATED-ID:CS2030S Tutorial', 'X-MODERATED-ID:CS2030S exam']);
+    expect(ics).not.toContain('X-MODERATED-TERM');
+    const term = toIcs([], '2026-08-10', 1, 0, [run], '2026-2027:3');
+    expect(term).toContain('X-WR-CALNAME:Moderated 2026-2027 ST1\r\nX-WR-TIMEZONE:Asia/Singapore\r\nX-MODERATED-TERM:2026-2027:3\r\nLAST-MODIFIED:19700101T000000Z\r\nBEGIN:VEVENT');
+    expect(ids(term)).toEqual(['X-MODERATED-ID:c-e']);
+  });
+
   it('escapes text and folds long lines', () => {
     expect(events[0]).toContain('LOCATION:LT19\\, COM');
     expect(ics.replace(/\r\n /g, '')).toContain('Programming Methodology II\\; with');
     for (const line of ics.split('\r\n')) expect(line.length).toBeLessThanOrEqual(75);
     expect(ics.split('\r\n').some((l) => l.startsWith(' '))).toBe(true);
   });
+});
+
+it('never splits an emoji between two lines', () => {
+  for (let n = 60; n < 75; n++) {
+    const text = toIcs([], '2026-08-10', 1, 0, [{ uid: 'a', date: '2026-08-10', start: 600, end: 660, summary: 'x'.repeat(n) + '🏀' }]);
+    expect(new TextDecoder().decode(new TextEncoder().encode(text)).replace(/\r\n /g, '')).toContain('x🏀');
+  }
 });
 
 describe('exam schedule', () => {

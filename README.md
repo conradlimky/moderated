@@ -87,7 +87,7 @@ it is published to replace the estimate.
   a term isn't published yet). Weeks, classes, clashes, contact hours and colours are pure
   functions in `src/lib/timetable.ts`, with Auto-arrange (a branch-and-bound search for
   clash-free classes that meets the preferences and never moves locked lessons), the calendar
-  file (.ics) and the exam schedule; the choices (classes, locks, hidden mods) are saved
+  file (.ics, also sent to the Dateline app as a link) and the exam schedule; the choices (classes, locks, hidden mods) are saved
   under `moderated.timetable`, so they travel in save links and save files.
 - `src/lib/saveLink.ts`, `src/lib/overlays.ts`: backup and share links, what each choice loads, and
   overlays (other people's plans, drawn in the Planner by `PlanOverlay.tsx` and in the Timetable).

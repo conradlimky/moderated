@@ -561,9 +561,14 @@ export const lessonDates = (l: Lesson, weekOne: string, sem: number) =>
 const icsText = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 /** Lines over 75 characters continue on the next line, after a space (RFC 5545). */
 const fold = (line: string): string => {
-  const parts = [line.slice(0, 75)];
-  for (let i = 75; i < line.length; i += 74) parts.push(' ' + line.slice(i, i + 74));
-  return parts.join('\r\n');
+  const parts: string[] = [];
+  for (let i = 0; i < line.length;) {
+    let end = i + (i ? 74 : 75);
+    if (/[\uD800-\uDBFF]/.test(line[end - 1] ?? '') && end < line.length) end -= 1; // an emoji stays whole
+    parts.push(line.slice(i, end));
+    i = end;
+  }
+  return parts.join('\r\n ');
 };
 /** Singapore time (UTC+8, no daylight saving) to an iCalendar UTC stamp. */
 const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -571,24 +576,26 @@ const sgt = (date: string, min: number) => Date.parse(`${date}T00:00:00+08:00`) 
 
 export interface IcsMod { code: string; title: string; lessons: Lesson[]; exam?: { date: string; duration: number } }
 /** Any other event on a date (a commitment's), times in minutes after midnight, Singapore time. */
-export interface IcsEvent { uid: string; date: string; start: number; end: number; summary: string; location?: string; description?: string }
-/** An iCalendar file: one event for each meeting of each chosen lesson, each exam, and each other event. */
-export const toIcs = (mods: IcsMod[], weekOne: string, sem: number, now = Date.now(), others: IcsEvent[] = []): string => {
+export interface IcsEvent { uid: string; /** the same for every date, and when the time moves */ id?: string; date: string; start: number; end: number; summary: string; location?: string; description?: string }
+/** An iCalendar file: one event for each meeting of each chosen lesson, each exam, and each other event.
+ * Give the term ("2026-2027:1") only when nothing in it is missing: Dateline removes what isn't in the file. */
+export const toIcs = (mods: IcsMod[], weekOne: string, sem: number, now = Date.now(), others: IcsEvent[] = [], term?: string): string => {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Moderated//Timetable//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
-  const event = (uid: string, start: number, end: number, summary: string, location: string, description: string) => lines.push(
+  if (term) lines.push(`X-WR-CALNAME:Moderated ${term.split(':')[0]} ${['S1', 'S2', 'ST1', 'ST2'][+term.split(':')[1] - 1]}`, 'X-WR-TIMEZONE:Asia/Singapore', `X-MODERATED-TERM:${term}`, `LAST-MODIFIED:${stamp(now)}`);
+  const event = (uid: string, id: string, start: number, end: number, summary: string, location: string, description: string) => lines.push(
     'BEGIN:VEVENT', `UID:${uid}@moderated`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
-    `SUMMARY:${icsText(summary)}`, ...(location ? [`LOCATION:${icsText(location)}`] : []), `DESCRIPTION:${icsText(description)}`, 'END:VEVENT');
+    `SUMMARY:${icsText(summary)}`, ...(location ? [`LOCATION:${icsText(location)}`] : []), `DESCRIPTION:${icsText(description)}`, `X-MODERATED-ID:${icsText(id)}`, 'END:VEVENT');
   for (const m of mods) {
     for (const l of m.lessons) for (const date of lessonDates(l, weekOne, sem)) {
-      event(`${m.code}-${l.lessonType}-${l.classNo}-${date}-${l.start}`.replace(/\s+/g, ''), sgt(date, l.start), sgt(date, l.end),
+      event(`${m.code}-${l.lessonType}-${l.classNo}-${date}-${l.start}`.replace(/\s+/g, ''), `${m.code} ${l.lessonType}`, sgt(date, l.start), sgt(date, l.end),
         `${m.code} ${l.lessonType} ${l.classNo}`, l.venue, m.title);
     }
     if (m.exam) {
       const start = Date.parse(m.exam.date);
-      event(`${m.code}-exam-${m.exam.date.slice(0, 10)}`, start, start + m.exam.duration * 60_000, `${m.code} Exam`, '', m.title);
+      event(`${m.code}-exam-${m.exam.date.slice(0, 10)}`, `${m.code} exam`, start, start + m.exam.duration * 60_000, `${m.code} Exam`, '', m.title);
     }
   }
-  for (const o of others) event(o.uid, sgt(o.date, o.start), sgt(o.date, o.end), o.summary, o.location ?? '', o.description ?? '');
+  for (const o of others) event(o.uid, o.id ?? o.uid, sgt(o.date, o.start), sgt(o.date, o.end), o.summary, o.location ?? '', o.description ?? '');
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n') + '\r\n';
 };

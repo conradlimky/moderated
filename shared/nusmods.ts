@@ -261,11 +261,14 @@ export interface ModuleTimetable {
   fetchedAt: number;
 }
 export type TimetableLoad =
-  | { status: 'ok'; data: ModuleTimetable; offline: boolean }
+  | { status: 'ok'; data: ModuleTimetable; offline: boolean; /** something asked of NUSMods got no answer */ missed?: true }
   /** NUSMods has no lessons for this mod in this semester in any recent year */
-  | { status: 'none'; title?: string; units?: number }
+  | { status: 'none'; title?: string; units?: number; missed?: true }
   /** NUSMods can't be reached and nothing is kept for this mod */
   | { status: 'offline' };
+
+/** Whether these are the lessons of the year asked for, with nothing left out. */
+export const isWholeLoad = (load: TimetableLoad | undefined) => !!load && load.status !== 'offline' && !load.missed && !(load.status === 'ok' && load.data.estimate);
 
 /** Kept a day, then fetched again in the background. Left out of save links (`moderated.list.`). */
 export const TIMETABLE_CACHE_PREFIX = 'moderated.list.module.';
@@ -333,27 +336,27 @@ const sectionsIn = async (code: string, ay: string, semester: number, title: str
  * are modules of their own (the planner's catalogue). */
 export const loadTimetable = async (code: string, ay: string, semester: number, opts: { section?: string; own?: (code: string) => boolean } = {}): Promise<TimetableLoad> => {
   const c = code.trim().toUpperCase();
-  let reached = false, offline = false, title: string | undefined, units: number | undefined;
+  let reached = false, offline = false, missed: { missed?: true } = {}, title: string | undefined, units: number | undefined;
   for (const year of nusmodsYears(ay)) {
     let got: { year: CachedYear; offline: boolean };
-    try { got = await yearOf(year, c); } catch (e) { if (e instanceof Offline) { offline = true; continue; } throw e; }
+    try { got = await yearOf(year, c); } catch (e) { if (e instanceof Offline) { offline = true; missed = { missed: true }; continue; } throw e; }
     reached = true;
     offline ||= got.offline;
     title ??= got.year.title; units ??= got.year.units;
     const sem = got.year.sems?.find((s) => s.semester === semester);
     const base = { title: got.year.title ?? c, units: got.year.units ?? 0, acadYear: year, estimate: year !== ay, fetchedAt: got.year.t };
     if (sem && (sem.timetable?.length || sem.examDate)) {
-      if (sem.timetable?.length || !got.year.title) return { status: 'ok', offline, data: { code: c, semester: sem, ...base } };
+      if (sem.timetable?.length || !got.year.title) return { status: 'ok', offline, ...missed, data: { code: c, semester: sem, ...base } };
     }
     if (got.year.title) {
       let secs: Awaited<ReturnType<typeof sectionsIn>> = [];
-      try { secs = await sectionsIn(c, year, semester, got.year.title, opts.own ?? (() => false)); } catch (e) { if (!(e instanceof Offline)) throw e; offline = true; }
+      try { secs = await sectionsIn(c, year, semester, got.year.title, opts.own ?? (() => false)); } catch (e) { if (!(e instanceof Offline)) throw e; offline = true; missed = { missed: true }; }
       const pick = secs.find((x) => x.code === opts.section) ?? secs[0];
-      if (pick) return { status: 'ok', offline, data: { code: pick.code, sections: secs.map((x) => x.code), semester: { ...pick.sem, examDate: pick.sem.examDate ?? sem?.examDate, examDuration: pick.sem.examDuration ?? sem?.examDuration }, ...base } };
-      if (sem?.examDate) return { status: 'ok', offline, data: { code: c, semester: sem, ...base } };
+      if (pick) return { status: 'ok', offline, ...missed, data: { code: pick.code, sections: secs.map((x) => x.code), semester: { ...pick.sem, examDate: pick.sem.examDate ?? sem?.examDate, examDuration: pick.sem.examDuration ?? sem?.examDuration }, ...base } };
+      if (sem?.examDate) return { status: 'ok', offline, ...missed, data: { code: c, semester: sem, ...base } };
     }
   }
-  return reached ? { status: 'none', title, units } : { status: 'offline' };
+  return reached ? { status: 'none', title, units, ...missed } : { status: 'offline' };
 };
 
 /** Forget kept timetables older than a month, so the browser's storage doesn't fill up. */
