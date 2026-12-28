@@ -197,3 +197,14 @@ export const simulate = (bids: Bid[], chances: (number | undefined)[], opts: { h
     all: allWins / runs,
   };
 };
+
+/** A bid's row in the report: its module's (or section's) class whose number is the bid's, the one
+ * starting with its lesson type's letter when several end so; a module with one class, that class. */
+export const rowOf = (report: Record<string, Record<string, DemandRow>> | undefined, b: Bid): DemandRow | undefined => {
+  const classes = report?.[b.variant ?? b.code] ?? report?.[b.code];
+  if (!classes) return undefined;
+  const names = Object.keys(classes);
+  const ends = b.classNo ? names.filter((n) => n === b.classNo || (n.endsWith(b.classNo!) && /^[A-Z]+$/.test(n.slice(0, -b.classNo!.length)))) : [];
+  const name = ends.length > 1 ? ends.find((n) => n[0] === b.lessonType?.[0]) ?? ends[0] : ends[0] ?? (names.length === 1 ? names[0] : undefined);
+  return name ? classes[name] : undefined;
+};

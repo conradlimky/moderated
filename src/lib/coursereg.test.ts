@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RequirementRule } from '@shared/types';
-import { inRound, isTutType, MAX_SCORE, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, simulate, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
+import { inRound, isTutType, MAX_SCORE, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, simulate, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
 import type { Lesson } from './timetable';
 
 const L = (code: string, lessonType: string, classNo: string, day: number, start: number): Lesson =>
@@ -111,5 +111,18 @@ describe('Priority Score and chances', () => {
     expect(clash.slots).toEqual({ A: 1, B: 0 });
     const full = simulate(bids, [1, 1, 1], { held: [], units: () => 4, maxUnits: 26, heldUnits: 24, runs: 10 });
     expect(full.all).toBe(0);
+  });
+});
+
+describe('rowOf', () => {
+  // class names as NUS's report gives them, against NUSMods' class numbers
+  const report = { MA1521: { L1: [1, 2, 3, 0] as const, L2: [4, 5, 6, 0] as const }, ACC1701A: { SA1: [7, 8, 9, 0] as const, SA3: [1, 1, 1, 0] as const }, X1000: { L1: [2, 2, 2, 0] as const } };
+  const b = (code: string, classNo?: string, lessonType?: string, variant?: string) => ({ code, classNo, lessonType, variant, lessons: [], rank: 1, slot: code }) as Bid;
+  it('finds a bid\'s class by its number', () => {
+    expect(rowOf(report as never, b('MA1521', '2', 'Lecture'))).toEqual([4, 5, 6, 0]);
+    expect(rowOf(report as never, b('ACC1701', 'A1', 'Sectional Teaching', 'ACC1701A'))).toEqual([7, 8, 9, 0]);
+    expect(rowOf(report as never, b('X1000'))).toEqual([2, 2, 2, 0]);
+    expect(rowOf(report as never, b('MA1521', '3', 'Lecture'))).toBeUndefined();
+    expect(rowOf(report as never, b('GEA1000', 'D01', 'Tutorial'))).toBeUndefined();
   });
 });

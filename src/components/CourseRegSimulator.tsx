@@ -13,8 +13,8 @@ import { acadYearOf, classesOf, clock, DAY_SHORT, lessonsOf, termKey, termName, 
 import { readTimetable, TIMETABLE_KEY } from '../timetable/state';
 import { RULES } from '../lib/rules';
 import {
-  BIDS, COURSEREG_KEY, inRound, isTutReg, isTutType, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, ROUNDS, simulate, tierOf, winChance,
-  type Bid, type BidOption, type CourseRegState, type DemandData, type DemandRow, type Round, type Slot, type TermChoices,
+  BIDS, COURSEREG_KEY, inRound, isTutReg, isTutType, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, ROUNDS, simulate, tierOf, winChance,
+  type Bid, type BidOption, type CourseRegState, type DemandData, type Round, type Slot, type TermChoices,
 } from '../lib/coursereg';
 import { Button, Dialog, EmptyState, IconButton, PickChip, Segmented, fieldClass } from '../ui';
 
@@ -24,16 +24,6 @@ const BLANK: TermChoices = { extra: [], order: [], allocated: [] };
 let demandFile: Promise<DemandData> | undefined;
 const loadDemand = () => (demandFile ??= import('@shared/data/coursereg/demand.json').then((m) => (m.default ?? m) as unknown as DemandData));
 
-/** A bid's row in the report: its module's (or section's) class whose number is the bid's, the one
- * starting with its lesson type's letter when several end so; a module with one class, that class. */
-const rowOf = (report: Record<string, Record<string, DemandRow>> | undefined, b: Bid): DemandRow | undefined => {
-  const classes = report?.[b.variant ?? b.code] ?? report?.[b.code];
-  if (!classes) return undefined;
-  const names = Object.keys(classes);
-  const ends = b.classNo ? names.filter((n) => n === b.classNo || (n.endsWith(b.classNo!) && /^[A-Z]+$/.test(n.slice(0, -b.classNo!.length)))) : [];
-  const name = ends.length > 1 ? ends.find((n) => n[0] === b.lessonType?.[0]) ?? ends[0] : ends[0] ?? (names.length === 1 ? names[0] : undefined);
-  return name ? classes[name] : undefined;
-};
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 
 /** A module's lessons this term, per variant: its own code, or each section's (ACC1701A, B…). */
