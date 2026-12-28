@@ -191,7 +191,6 @@ export const StudyPlan = ({
                           <div className="plan-gen">
                             {!isReviewMode && <GeneratePlan onUndo={canUndoGenerate ? undoGenerate : undefined} />}
                             <ViewButton on={show === 'commitments'} onChange={(on) => setShow(on ? 'commitments' : 'modules')}>Commitment View</ViewButton>
-                            {!isReviewMode && <CourseRegSimulator semesters={semesters} major={major} secondaries={declaredSecondaries} />}
                           </div>
                         </div>
                         {show === 'commitments' ? <CommitmentStats items={commitments} /> : <StatsSummary
@@ -293,6 +292,7 @@ export const StudyPlan = ({
           </div>
         </PaneOf>
       )}
+      {!isReviewMode && <InTimetable><CourseRegSimulator semesters={semesters} major={major} secondaries={declaredSecondaries} /></InTimetable>}
       <PrintView
         studentName={studentName}
         matricNumber={matricNumber}
@@ -316,6 +316,19 @@ export const StudyPlan = ({
   );
 };
 
+
+/** Draws into the Timetable's slot under Exam View, whenever the Timetable has it on the page. */
+const InTimetable = ({ children }: { children: ReactNode }) => {
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const find = () => setHost((h) => { const el = document.getElementById('tt-coursereg'); return h === el ? h : el; });
+    find();
+    const watch = new MutationObserver(find);
+    watch.observe(document.body, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, []);
+  return host ? createPortal(children, host) : null;
+};
 
 /** Draws into another tab's pane (Progress, Explore) on the same felt board as the Planner. */
 const PaneOf = ({ tab, children }: { tab: Tab; children: ReactNode }) => {

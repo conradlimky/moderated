@@ -17,7 +17,7 @@
  */
 import type { Major, RequirementRule, SecondaryProgramme } from '@shared/types';
 import { matchesFulfiller } from './studyPlan';
-import { overlaps, type Lesson } from './timetable';
+import { breaksGoals, overlaps, type ArrangeGoals, type Lesson } from './timetable';
 
 export const COURSEREG_KEY = 'moderated.coursereg';
 export const ROUNDS = ['Round 1', 'Round 2', 'Round 3', 'TutReg 1', 'TutReg 2', 'TutReg 3'] as const;
@@ -72,10 +72,12 @@ const clashCount = (o: BidOption, others: Lesson[]) => o.lessons.filter((l) => o
 /** The ranked bids, up to `limit`: each slot's best option first, then the options that add most to
  * a slot's chance of a class, so a slot already near certain gets its backups last. `held` are the
  * classes already allocated: an option clashing with one is left out. `chance` gives an option's
- * chance at a place (0-based) in the list. */
-export const rankBids = (slots: Slot[], held: Lesson[], limit = BIDS, chance?: (o: BidOption, place: number) => number | undefined): Bid[] => {
-  // an option's chance at a place in the list (no chance known: an even one)
-  const odds = (o: BidOption, i: number) => chance?.(o, i) ?? 0.5;
+ * chance at a place (0-based) in the list. With `fit` (the timetable considered: `fitShares`), the
+ * Timetable's class goes first, and every option's worth is its chance × its fit. */
+export const rankBids = (slots: Slot[], held: Lesson[], limit = BIDS, chance?: (o: BidOption, place: number) => number | undefined, fit?: Map<BidOption, number>): Bid[] => {
+  // an option's chance at a place in the list (no chance known: an even one), times how well it fits
+  // the timetable when that is considered
+  const odds = (o: BidOption, i: number) => (chance?.(o, i) ?? 0.5) * (fit?.get(o) ?? 1);
   // and lessened by each class picked elsewhere it clashes with, by that class's chance
   const worth = (o: BidOption, i: number, picks: { o: BidOption; i: number }[]) =>
     picks.reduce((w, p) => (o.lessons.some((l) => p.o.lessons.some((x) => overlaps(l, x))) ? w * (1 - odds(p.o, p.i)) : w), odds(o, i));
@@ -88,7 +90,7 @@ export const rankBids = (slots: Slot[], held: Lesson[], limit = BIDS, chance?: (
     const options = s.options.filter((o) => clashCount(o, held) === 0);
     const want = s.preferred === undefined ? undefined : s.options[s.preferred];
     const picks = usable.flatMap((x, j) => (x.pick ? [{ o: x.pick, i: j }] : []));
-    usable.push({ key: s.key, options, want, pick: best(options, i, picks, want)[0] });
+    usable.push({ key: s.key, options, want, pick: fit && want && options.includes(want) ? want : best(options, i, picks, want)[0] });
   });
   // then each slot's other options, likeliest first, judged against every other slot's first choice
   const ordered = usable.map((s, i) => {
@@ -115,10 +117,42 @@ export const rankBids = (slots: Slot[], held: Lesson[], limit = BIDS, chance?: (
   return out;
 };
 
+/** How well each option fits a timetable: of every way to take one option per slot that clashes with
+ * nothing (nor with `held`) and keeps to the student's criteria (none such: that clashes with
+ * nothing), the number holding the option, over the most any option of its slot is in (1: the best
+ * fit, 0: in none). Counting stops after `budget` steps, keeping what it has. Undefined when no way
+ * fits at all. Also gives each option's count and the number of ways (`total`). */
+export const fitShares = (slots: Slot[], held: Lesson[], goals: ArrangeGoals = {}, budget = 200_000): { shares: Map<BidOption, number>; counts: Map<BidOption, number>; total: number } | undefined => {
+  const clash = (a: BidOption, b: BidOption) => a.lessons.some((l) => b.lessons.some((x) => overlaps(l, x)));
+  for (const strict of [true, false]) {
+    const lists = slots.map((s) => s.options.filter((o) => clashCount(o, held) === 0 && !(strict && o.lessons.some((l) => breaksGoals(l, goals)))));
+    if (lists.some((l) => !l.length)) continue;
+    const order = lists.map((_, i) => i).sort((a, b) => lists[a].length - lists[b].length);
+    const counts = new Map<BidOption, number>();
+    const picked: BidOption[] = [];
+    let steps = 0, total = 0;
+    const go = (k: number) => {
+      if (steps++ > budget) return;
+      if (k === order.length) { total++; for (const o of picked) counts.set(o, (counts.get(o) ?? 0) + 1); return; }
+      for (const o of lists[order[k]]) if (!picked.some((p) => clash(p, o))) { picked.push(o); go(k + 1); picked.pop(); }
+    };
+    go(0);
+    if (!total) continue;
+    const shares = new Map<BidOption, number>();
+    slots.forEach((s, i) => {
+      const most = Math.max(...lists[i].map((o) => counts.get(o) ?? 0));
+      for (const o of s.options) shares.set(o, most ? (counts.get(o) ?? 0) / most : 0);
+    });
+    return { shares, counts, total };
+  }
+  return undefined;
+};
+
 /** A term's choices: modules added beside the plan's (substitutes), the student's order of all of
  * them, and what is allocated already: module codes, and `code:lesson type` for a tutorial or lab. */
 export interface TermChoices { extra: string[]; order: string[]; allocated: string[] }
-export interface CourseRegState { round?: Round; term?: string; terms: Record<string, TermChoices> }
+/** `timetable`: rank with the Timetable considered (on unless switched off). */
+export interface CourseRegState { round?: Round; term?: string; timetable?: boolean; terms: Record<string, TermChoices> }
 
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 export const normalizeCourseReg = (v: unknown): CourseRegState => {
@@ -131,6 +165,7 @@ export const normalizeCourseReg = (v: unknown): CourseRegState => {
   return {
     ...(ROUNDS.includes(o.round as Round) ? { round: o.round as Round } : {}),
     ...(typeof o.term === 'string' ? { term: o.term } : {}),
+    ...(typeof o.timetable === 'boolean' ? { timetable: o.timetable } : {}),
     terms,
   };
 };

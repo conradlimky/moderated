@@ -13,7 +13,7 @@ import { acadYearOf, classesOf, clock, DAY_SHORT, lessonsOf, termKey, termName, 
 import { readTimetable, TIMETABLE_KEY } from '../timetable/state';
 import { RULES } from '../lib/rules';
 import {
-  BIDS, COURSEREG_KEY, inRound, isTutReg, isTutType, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, ROUNDS, simulate, standing, tierOf, winChance,
+  BIDS, COURSEREG_KEY, fitShares, inRound, isTutReg, isTutType, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, ROUNDS, simulate, standing, tierOf, winChance,
   type Bid, type BidOption, type CourseRegState, type DemandData, type Round, type Slot, type TermChoices,
 } from '../lib/coursereg';
 import { Button, Dialog, EmptyState, IconButton, PickChip, Segmented, fieldClass } from '../ui';
@@ -112,8 +112,9 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
   useEffect(() => { void loadDemand().then(setDemand); }, []);
   const report = reportFor(demand, `${ay.slice(0, 4)}-${sem}`, round);
 
-  const { bids, held, heldUnits } = useMemo(() => {
-    if (!term) return { bids: [] as Bid[], held: [] as Lesson[], heldUnits: 0 };
+  const considered = state.timetable !== false;
+  const { bids, held, heldUnits, fit } = useMemo(() => {
+    if (!term) return { bids: [] as Bid[], held: [] as Lesson[], heldUnits: 0, fit: undefined };
     const tut = isTutReg(round);
     // TutReg: the modules held (planned ones, and substitutes allocated); CourseReg: the ones still to get
     const mods = tut ? codes.filter((c) => planned.some((m) => m.code === c) || allocated.has(c))
@@ -151,8 +152,10 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
       const row = rowOf(report, { ...o, rank: i + 1, slot: o.code });
       return row ? winChance(standing(priorityScore(tiers[o.code], year, i + 1)), row) : undefined;
     };
-    return { bids: rankBids(slots, held, BIDS, report ? chance : undefined), held, heldUnits };
-  }, [term, round, codes.join(), choices.allocated.join(), loads, saved, report]); // eslint-disable-line react-hooks/exhaustive-deps
+    // with the timetable considered: how well each class fits the clash-free timetables
+    const fit = considered ? fitShares(slots, held, timetable.prefs) : undefined;
+    return { bids: rankBids(slots, held, BIDS, report ? chance : undefined, fit?.shares), held, heldUnits, fit };
+  }, [term, round, codes.join(), choices.allocated.join(), loads, saved, report, considered, timetable.prefs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 4 } }), useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 6 } }));
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -164,6 +167,8 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
   const toggle = (key: string) => change((c) => ({ ...c, allocated: c.allocated.includes(key) ? c.allocated.filter((k) => k !== key) : [...c.allocated, key] }));
   const tut = isTutReg(round);
 
+  // how many of the clash-free timetables hold a bid's class
+  const fitCount = (b: Bid) => [...fit?.counts ?? []].find(([o]) => o.code === b.code && o.variant === b.variant && o.lessonType === b.lessonType && o.classNo === b.classNo)?.[1] ?? 0;
   // the bids' Priority Scores, and a simulation of the round
   const scored = bids.map((b) => ({ ...priorityScore(tiers[b.code], year, b.rank), row: rowOf(report, b) }));
   const unitsOf = (c: string) => planned.find((m) => m.code === c)?.mcs ?? listedUnits(c) ?? 4;
@@ -183,6 +188,7 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
               {terms.map((t) => { const [y, s] = t.split('-').map(Number); return <option key={t} value={t}>{termName(y, s)}</option>; })}
             </select>
             <Segmented label="Round" look="pills" value={round} onChange={(r) => save({ ...state, round: r })} options={ROUNDS.map((r) => ({ id: r, label: r }))} />
+            <PickChip on={considered} onClick={() => save({ ...state, timetable: !considered })}>Consider timetable</PickChip>
           </div>
           <div className="cr-cols">
             <section aria-label="Modules">
@@ -230,7 +236,7 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
                         <span className="cr-rank">{b.rank}</span>
                         <span><b>{b.variant ?? b.code}</b> {b.lessonType && `${typeShort(b.lessonType)} ${b.classNo}`}
                           {result?.bids[i] !== undefined && <span className="cr-chance">{pct(result.bids[i]!)}</span>}</span>
-                        <span className="cr-when">{when(b.lessons)}</span>
+                        <span className="cr-when">{when(b.lessons)}{fit && <> · In {fitCount(b)} of {fit.total} timetables</>}</span>
                         {!tut && (
                           <span className="cr-score">
                             <span title="Priority Score: category × year × rank">Score {s.score} <i>{s.a} × {s.b} × {s.c}</i></span>

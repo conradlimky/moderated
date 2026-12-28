@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RequirementRule } from '@shared/types';
-import { BIDS, inRound, isTutType, MAX_SCORE, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, simulate, standing, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
+import { BIDS, fitShares, inRound, isTutType, MAX_SCORE, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, simulate, standing, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
 import type { Lesson } from './timetable';
 
 const L = (code: string, lessonType: string, classNo: string, day: number, start: number): Lesson =>
@@ -71,6 +71,23 @@ describe('rankBids', () => {
     expect(r.bids).toEqual([0.9994, 1]);
     expect(r.slots).toEqual({ A: 0.9994, B: 1 });
     expect(r.all).toBeCloseTo(0.9994, 10);
+  });
+  it('with the timetable considered: the Timetable\'s class first, then the classes in the most clash-free timetables', () => {
+    // X 1 clashes with Y 1; X 2 clashes with nothing: X 2 is in both timetables, X 1 in one
+    const slots: Slot[] = [
+      { key: 'X', options: [opt('X', '1', 0, 10), opt('X', '2', 1, 10)] },
+      { key: 'Y', options: [opt('Y', '1', 0, 10), opt('Y', '2', 2, 10)], preferred: 1 },
+    ];
+    const fit = fitShares(slots, [])!;
+    expect(fit.total).toBe(3);
+    expect(slots[0].options.map((o) => fit.counts.get(o))).toEqual([1, 2]);
+    expect(slots[0].options.map((o) => fit.shares.get(o))).toEqual([0.5, 1]);
+    expect(rankBids(slots, [], BIDS, undefined, fit.shares).map((b) => `${b.code}${b.classNo}`)).toEqual(['X2', 'Y2', 'X1', 'Y1']);
+    // the criteria count first: with Tuesdays off, X 2 is out
+    const off = fitShares(slots, [], { daysOff: [1] })!;
+    expect(slots[0].options.map((o) => off.counts.get(o) ?? 0)).toEqual([1, 0]);
+    // a slot with nothing that fits: no fit at all
+    expect(fitShares([{ key: 'Z', options: [opt('Z', '1', 0, 10)] }], [L('H', 'Lecture', '1', 0, 10)])).toBeUndefined();
   });
   it('gives later ranks to the module most at risk, not backups for a near-certain one', () => {
     const slots: Slot[] = [

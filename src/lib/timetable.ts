@@ -372,6 +372,9 @@ const longestFree = (runs: [number, number][], start: number, end: number) => {
   return Math.max(best, end - from);
 };
 const freeTimeHit = (l: Lesson, f: FreeTime) => (f.day < 0 || f.day === l.day) && l.start < f.end && f.start < l.end;
+/** A lesson that goes against the student's criteria: on a day off, before the earliest time, after
+ * the latest, or in a time kept free. */
+export const breaksGoals = (l: Lesson, g: ArrangeGoals) => isOutside(l, g) || (!isOnline(l, g) && !!g.daysOff?.includes(l.day));
 const isOutside = (l: Lesson, g: ArrangeGoals) => !isOnline(l, g) && ((g.earliest !== undefined && l.start < g.earliest) || (g.latest !== undefined && l.end > g.latest)
   || !!g.keepFree?.some((f) => freeTimeHit(l, f)));
 

@@ -922,7 +922,7 @@ const AddMod = ({ onAdd, here }: { onAdd: (code: string, title: string) => { mes
 
 
 /** Generate Timetable, at the top right: each press applies a new arrangement; Add criteria, inside it,
- * opens the preferences; Exam View under it. */
+ * opens the preferences; Exam View under it, then the CourseReg Simulator. */
 const Arrange = ({ prefs, onPrefs, onArrange, disabled, onUndo, exams, onExams, types }: {
   prefs: ArrangePrefs; types: string[]; onPrefs: (p: ArrangePrefs) => void; onArrange: () => void; disabled: boolean; onUndo?: () => void;
   exams: boolean; onExams: (on: boolean) => void;
@@ -932,6 +932,8 @@ const Arrange = ({ prefs, onPrefs, onArrange, disabled, onUndo, exams, onExams, 
     <div className="tt-arrange">
       <GenerateBlock label="Generate Timetable" onGenerate={onArrange} disabled={disabled} onUndo={onUndo} criteria={Object.keys(prefs).length} onCriteria={() => setOpen(true)} />
       <ViewButton on={exams} onChange={onExams}>Exam View</ViewButton>
+      {/* the CourseReg Simulator, drawn here by the Planner (it needs the plan's programmes) */}
+      <div id="tt-coursereg" className="tt-coursereg" />
       {open && <Criteria prefs={prefs} onChange={onPrefs} onClose={() => setOpen(false)} types={types} />}
     </div>
   );

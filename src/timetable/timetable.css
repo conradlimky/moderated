@@ -20,6 +20,7 @@
 /* the header: the time card at the left, Generate Timetable and Exam View at the right */
 .tt-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px 16px }
 .tt-arrange { display:inline-grid; justify-items:stretch; gap:8px; position:relative; margin-left:auto }
+.tt-coursereg { display:grid } .tt-coursereg:empty { display:none }
 .tt-card { background:rgb(var(--paper)); border-radius:var(--r); padding:14px; box-shadow:0 2px 0 rgba(0,0,0,.18),0 16px 30px -18px rgba(0,0,0,.6) }
 
 /* the week */

@@ -1,8 +1,8 @@
-// The Planner's CourseReg Simulator: the next term's planned modules ranked for each round, Round 1
+// The CourseReg Simulator (in the Timetable, drawn by the Planner): the next term's planned modules ranked for each round, Round 1
 // kept to programme modules, allocated modules left out (their classes held), TutReg ranking the
 // tutorials and labs, substitutes added, everything saved at once.
 import type { Page, Route } from '@playwright/test';
-import { DEG, expect, planner, saved, seed, test } from './helpers';
+import { DEG, expect, saved, seed, test } from './helpers';
 
 const W = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
 const L = (lessonType: string, classNo: string, day: string, startTime: string, endTime: string) => ({ lessonType, classNo, day, startTime, endTime, weeks: W, venue: 'LT1' });
@@ -25,8 +25,8 @@ test('ranks the next term\'s bids for every round; allocated, substitutes and or
   await seed(page, {
     'moderated.profile': { v: 1, degree: DEG['computer-science'], majorId: 'computer-science', matric: '2026-2027', minorIds: [], pathways: [] },
     'moderated.modules': Object.fromEntries(['CS2030S', 'MA1521', 'GEA1000'].map((c) => [c, entry(c)])),
-  }, '#planner');
-  await planner(page).getByRole('button', { name: 'CourseReg Simulator' }).click();
+  }, '#timetable');
+  await page.locator('#p-timetable').getByRole('button', { name: 'CourseReg Simulator' }).click();
   const D = page.getByRole('dialog', { name: 'CourseReg Simulator' });
   await expect(D).toContainText('Y1S2');
   const bids = D.getByRole('region', { name: 'Bids' }).locator('li');
@@ -77,8 +77,8 @@ test('shows each bid\'s Priority Score and demand; Run simulation gives each bid
   await seed(page, {
     'moderated.profile': { v: 1, degree: DEG['computer-science'], majorId: 'computer-science', matric: '2026-2027', minorIds: [], pathways: [] },
     'moderated.modules': Object.fromEntries(['CS2030S', 'MA1521'].map((c) => [c, entry(c)])),
-  }, '#planner');
-  await planner(page).getByRole('button', { name: 'CourseReg Simulator' }).click();
+  }, '#timetable');
+  await page.locator('#p-timetable').getByRole('button', { name: 'CourseReg Simulator' }).click();
   const D = page.getByRole('dialog', { name: 'CourseReg Simulator' });
   const bids = D.getByRole('region', { name: 'Bids' }).locator('li');
   await expect(bids).toHaveCount(3);
@@ -99,4 +99,27 @@ test('shows each bid\'s Priority Score and demand; Run simulation gives each bid
   const all = Number((await D.getByLabel('Chance of every module').locator('b').innerText()).replace('%', ''));
   expect(all).toBe(await chance('2'));
   await expect(D.getByRole('region', { name: 'Modules' }).locator('li', { hasText: 'MA1521' }).locator('.cr-chance')).toHaveText(await lec('2').locator('.cr-chance').innerText());
+  // with the timetable considered, each bid says how many clash-free timetables hold its class:
+  // MA1521 LEC 1 clashes with CS2030S's only lecture, so it is in none
+  await expect(lec('2')).toContainText('In 1 of 1 timetables');
+  await expect(lec('1')).toContainText('In 0 of 1 timetables');
+  const toggle = D.getByRole('button', { name: 'Consider timetable' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(lec('2')).not.toContainText('timetables');
+  expect(JSON.parse((await saved(page))['moderated.coursereg']).timetable).toBe(false);
+});
+
+test('the simulator\'s button is in the Timetable, also when the Planner was opened first', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-07T10:00:00+08:00'));
+  await answer(page);
+  await seed(page, {
+    'moderated.profile': { v: 1, degree: DEG['computer-science'], majorId: 'computer-science', matric: '2026-2027', minorIds: [], pathways: [] },
+    'moderated.modules': { CS2030S: { code: 'CS2030S', title: PAGES.CS2030S.title, units: 4, year: 1, sem: 2 } },
+  }, '#planner');
+  await expect(page.locator('#p-planner').getByRole('button', { name: 'Generate Plan' })).toBeVisible();
+  await expect(page.locator('#p-planner').getByRole('button', { name: 'CourseReg Simulator' })).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Timetable' }).click();
+  await page.locator('#p-timetable').getByRole('button', { name: 'CourseReg Simulator' }).click();
+  await expect(page.getByRole('dialog', { name: 'CourseReg Simulator' })).toBeVisible();
 });

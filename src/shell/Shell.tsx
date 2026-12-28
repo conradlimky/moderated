@@ -12,7 +12,9 @@ import './shell.css';
  * plan), into their own panes, so the Planner is built whenever either is opened. */
 type Pane = Tab;
 const DRAWN_BY_PLANNER: Pane[] = ['progress', 'explore'];
-const needs = (pane: Pane): Pane[] => (DRAWN_BY_PLANNER.includes(pane) ? [pane, 'planner'] : [pane]);
+/** The Timetable holds a part the Planner draws (the CourseReg Simulator). */
+const NEEDS_PLANNER: Pane[] = [...DRAWN_BY_PLANNER, 'timetable'];
+const needs = (pane: Pane): Pane[] => (NEEDS_PLANNER.includes(pane) ? [pane, 'planner'] : [pane]);
 
 /** Tab bar buttons after the wordmark (which is Home): the long label, and the short one for phones. */
 const BUTTONS: { tab: Tab; label: string; short?: string }[] = [
