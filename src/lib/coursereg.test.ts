@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RequirementRule } from '@shared/types';
-import { inRound, isTutType, MAX_SCORE, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, simulate, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
+import { inRound, isTutType, MAX_SCORE, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, simulate, standing, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
 import type { Lesson } from './timetable';
 
 const L = (code: string, lessonType: string, classNo: string, day: number, start: number): Lesson =>
@@ -81,15 +81,19 @@ describe('Priority Score and chances', () => {
     expect(priorityScore('Elective', 6, 20)).toEqual({ a: 1, b: 4, c: 1, score: 4 });
     expect(priorityScore('College', 4, 1).score).toBe(MAX_SCORE);
   });
-  it('a class nobody was turned away from is certain; a full one goes to higher scores', () => {
-    expect(winChance(10, [150, 75, 75, 0])).toBe(1);
-    expect(winChance(10, [null, 81, 10, 71])).toBeLessThan(0.01);
-    expect(winChance(MAX_SCORE, [null, 81, 10, 71])).toBe(1);
-    const mid = winChance(MAX_SCORE / 2, [150, 159, 150, 9]);
-    expect(mid).toBeGreaterThan(0.99); // 150 places, 158 others each ahead half the time
-    const tight = [winChance(100, [0, 400, 100, 300]), winChance(300, [0, 400, 100, 300]), winChance(500, [0, 400, 100, 300])];
+  it('a class nobody was turned away from is certain; a full one goes to those standing higher in the category', () => {
+    expect(standing({ b: 1, c: 20 })).toBeCloseTo(0.49, 2); // Year 1, rank 1: ahead of about half
+    expect(standing({ b: 4, c: 20 })).toBeCloseTo(0.99, 2);
+    expect(standing({ b: 1, c: 1 })).toBeCloseTo(0.006, 3);
+    expect(winChance(0.1, [150, 75, 75, 0])).toBe(1);
+    expect(winChance(0.1, [null, 81, 10, 71])).toBeLessThan(0.01);
+    expect(winChance(1, [null, 81, 10, 71])).toBe(1);
+    expect(winChance(0.5, [150, 159, 150, 9])).toBeGreaterThan(0.99); // 150 places, 158 others each ahead half the time
+    const tight = [0.2, 0.6, 0.9].map((x) => winChance(x, [0, 400, 100, 300]));
     expect(tight[0]).toBeLessThan(tight[1]);
     expect(tight[1]).toBeLessThan(tight[2]);
+    // the category no longer sinks an elective: a Year 1's first choice among GE bidders
+    expect(winChance(standing(priorityScore('Elective', 1, 1)), [21, 60, 21, 39])).toBe(winChance(standing(priorityScore('Major core', 1, 1)), [21, 60, 21, 39]));
   });
   it('goes by the term\'s own report, else the same semester\'s newest, else the newest; none for TutReg', () => {
     const d: DemandData = { '2025-1': { 1: { A: {} } }, '2025-2': { 1: { B: {} } }, '2026-1': { 1: { C: {} }, 2: { D: {} } } };
@@ -111,6 +115,14 @@ describe('Priority Score and chances', () => {
     expect(clash.slots).toEqual({ A: 1, B: 0 });
     const full = simulate(bids, [1, 1, 1], { held: [], units: () => 4, maxUnits: 26, heldUnits: 24, runs: 10 });
     expect(full.all).toBe(0);
+    // no chance known: taken as won (so A 2 never runs), but no chance shown for it, its module or the list
+    const unknown = simulate(bids, [undefined, 1, 1], { held: [], units: () => 4, maxUnits: 26, heldUnits: 0, runs: 10 });
+    expect(unknown.bids).toEqual([undefined, 1, 0]);
+    expect(unknown.slots).toEqual({ A: 1, B: 1 }); // A 2 has a chance, so A has one
+    expect(unknown.all).toBe(1);
+    const none = simulate([bid('A', '1', 1), bid('B', '1', 2)], [undefined, 1], { held: [], units: () => 4, maxUnits: 26, heldUnits: 0, runs: 10 });
+    expect(none.slots).toEqual({ A: undefined, B: 1 });
+    expect(none.all).toBeUndefined();
   });
 });
 

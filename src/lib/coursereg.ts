@@ -141,14 +141,23 @@ export const reportFor = (data: DemandData, term: string, round: Round) => {
   return pick ? data[pick][r] : undefined;
 };
 
+/** Where a bid stands among bidders of its own category (whom it mostly competes with): the share of
+ * the other bidders' years (1–4) and ranks (1–20), each as likely, whose year × rank it beats, a tie
+ * counting half. */
+export const standing = ({ b, c }: { b: number; c: number }) => {
+  let beaten = 0;
+  for (let y = 1; y <= 4; y++) for (let r = 1; r <= BIDS; r++) beaten += y * r < b * c ? 1 : y * r === b * c ? 0.5 : 0;
+  return beaten / (4 * BIDS);
+};
+
 /** The chance a bid wins its place. Last time, `allocated` places went to the highest scores among
- * the `allocated + quota` bidders the quota decided; each other bidder outscores this one with
- * probability 1 − score / MAX_SCORE, so the bid wins when fewer than `allocated` of them do. */
-export const winChance = (score: number, row: DemandRow) => {
+ * the `allocated + quota` bidders the quota decided; each other bidder, of the same category, comes
+ * ahead with probability 1 − standing, so the bid wins when fewer than `allocated` of them do. */
+export const winChance = (stand: number, row: DemandRow) => {
   const [, , places, turnedAway] = row;
   if (turnedAway <= 0) return 1;
   if (places <= 0) return 0;
-  const others = places + turnedAway - 1, q = Math.min(1, Math.max(0, 1 - score / MAX_SCORE));
+  const others = places + turnedAway - 1, q = Math.min(1, Math.max(0, 1 - stand));
   if (q === 0) return 1;
   if (q === 1) return 0;
   // P(Binomial(others, q) < places), in logs so large classes don't overflow
@@ -170,12 +179,15 @@ export const seeded = (seed: number) => () => {
 
 /** Runs the round `runs` times. Bids are taken in rank order: one already won for its module (or
  * slot) is skipped, as is one clashing with a class won or held, or one past the AU limit; otherwise
- * it wins with its chance (a bid with no chance known wins). Returns how often each bid, each module
- * (or slot) and the whole list came out allocated. */
+ * it wins with its chance. A bid with no chance known (its class isn't in the report) is taken as won,
+ * so the bids after it are judged rightly, and has no chance of its own: undefined, as is a module
+ * none of whose bids has one, and the whole list's when any module has none. Returns how often each
+ * bid, each module (or slot) and the whole list came out allocated. */
 export const simulate = (bids: Bid[], chances: (number | undefined)[], opts: { held: Lesson[]; units: (code: string) => number; maxUnits: number; heldUnits: number; runs?: number; random?: () => number }) => {
   const runs = opts.runs ?? 5000, random = opts.random ?? seeded(bids.length * 7919 + 17);
   const bidWins = bids.map(() => 0), slotWins: Record<string, number> = {};
   const slots = [...new Set(bids.map((b) => b.slot))];
+  const known = (s: string) => bids.some((b, i) => b.slot === s && chances[i] !== undefined);
   let allWins = 0;
   for (let r = 0; r < runs; r++) {
     const won = new Set<string>(), lessons = [...opts.held];
@@ -192,9 +204,9 @@ export const simulate = (bids: Bid[], chances: (number | undefined)[], opts: { h
     if (slots.every((s) => won.has(s))) allWins++;
   }
   return {
-    bids: bidWins.map((n) => n / runs),
-    slots: Object.fromEntries(slots.map((s) => [s, (slotWins[s] ?? 0) / runs])),
-    all: allWins / runs,
+    bids: bidWins.map((n, i) => (chances[i] === undefined ? undefined : n / runs)),
+    slots: Object.fromEntries(slots.map((s) => [s, known(s) ? (slotWins[s] ?? 0) / runs : undefined])),
+    all: slots.every(known) ? allWins / runs : undefined,
   };
 };
 

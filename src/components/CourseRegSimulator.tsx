@@ -13,7 +13,7 @@ import { acadYearOf, classesOf, clock, DAY_SHORT, lessonsOf, termKey, termName, 
 import { readTimetable, TIMETABLE_KEY } from '../timetable/state';
 import { RULES } from '../lib/rules';
 import {
-  BIDS, COURSEREG_KEY, inRound, isTutReg, isTutType, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, ROUNDS, simulate, tierOf, winChance,
+  BIDS, COURSEREG_KEY, inRound, isTutReg, isTutType, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, ROUNDS, simulate, standing, tierOf, winChance,
   type Bid, type BidOption, type CourseRegState, type DemandData, type Round, type Slot, type TermChoices,
 } from '../lib/coursereg';
 import { Button, Dialog, EmptyState, IconButton, PickChip, Segmented, fieldClass } from '../ui';
@@ -162,7 +162,7 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
   const runKey = JSON.stringify([round, bids.map((b) => [b.slot, b.variant, b.classNo]), heldUnits]);
   const [run, setRun] = useState<{ key: string; result: ReturnType<typeof simulate> } | null>(null);
   const result = run?.key === runKey ? run.result : undefined;
-  const runSimulation = () => setRun({ key: runKey, result: simulate(bids, scored.map((s) => (s.row ? winChance(s.score, s.row) : undefined)),
+  const runSimulation = () => setRun({ key: runKey, result: simulate(bids, scored.map((s) => (s.row ? winChance(standing(s), s.row) : undefined)),
     { held, heldUnits, units: unitsOf, maxUnits: RULES.semesterLoad.max }) });
 
   return (
@@ -190,7 +190,7 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
                           {handle}
                           <span className="cr-mod"><b>{c}</b> <span>{titleOf(c)}</span></span>
                           <span className="cr-tier">{tiers[c]}</span>
-                          {result && result.slots[c] !== undefined && <span className="cr-chance">{pct(result.slots[c])}</span>}
+                          {result?.slots[c] !== undefined && <span className="cr-chance">{pct(result.slots[c]!)}</span>}
                           {tut
                             ? tutTypes.map((t) => <PickChip key={t} on={allocated.has(`${c}:${t}`)} onClick={() => toggle(`${c}:${t}`)} title={`${t} allocated`}>{typeShort(t)}</PickChip>)
                             : <PickChip on={allocated.has(c)} onClick={() => toggle(c)}>Allocated</PickChip>}
@@ -208,7 +208,7 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
               {report && bids.length > 0 && !pending && (
                 <div className="cr-run">
                   <Button look="pin" onClick={runSimulation}>Run simulation</Button>
-                  {result && <span className="cr-all" aria-label="Chance of every module">All modules <b>{pct(result.all)}</b></span>}
+                  {result?.all !== undefined && <span className="cr-all" aria-label="Chance of every module">All modules <b>{pct(result.all)}</b></span>}
                 </div>
               )}
               {offline.length > 0 && <p className="cr-warn">Offline: {offline.join(', ')}</p>}
@@ -221,7 +221,7 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
                       <li key={b.rank}>
                         <span className="cr-rank">{b.rank}</span>
                         <span><b>{b.variant ?? b.code}</b> {b.lessonType && `${typeShort(b.lessonType)} ${b.classNo}`}
-                          {result && <span className="cr-chance">{pct(result.bids[i])}</span>}</span>
+                          {result?.bids[i] !== undefined && <span className="cr-chance">{pct(result.bids[i]!)}</span>}</span>
                         <span className="cr-when">{when(b.lessons)}</span>
                         {!tut && (
                           <span className="cr-score">
