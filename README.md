@@ -36,6 +36,7 @@ single-file build (`#preset=`) and the planner's share links (`#i=`, `#import=`)
 | `npm test` | The unit tests (vitest): every degree, college and programme is checked end to end |
 | `npm run test:e2e` | The browser checks (Playwright), on their own server at port 5181 |
 | `npm run update-data` | Rebuilds `shared/data/courses.json` from NUSMods (see below) |
+| `npm run update-travel` | Rebuilds `shared/data/travel.json`: venue places (NUSMods), shuttle bus stops (OpenStreetMap) and services, for the Timetable's far-apart warning |
 | `npm run check-unused` | Fails on dead code: a file nothing imports, or an export used nowhere |
 | `npm run check-terms` | Fails if the app's own text says "course", "MC", "CAP", or "module" outside the name Module Planner (the glossary in `CLAUDE.md`). Text from NUSMods is left as NUS wrote it |
 
@@ -132,3 +133,7 @@ it is published to replace the estimate.
 - `scripts/`: `update-data.ts`, `check-unused.ts`, `check-terms.ts`, and `data-age.ts` (the
   dev server's warning about old data).
 - `e2e/`: the Playwright checks.
+
+## Credits
+
+Shuttle bus stop locations in `shared/data/travel.json` are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the Open Database Licence. Venue locations come from [NUSMods](https://github.com/nusmodifications/nusmods); bus routes and frequencies from NUS University Campus Infrastructure.

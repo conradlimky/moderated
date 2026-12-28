@@ -16,6 +16,7 @@ const PAGES: Record<string, { title: string; lessons: ReturnType<typeof L>[]; ex
   MA1521: { title: 'Calculus for Computing', exam: '2026-11-28T01:00:00.000Z', lessons: [
     L('Lecture', '1', 'Monday', '1100', '1300'), L('Lecture', '2', 'Tuesday', '1000', '1200'), L('Tutorial', '3', 'Thursday', '1600', '1700')] },
   GEA1000: { title: 'Quantitative Reasoning with Data', exam: '2026-11-26T05:00:00.000Z', lessons: [L('Tutorial', 'E1', 'Friday', '1000', '1300')] },
+  UTC1102: { title: 'Asking Questions', exam: '2026-11-27T05:00:00.000Z', lessons: [L('Seminar', '1', 'Friday', '1300', '1500', 'LT27')] },
 };
 const page_ = (code: string) => ({
   moduleCode: code, title: PAGES[code].title, moduleCredit: '4',
@@ -37,6 +38,12 @@ const start = async (page: Page, codes: string[]) => seed(page, {
 }, '#timetable');
 const TT = (page: Page) => page.locator('#p-timetable');
 const lesson = (page: Page, label: string) => TT(page).getByRole('button', { name: new RegExp(`^${label}`) });
+
+test('back-to-back lessons too far apart are warned of', async ({ page }) => {
+  await answer(page);
+  await start(page, ['GEA1000', 'UTC1102']);
+  await expect(TT(page).locator('.tt-notes')).toContainText(/Far apart: GEA1000 to UTC1102, Fri 13:00, \d+ min/);
+});
 
 test('choose classes: clashes, alternatives, locking, hiding, saved at once', async ({ page }) => {
   await answer(page);

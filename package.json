@@ -18,7 +18,8 @@
     "check-terms": "tsx scripts/check-terms.ts",
     "test:e2e": "playwright test",
     "update-ccas": "tsx scripts/update-ccas.ts",
-    "update-demand": "tsx scripts/update-demand.ts"
+    "update-demand": "tsx scripts/update-demand.ts",
+    "update-travel": "tsx scripts/update-travel.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

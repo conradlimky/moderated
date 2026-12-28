@@ -26,6 +26,7 @@ import {
 import { CommitmentForm, entryLabel } from '../components/CommitmentForm';
 import { changeOverlay, freeSlots, overlayTerm, OVERLAYS_KEY, readOverlays, type Slot } from '../lib/overlays';
 import { deadlinesOf, dueSoon, type Deadline } from '../lib/load';
+import { tightTravel } from '../lib/travel';
 import { GRADES_KEY, loadState } from '../lib/grades/state';
 import { downloadFile, openLink } from '../lib/download';
 import { pack } from '../lib/saveLink';
@@ -173,6 +174,7 @@ export const TimetableApp = () => {
     return r?.status === 'ok' && r.data.semester.examDate ? [{ code: m.code, date: r.data.semester.examDate, duration: r.data.semester.examDuration ?? 120 }] : [];
   });
   const examClash = examClashes(exams);
+  const trips = tightTravel(onGrid);
   const au = mods.reduce((n, m) => n + (m.units || 0), 0);
 
   // the lesson clicked: its other classes show faintly until one is picked
@@ -453,7 +455,7 @@ export const TimetableApp = () => {
         </section>
 
         <section className="tt-side" aria-label="Modules this term">
-          <Warnings offline={offline.map((m) => m.code)} none={none.map((m) => m.code)} examClashes={examClash} />
+          <Warnings offline={offline.map((m) => m.code)} none={none.map((m) => m.code)} examClashes={examClash} trips={trips} />
           {mods.length > 0 && <h3 className="tt-side-head">Modules</h3>}
           <div className="tt-side-cards">
             {mods.map((m) => (
@@ -500,13 +502,14 @@ export const TimetableApp = () => {
 };
 
 /** Warnings, the first line of the tools: modules NUSMods can't be reached for, modules with no
- * lessons this semester, and exam clashes. Lesson clashes show on the grid. */
-const Warnings = ({ offline, none, examClashes: examPairs }: { offline: string[]; none: string[]; examClashes: [Exam, Exam][] }) => {
+ * lessons this semester, exam clashes, and back-to-back lessons too far apart. Lesson clashes show on the grid. */
+const Warnings = ({ offline, none, examClashes: examPairs, trips }: { offline: string[]; none: string[]; examClashes: [Exam, Exam][]; trips: [Lesson, Lesson, number][] }) => {
   const list = (codes: string[]) => codes.join(', ');
   const notes = [
     offline.length && `Offline: ${list(offline)}`,
     none.length && `No lessons this semester: ${list(none)}`,
     ...examPairs.map(([a, b]) => `Exam clash: ${a.code} and ${b.code}, ${examLabel(a)}`),
+    ...trips.map(([a, b, t]) => `Far apart: ${a.variant ?? a.code} to ${b.variant ?? b.code}, ${DAY_SHORT[b.day]} ${clock(b.start)}, ${t} min`),
   ].filter((x): x is string => !!x);
   if (!notes.length) return null;
   return <ul className="tt-notes">{notes.map((n) => <li key={n} role="alert"><Icon name="warn" /> {n}</li>)}</ul>;
