@@ -1,0 +1,68 @@
+// The Planner's CourseReg Simulator: the next term's planned modules ranked for each round, Round 1
+// kept to programme modules, allocated modules left out (their classes held), TutReg ranking the
+// tutorials and labs, substitutes added, everything saved at once.
+import type { Page, Route } from '@playwright/test';
+import { DEG, expect, planner, saved, seed, test } from './helpers';
+
+const W = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+const L = (lessonType: string, classNo: string, day: string, startTime: string, endTime: string) => ({ lessonType, classNo, day, startTime, endTime, weeks: W, venue: 'LT1' });
+const PAGES: Record<string, { title: string; lessons: ReturnType<typeof L>[] }> = {
+  CS2030S: { title: 'Programming Methodology II', lessons: [L('Lecture', '1', 'Monday', '1000', '1200'), L('Laboratory', '10A', 'Friday', '1400', '1600'), L('Laboratory', '10B', 'Tuesday', '1400', '1600')] },
+  MA1521: { title: 'Calculus for Computing', lessons: [L('Lecture', '1', 'Monday', '1100', '1300'), L('Lecture', '2', 'Tuesday', '1000', '1200'), L('Tutorial', '3', 'Thursday', '1600', '1700')] },
+  GEA1000: { title: 'Quantitative Reasoning with Data', lessons: [L('Tutorial', 'E1', 'Friday', '1000', '1300')] },
+  CS2040S: { title: 'Data Structures and Algorithms', lessons: [L('Lecture', '1', 'Wednesday', '1000', '1200')] },
+};
+const answer = (page: Page) => page.route(/api\.nusmods\.com\/v2\/[\d-]+\/modules\/[^/]+\.json$/, (r: Route) => {
+  const code = r.request().url().match(/modules\/([^/]+)\.json$/)![1];
+  if (!PAGES[code]) return r.fulfill({ status: 404, json: {}, headers: { 'access-control-allow-origin': '*' } });
+  return r.fulfill({ json: { moduleCode: code, title: PAGES[code].title, moduleCredit: '4', semesterData: [{ semester: 2, timetable: PAGES[code].lessons }] }, headers: { 'access-control-allow-origin': '*' } });
+});
+
+test('ranks the next term\'s bids for every round; allocated, substitutes and order saved', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-07T10:00:00+08:00'));
+  await answer(page);
+  const entry = (code: string) => ({ code, title: PAGES[code].title, units: 4, year: 1, sem: 2 });
+  await seed(page, {
+    'moderated.profile': { v: 1, degree: DEG['computer-science'], majorId: 'computer-science', matric: '2026-2027', minorIds: [], pathways: [] },
+    'moderated.modules': Object.fromEntries(['CS2030S', 'MA1521', 'GEA1000'].map((c) => [c, entry(c)])),
+  }, '#planner');
+  await planner(page).getByRole('button', { name: 'CourseReg Simulator' }).click();
+  const D = page.getByRole('dialog', { name: 'CourseReg Simulator' });
+  await expect(D).toContainText('Y1S2');
+  const bids = D.getByRole('region', { name: 'Bids' }).locator('li');
+
+  // Round 1: programme modules only (GEA1000 waits); MA1521's lecture that doesn't clash with CS2030S's comes first
+  await expect(bids).toHaveCount(3);
+  await expect(bids.nth(0)).toContainText('CS2030S LEC 1');
+  await expect(bids.nth(1)).toContainText('MA1521 LEC 2');
+  await expect(bids.nth(2)).toContainText('MA1521 LEC 1');
+
+  // Round 2 adds GEA1000
+  await D.getByRole('button', { name: 'Round 2' }).click();
+  await expect(bids).toHaveCount(4);
+  await expect(D.getByRole('region', { name: 'Bids' })).toContainText('GEA1000');
+
+  // allocated: left out, and its lecture is held, so MA1521 LEC 1 (clashing with it) goes
+  await D.getByRole('region', { name: 'Modules' }).locator('li', { hasText: 'CS2030S' }).getByRole('button', { name: 'Allocated' }).click();
+  await expect(bids).toHaveCount(2);
+  await expect(D.getByRole('region', { name: 'Bids' })).not.toContainText('CS2030S');
+  await expect(D.getByRole('region', { name: 'Bids' })).not.toContainText('MA1521 LEC 1');
+
+  // a substitute from NUSMods search joins the list
+  await D.getByLabel('Add module').fill('CS2040');
+  await D.getByRole('button', { name: /CS2040S/ }).first().click();
+  await expect(D.getByRole('region', { name: 'Modules' })).toContainText('CS2040S');
+  await expect(D.getByRole('region', { name: 'Bids' })).toContainText('CS2040S LEC 1');
+
+  // TutReg: the tutorials and labs of the modules held
+  await D.getByRole('button', { name: 'TutReg 1' }).click();
+  await expect(D.getByRole('region', { name: 'Bids' })).toContainText('CS2030S LAB 10A');
+  await expect(D.getByRole('region', { name: 'Bids' })).toContainText('MA1521 TUT 3');
+  await expect(D.getByRole('region', { name: 'Bids' })).not.toContainText('CS2040S');
+  await D.getByRole('region', { name: 'Modules' }).locator('li', { hasText: 'MA1521' }).getByRole('button', { name: 'TUT' }).click();
+  await expect(D.getByRole('region', { name: 'Bids' })).not.toContainText('MA1521 TUT');
+
+  const kept = JSON.parse((await saved(page))['moderated.coursereg']);
+  expect(kept.round).toBe('TutReg 1');
+  expect(kept.terms['1-2']).toMatchObject({ extra: ['CS2040S'], allocated: ['CS2030S', 'MA1521:Tutorial'] });
+});

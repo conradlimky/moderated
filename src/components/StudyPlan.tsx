@@ -11,6 +11,7 @@ import { CommitmentStats, StatsSummary } from './StatsSummary';
 import { COMMITMENTS_KEY, readCommitments } from '../lib/commitments';
 import { SemesterGrid } from './SemesterGrid';
 import { CommitmentPlan } from './CommitmentPlan';
+import { CourseRegSimulator } from './CourseRegSimulator';
 import { ViewButton } from '../ui';
 import { doubleCountCourses, doubleCountedUnits } from './DoubleCountPanel';
 import { Dialog } from './Dialog';
@@ -190,6 +191,7 @@ export const StudyPlan = ({
                           <div className="plan-gen">
                             {!isReviewMode && <GeneratePlan onUndo={canUndoGenerate ? undoGenerate : undefined} />}
                             <ViewButton on={show === 'commitments'} onChange={(on) => setShow(on ? 'commitments' : 'modules')}>Commitment View</ViewButton>
+                            {!isReviewMode && <CourseRegSimulator semesters={semesters} major={major} secondaries={declaredSecondaries} />}
                           </div>
                         </div>
                         {show === 'commitments' ? <CommitmentStats items={commitments} /> : <StatsSummary
