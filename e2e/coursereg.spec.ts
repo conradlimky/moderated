@@ -66,3 +66,36 @@ test('ranks the next term\'s bids for every round; allocated, substitutes and or
   expect(kept.round).toBe('TutReg 1');
   expect(kept.terms['1-2']).toMatchObject({ extra: ['CS2040S'], allocated: ['CS2030S', 'MA1521:Tutorial'] });
 });
+
+test('shows each bid\'s Priority Score and demand; Run simulation gives each bid\'s chance', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-07T10:00:00+08:00'));
+  await answer(page);
+  // NUS's report for this round (Round 1), as update-demand saves it: MA1521 LEC 2 is wanted by far more than it holds
+  const demand = { '2026-1': { 1: { CS2030S: { L1: [300, 120, 120, 0] }, MA1521: { L1: [200, 150, 150, 0], L2: [null, 400, 100, 300] } } } };
+  await page.route(/coursereg\/demand\.json/, (r) => r.fulfill({ contentType: 'text/javascript', body: `export default ${JSON.stringify(demand)}` }));
+  const entry = (code: string) => ({ code, title: PAGES[code].title, units: 4, year: 1, sem: 2 });
+  await seed(page, {
+    'moderated.profile': { v: 1, degree: DEG['computer-science'], majorId: 'computer-science', matric: '2026-2027', minorIds: [], pathways: [] },
+    'moderated.modules': Object.fromEntries(['CS2030S', 'MA1521'].map((c) => [c, entry(c)])),
+  }, '#planner');
+  await planner(page).getByRole('button', { name: 'CourseReg Simulator' }).click();
+  const D = page.getByRole('dialog', { name: 'CourseReg Simulator' });
+  const bids = D.getByRole('region', { name: 'Bids' }).locator('li');
+  await expect(bids).toHaveCount(3);
+  // Year 1, Major core (6), rank 1 (20)
+  await expect(bids.nth(0)).toContainText('Score 120');
+  await expect(bids.nth(0)).toContainText('6 × 1 × 20');
+  await expect(bids.nth(0)).toContainText('Demand 120 · Vacancy 300');
+  await expect(bids.nth(1)).toContainText('MA1521 LEC 2');
+  await expect(bids.nth(1)).toContainText('Demand 400 · Vacancy Full');
+
+  await D.getByRole('button', { name: 'Run simulation' }).click();
+  await expect(bids.nth(0)).toContainText('100%');
+  // MA1521 LEC 2 is unlikely, and LEC 1 clashes with CS2030S's lecture, won first, so it never comes
+  const chance = async (i: number) => Number((await bids.nth(i).locator('.cr-chance').innerText()).replace('%', ''));
+  expect(await chance(1)).toBeLessThan(20);
+  expect(await chance(2)).toBe(0);
+  const all = Number((await D.getByLabel('Chance of every module').locator('b').innerText()).replace('%', ''));
+  expect(all).toBe(await chance(1));
+  await expect(D.getByRole('region', { name: 'Modules' }).locator('li', { hasText: 'MA1521' }).locator('.cr-chance')).toHaveText(`${await chance(1)}%`);
+});

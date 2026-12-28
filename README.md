@@ -106,6 +106,11 @@ it is published to replace the estimate.
   calendar file.
   The Planner's Commitments view (`src/components/CommitmentPlan.tsx`) shows them term by term,
   with a December and a May–July break column; they never count toward the AU limits.
+- `src/lib/coursereg.ts`, `shared/data/coursereg/demand.json`: the CourseReg Simulator's rules and
+  NUS's Course Class Demand and Allocation Reports (each class's vacancy, demand, allocated and
+  turned away for quota, per term and Select Courses round). NUS's site turns scripts away, so save
+  the undergraduate reports from nus.edu.sg/coursereg/resources.html and run
+  `npm run update-demand -- ~/Downloads/DemandAllocationRptUG_R*.pdf` (`scripts/update-demand.ts`).
 - `src/lib/ccas.ts`, `shared/data/ccas/`: the CCA directory. `nus.json` is made by
   `npm run update-ccas` (`scripts/update-ccas.ts`) from OSA's RAS list (`ras.json`), the sports
   groups (`varsity.json`) and the business clubs (`business.json`), plus NUSync's directory when a

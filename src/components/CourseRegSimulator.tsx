@@ -11,15 +11,30 @@ import { listedUnits } from '../lib/courses';
 import { isSectionCode } from '../lib/variants';
 import { acadYearOf, classesOf, clock, DAY_SHORT, lessonsOf, termKey, termName, typeShort, type Lesson } from '../lib/timetable';
 import { readTimetable, TIMETABLE_KEY } from '../timetable/state';
+import { RULES } from '../lib/rules';
 import {
-  BIDS, COURSEREG_KEY, inRound, isTutReg, isTutType, normalizeCourseReg, ordered, rankBids, ROUNDS, tierOf,
-  type Bid, type BidOption, type CourseRegState, type Round, type Slot, type TermChoices,
+  BIDS, COURSEREG_KEY, inRound, isTutReg, isTutType, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, ROUNDS, simulate, tierOf, winChance,
+  type Bid, type BidOption, type CourseRegState, type DemandData, type DemandRow, type Round, type Slot, type TermChoices,
 } from '../lib/coursereg';
 import { Button, Dialog, EmptyState, IconButton, PickChip, Segmented, fieldClass } from '../ui';
 
 const isOwnModule = (code: string) => listedUnits(code) !== undefined && !isSectionCode(code);
 const readState = () => normalizeCourseReg(storage.readJSON<unknown>(COURSEREG_KEY, null));
 const BLANK: TermChoices = { extra: [], order: [], allocated: [] };
+let demandFile: Promise<DemandData> | undefined;
+const loadDemand = () => (demandFile ??= import('@shared/data/coursereg/demand.json').then((m) => (m.default ?? m) as unknown as DemandData));
+
+/** A bid's row in the report: its module's (or section's) class whose number is the bid's, the one
+ * starting with its lesson type's letter when several end so; a module with one class, that class. */
+const rowOf = (report: Record<string, Record<string, DemandRow>> | undefined, b: Bid): DemandRow | undefined => {
+  const classes = report?.[b.variant ?? b.code] ?? report?.[b.code];
+  if (!classes) return undefined;
+  const names = Object.keys(classes);
+  const ends = b.classNo ? names.filter((n) => n === b.classNo || (n.endsWith(b.classNo!) && /^[A-Z]+$/.test(n.slice(0, -b.classNo!.length)))) : [];
+  const name = ends.length > 1 ? ends.find((n) => n[0] === b.lessonType?.[0]) ?? ends[0] : ends[0] ?? (names.length === 1 ? names[0] : undefined);
+  return name ? classes[name] : undefined;
+};
+const pct = (p: number) => `${Math.round(p * 100)}%`;
 
 /** A module's lessons this term, per variant: its own code, or each section's (ACC1701A, B…). */
 type Variants = { code: string; title: string; variants: { code: string; lessons: Lesson[] }[] };
@@ -101,8 +116,8 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
     return { lessons, variant };
   };
 
-  const bids: Bid[] = useMemo(() => {
-    if (!term) return [];
+  const { bids, held, heldUnits } = useMemo(() => {
+    if (!term) return { bids: [] as Bid[], held: [] as Lesson[], heldUnits: 0 };
     const tut = isTutReg(round);
     // TutReg: the modules held (planned ones, and substitutes allocated); CourseReg: the ones still to get
     const mods = tut ? codes.filter((c) => planned.some((m) => m.code === c) || allocated.has(c))
@@ -134,7 +149,8 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
         slots.push({ key: c, options: options.length ? options : [{ code: c, lessons: [] }], preferred: at < 0 ? undefined : at });
       }
     }
-    return rankBids(slots, held);
+    const heldUnits = tut ? 0 : heldMods.reduce((n, c) => n + (planned.find((m) => m.code === c)?.mcs ?? listedUnits(c) ?? 4), 0);
+    return { bids: rankBids(slots, held), held, heldUnits };
   }, [term, round, codes.join(), choices.allocated.join(), loads, saved]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 4 } }), useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 6 } }));
@@ -146,6 +162,18 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
   };
   const toggle = (key: string) => change((c) => ({ ...c, allocated: c.allocated.includes(key) ? c.allocated.filter((k) => k !== key) : [...c.allocated, key] }));
   const tut = isTutReg(round);
+
+  // NUS's last Demand and Allocation Report for this round, the bids' Priority Scores, and a simulation of the round
+  const [demand, setDemand] = useState<DemandData>({});
+  useEffect(() => { void loadDemand().then(setDemand); }, []);
+  const report = reportFor(demand, `${ay.slice(0, 4)}-${sem}`, round);
+  const scored = bids.map((b) => ({ ...priorityScore(tiers[b.code], year, b.rank), row: rowOf(report, b) }));
+  const unitsOf = (c: string) => planned.find((m) => m.code === c)?.mcs ?? listedUnits(c) ?? 4;
+  const runKey = JSON.stringify([round, bids.map((b) => [b.slot, b.variant, b.classNo]), heldUnits]);
+  const [run, setRun] = useState<{ key: string; result: ReturnType<typeof simulate> } | null>(null);
+  const result = run?.key === runKey ? run.result : undefined;
+  const runSimulation = () => setRun({ key: runKey, result: simulate(bids, scored.map((s) => (s.row ? winChance(s.score, s.row) : undefined)),
+    { held, heldUnits, units: unitsOf, maxUnits: RULES.semesterLoad.max }) });
 
   return (
     <Dialog size="lg" title="CourseReg Simulator" subtitle={term ? termName(year, sem) : undefined} onClose={onClose} actions={[{ label: 'Done', onClick: onClose, variant: 'secondary' }]}>
@@ -172,6 +200,7 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
                           {handle}
                           <span className="cr-mod"><b>{c}</b> <span>{titleOf(c)}</span></span>
                           <span className="cr-tier">{tiers[c]}</span>
+                          {result && result.slots[c] !== undefined && <span className="cr-chance">{pct(result.slots[c])}</span>}
                           {tut
                             ? tutTypes.map((t) => <PickChip key={t} on={allocated.has(`${c}:${t}`)} onClick={() => toggle(`${c}:${t}`)} title={`${t} allocated`}>{typeShort(t)}</PickChip>)
                             : <PickChip on={allocated.has(c)} onClick={() => toggle(c)}>Allocated</PickChip>}
@@ -186,17 +215,33 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
             </section>
             <section aria-label="Bids">
               <h3 className="cr-h">Bids <span>{bids.length}/{BIDS}</span></h3>
+              {report && bids.length > 0 && !pending && (
+                <div className="cr-run">
+                  <Button look="pin" onClick={runSimulation}>Run simulation</Button>
+                  {result && <span className="cr-all" aria-label="Chance of every module">All modules <b>{pct(result.all)}</b></span>}
+                </div>
+              )}
               {offline.length > 0 && <p className="cr-warn">Offline: {offline.join(', ')}</p>}
               {pending ? <EmptyState look="quiet">Loading lessons from NUSMods</EmptyState>
                 : !bids.length ? <EmptyState look="quiet">Nothing to bid for</EmptyState> : (
                 <ol className="cr-bids">
-                  {bids.map((b) => (
-                    <li key={b.rank}>
-                      <span className="cr-rank">{b.rank}</span>
-                      <span><b>{b.variant ?? b.code}</b> {b.lessonType && `${typeShort(b.lessonType)} ${b.classNo}`}</span>
-                      <span className="cr-when">{when(b.lessons)}</span>
-                    </li>
-                  ))}
+                  {bids.map((b, i) => {
+                    const s = scored[i];
+                    return (
+                      <li key={b.rank}>
+                        <span className="cr-rank">{b.rank}</span>
+                        <span><b>{b.variant ?? b.code}</b> {b.lessonType && `${typeShort(b.lessonType)} ${b.classNo}`}
+                          {result && <span className="cr-chance">{pct(result.bids[i])}</span>}</span>
+                        <span className="cr-when">{when(b.lessons)}</span>
+                        {!tut && (
+                          <span className="cr-score">
+                            <span title="Priority Score: category × year × rank">Score {s.score} <i>{s.a} × {s.b} × {s.c}</i></span>
+                            {s.row && <span>Demand {s.row[1]} · Vacancy {s.row[0] ?? 'Full'}</span>}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ol>
               )}
             </section>

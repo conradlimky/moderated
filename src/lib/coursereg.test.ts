@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RequirementRule } from '@shared/types';
-import { inRound, isTutType, normalizeCourseReg, ordered, rankBids, tierOf, type BidOption, type Slot } from './coursereg';
+import { inRound, isTutType, MAX_SCORE, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, simulate, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
 import type { Lesson } from './timetable';
 
 const L = (code: string, lessonType: string, classNo: string, day: number, start: number): Lesson =>
@@ -72,5 +72,44 @@ describe('saved choices', () => {
   });
   it('orders the term\'s modules: the student\'s order, then the rest', () => {
     expect(ordered(['A', 'B', 'C'], ['C', 'X', 'A'])).toEqual(['C', 'A', 'B']);
+  });
+});
+
+describe('Priority Score and chances', () => {
+  it('A × B × C: category, year, rank', () => {
+    expect(priorityScore('Major core', 2, 1)).toEqual({ a: 6, b: 2, c: 20, score: 240 });
+    expect(priorityScore('Elective', 6, 20)).toEqual({ a: 1, b: 4, c: 1, score: 4 });
+    expect(priorityScore('College', 4, 1).score).toBe(MAX_SCORE);
+  });
+  it('a class nobody was turned away from is certain; a full one goes to higher scores', () => {
+    expect(winChance(10, [150, 75, 75, 0])).toBe(1);
+    expect(winChance(10, [null, 81, 10, 71])).toBeLessThan(0.01);
+    expect(winChance(MAX_SCORE, [null, 81, 10, 71])).toBe(1);
+    const mid = winChance(MAX_SCORE / 2, [150, 159, 150, 9]);
+    expect(mid).toBeGreaterThan(0.99); // 150 places, 158 others each ahead half the time
+    const tight = [winChance(100, [0, 400, 100, 300]), winChance(300, [0, 400, 100, 300]), winChance(500, [0, 400, 100, 300])];
+    expect(tight[0]).toBeLessThan(tight[1]);
+    expect(tight[1]).toBeLessThan(tight[2]);
+  });
+  it('goes by the term\'s own report, else the same semester\'s newest, else the newest; none for TutReg', () => {
+    const d: DemandData = { '2025-1': { 1: { A: {} } }, '2025-2': { 1: { B: {} } }, '2026-1': { 1: { C: {} }, 2: { D: {} } } };
+    expect(reportFor(d, '2026-1', 'Round 1')).toEqual({ C: {} });
+    expect(reportFor(d, '2026-2', 'Round 1')).toEqual({ B: {} });
+    expect(reportFor(d, '2027-1', 'Round 2')).toEqual({ D: {} });
+    expect(reportFor(d, '2026-1', 'TutReg 1')).toBeUndefined();
+  });
+  it('simulates the round: a module won once, later bids for it skipped; the whole list\'s chance', () => {
+    const bid = (code: string, classNo: string, rank: number, day = rank): Bid => ({ ...opt(code, classNo, day, 10), rank, slot: code });
+    const bids = [bid('A', '1', 1), bid('B', '1', 2), bid('A', '2', 3)];
+    const r = simulate(bids, [0.5, 1, 1], { held: [], units: () => 4, maxUnits: 26, heldUnits: 0, runs: 4000 });
+    expect(r.bids[0]).toBeCloseTo(0.5, 1);
+    expect(r.bids[2]).toBeCloseTo(0.5, 1); // A 2 only when A 1 was lost
+    expect(r.slots).toEqual({ A: 1, B: 1 });
+    expect(r.all).toBe(1);
+    // a bid clashing with one won is skipped; the AU limit stops the rest
+    const clash = simulate([bid('A', '1', 1, 0), bid('B', '1', 2, 0)], [1, 1], { held: [], units: () => 4, maxUnits: 26, heldUnits: 0, runs: 10 });
+    expect(clash.slots).toEqual({ A: 1, B: 0 });
+    const full = simulate(bids, [1, 1, 1], { held: [], units: () => 4, maxUnits: 26, heldUnits: 24, runs: 10 });
+    expect(full.all).toBe(0);
   });
 });

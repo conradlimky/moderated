@@ -116,3 +116,84 @@ export const normalizeCourseReg = (v: unknown): CourseRegState => {
 /** The term's modules in the student's order: the ones they ordered, then the rest as given. */
 export const ordered = (codes: string[], order: string[]) =>
   [...order.filter((c) => codes.includes(c)), ...codes.filter((c) => !order.includes(c))];
+
+/** NUS's Priority Score, A × B × C, on Moderated's scale (NUS publishes the order, not the figures):
+ * A from the requirement category (College 7 … Elective 1), B the year of study (Year 4 and up: 4),
+ * C from the bid's rank (rank 1: 20 … rank 20: 1). */
+export const priorityScore = (tier: Tier, year: number, rank: number) => {
+  const a = TIERS.length - TIERS.indexOf(tier), b = Math.max(1, Math.min(4, year)), c = Math.max(1, BIDS + 1 - rank);
+  return { a, b, c, score: a * b * c };
+};
+export const MAX_SCORE = TIERS.length * 4 * BIDS;
+
+/** A class in NUS's Demand and Allocation Report: places left (null: full), bids, bids allocated, and
+ * bids turned down because the quota was exceeded. */
+export type DemandRow = [vacancy: number | null, demand: number, allocated: number, quota: number];
+/** term ("2026-1") → round ("1") → code → class → row */
+export type DemandData = Record<string, Record<string, Record<string, Record<string, DemandRow>>>>;
+
+/** The report to go by for a term: its own, else the newest of the same semester, else the newest. */
+export const reportFor = (data: DemandData, term: string, round: Round) => {
+  if (isTutReg(round)) return undefined;
+  const r = round.slice(-1);
+  const terms = Object.keys(data).filter((t) => data[t][r]).sort().reverse();
+  const pick = terms.includes(term) ? term : terms.find((t) => t.slice(-2) === term.slice(-2)) ?? terms[0];
+  return pick ? data[pick][r] : undefined;
+};
+
+/** The chance a bid wins its place. Last time, `allocated` places went to the highest scores among
+ * the `allocated + quota` bidders the quota decided; each other bidder outscores this one with
+ * probability 1 − score / MAX_SCORE, so the bid wins when fewer than `allocated` of them do. */
+export const winChance = (score: number, row: DemandRow) => {
+  const [, , places, turnedAway] = row;
+  if (turnedAway <= 0) return 1;
+  if (places <= 0) return 0;
+  const others = places + turnedAway - 1, q = Math.min(1, Math.max(0, 1 - score / MAX_SCORE));
+  if (q === 0) return 1;
+  if (q === 1) return 0;
+  // P(Binomial(others, q) < places), in logs so large classes don't overflow
+  let logTerm = others * Math.log(1 - q), sum = 0;
+  for (let k = 0; k < places && k <= others; k++) {
+    sum += Math.exp(logTerm);
+    logTerm += Math.log((others - k) / (k + 1)) + Math.log(q / (1 - q));
+  }
+  return Math.min(1, sum);
+};
+
+/** A seeded random number source, so a simulation is the same each time for the same bids. */
+export const seeded = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+/** Runs the round `runs` times. Bids are taken in rank order: one already won for its module (or
+ * slot) is skipped, as is one clashing with a class won or held, or one past the AU limit; otherwise
+ * it wins with its chance (a bid with no chance known wins). Returns how often each bid, each module
+ * (or slot) and the whole list came out allocated. */
+export const simulate = (bids: Bid[], chances: (number | undefined)[], opts: { held: Lesson[]; units: (code: string) => number; maxUnits: number; heldUnits: number; runs?: number; random?: () => number }) => {
+  const runs = opts.runs ?? 5000, random = opts.random ?? seeded(bids.length * 7919 + 17);
+  const bidWins = bids.map(() => 0), slotWins: Record<string, number> = {};
+  const slots = [...new Set(bids.map((b) => b.slot))];
+  let allWins = 0;
+  for (let r = 0; r < runs; r++) {
+    const won = new Set<string>(), lessons = [...opts.held];
+    let units = opts.heldUnits;
+    bids.forEach((b, i) => {
+      if (won.has(b.slot)) return;
+      if (b.lessons.some((l) => lessons.some((x) => overlaps(l, x)))) return;
+      const u = b.slot === b.code ? opts.units(b.code) : 0;
+      if (units + u > opts.maxUnits) return;
+      if (random() >= (chances[i] ?? 1)) return;
+      won.add(b.slot); lessons.push(...b.lessons); units += u; bidWins[i]++;
+    });
+    for (const s of won) slotWins[s] = (slotWins[s] ?? 0) + 1;
+    if (slots.every((s) => won.has(s))) allWins++;
+  }
+  return {
+    bids: bidWins.map((n) => n / runs),
+    slots: Object.fromEntries(slots.map((s) => [s, (slotWins[s] ?? 0) / runs])),
+    all: allWins / runs,
+  };
+};
