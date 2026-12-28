@@ -222,10 +222,14 @@ export const simulate = (bids: Bid[], chances: (number | undefined)[], opts: { h
     for (const s of won) slotWins[s] = (slotWins[s] ?? 0) + 1;
     if (slots.every((s) => won.has(s))) allWins++;
   }
+  // a share won in every run is only as sure as the bids behind it: there, the bid's own chance, a
+  // module's chance of winning any of its bids, and the product of the modules' chances
+  const share = (n: number, sure: number) => (n === runs ? sure : n / runs);
+  const slotSure = (s: string) => 1 - bids.reduce((m, b, i) => (b.slot === s ? m * (1 - (chances[i] ?? 0)) : m), 1);
   return {
-    bids: bidWins.map((n, i) => (chances[i] === undefined ? undefined : n / runs)),
-    slots: Object.fromEntries(slots.map((s) => [s, known(s) ? (slotWins[s] ?? 0) / runs : undefined])),
-    all: slots.every(known) ? allWins / runs : undefined,
+    bids: bidWins.map((n, i) => (chances[i] === undefined ? undefined : share(n, chances[i]!))),
+    slots: Object.fromEntries(slots.map((s) => [s, known(s) ? share(slotWins[s] ?? 0, slotSure(s)) : undefined])),
+    all: slots.every(known) ? share(allWins, slots.reduce((m, s) => m * slotSure(s), 1)) : undefined,
   };
 };
 

@@ -24,7 +24,8 @@ const BLANK: TermChoices = { extra: [], order: [], allocated: [] };
 let demandFile: Promise<DemandData> | undefined;
 const loadDemand = () => (demandFile ??= import('@shared/data/coursereg/demand.json').then((m) => (m.default ?? m) as unknown as DemandData));
 
-const pct = (p: number) => `${Math.round(p * 100)}%`;
+// one decimal place; 100% and 0% only when certain
+const pct = (p: number) => `${(p >= 1 ? 100 : p <= 0 ? 0 : Math.min(99.9, Math.max(0.1, p * 100))).toFixed(1)}%`;
 
 /** A module's lessons this term, per variant: its own code, or each section's (ACC1701A, B…). */
 type Variants = { code: string; title: string; variants: { code: string; lessons: Lesson[] }[] };

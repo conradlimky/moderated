@@ -91,12 +91,12 @@ test('shows each bid\'s Priority Score and demand; Run simulation gives each bid
   await expect(lec('1')).toContainText('Demand 150 · Vacancy 200');
 
   await D.getByRole('button', { name: 'Run simulation' }).click();
-  await expect(bids.nth(0)).toContainText('100%');
+  await expect(bids.nth(0)).toContainText('99.9%');
   // MA1521 LEC 2 is unlikely, and LEC 1 clashes with CS2030S's lecture, won first, so it never comes
   const chance = async (n: string) => Number((await lec(n).locator('.cr-chance').innerText()).replace('%', ''));
   expect(await chance('2')).toBeLessThan(5);
-  expect(await chance('1')).toBe(0);
+  await expect(lec('1').locator('.cr-chance')).toHaveText('0.0%');
   const all = Number((await D.getByLabel('Chance of every module').locator('b').innerText()).replace('%', ''));
   expect(all).toBe(await chance('2'));
-  await expect(D.getByRole('region', { name: 'Modules' }).locator('li', { hasText: 'MA1521' }).locator('.cr-chance')).toHaveText(`${await chance('2')}%`);
+  await expect(D.getByRole('region', { name: 'Modules' }).locator('li', { hasText: 'MA1521' }).locator('.cr-chance')).toHaveText(await lec('2').locator('.cr-chance').innerText());
 });

@@ -65,6 +65,13 @@ describe('rankBids', () => {
     const chance = (o: BidOption) => (o.code === 'X' ? 0.95 : o.classNo === '1' ? 0.9 : 0.6);
     expect(rankBids(two, [], BIDS, chance).map((b) => `${b.code}${b.classNo}`)).toEqual(['X1', 'Y2', 'Y1']);
   });
+  it('a bid won in every run shows its own chance, not certainty', () => {
+    const bid = (code: string, rank: number): Bid => ({ ...opt(code, '1', rank, 10), rank, slot: code });
+    const r = simulate([bid('A', 1), bid('B', 2)], [0.9994, 1], { held: [], units: () => 4, maxUnits: 26, heldUnits: 0, runs: 50 });
+    expect(r.bids).toEqual([0.9994, 1]);
+    expect(r.slots).toEqual({ A: 0.9994, B: 1 });
+    expect(r.all).toBeCloseTo(0.9994, 10);
+  });
   it('gives later ranks to the module most at risk, not backups for a near-certain one', () => {
     const slots: Slot[] = [
       { key: 'A', options: [opt('A', '1', 0, 8), opt('A', '2', 1, 8), opt('A', '3', 2, 8)] },
