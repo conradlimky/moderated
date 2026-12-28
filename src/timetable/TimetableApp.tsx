@@ -343,7 +343,7 @@ export const TimetableApp = () => {
       description: [typeLabel(c.type), c.org, c.notes].filter(Boolean).join('\n'),
     })))) : [];
     return toIcs(shown.map((m) => ({
-      code: m.code, title: m.title, lessons: chosenLessons(lessons[m.code], choice[m.code]).map((l) => datedLesson(l, weeks)), exam: exams.find((e) => e.code === m.code),
+      code: m.code, section: loadedSection(m.code), title: m.title, lessons: chosenLessons(lessons[m.code], choice[m.code]).map((l) => datedLesson(l, weeks)), exam: exams.find((e) => e.code === m.code),
     })), start.date, sem, Date.now(), others, allLoaded ? here : undefined);
   };
   const exportTerm = () => {

@@ -574,7 +574,8 @@ const fold = (line: string): string => {
 const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const sgt = (date: string, min: number) => Date.parse(`${date}T00:00:00+08:00`) + min * 60_000;
 
-export interface IcsMod { code: string; title: string; lessons: Lesson[]; exam?: { date: string; duration: number } }
+/** `section`: the lettered section the lessons come from (NGN2001F), named in each lesson's title. */
+export interface IcsMod { code: string; section?: string; title: string; lessons: Lesson[]; exam?: { date: string; duration: number } }
 /** Any other event on a date (a commitment's), times in minutes after midnight, Singapore time. */
 export interface IcsEvent { uid: string; /** the same for every date, and when the time moves */ id?: string; date: string; start: number; end: number; summary: string; location?: string; description?: string }
 /** An iCalendar file: one event for each meeting of each chosen lesson, each exam, and each other event.
@@ -588,7 +589,7 @@ export const toIcs = (mods: IcsMod[], weekOne: string, sem: number, now = Date.n
   for (const m of mods) {
     for (const l of m.lessons) for (const date of lessonDates(l, weekOne, sem)) {
       event(`${m.code}-${l.lessonType}-${l.classNo}-${date}-${l.start}`.replace(/\s+/g, ''), `${m.code} ${l.lessonType}`, sgt(date, l.start), sgt(date, l.end),
-        `${m.code} ${l.lessonType} ${l.classNo}`, l.venue, m.title);
+        `${m.section ?? m.code} ${l.lessonType} ${l.classNo}`, l.venue, m.title);
     }
     if (m.exam) {
       const start = Date.parse(m.exam.date);

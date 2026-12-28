@@ -51,6 +51,11 @@ describe('calendar export', () => {
     expect(new Set(ics.match(/UID:.*/g)).size).toBe(9);
   });
 
+  it('names the section the lessons come from, keeping the module\'s ID', () => {
+    const one = toIcs([{ code: 'NGN2001', section: 'NGN2001F', title: 'Global Narratives', lessons: [CS[0]] }], '2025-08-11', 1, 0);
+    expect(one).toContain('SUMMARY:NGN2001F Lecture 1');
+    expect(one).toContain('X-MODERATED-ID:NGN2001 Lecture');
+  });
   it('gives every time an ID that stays when its class or date changes, and the term when it is all there', () => {
     const run = { uid: 'c-e-2026-08-12', id: 'c-e', date: '2026-08-12', start: 600, end: 660, summary: 'Run' };
     const ids = (text: string) => [...new Set(text.match(/X-MODERATED-ID:.*/g))];
