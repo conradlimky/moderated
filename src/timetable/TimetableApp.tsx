@@ -128,7 +128,7 @@ export const TimetableApp = () => {
   // the term's weeks (NUS's calendar, or the pattern from week 1's Monday), the week on show, and
   // commitments: recurring ones in the typical week, every one that happens in a chosen week
   const known = termStart(ay, sem);
-  const start = { date: state.weekOne?.[view] ?? known.date, estimate: !state.weekOne?.[view] && known.estimate };
+  const start = { date: state.weekOne?.[view] ?? known.date };
   const weeks = useMemo(() => weeksFor(ay, sem, start.date), [ay, sem, start.date]);
   const here = termId(ay, sem);
   const weeksOf = termWeeksOf(matric, state.weekOne);
@@ -969,11 +969,11 @@ const ExamList = ({ exams, mods }: { exams: Exam[]; mods: SyncEntry[] }) => {
 
 /** The calendar file, or the same sent to Dateline: every meeting of the chosen lessons, and the exams, from week 1's Monday. */
 const ExportDialog = ({ to, term, start, onStart, onClose, onExport }: {
-  to: 'file' | 'dateline'; term: string; start: { date: string; estimate: boolean }; onStart: (d: string) => void; onClose: () => void; onExport: () => void;
+  to: 'file' | 'dateline'; term: string; start: { date: string }; onStart: (d: string) => void; onClose: () => void; onExport: () => void;
 }) => (
   <Dialog title={to === 'file' ? `Calendar file for ${term}` : `Send ${term} to Dateline`} subtitle={to === 'file' ? '.ics' : undefined} onClose={onClose} size="sm"
     actions={[{ label: 'Cancel', onClick: onClose, variant: 'secondary' }, { label: to === 'file' ? 'Download' : 'Send', onClick: onExport, variant: 'primary' }]}>
-    <label className="ui-label" htmlFor="tt-week1">Monday of week 1{start.estimate ? ' (estimated)' : ''}</label>
+    <label className="ui-label" htmlFor="tt-week1">Monday of week 1</label>
     <input id="tt-week1" type="date" className={fieldClass()} value={start.date} onChange={(e) => { if (e.target.value) onStart(e.target.value); }} />
   </Dialog>
 );
