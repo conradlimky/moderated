@@ -69,10 +69,12 @@ export interface Bid extends BidOption { rank: number; slot: string }
 
 const clashCount = (o: BidOption, others: Lesson[]) => o.lessons.filter((l) => others.some((x) => overlaps(l, x))).length;
 
-/** The ranked bids, up to `limit`: each slot's best option first, then each slot's next, and so on.
- * `held` are the classes already allocated: an option clashing with one is left out. */
-export const rankBids = (slots: Slot[], held: Lesson[], limit = BIDS, chance?: (o: BidOption, slot: number) => number | undefined): Bid[] => {
-  // an option's chance, at its slot's place in the student's order (no chance known: an even one)
+/** The ranked bids, up to `limit`: each slot's best option first, then the options that add most to
+ * a slot's chance of a class, so a slot already near certain gets its backups last. `held` are the
+ * classes already allocated: an option clashing with one is left out. `chance` gives an option's
+ * chance at a place (0-based) in the list. */
+export const rankBids = (slots: Slot[], held: Lesson[], limit = BIDS, chance?: (o: BidOption, place: number) => number | undefined): Bid[] => {
+  // an option's chance at a place in the list (no chance known: an even one)
   const odds = (o: BidOption, i: number) => chance?.(o, i) ?? 0.5;
   // and lessened by each class picked elsewhere it clashes with, by that class's chance
   const worth = (o: BidOption, i: number, picks: { o: BidOption; i: number }[]) =>
@@ -93,9 +95,22 @@ export const rankBids = (slots: Slot[], held: Lesson[], limit = BIDS, chance?: (
     const picks = usable.flatMap((x, j) => (x.pick && j !== i ? [{ o: x.pick, i: j }] : []));
     return { key: s.key, options: s.pick ? [s.pick, ...best(s.options.filter((o) => o !== s.pick), i, picks, s.want)] : [] };
   });
+  // first choices take the top ranks, in the student's order; each later rank goes to the slot whose
+  // next option adds most to its chance of a class: that option's chance at this rank × the chance
+  // the slot has none yet (ties: the student's order)
   const out: Bid[] = [];
-  for (let k = 0; out.length < limit && ordered.some((s) => s.options.length > k); k++) {
-    for (const s of ordered) if (s.options[k] && out.length < limit) out.push({ ...s.options[k], rank: out.length + 1, slot: s.key });
+  const taken = ordered.map(() => 0), miss = ordered.map(() => 1);
+  const others = (j: number) => ordered.flatMap((x, m) => (m !== j && x.options[0] ? [{ o: x.options[0], i: m }] : []));
+  const gain = (j: number) => miss[j] * worth(ordered[j].options[taken[j]], out.length, others(j));
+  const take = (j: number) => {
+    miss[j] -= gain(j);
+    out.push({ ...ordered[j].options[taken[j]++], rank: out.length + 1, slot: ordered[j].key });
+  };
+  ordered.forEach((s, j) => { if (s.options.length && out.length < limit) take(j); });
+  while (out.length < limit) {
+    const open = ordered.flatMap((s, j) => (taken[j] < s.options.length ? [{ j, g: gain(j) }] : []));
+    if (!open.length) break;
+    take(open.reduce((a, b) => (b.g > a.g ? b : a)).j);
   }
   return out;
 };

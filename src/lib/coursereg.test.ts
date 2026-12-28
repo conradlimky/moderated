@@ -65,6 +65,14 @@ describe('rankBids', () => {
     const chance = (o: BidOption) => (o.code === 'X' ? 0.95 : o.classNo === '1' ? 0.9 : 0.6);
     expect(rankBids(two, [], BIDS, chance).map((b) => `${b.code}${b.classNo}`)).toEqual(['X1', 'Y2', 'Y1']);
   });
+  it('gives later ranks to the module most at risk, not backups for a near-certain one', () => {
+    const slots: Slot[] = [
+      { key: 'A', options: [opt('A', '1', 0, 8), opt('A', '2', 1, 8), opt('A', '3', 2, 8)] },
+      { key: 'B', options: [opt('B', '1', 3, 8), opt('B', '2', 4, 8), opt('B', '3', 0, 14)] },
+    ];
+    const chance = (o: BidOption) => (o.code === 'A' ? 0.99 : 0.4);
+    expect(rankBids(slots, [], BIDS, chance).map((b) => `${b.code}${b.classNo}`)).toEqual(['A1', 'B1', 'B2', 'B3', 'A2', 'A3']);
+  });
   it('leaves out options clashing with classes already held, and stops at 20', () => {
     const held = [L('X', 'Lecture', '1', 0, 10)];
     const bids = rankBids([{ key: 'A', options: [opt('A', '1', 0, 10), opt('A', '2', 1, 10)] }], held);

@@ -145,7 +145,7 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
       }
     }
     const heldUnits = tut ? 0 : heldMods.reduce((n, c) => n + (planned.find((m) => m.code === c)?.mcs ?? listedUnits(c) ?? 4), 0);
-    // a class's chance at its module's place in the order
+    // a class's chance at a place in the list
     const chance = (o: BidOption, i: number) => {
       const row = rowOf(report, { ...o, rank: i + 1, slot: o.code });
       return row ? winChance(standing(priorityScore(tiers[o.code], year, i + 1)), row) : undefined;
