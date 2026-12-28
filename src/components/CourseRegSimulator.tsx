@@ -106,6 +106,11 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
     return { lessons, variant };
   };
 
+  // NUS's last Demand and Allocation Report for this round
+  const [demand, setDemand] = useState<DemandData>({});
+  useEffect(() => { void loadDemand().then(setDemand); }, []);
+  const report = reportFor(demand, `${ay.slice(0, 4)}-${sem}`, round);
+
   const { bids, held, heldUnits } = useMemo(() => {
     if (!term) return { bids: [] as Bid[], held: [] as Lesson[], heldUnits: 0 };
     const tut = isTutReg(round);
@@ -140,8 +145,13 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
       }
     }
     const heldUnits = tut ? 0 : heldMods.reduce((n, c) => n + (planned.find((m) => m.code === c)?.mcs ?? listedUnits(c) ?? 4), 0);
-    return { bids: rankBids(slots, held), held, heldUnits };
-  }, [term, round, codes.join(), choices.allocated.join(), loads, saved]); // eslint-disable-line react-hooks/exhaustive-deps
+    // a class's chance at its module's place in the order
+    const chance = (o: BidOption, i: number) => {
+      const row = rowOf(report, { ...o, rank: i + 1, slot: o.code });
+      return row ? winChance(standing(priorityScore(tiers[o.code], year, i + 1)), row) : undefined;
+    };
+    return { bids: rankBids(slots, held, BIDS, report ? chance : undefined), held, heldUnits };
+  }, [term, round, codes.join(), choices.allocated.join(), loads, saved, report]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 4 } }), useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 6 } }));
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -153,10 +163,7 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
   const toggle = (key: string) => change((c) => ({ ...c, allocated: c.allocated.includes(key) ? c.allocated.filter((k) => k !== key) : [...c.allocated, key] }));
   const tut = isTutReg(round);
 
-  // NUS's last Demand and Allocation Report for this round, the bids' Priority Scores, and a simulation of the round
-  const [demand, setDemand] = useState<DemandData>({});
-  useEffect(() => { void loadDemand().then(setDemand); }, []);
-  const report = reportFor(demand, `${ay.slice(0, 4)}-${sem}`, round);
+  // the bids' Priority Scores, and a simulation of the round
   const scored = bids.map((b) => ({ ...priorityScore(tiers[b.code], year, b.rank), row: rowOf(report, b) }));
   const unitsOf = (c: string) => planned.find((m) => m.code === c)?.mcs ?? listedUnits(c) ?? 4;
   const runKey = JSON.stringify([round, bids.map((b) => [b.slot, b.variant, b.classNo]), heldUnits]);

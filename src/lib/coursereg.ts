@@ -10,10 +10,10 @@
  *
  * One rule ranks both: every slot to fill (a module, or a module's tutorial or lab) gets its best
  * option first, in the student's order, so the top ranks (worth most) hold one first choice each;
- * then every slot's second option, and so on, up to 20. A slot's first option is the class the
- * Timetable has, else the one clashing least with the first choices before it; the rest follow by
- * fewest clashes with the other first choices. An option clashing with a class already held is
- * left out.
+ * then every slot's second option, and so on, up to 20. A slot's options go likeliest first: each
+ * option's chance of winning (from NUS's last demand figures; none known: an even chance), lessened
+ * by every class picked elsewhere it clashes with; ties go to the class the Timetable has, then to
+ * fewest clashes. An option clashing with a class already held is left out.
  */
 import type { Major, RequirementRule, SecondaryProgramme } from '@shared/types';
 import { matchesFulfiller } from './studyPlan';
@@ -71,20 +71,27 @@ const clashCount = (o: BidOption, others: Lesson[]) => o.lessons.filter((l) => o
 
 /** The ranked bids, up to `limit`: each slot's best option first, then each slot's next, and so on.
  * `held` are the classes already allocated: an option clashing with one is left out. */
-export const rankBids = (slots: Slot[], held: Lesson[], limit = BIDS): Bid[] => {
-  // first choices in the student's order: the Timetable's class, else the one clashing least with the choices before it
-  const usable: { key: string; options: BidOption[]; pick?: BidOption }[] = [];
-  for (const s of slots) {
+export const rankBids = (slots: Slot[], held: Lesson[], limit = BIDS, chance?: (o: BidOption, slot: number) => number | undefined): Bid[] => {
+  // an option's chance, at its slot's place in the student's order (no chance known: an even one)
+  const odds = (o: BidOption, i: number) => chance?.(o, i) ?? 0.5;
+  // and lessened by each class picked elsewhere it clashes with, by that class's chance
+  const worth = (o: BidOption, i: number, picks: { o: BidOption; i: number }[]) =>
+    picks.reduce((w, p) => (o.lessons.some((l) => p.o.lessons.some((x) => overlaps(l, x))) ? w * (1 - odds(p.o, p.i)) : w), odds(o, i));
+  const best = (options: BidOption[], i: number, picks: { o: BidOption; i: number }[], want?: BidOption) =>
+    options.map((o, n) => ({ o, w: worth(o, i, picks), c: clashCount(o, picks.flatMap((p) => p.o.lessons)), n }))
+      .sort((a, b) => b.w - a.w || Number(b.o === want) - Number(a.o === want) || a.c - b.c || a.n - b.n).map((x) => x.o);
+  // first choices in the student's order: the likeliest, judged against the choices before it
+  const usable: { key: string; options: BidOption[]; pick?: BidOption; want?: BidOption }[] = [];
+  slots.forEach((s, i) => {
     const options = s.options.filter((o) => clashCount(o, held) === 0);
     const want = s.preferred === undefined ? undefined : s.options[s.preferred];
-    const before = usable.flatMap((x) => x.pick?.lessons ?? []);
-    const least = options.map((o, n) => ({ o, c: clashCount(o, before), n })).sort((a, b) => a.c - b.c || a.n - b.n)[0]?.o;
-    usable.push({ key: s.key, options, pick: want && options.includes(want) ? want : least });
-  }
+    const picks = usable.flatMap((x, j) => (x.pick ? [{ o: x.pick, i: j }] : []));
+    usable.push({ key: s.key, options, want, pick: best(options, i, picks, want)[0] });
+  });
+  // then each slot's other options, likeliest first, judged against every other slot's first choice
   const ordered = usable.map((s, i) => {
-    const others = usable.filter((_, j) => j !== i).flatMap((x) => x.pick?.lessons ?? []);
-    const rest = s.options.filter((o) => o !== s.pick).map((o, n) => ({ o, c: clashCount(o, others), n })).sort((a, b) => a.c - b.c || a.n - b.n).map((x) => x.o);
-    return { key: s.key, options: s.pick ? [s.pick, ...rest] : [] };
+    const picks = usable.flatMap((x, j) => (x.pick && j !== i ? [{ o: x.pick, i: j }] : []));
+    return { key: s.key, options: s.pick ? [s.pick, ...best(s.options.filter((o) => o !== s.pick), i, picks, s.want)] : [] };
   });
   const out: Bid[] = [];
   for (let k = 0; out.length < limit && ordered.some((s) => s.options.length > k); k++) {
@@ -150,22 +157,19 @@ export const standing = ({ b, c }: { b: number; c: number }) => {
   return beaten / (4 * BIDS);
 };
 
-/** The chance a bid wins its place. Last time, `allocated` places went to the highest scores among
- * the `allocated + quota` bidders the quota decided; each other bidder, of the same category, comes
- * ahead with probability 1 − standing, so the bid wins when fewer than `allocated` of them do. */
+/** The chance a bid wins its place. The other bidders this time number about as many as last time,
+ * more or fewer (a Poisson spread around last time's demand less one); each comes ahead with
+ * probability 1 − standing, so those ahead number Poisson((demand − 1) × (1 − standing)). The bid wins
+ * when fewer are ahead than there are places: the vacancy, or when the class was full, the places
+ * allocated. */
 export const winChance = (stand: number, row: DemandRow) => {
-  const [, , places, turnedAway] = row;
-  if (turnedAway <= 0) return 1;
+  const [vacancy, demand, allocated] = row;
+  const places = vacancy ?? allocated;
   if (places <= 0) return 0;
-  const others = places + turnedAway - 1, q = Math.min(1, Math.max(0, 1 - stand));
-  if (q === 0) return 1;
-  if (q === 1) return 0;
-  // P(Binomial(others, q) < places), in logs so large classes don't overflow
-  let logTerm = others * Math.log(1 - q), sum = 0;
-  for (let k = 0; k < places && k <= others; k++) {
-    sum += Math.exp(logTerm);
-    logTerm += Math.log((others - k) / (k + 1)) + Math.log(q / (1 - q));
-  }
+  const mean = Math.max(0, demand - 1) * Math.min(1, Math.max(0, 1 - stand));
+  // P(Poisson(mean) < places)
+  let term = Math.exp(-mean), sum = 0;
+  for (let k = 0; k < places; k++) { sum += term; term *= mean / (k + 1); }
   return Math.min(1, sum);
 };
 

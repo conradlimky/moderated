@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RequirementRule } from '@shared/types';
-import { inRound, isTutType, MAX_SCORE, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, simulate, standing, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
+import { BIDS, inRound, isTutType, MAX_SCORE, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, simulate, standing, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
 import type { Lesson } from './timetable';
 
 const L = (code: string, lessonType: string, classNo: string, day: number, start: number): Lesson =>
@@ -55,6 +55,16 @@ describe('rankBids', () => {
     ];
     expect(rankBids(slots, []).map((b) => `${b.code} ${b.classNo}`)).toEqual(['A 1', 'B 2', 'B 1']);
   });
+  it('puts a slot\'s likeliest class first, and lessens one clashing with a likely class ranked above', () => {
+    const slots: Slot[] = [{ key: 'M', options: [opt('M', 'C3', 1, 15), opt('M', 'A1', 1, 12)], preferred: 0 }];
+    const odds = (o: BidOption) => ({ C3: 0.08, A1: 0.85 } as Record<string, number>)[o.classNo!];
+    expect(rankBids(slots, [], BIDS, odds).map((b) => b.classNo)).toEqual(['A1', 'C3']);
+    // without chances the Timetable's class comes first, as before
+    expect(rankBids(slots, []).map((b) => b.classNo)).toEqual(['C3', 'A1']);
+    const two: Slot[] = [{ key: 'X', options: [opt('X', '1', 0, 10)] }, { key: 'Y', options: [opt('Y', '1', 0, 10), opt('Y', '2', 2, 10)] }];
+    const chance = (o: BidOption) => (o.code === 'X' ? 0.95 : o.classNo === '1' ? 0.9 : 0.6);
+    expect(rankBids(two, [], BIDS, chance).map((b) => `${b.code}${b.classNo}`)).toEqual(['X1', 'Y2', 'Y1']);
+  });
   it('leaves out options clashing with classes already held, and stops at 20', () => {
     const held = [L('X', 'Lecture', '1', 0, 10)];
     const bids = rankBids([{ key: 'A', options: [opt('A', '1', 0, 10), opt('A', '2', 1, 10)] }], held);
@@ -81,15 +91,20 @@ describe('Priority Score and chances', () => {
     expect(priorityScore('Elective', 6, 20)).toEqual({ a: 1, b: 4, c: 1, score: 4 });
     expect(priorityScore('College', 4, 1).score).toBe(MAX_SCORE);
   });
-  it('a class nobody was turned away from is certain; a full one goes to those standing higher in the category', () => {
+  it('a class with room to spare is near certain; a full one goes to those standing higher in the category', () => {
     expect(standing({ b: 1, c: 20 })).toBeCloseTo(0.49, 2); // Year 1, rank 1: ahead of about half
     expect(standing({ b: 4, c: 20 })).toBeCloseTo(0.99, 2);
     expect(standing({ b: 1, c: 1 })).toBeCloseTo(0.006, 3);
-    expect(winChance(0.1, [150, 75, 75, 0])).toBe(1);
+    expect(winChance(0.1, [150, 75, 75, 0])).toBeCloseTo(1, 6);
+    // a class that filled exactly last time isn't certain: one more bidder ahead and it's gone
+    const exact = winChance(standing({ b: 1, c: 20 }), [12, 12, 12, 0]);
+    expect(exact).toBeLessThan(1);
+    expect(exact).toBeGreaterThan(0.95);
+    expect(winChance(0.5, [null, 30, 0, 30])).toBe(0);
     expect(winChance(0.1, [null, 81, 10, 71])).toBeLessThan(0.01);
     expect(winChance(1, [null, 81, 10, 71])).toBe(1);
     expect(winChance(0.5, [150, 159, 150, 9])).toBeGreaterThan(0.99); // 150 places, 158 others each ahead half the time
-    const tight = [0.2, 0.6, 0.9].map((x) => winChance(x, [0, 400, 100, 300]));
+    const tight = [0.2, 0.6, 0.9].map((x) => winChance(x, [null, 400, 100, 300]));
     expect(tight[0]).toBeLessThan(tight[1]);
     expect(tight[1]).toBeLessThan(tight[2]);
     // the category no longer sinks an elective: a Year 1's first choice among GE bidders

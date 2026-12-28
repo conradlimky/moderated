@@ -86,16 +86,17 @@ test('shows each bid\'s Priority Score and demand; Run simulation gives each bid
   await expect(bids.nth(0)).toContainText('Score 120');
   await expect(bids.nth(0)).toContainText('6 × 1 × 20');
   await expect(bids.nth(0)).toContainText('Demand 120 · Vacancy 300');
-  await expect(bids.nth(1)).toContainText('MA1521 LEC 2');
-  await expect(bids.nth(1)).toContainText('Demand 400 · Vacancy Full');
+  const lec = (n: string) => bids.filter({ hasText: `MA1521 LEC ${n}` });
+  await expect(lec('2')).toContainText('Demand 400 · Vacancy Full');
+  await expect(lec('1')).toContainText('Demand 150 · Vacancy 200');
 
   await D.getByRole('button', { name: 'Run simulation' }).click();
   await expect(bids.nth(0)).toContainText('100%');
   // MA1521 LEC 2 is unlikely, and LEC 1 clashes with CS2030S's lecture, won first, so it never comes
-  const chance = async (i: number) => Number((await bids.nth(i).locator('.cr-chance').innerText()).replace('%', ''));
-  expect(await chance(1)).toBeLessThan(20);
-  expect(await chance(2)).toBe(0);
+  const chance = async (n: string) => Number((await lec(n).locator('.cr-chance').innerText()).replace('%', ''));
+  expect(await chance('2')).toBeLessThan(5);
+  expect(await chance('1')).toBe(0);
   const all = Number((await D.getByLabel('Chance of every module').locator('b').innerText()).replace('%', ''));
-  expect(all).toBe(await chance(1));
-  await expect(D.getByRole('region', { name: 'Modules' }).locator('li', { hasText: 'MA1521' }).locator('.cr-chance')).toHaveText(`${await chance(1)}%`);
+  expect(all).toBe(await chance('2'));
+  await expect(D.getByRole('region', { name: 'Modules' }).locator('li', { hasText: 'MA1521' }).locator('.cr-chance')).toHaveText(`${await chance('2')}%`);
 });
