@@ -505,3 +505,8 @@ button, a, [role="button"] { touch-action: manipulation; }
 .cr-mods .cr-chance { flex:none;margin-left:0 }
 .cr-score { grid-column:2;display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:rgb(var(--muted)) }
 .cr-score i { font-style:normal;opacity:.75 }
+.cr-score { align-items:center }
+.cr-live { display:flex;gap:10px }
+.cr-live label { display:flex;align-items:center;gap:4px }
+.cr-live input { width:3.6rem;padding:2px 6px;font-size:12px }
+.cr-rest { margin-top:12px }

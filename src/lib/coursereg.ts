@@ -207,19 +207,35 @@ export const fitShares = (slots: Slot[], held: Lesson[], goals: ArrangeGoals = {
   return undefined;
 };
 
+/** What CourseReg shows for classes now, typed by the student: "NSW2001E 1" (`liveKey`) → places and
+ * students selected. */
+export type LiveCounts = Record<string, { vacancy?: number; selected?: number }>;
+export const liveKey = (o: Pick<BidOption, 'code' | 'variant' | 'classNo'>) => [o.variant ?? o.code, o.classNo].filter(Boolean).join(' ');
+
 /** A term's choices: modules added beside the plan's (substitutes), the student's order of all of
- * them, and what is allocated already: module codes, and `code:lesson type` for a tutorial or lab. */
-export interface TermChoices { extra: string[]; order: string[]; allocated: string[] }
+ * them, what is allocated already (module codes, and `code:lesson type` for a tutorial or lab), and per
+ * round the live counts. */
+export interface TermChoices { extra: string[]; order: string[]; allocated: string[]; live?: Partial<Record<Round, LiveCounts>> }
 /** `timetable`: rank with the Timetable considered (on unless switched off). */
 export interface CourseRegState { round?: Round; term?: string; timetable?: boolean; terms: Record<string, TermChoices> }
 
+const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : undefined);
+const liveCounts = (v: unknown): TermChoices['live'] => {
+  const out: NonNullable<TermChoices['live']> = {};
+  for (const r of ROUNDS) for (const [k, c] of Object.entries((v as Record<string, Record<string, Record<string, unknown> | null>> | null)?.[r] ?? {})) {
+    const vacancy = count(c?.vacancy), selected = count(c?.selected);
+    if (vacancy !== undefined || selected !== undefined) (out[r] ??= {})[k] = { ...(vacancy !== undefined && { vacancy }), ...(selected !== undefined && { selected }) };
+  }
+  return Object.keys(out).length ? out : undefined;
+};
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 export const normalizeCourseReg = (v: unknown): CourseRegState => {
   const o = v && typeof v === 'object' ? v as Record<string, unknown> : {};
   const terms: Record<string, TermChoices> = {};
   if (o.terms && typeof o.terms === 'object') for (const [t, c] of Object.entries(o.terms as Record<string, unknown>)) {
     const x = c && typeof c === 'object' ? c as Record<string, unknown> : {};
-    terms[t] = { extra: strings(x.extra), order: strings(x.order), allocated: strings(x.allocated) };
+    const live = liveCounts(x.live);
+    terms[t] = { extra: strings(x.extra), order: strings(x.order), allocated: strings(x.allocated), ...(live && { live }) };
   }
   return {
     ...(ROUNDS.includes(o.round as Round) ? { round: o.round as Round } : {}),
@@ -294,6 +310,44 @@ export const winChance = (stand: number, row: DemandRow) => {
 export const reserveChance = (stand: number, [vacancy, demand, allocated]: DemandRow) =>
   fewerThan(vacancy ?? allocated, demand + Math.max(0, allocated - demand) * behind(stand));
 
+// how far a class's demand strays from the same semester a year before: the shape of a gamma spread
+// around it, higher (steadier) for a larger class, fitted to NUS's Round 1 reports (2024/25 to
+// 2025/26 Semester 2). So the large classes tell best how much of a round has gone.
+const steady = (last: number) => Math.max(1, Math.sqrt(last) / 2);
+/** The demand each class may end the round with, as equally likely figures: the students who have
+ * selected it so far (`now`), and those still to come. Those number about last time's demand (`last`)
+ * for the rest of the round, more or fewer as the class is running ahead of or behind it. How much of
+ * the round has gone is judged from all the classes together. */
+export const finalDemands = (classes: { now: number; last: number }[]): number[][] => {
+  const steps = Array.from({ length: 10 }, (_, i) => 0.05 + i / 10); // the share of the round gone
+  const weigh = (logs: number[]) => { const m = Math.max(...logs), w = logs.map((l) => Math.exp(l - m)), t = w.reduce((a, b) => a + b, 0); return w.map((x) => x / t); };
+  const gone = weigh(steps.map((p) => classes.reduce((t, { now, last }) => t + now * Math.log(p * last) - (now + steady(last)) * Math.log(steady(last) + p * last), 0)));
+  const spread = Array.from({ length: 25 }, (_, i) => Math.exp(-3 + i / 4));
+  return classes.map(({ now, last }) => {
+    const k = steady(last), a = now + k, near = weigh(spread.map((x) => a * (Math.log(x) - x)));
+    const all = steps.flatMap((p, i) => spread.map((x, j) => ({ d: now + last * (1 - p) * (a / (k + p * last)) * x, w: gone[i] * near[j] }))).sort((x, y) => x.d - y.d);
+    const out: number[] = [];
+    let sum = 0;
+    for (const { d, w } of all) { sum += w; while (out.length < 20 && sum >= (out.length + 0.5) / 20) out.push(d); }
+    return out;
+  });
+};
+
+/** What a class's chance goes by: the ways its round may end, each as likely. */
+export type Outlook = DemandRow[];
+/** Each live class's outlook: the student's counts, the report's figure where one is left empty (with
+ * no report, last time's demand is taken as the places it has). None when its places aren't known. */
+export const outlooks = (live: LiveCounts, row: (key: string) => DemandRow | undefined): Map<string, Outlook> => {
+  const known = Object.entries(live).flatMap(([key, c]) => {
+    const r = row(key), places = c.vacancy ?? (r && (r[0] ?? r[2])), last = r?.[1] ?? places;
+    return places === undefined || last === undefined || (c.selected === undefined && !r) ? [] : [{ key, places, last: Math.max(1, last), now: c.selected }];
+  });
+  const counted = known.filter((c): c is typeof c & { now: number } => c.now !== undefined), demands = finalDemands(counted);
+  return new Map(known.map((c) => [c.key, (c.now === undefined ? [c.last] : demands[counted.indexOf(c as typeof counted[number])]).map((d): DemandRow => [c.places, d, d, 0])]));
+};
+/** A chance (`winChance` or `reserveChance`) over an outlook. */
+export const chanceOver = (chance: typeof winChance, stand: number, outlook: Outlook) => outlook.reduce((t, r) => t + chance(stand, r), 0) / outlook.length;
+
 /** A seeded random number source, so a simulation is the same each time for the same bids. */
 export const seeded = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -345,7 +399,7 @@ export const simulate = (bids: Bid[], chances: (number | undefined)[], opts: { h
 
 /** A bid's row in the report: its module's (or section's) class whose number is the bid's, the one
  * starting with its lesson type's letter when several end so; a module with one class, that class. */
-export const rowOf = (report: Record<string, Record<string, DemandRow>> | undefined, b: Bid): DemandRow | undefined => {
+export const rowOf = (report: Record<string, Record<string, DemandRow>> | undefined, b: Pick<BidOption, 'code' | 'variant' | 'lessonType' | 'classNo'>): DemandRow | undefined => {
   const classes = report?.[b.variant ?? b.code] ?? report?.[b.code];
   if (!classes) return undefined;
   const names = Object.keys(classes);

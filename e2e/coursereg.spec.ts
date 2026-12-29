@@ -87,13 +87,16 @@ test('shows each bid\'s Priority Score and demand; Run simulation gives each bid
   // Year 1, Major core (6), rank 1 (8)
   await expect(bids.nth(0)).toContainText('Score 48');
   await expect(bids.nth(0)).toContainText('6 × 1 × 8');
-  await expect(bids.nth(0)).toContainText('Demand 120 · Vacancy 300');
+  const box = (name: string) => D.getByRole('textbox', { name, exact: true });
+  await expect(box('Selected CS2030S 1')).toHaveAttribute('placeholder', '120');
+  await expect(box('Vacancy CS2030S 1')).toHaveAttribute('placeholder', '300');
   // the reserve sits inside its main choice, so each is found by its own lines
   const main = bids.nth(1), reserve = main.locator('.cr-reserves > li');
   const lec = (n: string) => (n === '1' ? reserve : main);
   await expect(reserve).toContainText('MA1521 LEC 1');
-  await expect(lec('2')).toContainText('Demand 400 · Vacancy Full');
-  await expect(lec('1')).toContainText('Demand 150 · Vacancy 200');
+  await expect(box('Selected MA1521 2')).toHaveAttribute('placeholder', '400');
+  await expect(box('Vacancy MA1521 2')).toHaveAttribute('placeholder', 'Full');
+  await expect(box('Selected MA1521 1')).toHaveAttribute('placeholder', '150');
 
   await D.getByRole('button', { name: 'Run simulation' }).click();
   await expect(bids.nth(0)).toContainText('99.9%');
@@ -113,6 +116,25 @@ test('shows each bid\'s Priority Score and demand; Run simulation gives each bid
   await toggle.click();
   await expect(lec('2')).not.toContainText('timetables');
   expect(JSON.parse((await saved(page))['moderated.coursereg']).timetable).toBe(false);
+
+  // live counts, saved as typed: CS2030S now has 3 places and 40 students, so it is no longer near certain
+  await box('Selected CS2030S 1').fill('40');
+  await box('Vacancy CS2030S 1').fill('3');
+  expect(JSON.parse((await saved(page))['moderated.coursereg']).terms['1-2'].live).toEqual({ 'Round 1': { 'CS2030S 1': { selected: 40, vacancy: 3 } } });
+  await box('Vacancy CS2030S 1').press('Enter');
+  await expect(D.locator('.cr-chance')).toHaveCount(0); // the last run went by other numbers
+  await D.getByRole('button', { name: 'Run simulation' }).click();
+  expect(Number((await bids.nth(0).locator('.cr-chance').first().innerText()).replace('%', ''))).toBeLessThan(20);
+  // each round has its own; emptied, NUS's report counts again
+  await D.getByRole('button', { name: 'Round 2' }).click();
+  await expect(box('Selected CS2030S 1')).toHaveValue('');
+  await D.getByRole('button', { name: 'Round 1' }).click();
+  await expect(box('Selected CS2030S 1')).toHaveValue('40');
+  await box('Selected CS2030S 1').fill('');
+  await box('Vacancy CS2030S 1').fill('');
+  await box('Vacancy CS2030S 1').press('Enter');
+  await D.getByRole('button', { name: 'Run simulation' }).click();
+  await expect(bids.nth(0)).toContainText('99.9%');
 });
 
 test('the simulator\'s button is in the Timetable, also when the Planner was opened first', async ({ page }) => {

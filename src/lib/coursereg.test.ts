@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RequirementRule } from '@shared/types';
-import { BIDS, courseBids, fitShares, inRound, isTutType, mainSlots, MAX_SCORE, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, reserveChance, roundUnits, rowOf, simulate, standing, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
+import { BIDS, courseBids, fitShares, inRound, isTutType, chanceOver, finalDemands, liveKey, mainSlots, MAX_SCORE, normalizeCourseReg, ordered, outlooks, priorityScore, rankBids, reportFor, reserveChance, roundUnits, rowOf, simulate, standing, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
 import type { Lesson } from './timetable';
 
 const L = (code: string, lessonType: string, classNo: string, day: number, start: number): Lesson =>
@@ -233,5 +233,36 @@ describe('rowOf', () => {
     expect(rowOf(report as never, b('X1000'))).toEqual([2, 2, 2, 0]);
     expect(rowOf(report as never, b('MA1521', '3', 'Lecture'))).toBeUndefined();
     expect(rowOf(report as never, b('GEA1000', 'D01', 'Tutorial'))).toBeUndefined();
+  });
+});
+
+describe('live counts', () => {
+  const mean = (d: number[]) => d.reduce((a, b) => a + b, 0) / d.length;
+  it('expects more students by the end of the round, more for a class running ahead of last time', () => {
+    const [ahead, onPace] = finalDemands([{ now: 17, last: 5 }, { now: 30, last: 100 }, { now: 150, last: 650 }]);
+    expect(ahead).toHaveLength(20);
+    expect(Math.min(...ahead)).toBeGreaterThanOrEqual(17);
+    expect(mean(ahead)).toBeGreaterThan(25);
+    expect(mean(onPace)).toBeGreaterThan(50);
+  });
+  it('17 students for 18 places is not certain, though last time only 5 came', () => {
+    const report: Record<string, [number, number, number, number]> = { 'NSW2001E 1': [16, 5, 5, 0], 'CS2040S 1': [399, 244, 244, 0], 'CS2030S 1': [700, 650, 650, 0] };
+    const live = { 'NSW2001E 1': { selected: 17, vacancy: 18 }, 'CS2040S 1': { selected: 121, vacancy: 340 }, 'CS2030S 1': { selected: 153, vacancy: 700 } };
+    const o = outlooks(live, (k) => report[k]).get('NSW2001E 1')!;
+    const p = chanceOver(winChance, standing({ b: 1, c: 8 }), o);
+    expect(p).toBeGreaterThan(0.2);
+    expect(p).toBeLessThan(0.8);
+  });
+  it('an empty box goes by the report; a class with neither has no outlook', () => {
+    const row = (k: string) => (k === 'A 1' ? [null, 40, 10, 30] as [null, number, number, number] : undefined);
+    const o = outlooks({ 'A 1': { selected: 5 }, 'B 1': { selected: 5 }, 'C 1': { vacancy: 9 }, 'D 1': { vacancy: 9, selected: 2 } }, row);
+    expect([...o.keys()]).toEqual(['A 1', 'D 1']);
+    expect(o.get('A 1')![0][0]).toBe(10);
+    expect(outlooks({ 'A 1': { vacancy: 4 } }, row).get('A 1')).toEqual([[4, 40, 40, 0]]);
+  });
+  it('are kept per round, only whole numbers', () => {
+    expect(liveKey({ code: 'NSW2001', variant: 'NSW2001E', classNo: '1' })).toBe('NSW2001E 1');
+    expect(normalizeCourseReg({ terms: { '1-2': { live: { 'Round 1': { 'A 1': { vacancy: 3, selected: -1 }, 'B 1': { selected: 'x' }, 'C 1': null }, 'Round 9': { 'A 1': { vacancy: 1 } } } } } }).terms['1-2'].live)
+      .toEqual({ 'Round 1': { 'A 1': { vacancy: 3 } } });
   });
 });

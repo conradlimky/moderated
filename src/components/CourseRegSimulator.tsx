@@ -14,8 +14,8 @@ import { acadYearOf, classesOf, clock, DAY_SHORT, lessonsOf, termKey, termName, 
 import { readTimetable, TIMETABLE_KEY } from '../timetable/state';
 import { RULES } from '../lib/rules';
 import {
-  BIDS, courseBids, COURSEREG_KEY, fitShares, inRound, isTutReg, isTutType, mainSlots, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, reserveChance, roundUnits, rowOf, ROUNDS, simulate, standing, tierOf, winChance,
-  type Bid, type BidOption, type CourseRegState, type DemandData, type Round, type Slot, type TermChoices,
+  BIDS, chanceOver, courseBids, COURSEREG_KEY, fitShares, inRound, isTutReg, isTutType, liveKey, mainSlots, normalizeCourseReg, ordered, outlooks, priorityScore, rankBids, reportFor, reserveChance, roundUnits, rowOf, ROUNDS, simulate, standing, tierOf, winChance,
+  type Bid, type BidOption, type CourseRegState, type DemandData, type LiveCounts, type Round, type Slot, type TermChoices,
 } from '../lib/coursereg';
 import { Button, Dialog, EmptyState, IconButton, PickChip, Segmented, fieldClass } from '../ui';
 
@@ -113,6 +113,23 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
   useEffect(() => { void loadDemand().then(setDemand); }, []);
   const report = reportFor(demand, `${ay.slice(0, 4)}-${sem}`, round);
 
+  // what CourseReg shows now, typed by the student; the bids wait for them to leave the boxes, so
+  // the list keeps still while they type
+  const live = choices.live?.[round] ?? {};
+  const [typing, setTyping] = useState<LiveCounts | null>(null);
+  const settled = typing ?? live, liveNow = JSON.stringify(settled);
+  // every class of the term's modules, by the name its live counts are kept under
+  const classes = useMemo(() => new Map(codes.flatMap((c) => (of(c)?.variants ?? []).flatMap((v) => {
+    const main = [...classesOf(v.lessons)].find(([t]) => !isTutType(t));
+    return main ? [...main[1]].map(([classNo, lessons]) => ({ code: c, variant: v.code !== c ? v.code : undefined, lessonType: main[0], classNo, lessons })) : [];
+  })).map((o): [string, BidOption] => [liveKey(o), o])), [codes.join(), loads, ay, sem]); // eslint-disable-line react-hooks/exhaustive-deps
+  const seen = useMemo(() => outlooks(settled, (k) => { const o = classes.get(k); return o && rowOf(report, o); }), [liveNow, classes, report]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a class's chance at a rank, by the live counts, else the report
+  const chanceOf = (o: BidOption, rank: number, reserve?: boolean) => {
+    const row = rowOf(report, o), outlook = seen.get(liveKey(o)) ?? (row && [row]);
+    return outlook && chanceOver(reserve ? reserveChance : winChance, standing(priorityScore(tiers[o.code], year, rank)), outlook);
+  };
+
   const considered = state.timetable !== false;
   // a module's AU this term, and the most the round's allocated and main choices come to
   const unitsOf = (c: string) => termUnits(c, planned.find((m) => m.code === c)?.mcs ?? listedUnits(c) ?? 4);
@@ -159,13 +176,8 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
     }
     const main = mainSlots(slots, held, unitsOf, cap - heldUnits), rest = slots.filter((s) => !main.includes(s));
     const fit = fitOf(main);
-    // a class's chance as a main choice at a place in the list, or as a reserve for the one there
-    const chance = (o: BidOption, i: number, reserve?: boolean) => {
-      const row = rowOf(report, { ...o, rank: i + 1, slot: o.code });
-      return row ? (reserve ? reserveChance : winChance)(standing(priorityScore(tiers[o.code], year, i + 1)), row) : undefined;
-    };
-    return { bids: courseBids(main, rest, held, report ? chance : undefined, fit?.shares), held, heldUnits, fit, over: rest.map((s) => s.key) };
-  }, [term, round, codes.join(), choices.allocated.join(), loads, saved, report, considered, timetable.prefs]); // eslint-disable-line react-hooks/exhaustive-deps
+    return { bids: courseBids(main, rest, held, report || seen.size ? (o, i, reserve) => chanceOf(o, i + 1, reserve) : undefined, fit?.shares), held, heldUnits, fit, over: rest.map((s) => s.key) };
+  }, [term, round, codes.join(), choices.allocated.join(), loads, saved, report, seen, considered, timetable.prefs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 4 } }), useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 6 } }));
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -180,14 +192,36 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
   // how many of the clash-free timetables hold a bid's class
   const fitCount = (b: Bid) => (b.reserveOf && b.reserveOf !== b.slot ? undefined : [...fit?.counts ?? []].find(([o]) => o.code === b.code && o.variant === b.variant && o.lessonType === b.lessonType && o.classNo === b.classNo)?.[1] ?? 0);
   // the bids' Priority Scores, and a simulation of the round
-  const scored = bids.map((b) => ({ ...priorityScore(tiers[b.code], year, b.rank), row: rowOf(report, b) }));
+  const scored = bids.map((b) => priorityScore(tiers[b.code], year, b.rank));
   const mains = bids.filter((b) => !b.reserveOf);
   const mainUnits = heldUnits + mains.reduce((n, b) => n + unitsOf(b.code), 0);
-  const runKey = JSON.stringify([round, bids.map((b) => [b.slot, b.variant, b.classNo, b.reserveOf]), heldUnits]);
+  const runKey = JSON.stringify([round, bids.map((b) => [b.slot, b.variant, b.classNo, b.reserveOf]), heldUnits, liveNow]);
   const [run, setRun] = useState<{ key: string; result: ReturnType<typeof simulate> } | null>(null);
   const result = run?.key === runKey ? run.result : undefined;
-  const runSimulation = () => setRun({ key: runKey, result: simulate(bids, scored.map((s, i) => (s.row ? (bids[i].reserveOf ? reserveChance : winChance)(standing(s), s.row) : undefined)),
+  const runSimulation = () => setRun({ key: runKey, result: simulate(bids, bids.map((b) => chanceOf(b, b.rank, !!b.reserveOf)),
     { held, heldUnits, units: unitsOf, maxUnits: cap }) });
+
+  // the boxes for a class's live counts, NUS's last report showing where one is empty
+  const setLive = (key: string, field: 'vacancy' | 'selected', text: string) => change((c) => {
+    const { [field]: _, ...rest } = live[key] ?? {}, { [key]: __, ...others } = live;
+    const next = /^\d{1,4}$/.test(text) ? { ...rest, [field]: Number(text) } : rest;
+    return { ...c, live: { ...c.live, [round]: Object.keys(next).length ? { ...others, [key]: next } : others } };
+  });
+  const liveBoxes = (o: BidOption) => {
+    const key = liveKey(o), row = rowOf(report, o);
+    const box = (label: string, field: 'vacancy' | 'selected', last: number | string | undefined) => (
+      <label>{label}
+        <input className={fieldClass('num')} data-live inputMode="numeric" maxLength={4} autoComplete="off" aria-label={`${label} ${key}`}
+          value={live[key]?.[field] ?? ''} placeholder={last === undefined ? '' : String(last)} onChange={(e) => setLive(key, field, e.target.value.trim())}
+          onFocus={() => setTyping((t) => t ?? live)} onBlur={(e) => { if (!(e.relatedTarget instanceof HTMLElement && 'live' in e.relatedTarget.dataset)) setTyping(null); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+      </label>
+    );
+    return <span className="cr-live">{box('Selected', 'selected', row?.[1])}{box('Vacancy', 'vacancy', row ? row[0] ?? 'Full' : undefined)}</span>;
+  };
+  // classes with live counts that the list has no place for, kept in reach
+  const listed = new Set(bids.map(liveKey));
+  const unlisted = tut ? [] : [...classes].filter(([k, o]) => live[k] && !listed.has(k) && !allocated.has(o.code));
 
   // a bid's class, chance, times and figures (a reserve shares its main choice's Priority Score)
   const bidLines = (b: Bid) => {
@@ -196,10 +230,10 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
       <span><b>{b.variant ?? b.code}</b> {b.lessonType && `${typeShort(b.lessonType)} ${b.classNo}`}
         {result?.bids[i] !== undefined && <span className="cr-chance">{pct(result.bids[i]!)}</span>}</span>
       <span className="cr-when">{when(b.lessons)}{fit && n !== undefined && <> · In {n} of {fit.total} timetables</>}</span>
-      {!tut && (!b.reserveOf || s.row) && (
+      {!tut && (
         <span className="cr-score">
           {!b.reserveOf && <span title="Priority Score: category × year × rank">Score {s.score} <i>{s.a} × {s.b} × {s.c}</i></span>}
-          {s.row && <span>Demand {s.row[1]} · Vacancy {s.row[0] ?? 'Full'}</span>}
+          {b.classNo && liveBoxes(b)}
         </span>
       )}
     </>);
@@ -247,7 +281,7 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
             </section>
             <section aria-label="Bids">
               <h3 className="cr-h">{tut ? <>Bids <span>{bids.length}/{BIDS}</span></> : <>Main list <span>{mainUnits}/{cap} AU</span></>}</h3>
-              {report && bids.length > 0 && !pending && (
+              {(report || seen.size > 0) && bids.length > 0 && !pending && (
                 <div className="cr-run">
                   <Button look="pin" onClick={runSimulation}>Run simulation</Button>
                   {result?.all !== undefined && <span className="cr-all" aria-label="Chance of every module">All modules <b>{pct(result.all)}</b></span>}
@@ -273,6 +307,12 @@ const Simulator = ({ semesters, major, secondaries, onClose }: {
                   })}
                 </ol>
               )}
+              {unlisted.length > 0 && !pending && (<>
+                <h3 className="cr-h cr-rest">Other classes</h3>
+                <ul className="cr-reserves" aria-label="Other classes">
+                  {unlisted.map(([k, o]) => <li key={k}><span><b>{o.variant ?? o.code}</b> {typeShort(o.lessonType!)} {o.classNo}</span><span className="cr-score">{liveBoxes(o)}</span></li>)}
+                </ul>
+              </>)}
             </section>
           </div>
         </div>
