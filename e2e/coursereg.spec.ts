@@ -29,17 +29,19 @@ test('ranks the next term\'s bids for every round; allocated, substitutes and or
   await page.locator('#p-timetable').getByRole('button', { name: 'CourseReg Simulator' }).click();
   const D = page.getByRole('dialog', { name: 'CourseReg Simulator' });
   await expect(D).toContainText('Y1S2');
-  const bids = D.getByRole('region', { name: 'Bids' }).locator('li');
+  const bids = D.getByRole('region', { name: 'Bids' }).locator('.cr-bids > li');
 
-  // Round 1: programme modules only (GEA1000 waits); MA1521's lecture that doesn't clash with CS2030S's comes first
-  await expect(bids).toHaveCount(3);
+  // Round 1: programme modules only (GEA1000 waits); MA1521's lecture that doesn't clash with CS2030S's
+  // is its main choice, the other its reserve
+  await expect(bids).toHaveCount(2);
   await expect(bids.nth(0)).toContainText('CS2030S LEC 1');
   await expect(bids.nth(1)).toContainText('MA1521 LEC 2');
-  await expect(bids.nth(2)).toContainText('MA1521 LEC 1');
+  await expect(bids.nth(1).getByRole('list', { name: 'Reserves for MA1521' })).toContainText('MA1521 LEC 1');
+  await expect(D.getByRole('region', { name: 'Bids' })).toContainText('8/23 AU');
 
   // Round 2 adds GEA1000
   await D.getByRole('button', { name: 'Round 2' }).click();
-  await expect(bids).toHaveCount(4);
+  await expect(bids).toHaveCount(3);
   await expect(D.getByRole('region', { name: 'Bids' })).toContainText('GEA1000');
 
   // allocated: left out, and its lecture is held, so MA1521 LEC 1 (clashing with it) goes
@@ -80,25 +82,28 @@ test('shows each bid\'s Priority Score and demand; Run simulation gives each bid
   }, '#timetable');
   await page.locator('#p-timetable').getByRole('button', { name: 'CourseReg Simulator' }).click();
   const D = page.getByRole('dialog', { name: 'CourseReg Simulator' });
-  const bids = D.getByRole('region', { name: 'Bids' }).locator('li');
-  await expect(bids).toHaveCount(3);
-  // Year 1, Major core (6), rank 1 (20)
-  await expect(bids.nth(0)).toContainText('Score 120');
-  await expect(bids.nth(0)).toContainText('6 × 1 × 20');
+  const bids = D.getByRole('region', { name: 'Bids' }).locator('.cr-bids > li');
+  await expect(bids).toHaveCount(2);
+  // Year 1, Major core (6), rank 1 (8)
+  await expect(bids.nth(0)).toContainText('Score 48');
+  await expect(bids.nth(0)).toContainText('6 × 1 × 8');
   await expect(bids.nth(0)).toContainText('Demand 120 · Vacancy 300');
-  const lec = (n: string) => bids.filter({ hasText: `MA1521 LEC ${n}` });
+  // the reserve sits inside its main choice, so each is found by its own lines
+  const main = bids.nth(1), reserve = main.locator('.cr-reserves > li');
+  const lec = (n: string) => (n === '1' ? reserve : main);
+  await expect(reserve).toContainText('MA1521 LEC 1');
   await expect(lec('2')).toContainText('Demand 400 · Vacancy Full');
   await expect(lec('1')).toContainText('Demand 150 · Vacancy 200');
 
   await D.getByRole('button', { name: 'Run simulation' }).click();
   await expect(bids.nth(0)).toContainText('99.9%');
   // MA1521 LEC 2 is unlikely, and LEC 1 clashes with CS2030S's lecture, won first, so it never comes
-  const chance = async (n: string) => Number((await lec(n).locator('.cr-chance').innerText()).replace('%', ''));
+  const chance = async (n: string) => Number((await lec(n).locator('.cr-chance').first().innerText()).replace('%', ''));
   expect(await chance('2')).toBeLessThan(5);
   await expect(lec('1').locator('.cr-chance')).toHaveText('0.0%');
   const all = Number((await D.getByLabel('Chance of every module').locator('b').innerText()).replace('%', ''));
   expect(all).toBe(await chance('2'));
-  await expect(D.getByRole('region', { name: 'Modules' }).locator('li', { hasText: 'MA1521' }).locator('.cr-chance')).toHaveText(await lec('2').locator('.cr-chance').innerText());
+  await expect(D.getByRole('region', { name: 'Modules' }).locator('li', { hasText: 'MA1521' }).locator('.cr-chance')).toHaveText(await lec('2').locator('.cr-chance').first().innerText());
   // with the timetable considered, each bid says how many clash-free timetables hold its class:
   // MA1521 LEC 1 clashes with CS2030S's only lecture, so it is in none
   await expect(lec('2')).toContainText('In 1 of 1 timetables');
@@ -122,4 +127,30 @@ test('the simulator\'s button is in the Timetable, also when the Planner was ope
   await page.getByRole('tab', { name: 'Timetable' }).click();
   await page.locator('#p-timetable').getByRole('button', { name: 'CourseReg Simulator' }).click();
   await expect(page.getByRole('dialog', { name: 'CourseReg Simulator' })).toBeVisible();
+});
+
+test('a module past the round\'s AU can only be a reserve', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-07T10:00:00+08:00'));
+  const many = ['CS1101S', 'CS1231S', 'CS2030S', 'CS2040S', 'CS2100', 'CS2103T'];
+  await page.route(/api\.nusmods\.com\/v2\/[\d-]+\/modules\/[^/]+\.json$/, (r: Route) => {
+    const code = r.request().url().match(/modules\/([^/]+)\.json$/)![1], i = many.indexOf(code);
+    if (i < 0) return r.fulfill({ status: 404, json: {}, headers: { 'access-control-allow-origin': '*' } });
+    const day = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Friday'][i];
+    return r.fulfill({ json: { moduleCode: code, title: code, moduleCredit: '4', semesterData: [{ semester: 2, timetable: [L('Lecture', '1', day, i === 5 ? '1400' : '1000', i === 5 ? '1600' : '1200')] }] }, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await seed(page, {
+    'moderated.profile': { v: 1, degree: DEG['computer-science'], majorId: 'computer-science', matric: '2026-2027', minorIds: [], pathways: [] },
+    'moderated.modules': Object.fromEntries(many.map((code) => [code, { code, title: code, units: 4, year: 1, sem: 2 }])),
+  }, '#timetable');
+  await page.locator('#p-timetable').getByRole('button', { name: 'CourseReg Simulator' }).click();
+  const D = page.getByRole('dialog', { name: 'CourseReg Simulator' });
+  const mains = D.locator('.cr-bids > li');
+  await expect(mains).toHaveCount(5);
+  await expect(D.getByRole('region', { name: 'Bids' })).toContainText('20/23 AU');
+  await expect(D.locator('.cr-over')).toHaveText('Over 23 AU');
+  await expect(D.locator('.cr-reserves > li')).toHaveCount(1); // one class, a reserve once
+  // Round 3 takes the semester's most
+  await D.getByRole('button', { name: 'Round 3' }).click();
+  await expect(mains).toHaveCount(6);
+  await expect(D.locator('.cr-over')).toHaveCount(0);
 });

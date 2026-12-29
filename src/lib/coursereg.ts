@@ -8,12 +8,17 @@
  * most. Select Tutorials/Labs ranks up to 20 tutorial and lab timeslots across the courses
  * allocated, none clashing with the classes already held.
  *
- * One rule ranks both: every slot to fill (a module, or a module's tutorial or lab) gets its best
- * option first, in the student's order, so the top ranks (worth most) hold one first choice each;
- * then every slot's second option, and so on, up to 20. A slot's options go likeliest first: each
- * option's chance of winning (from NUS's last demand figures; none known: an even chance), lessened
- * by every class picked elsewhere it clashes with; ties go to the class the Timetable has, then to
- * fewest clashes. An option clashing with a class already held is left out.
+ * Select Courses takes a Main List, ranked, up to the round's AU, and up to two reserve classes for
+ * each main choice. Every student's main choices are processed first; only then, for a main choice
+ * lost, its reserves, at that choice's rank. So a reserve gets a place only where places are left over,
+ * whatever its score (`mainSlots`, `courseBids`, `simulate`).
+ *
+ * In TutReg every slot to fill (a module's tutorial or lab) gets its best option first, in the
+ * student's order, so the top ranks hold one first choice each; then the options that add most to a
+ * slot's chance, up to 20 (`rankBids`). In both, a slot's options go likeliest first: each option's
+ * chance of winning (from NUS's last demand figures; none known: an even chance), lessened by every
+ * class picked elsewhere it clashes with; ties go to the class the Timetable has, then to fewest
+ * clashes. An option clashing with a class already held is left out.
  */
 import type { Major, RequirementRule, SecondaryProgramme } from '@shared/types';
 import { matchesFulfiller } from './studyPlan';
@@ -24,6 +29,12 @@ export const ROUNDS = ['Round 1', 'Round 2', 'Round 3', 'TutReg 1', 'TutReg 2', 
 export type Round = (typeof ROUNDS)[number];
 export const isTutReg = (r: Round) => r.startsWith('TutReg');
 export const BIDS = 20;
+/** Select Courses ranks 1 to 8, each main choice with up to two reserves. */
+export const RANKS = 8;
+export const RESERVES = 2;
+/** The AU a round's allocated modules and main choices may come to: 23 in Rounds 1 and 2, then the
+ * most a semester takes (`max`). */
+export const roundUnits = (round: Round, max: number) => (round === 'Round 3' ? max : Math.min(23, max));
 
 /** NUS's requirement categories (A), highest priority first. */
 export const TIERS = ['College', 'Major core', 'Major', 'Faculty requirement', 'Second major', 'Minor', 'Elective'] as const;
@@ -65,33 +76,81 @@ export const isTutType = (lessonType: string) => /tutorial|laboratory|recitation
 export interface BidOption { code: string; variant?: string; lessonType?: string; classNo?: string; lessons: Lesson[] }
 /** A slot to fill, in the student's order: its options, the Timetable's choice first if it has one. */
 export interface Slot { key: string; options: BidOption[]; preferred?: number }
-export interface Bid extends BidOption { rank: number; slot: string }
+/** `reserveOf`: a reserve, for the main choice of that slot, at its rank. */
+export interface Bid extends BidOption { rank: number; slot: string; reserveOf?: string }
 
 const clashCount = (o: BidOption, others: Lesson[]) => o.lessons.filter((l) => others.some((x) => overlaps(l, x))).length;
 
-/** The ranked bids, up to `limit`: each slot's best option first, then the options that add most to
- * a slot's chance of a class, so a slot already near certain gets its backups last. `held` are the
- * classes already allocated: an option clashing with one is left out. `chance` gives an option's
- * chance at a place (0-based) in the list. With `fit` (the timetable considered: `fitShares`), the
- * Timetable's class goes first, and every option's worth is its chance × its fit. */
-export const rankBids = (slots: Slot[], held: Lesson[], limit = BIDS, chance?: (o: BidOption, place: number) => number | undefined, fit?: Map<BidOption, number>): Bid[] => {
+type Chance = (o: BidOption, place: number, reserve?: boolean) => number | undefined;
+type Placed = { o: BidOption; i: number };
+/** Judges options at a place (0-based) in the list against the classes picked elsewhere. */
+const judge = (chance?: Chance, fit?: Map<BidOption, number>) => {
   // an option's chance at a place in the list (no chance known: an even one), times how well it fits
   // the timetable when that is considered
-  const odds = (o: BidOption, i: number) => (chance?.(o, i) ?? 0.5) * (fit?.get(o) ?? 1);
+  const odds = (o: BidOption, i: number, reserve?: boolean) => (chance?.(o, i, reserve) ?? 0.5) * (fit?.get(o) ?? 1);
   // and lessened by each class picked elsewhere it clashes with, by that class's chance
-  const worth = (o: BidOption, i: number, picks: { o: BidOption; i: number }[]) =>
-    picks.reduce((w, p) => (o.lessons.some((l) => p.o.lessons.some((x) => overlaps(l, x))) ? w * (1 - odds(p.o, p.i)) : w), odds(o, i));
-  const best = (options: BidOption[], i: number, picks: { o: BidOption; i: number }[], want?: BidOption) =>
+  const worth = (o: BidOption, i: number, picks: Placed[], reserve?: boolean) =>
+    picks.reduce((w, p) => (o.lessons.some((l) => p.o.lessons.some((x) => overlaps(l, x))) ? w * (1 - odds(p.o, p.i)) : w), odds(o, i, reserve));
+  const best = (options: BidOption[], i: number, picks: Placed[], want?: BidOption) =>
     options.map((o, n) => ({ o, w: worth(o, i, picks), c: clashCount(o, picks.flatMap((p) => p.o.lessons)), n }))
       .sort((a, b) => b.w - a.w || Number(b.o === want) - Number(a.o === want) || a.c - b.c || a.n - b.n).map((x) => x.o);
-  // first choices in the student's order: the likeliest, judged against the choices before it
+  return { worth, best };
+};
+
+/** Each slot's options not clashing with a class held, and its first choice: the Timetable's class
+ * with the timetable considered, else the likeliest, judged against the first choices before it. */
+const firstChoices = (slots: Slot[], held: Lesson[], best: ReturnType<typeof judge>['best'], considered: boolean) => {
   const usable: { key: string; options: BidOption[]; pick?: BidOption; want?: BidOption }[] = [];
   slots.forEach((s, i) => {
     const options = s.options.filter((o) => clashCount(o, held) === 0);
     const want = s.preferred === undefined ? undefined : s.options[s.preferred];
     const picks = usable.flatMap((x, j) => (x.pick ? [{ o: x.pick, i: j }] : []));
-    usable.push({ key: s.key, options, want, pick: fit && want && options.includes(want) ? want : best(options, i, picks, want)[0] });
+    usable.push({ key: s.key, options, want, pick: considered && want && options.includes(want) ? want : best(options, i, picks, want)[0] });
   });
+  return usable;
+};
+
+/** The modules the Main List takes, in the student's order: each with a class not clashing with one
+ * held, and AU that still fit in `room`, up to 8. The rest can only be reserves. */
+export const mainSlots = (slots: Slot[], held: Lesson[], units: (key: string) => number, room: number): Slot[] => {
+  const out: Slot[] = [];
+  for (const s of slots) {
+    if (out.length === RANKS || units(s.key) > room || s.options.every((o) => clashCount(o, held) > 0)) continue;
+    out.push(s);
+    room -= units(s.key);
+  }
+  return out;
+};
+
+/** The Select Courses bids in the order NUS processes them: the main choices by rank, then their
+ * reserves by rank. A main choice's reserves are its module's other classes, likeliest first, then the
+ * classes of modules the Main List has no room for (`rest`); one that would hardly ever come (under 1
+ * in 100, say for clashing with a near-certain main choice) goes after those that could. Each class is
+ * a reserve once. */
+export const courseBids = (main: Slot[], rest: Slot[], held: Lesson[], chance?: Chance, fit?: Map<BidOption, number>): Bid[] => {
+  const { worth, best } = judge(chance, fit);
+  const firsts = firstChoices(main, held, best, !!fit);
+  const picks = firsts.flatMap((s, i) => (s.pick ? [{ o: s.pick, i, key: s.key }] : []));
+  const used = new Set(picks.map((p) => p.o));
+  const reserves = picks.flatMap(({ i, key }): Bid[] => {
+    const others = picks.filter((p) => p.i !== i);
+    const rated = (s: Slot, own: boolean) => s.options.filter((o) => !used.has(o) && clashCount(o, held) === 0)
+      .map((o) => ({ o, slot: s.key, own, w: worth(o, i, others, true) }));
+    return [...rated(main[i], true), ...rest.flatMap((s) => rated(s, false))]
+      .sort((a, b) => Number(b.w >= 0.01) - Number(a.w >= 0.01) || Number(b.own) - Number(a.own) || b.w - a.w).slice(0, RESERVES)
+      .map(({ o, slot }) => { used.add(o); return { ...o, rank: i + 1, slot, reserveOf: key }; });
+  });
+  return [...picks.map(({ o, i, key }): Bid => ({ ...o, rank: i + 1, slot: key })), ...reserves];
+};
+
+/** TutReg's ranked bids, up to `limit`: each slot's best option first, then the options that add most
+ * to a slot's chance of a class, so a slot already near certain gets its backups last. `held` are the
+ * classes already allocated: an option clashing with one is left out. `chance` gives an option's
+ * chance at a place (0-based) in the list. With `fit` (the timetable considered: `fitShares`), the
+ * Timetable's class goes first, and every option's worth is its chance × its fit. */
+export const rankBids = (slots: Slot[], held: Lesson[], limit = BIDS, chance?: Chance, fit?: Map<BidOption, number>): Bid[] => {
+  const { worth, best } = judge(chance, fit);
+  const usable = firstChoices(slots, held, best, !!fit);
   // then each slot's other options, likeliest first, judged against every other slot's first choice
   const ordered = usable.map((s, i) => {
     const picks = usable.flatMap((x, j) => (x.pick && j !== i ? [{ o: x.pick, i: j }] : []));
@@ -176,12 +235,12 @@ export const ordered = (codes: string[], order: string[]) =>
 
 /** NUS's Priority Score, A × B × C, on Moderated's scale (NUS publishes the order, not the figures):
  * A from the requirement category (College 7 … Elective 1), B the year of study (Year 4 and up: 4),
- * C from the bid's rank (rank 1: 20 … rank 20: 1). */
+ * C from the main choice's rank (rank 1: 8 … rank 8: 1), which its reserves share. */
 export const priorityScore = (tier: Tier, year: number, rank: number) => {
-  const a = TIERS.length - TIERS.indexOf(tier), b = Math.max(1, Math.min(4, year)), c = Math.max(1, BIDS + 1 - rank);
+  const a = TIERS.length - TIERS.indexOf(tier), b = Math.max(1, Math.min(4, year)), c = Math.max(1, RANKS + 1 - rank);
   return { a, b, c, score: a * b * c };
 };
-export const MAX_SCORE = TIERS.length * 4 * BIDS;
+export const MAX_SCORE = TIERS.length * 4 * RANKS;
 
 /** A class in NUS's Demand and Allocation Report: places left (null: full), bids, bids allocated, and
  * bids turned down because the quota was exceeded. */
@@ -199,15 +258,25 @@ export const reportFor = (data: DemandData, term: string, round: Round) => {
 };
 
 /** Where a bid stands among bidders of its own category (whom it mostly competes with): the share of
- * the other bidders' years (1–4) and ranks (1–20), each as likely, whose year × rank it beats, a tie
+ * the other bidders' years (1–4) and ranks (1–8), each as likely, whose year × rank it beats, a tie
  * counting half. */
 export const standing = ({ b, c }: { b: number; c: number }) => {
   let beaten = 0;
-  for (let y = 1; y <= 4; y++) for (let r = 1; r <= BIDS; r++) beaten += y * r < b * c ? 1 : y * r === b * c ? 0.5 : 0;
-  return beaten / (4 * BIDS);
+  for (let y = 1; y <= 4; y++) for (let r = 1; r <= RANKS; r++) beaten += y * r < b * c ? 1 : y * r === b * c ? 0.5 : 0;
+  return beaten / (4 * RANKS);
 };
 
-/** The chance a bid wins its place. The other bidders this time number about as many as last time,
+const behind = (stand: number) => Math.min(1, Math.max(0, 1 - stand));
+/** P(Poisson(mean) < places): certain only with no one ahead (rounding never makes it so) */
+const fewerThan = (places: number, mean: number) => {
+  if (mean <= 0) return places > 0 ? 1 : 0;
+  // in logs: e^-mean itself is too small to hold for the largest modules
+  let log = -mean, sum = 0;
+  for (let k = 0; k < places; k++) { sum += Math.exp(log); log += Math.log(mean / (k + 1)); }
+  return Math.min(1 - 1e-9, sum);
+};
+
+/** The chance a main choice wins its place. The other bidders this time number about as many as last time,
  * more or fewer (a Poisson spread around last time's demand less one); each comes ahead with
  * probability 1 − standing, so those ahead number Poisson((demand − 1) × (1 − standing)). The bid wins
  * when fewer are ahead than there are places: the vacancy, or when the class was full, the places
@@ -216,12 +285,14 @@ export const winChance = (stand: number, row: DemandRow) => {
   const [vacancy, demand, allocated] = row;
   const places = vacancy ?? allocated;
   if (places <= 0) return 0;
-  const mean = Math.max(0, demand - 1) * Math.min(1, Math.max(0, 1 - stand));
-  // P(Poisson(mean) < places)
-  let term = Math.exp(-mean), sum = 0;
-  for (let k = 0; k < places; k++) { sum += term; term *= mean / (k + 1); }
-  return Math.min(1, sum);
+  return fewerThan(places, Math.max(0, demand - 1) * behind(stand));
 };
+
+/** The chance a reserve wins its place: it is processed after every student's main choices, so all of
+ * those (about last time's demand) come ahead whatever their score, then the other reserves standing
+ * higher (last time's allocated beyond the demand went to reserves). */
+export const reserveChance = (stand: number, [vacancy, demand, allocated]: DemandRow) =>
+  fewerThan(vacancy ?? allocated, demand + Math.max(0, allocated - demand) * behind(stand));
 
 /** A seeded random number source, so a simulation is the same each time for the same bids. */
 export const seeded = (seed: number) => () => {
@@ -231,31 +302,35 @@ export const seeded = (seed: number) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-/** Runs the round `runs` times. Bids are taken in rank order: one already won for its module (or
- * slot) is skipped, as is one clashing with a class won or held, or one past the AU limit; otherwise
+/** Runs the round `runs` times. Bids are taken in the order given (main choices, then reserves): one
+ * already won for its module (or slot) is skipped, as is a reserve whose main choice, or that choice's
+ * other reserve, was won, one clashing with a class won or held, or one past the AU limit; otherwise
  * it wins with its chance. A bid with no chance known (its class isn't in the report) is taken as won,
  * so the bids after it are judged rightly, and has no chance of its own: undefined, as is a module
- * none of whose bids has one, and the whole list's when any module has none. Returns how often each
- * bid, each module (or slot) and the whole list came out allocated. */
+ * none of whose bids has one, and the whole list's when any module has none. A reserve
+ * of a main choice with no chance known has none either. Returns how often each bid, each module (or
+ * slot) and every module with a main choice came out allocated. */
 export const simulate = (bids: Bid[], chances: (number | undefined)[], opts: { held: Lesson[]; units: (code: string) => number; maxUnits: number; heldUnits: number; runs?: number; random?: () => number }) => {
   const runs = opts.runs ?? 5000, random = opts.random ?? seeded(bids.length * 7919 + 17);
+  const blind = new Set(bids.filter((b, i) => !b.reserveOf && chances[i] === undefined).map((b) => b.slot));
+  chances = chances.map((c, i) => (bids[i].reserveOf && blind.has(bids[i].reserveOf!) ? undefined : c));
   const bidWins = bids.map(() => 0), slotWins: Record<string, number> = {};
-  const slots = [...new Set(bids.map((b) => b.slot))];
+  const slots = [...new Set(bids.map((b) => b.slot))], mains = [...new Set(bids.filter((b) => !b.reserveOf).map((b) => b.slot))];
   const known = (s: string) => bids.some((b, i) => b.slot === s && chances[i] !== undefined);
   let allWins = 0;
   for (let r = 0; r < runs; r++) {
-    const won = new Set<string>(), lessons = [...opts.held];
+    const won = new Set<string>(), settled = new Set<string>(), lessons = [...opts.held];
     let units = opts.heldUnits;
     bids.forEach((b, i) => {
-      if (won.has(b.slot)) return;
+      if (won.has(b.slot) || settled.has(b.reserveOf ?? b.slot)) return;
       if (b.lessons.some((l) => lessons.some((x) => overlaps(l, x)))) return;
       const u = b.slot === b.code ? opts.units(b.code) : 0;
       if (units + u > opts.maxUnits) return;
       if (random() >= (chances[i] ?? 1)) return;
-      won.add(b.slot); lessons.push(...b.lessons); units += u; bidWins[i]++;
+      won.add(b.slot); settled.add(b.reserveOf ?? b.slot); lessons.push(...b.lessons); units += u; bidWins[i]++;
     });
     for (const s of won) slotWins[s] = (slotWins[s] ?? 0) + 1;
-    if (slots.every((s) => won.has(s))) allWins++;
+    if (mains.every((s) => won.has(s))) allWins++;
   }
   // a share won in every run is only as sure as the bids behind it: there, the bid's own chance, a
   // module's chance of winning any of its bids, and the product of the modules' chances
@@ -264,7 +339,7 @@ export const simulate = (bids: Bid[], chances: (number | undefined)[], opts: { h
   return {
     bids: bidWins.map((n, i) => (chances[i] === undefined ? undefined : share(n, chances[i]!))),
     slots: Object.fromEntries(slots.map((s) => [s, known(s) ? share(slotWins[s] ?? 0, slotSure(s)) : undefined])),
-    all: slots.every(known) ? share(allWins, slots.reduce((m, s) => m * slotSure(s), 1)) : undefined,
+    all: mains.every(known) ? share(allWins, mains.reduce((m, s) => m * slotSure(s), 1)) : undefined,
   };
 };
 

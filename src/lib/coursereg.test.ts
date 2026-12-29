@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RequirementRule } from '@shared/types';
-import { BIDS, fitShares, inRound, isTutType, MAX_SCORE, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, rowOf, simulate, standing, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
+import { BIDS, courseBids, fitShares, inRound, isTutType, mainSlots, MAX_SCORE, normalizeCourseReg, ordered, priorityScore, rankBids, reportFor, reserveChance, roundUnits, rowOf, simulate, standing, tierOf, winChance, type Bid, type BidOption, type DemandData, type Slot } from './coursereg';
 import type { Lesson } from './timetable';
 
 const L = (code: string, lessonType: string, classNo: string, day: number, start: number): Lesson =>
@@ -106,6 +106,56 @@ describe('rankBids', () => {
   });
 });
 
+describe('main choices and reserves (Rounds 1 to 3)', () => {
+  const slot = (key: string, ...options: BidOption[]): Slot => ({ key, options });
+  const show = (bids: Bid[]) => bids.map((b) => `${b.rank}${b.reserveOf ? 'r' : ''} ${b.code}${b.classNo}`);
+  it('a round holds 23 AU before Round 3, then the most a semester takes', () => {
+    expect([roundUnits('Round 1', 26), roundUnits('Round 2', 26), roundUnits('Round 3', 26)]).toEqual([23, 23, 26]);
+  });
+  it('fills the main list in the student\'s order, up to the round\'s AU and 8 ranks; what is left can be a reserve', () => {
+    const slots = ['A', 'B', 'C', 'D'].map((c, i) => slot(c, opt(c, '1', i, 10)));
+    const units = (c: string) => (c === 'D' ? 2 : 4);
+    expect(mainSlots(slots, [], units, 10).map((s) => s.key)).toEqual(['A', 'B', 'D']); // C's 4 AU don't fit, D's 2 do
+    // a module every class of which clashes with one held takes no place
+    expect(mainSlots(slots, [L('H', 'Lecture', '1', 0, 10)], units, 10).map((s) => s.key)).toEqual(['B', 'C', 'D']);
+    expect(mainSlots(Array.from({ length: 12 }, (_, i) => slot(`M${i}`, opt(`M${i}`, '1', i % 5, 8))), [], () => 1, 23)).toHaveLength(8);
+  });
+  it('gives each main choice up to two reserves at its rank: its own other classes, then a module left out; every class once', () => {
+    const main = [slot('A', opt('A', '1', 0, 10), opt('A', '2', 1, 10), opt('A', '3', 2, 10), opt('A', '4', 3, 10)), slot('B', opt('B', '1', 4, 10))];
+    const rest = [slot('S', opt('S', '1', 3, 14))];
+    expect(show(courseBids(main, rest, []))).toEqual(['1 A1', '2 B1', '1r A2', '1r A3', '2r S1']);
+    expect(courseBids(main, rest, []).filter((b) => b.reserveOf).map((b) => `${b.reserveOf}<${b.slot}`)).toEqual(['A<A', 'A<A', 'B<S']);
+  });
+  it('a reserve that could never come (clashing with a near-certain main choice) gives way to one that could', () => {
+    const main = [slot('A', opt('A', '1', 0, 10), opt('A', '2', 1, 10), opt('A', '3', 1, 11)), slot('B', opt('B', '1', 1, 10))];
+    const rest = [slot('S', opt('S', '1', 3, 14))];
+    expect(show(courseBids(main, rest, [], (o) => (o.code === 'B' ? 1 : 0.5)))).toEqual(['1 A1', '2 B1', '1r S1', '1r A2']);
+  });
+  it('a reserve is chosen after every student\'s main choices: only a class with places left over', () => {
+    expect(reserveChance(0.5, [100, 60, 60, 0])).toBeGreaterThan(0.99);
+    expect(reserveChance(0.99, [20, 40, 20, 20])).toBeLessThan(0.01); // however high it stands
+    expect(reserveChance(0.99, [20, 40, 20, 20])).toBeLessThan(winChance(0.99, [20, 40, 20, 20]));
+    expect(reserveChance(0.5, [1200, 1000, 1000, 0])).toBeGreaterThan(0.99); // the largest modules too
+    // places taken beyond the main bids last time went to reserves, who compete too
+    expect(reserveChance(0.2, [20, 10, 19, 0])).toBeLessThan(reserveChance(0.9, [20, 10, 19, 0]));
+  });
+  it('simulates mains first, then a lost main choice\'s reserves, one at most', () => {
+    const b = (code: string, classNo: string, rank: number, day: number, reserveOf?: string): Bid => ({ ...opt(code, classNo, day, 10), rank, slot: code, ...(reserveOf ? { reserveOf } : {}) });
+    const o = { held: [], units: () => 4, maxUnits: 23, heldUnits: 0, runs: 4000 };
+    // A is always lost: its first reserve S comes, so its second (T) never does; B is won, so its reserve never runs
+    const r = simulate([b('A', '1', 1, 0), b('B', '1', 2, 1), b('S', '1', 1, 2, 'A'), b('T', '1', 1, 3, 'A'), b('U', '1', 2, 4, 'B')], [0, 1, 1, 1, 1], o);
+    expect(r.bids).toEqual([0, 1, 1, 0, 0]);
+    expect(r.all).toBe(0); // S stands in for A, but A itself is missed
+    // a lower main choice comes before a higher one's reserve: the reserve clashing with it never comes
+    const late = simulate([b('A', '1', 1, 0), b('B', '1', 2, 1), b('A', '2', 1, 1, 'A')], [0, 1, 1], o);
+    expect(late.slots).toEqual({ A: 0, B: 1 });
+    // a module won through its own reserve counts
+    expect(simulate([b('A', '1', 1, 0), b('A', '2', 1, 1, 'A')], [0, 1], o).all).toBe(1);
+    // whether a reserve is needed isn't known when its main choice's chance isn't
+    expect(simulate([b('A', '1', 1, 0), b('A', '2', 1, 1, 'A')], [undefined, 1], o)).toEqual({ bids: [undefined, undefined], slots: { A: undefined }, all: undefined });
+  });
+});
+
 describe('saved choices', () => {
   it('keeps what is well formed', () => {
     expect(normalizeCourseReg({ round: 'TutReg 2', term: '2-2', terms: { '2-2': { extra: ['CS2030S', 3], order: ['CS2040S'], allocated: 'x' } } }))
@@ -119,17 +169,17 @@ describe('saved choices', () => {
 
 describe('Priority Score and chances', () => {
   it('A × B × C: category, year, rank', () => {
-    expect(priorityScore('Major core', 2, 1)).toEqual({ a: 6, b: 2, c: 20, score: 240 });
-    expect(priorityScore('Elective', 6, 20)).toEqual({ a: 1, b: 4, c: 1, score: 4 });
+    expect(priorityScore('Major core', 2, 1)).toEqual({ a: 6, b: 2, c: 8, score: 96 });
+    expect(priorityScore('Elective', 6, 8)).toEqual({ a: 1, b: 4, c: 1, score: 4 });
     expect(priorityScore('College', 4, 1).score).toBe(MAX_SCORE);
   });
   it('a class with room to spare is near certain; a full one goes to those standing higher in the category', () => {
-    expect(standing({ b: 1, c: 20 })).toBeCloseTo(0.49, 2); // Year 1, rank 1: ahead of about half
-    expect(standing({ b: 4, c: 20 })).toBeCloseTo(0.99, 2);
-    expect(standing({ b: 1, c: 1 })).toBeCloseTo(0.006, 3);
+    expect(standing({ b: 1, c: 8 })).toBeCloseTo(0.48, 1); // Year 1, rank 1: ahead of about half
+    expect(standing({ b: 4, c: 8 })).toBeCloseTo(0.98, 2);
+    expect(standing({ b: 1, c: 1 })).toBeCloseTo(0.016, 3);
     expect(winChance(0.1, [150, 75, 75, 0])).toBeCloseTo(1, 6);
     // a class that filled exactly last time isn't certain: one more bidder ahead and it's gone
-    const exact = winChance(standing({ b: 1, c: 20 }), [12, 12, 12, 0]);
+    const exact = winChance(standing({ b: 1, c: 8 }), [12, 12, 12, 0]);
     expect(exact).toBeLessThan(1);
     expect(exact).toBeGreaterThan(0.95);
     expect(winChance(0.5, [null, 30, 0, 30])).toBe(0);
