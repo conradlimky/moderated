@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { loadSections } from './moduleList';
 import { isSectionCode } from './variants';
 
 /** A scale out of 5 and why. */
@@ -10,6 +11,8 @@ export interface ReviewSource { label: string; url: string }
 export interface ModuleReview {
   about?: string;
   assessment?: string;
+  /** how good the teaching is, in a section's reviews: they are of its professor */
+  teaching?: Scale;
   workload?: Scale;
   difficulty?: Scale;
   /** the usual letter grade; none for a CS/CU module */
@@ -22,10 +25,11 @@ export interface ModuleReview {
 }
 
 type Reviews = Record<string, ModuleReview>;
-/** A module's reviews; a section (ACC1701A) has its module's (ACC1701). */
-export const reviewIn = (all: Reviews, code: string): ModuleReview | null => {
-  const c = code.toUpperCase();
-  return all[c] ?? (isSectionCode(c) ? all[c.replace(/[A-Z]+$/, '')] ?? null : null);
+/** A module's reviews; a section (ACC1701A) has its own over its module's (ACC1701, `base`). */
+export const reviewIn = (all: Reviews, code: string, base?: string): ModuleReview | null => {
+  const c = code.toUpperCase(), b = base ?? (isSectionCode(c) ? c.slice(0, -1) : undefined);
+  const module = b ? all[b] : undefined;
+  return all[c] && module ? { ...module, ...all[c] } : all[c] ?? module ?? null;
 };
 let loaded: Promise<Reviews> | null = null;
 /** The reviews file is large, so it loads the first time a module's details open. */
@@ -38,7 +42,7 @@ export const useReview = (code: string): ModuleReview | null | undefined => {
   useEffect(() => {
     let live = true;
     setReview(undefined);
-    loadReviews().then((all) => { if (live) setReview(reviewIn(all, code)); }, () => { if (live) setReview(null); });
+    Promise.all([loadReviews(), loadSections()]).then(([all, { baseOf }]) => { if (live) setReview(reviewIn(all, code, baseOf.get(code))); }, () => { if (live) setReview(null); });
     return () => { live = false; };
   }, [code]);
   return review;

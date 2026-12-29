@@ -16,7 +16,8 @@ import { Button, fieldClass, Icon, PickChip } from '../ui';
 import { CcaGallery } from './CcaGallery';
 import { ExploreGallery } from './ExploreGallery';
 import { KIND_TAGS, programmeTag } from '../lib/moduleTags';
-import { loadModules, ModuleGallery, moduleMatches, MODULE_LEVELS, MODULE_SEMS, type ModuleList } from './ModuleGallery';
+import { loadModules, moduleMatches, type ModuleList } from '../lib/moduleList';
+import { ModuleGallery, MODULE_LEVELS, MODULE_SEMS } from './ModuleGallery';
 
 type Domain = 'degrees' | 'modules' | 'extras';
 const DOMAINS: [Domain, string][] = [['degrees', 'Degrees'], ['modules', 'Modules'], ['extras', 'Extracurriculars']];

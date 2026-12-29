@@ -100,7 +100,7 @@ test('a module code in a programme\'s details opens the module, with its reviews
   await page.keyboard.press('Escape');
 });
 
-test('Modules lists every module, a module and its sections as one card, with its details', async ({ page }) => {
+test('Modules lists every module, each section as its own card with its professors and reviews', async ({ page }) => {
   await page.route('https://api.nusmods.com/**', (r) => r.abort());
   await page.goto('/#explore');
   const P = page.locator('#p-explore');
@@ -109,7 +109,7 @@ test('Modules lists every module, a module and its sections as one card, with it
   const cards = P.locator('ul[aria-label="Modules"] > li');
   await expect(cards).not.toHaveCount(0);
   await P.getByLabel('Search Explore').fill('ACC1701');
-  await expect(cards.locator('h2')).toHaveText(['ACC1701 Accounting for Decision Makers', 'ACC1701X Accounting for Decision Makers']);
+  await expect(cards.locator('h2')).toHaveText(['A', 'B', 'C', 'D', 'E', 'XA', 'XB', 'XC', 'XD'].map((l) => `ACC1701${l} Accounting for Decision Makers`));
   await P.getByRole('button', { name: 'Filters' }).click();
   await expect(P.getByRole('group', { name: 'Degree type' })).toHaveCount(0);
   await P.getByRole('group', { name: 'Module type' }).getByRole('button', { name: '2000' }).click();
@@ -117,6 +117,12 @@ test('Modules lists every module, a module and its sections as one card, with it
   await P.getByRole('group', { name: 'Module type' }).getByRole('button', { name: '2000' }).click();
   await cards.first().getByRole('button', { name: /View details/ }).click();
   await expect(page.getByRole('region', { name: 'Reviews' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await P.getByLabel('Search Explore').fill('ngn2001');
+  await expect(cards.locator('h2')).toHaveText(['A', 'B', 'C', 'F', 'G', 'H', 'I', 'J'].map((l) => `NGN2001${l} Global Narratives`));
+  await P.getByRole('button', { name: 'View details for NGN2001I Global Narratives' }).click();
+  await expect(page.getByRole('region', { name: 'Professors' })).toContainText('Emily Dalton');
+  await expect(page.getByRole('region', { name: 'Reviews' }).getByRole('img', { name: /^Teaching / })).toBeVisible();
 });
 
 test('each kind shows a page of cards at a time; modules carry their tags and filter by them', async ({ page }) => {

@@ -9000,6 +9000,153 @@
 }
 ]
 },
+"NGN2001A": {
+"about": "Taught by Dr Bart Van Wassenhove.",
+"teaching": {
+"score": 3.5,
+"note": "Reviews are split: one found the teaching clear and responsive, the other saw little guidance and some favouritism."
+},
+"workload": {
+"score": 2.0,
+"note": "Light week to week."
+},
+"difficulty": {
+"score": 2.8,
+"note": "One student with no literature background got an A-; the other found the marking hard to read."
+},
+"tips": "Ask early what each assignment is marked on.",
+"latest": "AY2024/25 Sem 2",
+"reviews": 2,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/ngn"
+}
+]
+},
+"NGN2001B": {
+"about": "Taught by Dr Roweena Yip.",
+"assessment": "Midterm essay 25%, final essay or creative project 30%, group facilitation 15%, class participation 10%, an oral essay on a museum artwork 5%, a creative translation 15%.",
+"teaching": {
+"score": 4.6,
+"note": "Draws quiet students in, makes room for those with no literature background, and gives useful consultations. Strict, and an older review found the manner less approachable."
+},
+"workload": {
+"score": 2.5,
+"note": "One to two hours of reading and viewing a week; the creative translation and final project take the longest."
+},
+"difficulty": {
+"score": 3.2,
+"note": "The midterm is hard without a literature background; take-home work rewards effort."
+},
+"tips": "Use the consultations before each assignment, and put effort into the class facilitation.",
+"latest": "AY2025/26 Sem 1",
+"reviews": 6,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/ngn"
+}
+]
+},
+"NGN2001C": {
+"about": "Taught by Dr Raahi Adhya.",
+"teaching": {
+"score": 3.8,
+"note": "Supportive, and discussion feels safe; some want each medium introduced before the analysis starts."
+},
+"workload": {
+"score": 2.0,
+"note": "Not heavy: the museum and creative assignments are combined into one choice."
+},
+"difficulty": {
+"score": 3.3,
+"note": "An average grade is easy to get, a top grade is tough."
+},
+"tips": "Read up on the medium before class, since the analysis starts quickly.",
+"latest": "AY2025/26 Sem 2",
+"reviews": 2,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/ngn"
+}
+]
+},
+"NGN2001G": {
+"about": "Taught by Dr Christine Tan.",
+"teaching": {
+"score": 3.3,
+"note": "Kind and open to consultations, but rarely challenges ideas; notes down who speaks for participation."
+},
+"workload": {
+"score": 1.9,
+"note": "Low: the texts are short, the assignments are take-home and you choose the texts."
+},
+"difficulty": {
+"score": 3.0,
+"note": "Achievable if you build on ideas from class discussion; grades cluster around B+ and A-."
+},
+"tips": "Speak up often, and cite and structure essays as in Thinking with Writing.",
+"latest": "AY2025/26 Sem 2",
+"reviews": 3,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/ngn"
+}
+]
+},
+"NGN2001I": {
+"about": "Taught by Dr Emily Dalton.",
+"teaching": {
+"score": 4.8,
+"note": "Warm and engaging, with a relaxed class where everyone speaks, worksheets to guide close reading and generous feedback. No devices in class."
+},
+"workload": {
+"score": 2.3,
+"note": "Readings are short and manageable."
+},
+"difficulty": {
+"score": 3.0,
+"note": "An A- is doable; an A is hard without a literature background."
+},
+"grade": "A-",
+"tips": "Use the feedback and consultations to sharpen close reading.",
+"latest": "AY2025/26 Sem 2",
+"reviews": 10,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/ngn"
+}
+]
+},
+"NGN2001J": {
+"about": "Taught by Dr Samar Faruqi.",
+"teaching": {
+"score": 4.0,
+"note": "Friendly and open in class, with an art history background."
+},
+"workload": {
+"score": 2.5,
+"note": "Manageable week to week."
+},
+"difficulty": {
+"score": 4.0,
+"note": "Very strict about giving an A, and what is wanted is not always clear."
+},
+"grade": "B+",
+"tips": "Ask what is expected before you start each assignment.",
+"latest": "AY2024/25 Sem 2",
+"reviews": 3,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/ngn"
+}
+]
+},
 "NGT2001": {
 "about": "A reading-led seminar on social thought, moving from cosmopolitanism and colonialism to global challenges, through thinkers such as Kant, Marx, Gandhi and Fanon. The second half is mostly student presentations. Sections are taught by Dr Benedek Varga, Dr Chen Ying, Dr Bjorn Gomes and others; Varga is structured and strict, Chen is welcoming and challenges assumptions, and Gomes explains dense readings clearly. Cohorts from AY2025/26 no longer take it as common curriculum.",
 "assessment": "Class participation, one class presentation on a reading, a midterm essay and a final project (a 10 to 15 minute video, or a 1,500-word essay in some sections).",
@@ -9015,6 +9162,125 @@
 "tips": "Do the readings so you can join discussion, and book the consultations before the presentation and final project. Use the feedback on the midterm essay when you plan the final. Pick a topic you care about for the final project.",
 "latest": "AY2025/26 Sem 2",
 "reviews": 12,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/ngt"
+}
+]
+},
+"NGT2001A": {
+"about": "Taught by Dr Bjorn Gomes.",
+"teaching": {
+"score": 4.7,
+"note": "Explains dense readings clearly for students of any background, steers discussion back to the point, and is funny. Marked work can come back late."
+},
+"workload": {
+"score": 3.8,
+"note": "Dense readings every week, and long hours on the essay and video."
+},
+"difficulty": {
+"score": 3.8,
+"note": "Stricter marking, but the expectations are set out clearly."
+},
+"tips": "Take every consultation: they are detailed.",
+"latest": "AY2025/26 Sem 1",
+"reviews": 4,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/ngt"
+}
+]
+},
+"NGT2001B": {
+"about": "Taught by Dr Chen Ying.",
+"teaching": {
+"score": 3.6,
+"note": "Makes heavy topics easy to follow, listens to feedback and shares guiding questions ahead; some classes feel mundane."
+},
+"workload": {
+"score": 3.4,
+"note": "Two to four hours of reading a week, plus the essay and video."
+},
+"difficulty": {
+"score": 3.4,
+"note": "Lenient marking: a B+ is attainable, an A is hard."
+},
+"tips": "Prepare from the guiding questions sent before each class.",
+"latest": "AY2025/26 Sem 2",
+"reviews": 3,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/ngt"
+}
+]
+},
+"NGT2001C": {
+"about": "Taught by Dr Benedek Varga.",
+"teaching": {
+"score": 4.4,
+"note": "Structured and well prepared, with strong discussion questions and short summaries of long readings; feedback can be vague."
+},
+"workload": {
+"score": 3.4,
+"note": "Normal, and heavier once the class presentations begin."
+},
+"difficulty": {
+"score": 3.7,
+"note": "Strict but reasonable. Most grades are not shown before the end."
+},
+"tips": "Keep arguments clear and logical, and email questions: replies are quick.",
+"latest": "AY2025/26 Sem 2",
+"reviews": 3,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/ngt"
+}
+]
+},
+"NGT2001D": {
+"about": "Taught by Dr Hanisah Sani.",
+"teaching": {
+"score": 2.8,
+"note": "Gentle and supportive, but low in energy, with long recaps."
+},
+"workload": {
+"score": 3.3,
+"note": "Two long or dense readings a week, though class can be followed without all of them."
+},
+"difficulty": {
+"score": 3.2,
+"note": "Interest and effort are rewarded."
+},
+"latest": "AY2024/25 Sem 1",
+"reviews": 1,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/ngt"
+}
+]
+},
+"NGT2001E": {
+"about": "Taught by Dr Amanda Blair.",
+"teaching": {
+"score": 3.5,
+"note": "Explains the key arguments clearly and varies the activities. One student found the manner cold."
+},
+"workload": {
+"score": 3.7,
+"note": "Up to five or six hours of reading a week if you read everything."
+},
+"difficulty": {
+"score": 4.0,
+"note": "Essays are marked closely, down to small details, with a lot of feedback."
+},
+"tips": "Book consultations within the set hours.",
+"latest": "AY2023/24 Sem 2",
+"reviews": 3,
 "sources": [
 {
 "label": "NUS College",
@@ -9899,6 +10165,54 @@
 }
 ]
 },
+"NPS2001B": {
+"about": "Taught by Dr Jonathan Kang.",
+"teaching": {
+"score": 4.7,
+"note": "Clear, patient and sincere, even for those with no computing background, with helpful consultations."
+},
+"workload": {
+"score": 2.3,
+"note": "Low, apart from the first assignment and the app design."
+},
+"difficulty": {
+"score": 3.0,
+"note": "The quizzes test basic understanding and separate the grades."
+},
+"tips": "Ask about the assignments at consultations, and aim high in the quizzes.",
+"latest": "AY2024/25 Sem 1",
+"reviews": 2,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nps"
+}
+]
+},
+"NPS2001C": {
+"about": "Taught by Dr Derek Ho.",
+"teaching": {
+"score": 4.1,
+"note": "Friendly and good with analogies, and always willing to meet; classes can feel like lectures."
+},
+"workload": {
+"score": 2.2,
+"note": "Light, with a peak before the two tests."
+},
+"difficulty": {
+"score": 3.5,
+"note": "An A- is doable; an A needs near-full marks throughout."
+},
+"tips": "Focus on the flowcharts and data diagrams, which the group project builds on.",
+"latest": "AY2025/26 Sem 1",
+"reviews": 5,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nps"
+}
+]
+},
 "NSS2001": {
 "about": "Looks at how science and society shape each other, with a climate and trust theme; since AY2025/26 each instructor runs their own version, for example Bayesian reasoning and well-ordered science with Dr Yunus Prasetya, or biodiversity with Dr Sebastian Pohl. Instructors are approachable and helpful at consultations, though reviewers find the aims vague and the two halves of the module poorly linked.",
 "assessment": "Varies by instructor: typically a field experiment or scientific report, a mid-term exam or essay, a final essay and a group poster, and in some versions debates and a field trip.",
@@ -9914,6 +10228,124 @@
 "tips": "Choose the section whose theme and assessments suit you. Use the instructor's consultations, which help a lot. Give references careful attention since some check each one. Start assignments early.",
 "latest": "AY2025/26 Sem 2",
 "reviews": 8,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nss"
+}
+]
+},
+"NSS2001A": {
+"about": "Taught by Dr Yunus Prasetya on well-ordered science: probability and causality first, then ethics.",
+"teaching": {
+"score": 3.4,
+"note": "Approachable, with very useful consultations; strongest on the philosophy of science, harder to follow on the technical parts."
+},
+"workload": {
+"score": 2.8,
+"note": "A field experiment, a midterm, an essay and a poster."
+},
+"difficulty": {
+"score": 3.0,
+"note": "Fair marking: a B+ or A- with effort. The first half needs probability."
+},
+"tips": "Go to consultations for the probability and causal diagrams.",
+"latest": "AY2025/26 Sem 2",
+"reviews": 5,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nss"
+}
+]
+},
+"NSS2001B": {
+"about": "Taught by Dr Chan Kiat Hwa on trust in science.",
+"teaching": {
+"score": 2.3,
+"note": "Puts in effort, but explanations are roundabout and the slides could be clearer."
+},
+"workload": {
+"score": 3.3,
+"note": "Problem sets need a lot of analysis, and some readings are long and technical."
+},
+"difficulty": {
+"score": 3.8,
+"note": "Found hard to score, with unclear rubrics."
+},
+"tips": "Ask for the marking criteria before each assignment.",
+"latest": "AY2025/26 Sem 2",
+"reviews": 1,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nss"
+}
+]
+},
+"NSS2001D": {
+"about": "Taught by Dr Lo Yi Ci on what science is, and how it should be governed and used.",
+"teaching": {
+"score": 3.2,
+"note": "Relatable, and acts on feedback after each class; an earlier review found it read off the slides."
+},
+"workload": {
+"score": 2.4,
+"note": "Not very heavy: some readings are optional."
+},
+"difficulty": {
+"score": 2.7,
+"note": "An A- is within reach if you leave time for the assignments."
+},
+"latest": "AY2024/25 Sem 1",
+"reviews": 2,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nss"
+}
+]
+},
+"NSS2001E": {
+"about": "Taught by Dr Chan Chi Wang on energy and society.",
+"teaching": {
+"score": 3.3,
+"note": "Pleasant, relaxed and welcoming to every major, though class time runs over."
+},
+"workload": {
+"score": 2.0,
+"note": "Light, but with small assignments almost every week."
+},
+"difficulty": {
+"score": 2.6,
+"note": "Lenient marking, though the criteria are not always clear."
+},
+"latest": "AY2025/26 Sem 1",
+"reviews": 5,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nss"
+}
+]
+},
+"NSS2001I": {
+"about": "Taught by Dr Sebastian Pohl on biodiversity.",
+"teaching": {
+"score": 4.4,
+"note": "Passionate and very knowledgeable, with debates, field trips and hands-on activities."
+},
+"workload": {
+"score": 4.3,
+"note": "Heavy: about one graded assignment every two weeks, from week 2."
+},
+"difficulty": {
+"score": 2.6,
+"note": "Fair, decent grades for those who put in the work."
+},
+"tips": "Check every reference: each one is read against its source.",
+"latest": "AY2025/26 Sem 2",
+"reviews": 2,
 "sources": [
 {
 "label": "NUS College",
@@ -10451,6 +10883,220 @@
 "tips": "Pick your instructor carefully. Start the viva voce and final project early and ask what is expected. Take part in class discussion. Pick out the main argument of each reading rather than reading everything word for word.",
 "latest": "AY2025/26 Sem 2",
 "reviews": 14,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nsw"
+}
+]
+},
+"NSW2001A": {
+"about": "Taught by Dr Shaun Lin.",
+"teaching": {
+"score": 4.5,
+"note": "Lively and funny, links each topic to others, and gives context on Singapore for international students."
+},
+"workload": {
+"score": 2.0,
+"note": "Readings each week; the assignments are not taxing."
+},
+"difficulty": {
+"score": 2.8,
+"note": "Usual for NUS College: an A needs exemplary work."
+},
+"tips": "Class discussion is where most of the learning happens.",
+"latest": "AY2024/25 Sem 1",
+"reviews": 1,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nsw"
+}
+]
+},
+"NSW2001B": {
+"about": "Taught by Dr Chen Ying.",
+"teaching": {
+"score": 2.5,
+"note": "Open and flexible, but going round the room each class gets monotonous and instructions can be unclear."
+},
+"workload": {
+"score": 1.8,
+"note": "Light: memos in place of a presentation."
+},
+"difficulty": {
+"score": 2.5,
+"note": "Flexible about formats, such as an op-ed for the final."
+},
+"tips": "Check the instructions for each assignment early.",
+"latest": "AY2025/26 Sem 2",
+"reviews": 2,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nsw"
+}
+]
+},
+"NSW2001C": {
+"about": "Taught by Dr Alberto Pereiro.",
+"teaching": {
+"score": 4.6,
+"note": "Fun, charismatic and very knowledgeable, with open discussion."
+},
+"workload": {
+"score": 2.0,
+"note": "Light outside the readings, with projects around reading week and the end of the semester."
+},
+"difficulty": {
+"score": 1.9,
+"note": "Easy to score if you do the readings and speak up."
+},
+"tips": "Do the readings: the quizzes come straight from them.",
+"latest": "AY2022/23 Sem 1",
+"reviews": 2,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nsw"
+}
+]
+},
+"NSW2001E": {
+"about": "Taught by Dr Norman Vasu.",
+"teaching": {
+"score": 3.5,
+"note": "Great whiteboard discussions; strict, with expectations that are not always clear."
+},
+"workload": {
+"score": 2.0,
+"note": "Weekly readings and short quizzes."
+},
+"difficulty": {
+"score": 3.2,
+"note": "True or false quizzes and unclear expectations."
+},
+"tips": "Read closely for the quizzes, and ask what is wanted in the assignments.",
+"latest": "AY2024/25 Sem 1",
+"reviews": 1,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nsw"
+}
+]
+},
+"NSW2001G": {
+"about": "Taught by Dr Shivani Gupta.",
+"teaching": {
+"score": 3.3,
+"note": "Helpful and fair, with a friendly class, though differing views can get shut down."
+},
+"workload": {
+"score": 2.0,
+"note": "Manageable readings."
+},
+"difficulty": {
+"score": 2.8,
+"note": "Marks drop if you leave out theorists such as Berger, Marx and Weber."
+},
+"tips": "Use the module's theorists in every assignment.",
+"latest": "AY2025/26 Sem 1",
+"reviews": 3,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nsw"
+}
+]
+},
+"NSW2001I": {
+"about": "Taught by Dr Shelley Guyton.",
+"teaching": {
+"score": 2.5,
+"note": "Mostly group discussion on a Miro board; could be more engaging."
+},
+"workload": {
+"score": 1.7,
+"note": "Light: you can keep up without every reading."
+},
+"difficulty": {
+"score": 2.7,
+"note": "An A- is achievable, an A is hard."
+},
+"latest": "AY2024/25 Sem 2",
+"reviews": 1,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nsw"
+}
+]
+},
+"NSW2001J": {
+"about": "Taught by Dr Chand Somaiah.",
+"teaching": {
+"score": 3.5,
+"note": "Creative activities in a safe class that rewards original ideas; the newest review finds the teaching convoluted."
+},
+"workload": {
+"score": 2.4,
+"note": "Average for the module."
+},
+"difficulty": {
+"score": 2.6,
+"note": "Original ideas score well."
+},
+"tips": "Bring your own angle to the assignments.",
+"latest": "AY2025/26 Sem 2",
+"reviews": 2,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nsw"
+}
+]
+},
+"NSW2001L": {
+"about": "Taught by Dr Nurhidayahti Mohammad Miharja.",
+"teaching": {
+"score": 4.3,
+"note": "Lively and easy to reach, with readings split among the class."
+},
+"workload": {
+"score": 2.0,
+"note": "Lighter, since the readings are shared out."
+},
+"difficulty": {
+"score": 2.0,
+"note": "Lenient marking."
+},
+"tips": "Ask questions as they come up; replies are quick.",
+"latest": "AY2024/25 Sem 1",
+"reviews": 3,
+"sources": [
+{
+"label": "NUS College",
+"url": "https://sites.google.com/view/nuscc-academics/foundational-courses/nsw"
+}
+]
+},
+"NSW2001M": {
+"about": "Taught by Dr Lee Chee Keng.",
+"teaching": {
+"score": 2.5,
+"note": "Relaxed, with good summaries, but unstructured."
+},
+"workload": {
+"score": 1.5,
+"note": "Very light."
+},
+"difficulty": {
+"score": 2.6,
+"note": "Average for the module."
+},
+"latest": "AY2024/25 Sem 1",
+"reviews": 2,
 "sources": [
 {
 "label": "NUS College",

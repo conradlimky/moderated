@@ -23,7 +23,7 @@ const Meter = ({ label, scale }: { label: string; scale: Scale }) => (
   </Part>
 );
 
-/** Students' reviews of a module: about, assessment, workload and difficulty out of 5, the usual grade, tips,
+/** Students' reviews of a module: about, assessment, teaching (a section's), workload and difficulty out of 5, the usual grade, tips,
  * and links to where they were read. Nothing shows for a module with no reviews. */
 export const ModuleReviews = ({ code }: { code: string }) => {
   const r = useReview(code);
@@ -38,8 +38,9 @@ export const ModuleReviews = ({ code }: { code: string }) => {
       </div>
       {r.about && <Part label="About"><p className="text-xs leading-relaxed text-ink/80">{r.about}</p></Part>}
       {r.assessment && <Part label="Assessment"><p className="text-xs leading-relaxed text-ink/80">{r.assessment}</p></Part>}
-      {(r.workload || r.difficulty) && (
+      {(r.teaching || r.workload || r.difficulty) && (
         <div className="grid gap-3 sm:grid-cols-2">
+          {r.teaching && <Meter label="Teaching" scale={r.teaching} />}
           {r.workload && <Meter label="Workload" scale={r.workload} />}
           {r.difficulty && <Meter label="Difficulty" scale={r.difficulty} />}
         </div>

@@ -1,51 +1,24 @@
 /** Explore's modules: every module NUS offers this year (shared/data/modules.json, from NUSMods), in the
  * same cards as programmes, narrowed by the search (code or title), faculties, levels and semesters, a
- * page at a time, and the residences picked (a residence's own modules; NUS-wide: the rest). A module taught in lettered sections (ACC1701A, B…: one title) is one card. Each card
- * carries its tags (Bridging, Sections, Common curriculum, the degrees that name it; src/lib/moduleTags.ts),
+ * page at a time, and the residences picked (a residence's own modules; NUS-wide: the rest). Each section
+ * of a module (ACC1701A, B…) is a card of its own, with its professors and reviews. Each card carries its
+ * tags (Bridging, Common curriculum, the degrees that name it or its module; src/lib/moduleTags.ts),
  * filtered by the tags picked (any of them) and one degree. Each opens its details, with its reviews. */
 import { useEffect, useMemo, useState } from 'react';
 import type { StudentSemester } from '@shared/types';
 import { NUS_WIDE } from '../lib/ccas';
+import { loadModules, sectionsIn, type ModuleRow } from '../lib/moduleList';
 import { tagIndex, tagsOfModule, type TaggingProgramme } from '../lib/moduleTags';
+import { useProfessors } from '../lib/professors';
+import { readTimetable } from '../timetable/state';
 import { CourseDetailModal } from './CourseDetailModal';
 import { GalleryCard } from './ExploreGallery';
 import { ShowMore, usePage } from './ShowMore';
 
-/** [code, title, AU, faculty index (-1: a residence's module), semesters, residence index?] (scripts/update-modules.ts) */
-type Row = [string, string, number, number, number[], number?];
-export interface ModuleList { year: string; faculties: string[]; residences: { id: string; name: string }[]; modules: Row[] }
-/** A card: a module, or a module's run of sections under its own code. A residence's own module (NUS
- * College's, a residential college's) has that residence and no faculty. */
-export interface ModuleEntry { code: string; name: string; units: number; faculty?: string; residence?: { id: string; name: string }; sems: number[]; sections: string[] }
-
-let loaded: Promise<ModuleList> | null = null;
-export const loadModules = () => (loaded ??= import('@shared/data/modules.json').then((m) => (m.default ?? m) as unknown as ModuleList));
-
-/** A search's matches among modules: code or title. */
-export const moduleMatches = (list: ModuleList, query: string) => {
-  const q = query.trim().toLowerCase();
-  return list.modules.some(([code, name]) => code.toLowerCase().includes(q) || name.toLowerCase().includes(q));
-};
-
-// the code before the letter may end in a letter itself: ACC1701XA is a section of ACC1701X
-const SECTION = /^(.+\d[A-Z]?)([A-Z])$/;
-/** One entry a module: lettered codes with one title, from A on, are sections of the code before the letter. */
-export const moduleEntries = (list: ModuleList): ModuleEntry[] => {
-  const byCode = new Map(list.modules.map((r) => [r[0], r]));
-  const isSection = (code: string, name: string) => {
-    const m = SECTION.exec(code);
-    return !!m && byCode.get(`${m[1]}A`)?.[1] === name && (m[2] === 'A' || byCode.get(`${m[1]}${String.fromCharCode(m[2].charCodeAt(0) - 1)}`)?.[1] === name);
-  };
-  const out = new Map<string, ModuleEntry>();
-  for (const [code, name, units, f, sems, r] of list.modules) {
-    const base = isSection(code, name) ? SECTION.exec(code)![1] : code;
-    const e = out.get(base);
-    if (e && base !== code) { e.sections.push(code); e.sems = [...new Set([...e.sems, ...sems])].sort(); continue; }
-    if (!e) out.set(base, { code: base, name, units, ...(f >= 0 ? { faculty: list.faculties[f] } : {}), ...(r !== undefined ? { residence: list.residences[r] } : {}),
-      sems, sections: base === code ? [] : [code] });
-  }
-  return [...out.values()];
-};
+/** A card: a module, or one section of a module (`base`: ACC1701 for ACC1701A). A residence's own module
+ * (NUS College's, a residential college's) has that residence and no faculty. */
+interface ModuleEntry { code: string; name: string; units: number; faculty?: string; residence?: { id: string; name: string }; sems: number[]; base?: string }
+const PROFS_SHOWN = 2;
 
 export const MODULE_LEVELS: [string, string][] = [['1', '1000'], ['2', '2000'], ['3', '3000'], ['4', '4000'], ['5', '5000+']];
 export const MODULE_SEMS: [string, string][] = [['1', 'Semester 1'], ['2', 'Semester 2'], ['3', 'Special Term 1'], ['4', 'Special Term 2']];
@@ -61,12 +34,22 @@ export const ModuleGallery = ({ semesters, programmes, query, faculties, residen
 }) => {
   const [entries, setEntries] = useState<ModuleEntry[]>([]);
   const [open, setOpen] = useState<ModuleEntry | null>(null);
-  useEffect(() => { let live = true; loadModules().then((l) => { if (live) setEntries(moduleEntries(l)); }); return () => { live = false; }; }, []);
+  useEffect(() => { let live = true; loadModules().then((l) => {
+    if (!live) return;
+    const { baseOf } = sectionsIn(l.modules);
+    setEntries(l.modules.map(([code, name, units, f, sems, r]: ModuleRow) => ({ code, name, units, sems, base: baseOf.get(code),
+      ...(f >= 0 ? { faculty: l.faculties[f] } : {}), ...(r !== undefined ? { residence: l.residences[r] } : {}) })));
+  }); return () => { live = false; }; }, []);
   const [count, more] = usePage(JSON.stringify([query, faculties, residences, levels, sems, tags, degree]));
   const index = useMemo(() => tagIndex(programmes), [programmes]);
-  const tagged = useMemo(() => entries.map((e) => ({ ...e, tags: tagsOfModule(index, e.code, e.sections) })), [entries, index]);
+  const tagged = useMemo(() => entries.map((e) => ({ ...e, tags: tagsOfModule(index, e.code, e.base ? [e.base] : []) })), [entries, index]);
 
+  const professors = useProfessors();
+
+  // a planned module's section is the one its timetable takes; every section until one is taken
   const planned = useMemo(() => new Set(semesters.flatMap((s) => s.modules.map((m) => m.code))), [semesters]);
+  const taken = new Map(Object.values(readTimetable().terms).flatMap((t) => Object.entries(t).flatMap(([code, c]) => (c.section ? [[code, c.section] as const] : []))));
+  const inPlan = (e: ModuleEntry) => planned.has(e.code) || (!!e.base && planned.has(e.base) && (taken.get(e.base) ?? e.code) === e.code);
   const q = query.trim().toLowerCase();
   const shown = useMemo(() => tagged.filter((e) => (!q || e.code.toLowerCase().includes(q) || e.name.toLowerCase().includes(q))
     && (!faculties.length || (!!e.faculty && faculties.includes(e.faculty)))
@@ -76,6 +59,12 @@ export const ModuleGallery = ({ semesters, programmes, query, faculties, residen
     && (!tags.length || tags.some((t) => e.tags.includes(t)))
     && (!degree || e.tags.includes(degree))), [tagged, q, faculties, residences, levels, sems, tags, degree]);
 
+  // the first few professors of either semester, and how many more
+  const namesOn = (code: string) => {
+    const names = [...new Set(Object.values(professors?.[code] ?? {}).flat())];
+    return names.slice(0, PROFS_SHOWN).join(', ') + (names.length > PROFS_SHOWN ? ` +${names.length - PROFS_SHOWN}` : '');
+  };
+
   return (
     <>
       <ul role="list" aria-label="Modules" className="explore-list">
@@ -83,16 +72,15 @@ export const ModuleGallery = ({ semesters, programmes, query, faculties, residen
           <li key={e.code} className="min-w-0">
             <GalleryCard title={`${e.code} ${e.name}`} typeLabel="Module" faculty={e.faculty ?? e.residence?.name}
               meta={[`${e.units} AU`, e.sems.map((s) => SEM_SHORT[s] ?? `Term ${s}`).join(', '),
-                e.sections.length > 1 ? `Sections ${e.sections[0].slice(-1)}–${e.sections[e.sections.length - 1].slice(-1)}` : ''].filter(Boolean).join(' · ')}
-              selected={planned.has(e.code) || e.sections.some((c) => planned.has(c))} selectedLabel="In your plan"
+                namesOn(e.code)].filter(Boolean).join(' · ')}
+              selected={inPlan(e)} selectedLabel="In your plan"
               tags={e.tags} onDetails={() => setOpen(e)} />
           </li>
         ))}
       </ul>
       <ShowMore shown={count} total={shown.length} what="modules" onMore={more} />
       {open && (
-        <CourseDetailModal module={{ code: open.sections[0] ?? open.code, name: open.name, mcs: open.units }} reviewCode={open.code}
-          title={open.code} onClose={() => setOpen(null)} />
+        <CourseDetailModal module={{ code: open.code, name: open.name, mcs: open.units }} onClose={() => setOpen(null)} />
       )}
     </>
   );
